@@ -955,6 +955,13 @@
     }
   },
   "tailscale": {
+    "variant": {
+      "label": "Build",
+      "compactSize": "Compact (about 15 MB)",
+      "fullSize": "Full (about 50 MB)",
+      "compact": "Compact",
+      "full": "Full"
+    },
     "actions": {
       "cancel": "Cancel",
       "retry": "Try again"
@@ -1981,6 +1988,26 @@
     }
   },
   "longHistory": {
+    "quality": {
+      "title": "Latency and packet loss",
+      "description": "Round-trip time and lost pings over the period.",
+      "latency": "Latency",
+      "loss": "Packet loss",
+      "latency_aria": "Latency over time",
+      "loss_aria": "Packet loss over time",
+      "empty_title": "No readings yet",
+      "empty": "No latency readings in this period yet."
+    },
+    "load": {
+      "title": "Modem load",
+      "description": "Processor use and free memory over the period.",
+      "cpu": "CPU",
+      "mem_free": "Free memory",
+      "cpu_aria": "CPU use over time",
+      "mem_aria": "Free memory over time",
+      "empty_title": "No readings yet",
+      "empty": "No load readings in this period yet."
+    },
     "page": {
       "title": "Signal History",
       "description": "Signal, traffic and temperature recorded every minute, kept on the modem for weeks.",
@@ -2604,6 +2631,71 @@
       "weak_signal": "Weak signal",
       "interference": "Interference",
       "data_session": "Signal fine, data session lost"
+    }
+  },
+  "netDiagnostics": {
+    "page": {
+      "title": "Network Diagnostics",
+      "description": "Test reachability, routing, name lookup and packet size from the modem."
+    },
+    "empty": "No test run yet.",
+    "other_running": "Another test is running.",
+    "running": "Running…",
+    "host": "Host",
+    "ping": {
+      "title": "Ping",
+      "description": "Checks whether a host answers and how fast.",
+      "run": "Run ping",
+      "count": "Count",
+      "no_reply": "No reply",
+      "some_lost": "Some packets lost",
+      "all_replied": "All replies received",
+      "replies": "Replies",
+      "replies_value": "{{received}} of {{sent}}",
+      "loss": "Packet loss",
+      "min": "Fastest",
+      "avg": "Average",
+      "max": "Slowest"
+    },
+    "trace": {
+      "title": "Route",
+      "description": "Shows each hop on the way to a host.",
+      "run": "Trace route",
+      "max_hops": "Max hops",
+      "reached": "Destination reached",
+      "not_reached": "Destination not reached",
+      "no_hops": "No hops answered.",
+      "hops_label": "Hops",
+      "no_reply": "no reply"
+    },
+    "dns": {
+      "title": "DNS lookup",
+      "description": "Resolves a name to its addresses.",
+      "run": "Look up",
+      "name": "Name",
+      "server": "Server",
+      "server_default": "Default",
+      "resolved": "Resolved",
+      "no_addresses": "No addresses found"
+    },
+    "mtu": {
+      "title": "Largest packet (MTU)",
+      "description": "Finds the largest packet that passes without splitting.",
+      "run": "Measure",
+      "largest": "Largest packet",
+      "bytes": "{{n}} bytes",
+      "measured": "Measured",
+      "unknown": "Could not measure"
+    },
+    "toast": {
+      "failed": "The test did not complete."
+    },
+    "errors": {
+      "invalid_host": "That name or address is not valid.",
+      "failed": "The test could not run.",
+      "unsupported": "This test is not available on this modem.",
+      "busy": "Another test is already running.",
+      "network": "The modem could not be reached."
     }
   }
 }

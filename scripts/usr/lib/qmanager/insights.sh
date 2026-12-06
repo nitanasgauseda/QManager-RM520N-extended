@@ -213,9 +213,26 @@ _in_accumulate() {
 
 _in_avg() { [ "$2" -gt 0 ] && printf '%s' $(( $1 / $2 )); }
 
-# One CSV line per minute: ts,net,lband,lpci,lenb,lrsrp,lrsrq,lsinr,nband,npci,nrsrp,nsinr,temp,rx,tx
+# CPU busy % since the previous call, from the first line of /proc/stat; empty on the first call.
+_in_cpu_pct() {
+    local _c u n s i w q sq st busy total pct=""
+    read -r _c u n s i w q sq st _ < /proc/stat 2>/dev/null || return 0
+    busy=$((u + n + s + q + sq + ${st:-0})); total=$((busy + i + w))
+    if [ -n "$_in_prev_total" ] && [ "$total" -gt "$_in_prev_total" ]; then
+        pct=$(( (busy - _in_prev_busy) * 100 / (total - _in_prev_total) ))
+    fi
+    _in_prev_busy="$busy"; _in_prev_total="$total"
+    printf '%s' "$pct"
+}
+
+_in_mem_mb() { awk '/^MemAvailable:/ { printf "%d", $2 / 1024; exit }' /proc/meminfo 2>/dev/null; }
+
+_in_num_or_empty() { case "$1" in ''|null|*[!0-9.]*) ;; *) printf '%s' "$1" ;; esac; }
+
+# One CSV line per minute: ts,net,lband,lpci,lenb,lrsrp,lrsrq,lsinr,nband,npci,nrsrp,nsinr,temp,rx,tx,lat,loss,cpu,mem
 _in_write_minute() {
-    local now rx tx drx="" dtx=""
+    local now rx tx drx="" dtx="" cpu
+    cpu=$(_in_cpu_pct)
     now=$(date +%s)
     rx="${du_accumulated_rx:-0}"; tx="${du_accumulated_tx:-0}"
     if [ -n "$_in_prev_rx" ] && [ "$rx" -ge "$_in_prev_rx" ] && [ "$tx" -ge "$_in_prev_tx" ]; then
@@ -225,11 +242,13 @@ _in_write_minute() {
     if [ "$_in_hist_enabled" = "true" ] && [ "$now" -ge "$IN_SANE_EPOCH" ] && { [ "$_in_n_l" -gt 0 ] || [ "$_in_n_n" -gt 0 ]; }; then
         local lq=""
         [ "$_in_n_l" -gt 0 ] && lq=$(( _in_s_lrsrq / _in_n_l ))
-        printf '%s,%s,%s,%s,%s,%s,%s,%s,%s,%s,%s,%s,%s,%s,%s\n' \
+        printf '%s,%s,%s,%s,%s,%s,%s,%s,%s,%s,%s,%s,%s,%s,%s,%s,%s,%s,%s\n' \
             "$now" "${network_type:-}" "${lte_band:-}" "${lte_pci:-}" "${lte_enodeb_id:-}" \
             "$(_in_avg "$_in_s_lrsrp" "$_in_n_l")" "$lq" "$(_in_avg "$_in_s_lsinr" "$_in_n_l")" \
             "${nr_band:-}" "${nr_pci:-}" "$(_in_avg "$_in_s_nrsrp" "$_in_n_n")" "$(_in_avg "$_in_s_nsinr" "$_in_n_n")" \
-            "${t2_temperature:-}" "$drx" "$dtx" | tr -d ' ' >> "$IN_BUF" 2>/dev/null
+            "${t2_temperature:-}" "$drx" "$dtx" \
+            "$(_in_num_or_empty "${conn_avg_latency:-}")" "$(_in_num_or_empty "${conn_packet_loss:-}")" "$cpu" "$(_in_mem_mb)" \
+            | tr -d ' ' >> "$IN_BUF" 2>/dev/null
     fi
     _in_n_l=0; _in_s_lrsrp=0; _in_s_lrsrq=0; _in_s_lsinr=0
     _in_n_n=0; _in_s_nrsrp=0; _in_s_nsinr=0

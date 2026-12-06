@@ -4,6 +4,7 @@ import * as React from "react";
 import { useTranslation } from "react-i18next";
 import { toast } from "sonner";
 import {
+  CheckIcon,
   CheckCircle2Icon,
   CopyIcon,
   Loader2Icon,
@@ -20,7 +21,9 @@ import {
   CardHeader,
   CardTitle,
 } from "@/components/ui/card";
+import { SEGMENTED, SegmentedField } from "@/components/ui/segmented-field";
 import { Skeleton } from "@/components/ui/skeleton";
+import type { TailscaleVariant } from "@/hooks/use-tailscale";
 import { copyText } from "@/lib/clipboard";
 import { cn } from "@/lib/utils";
 
@@ -91,14 +94,18 @@ export function InstallCard({
   runInstall,
   onRefresh,
   installHint,
+  compactAvailable = false,
 }: {
   installResult: InstallResultShape;
-  runInstall: () => Promise<void>;
+  runInstall: (variant?: TailscaleVariant) => Promise<void>;
   onRefresh: () => void;
   installHint?: string;
+  /** Offer the smaller build; without it the install sends no variant (the backend's full default). */
+  compactAvailable?: boolean;
 }) {
   const { t } = useTranslation("common");
   const running = installResult.status === "running";
+  const [variant, setVariant] = React.useState<TailscaleVariant>("compact");
   const command = installHint || "sudo qmanager_tailscale_mgr install";
 
   // One toast per finished install, fired when a run we watched ends. A result
@@ -164,11 +171,30 @@ export function InstallCard({
           </div>
         ) : null}
 
+        {compactAvailable ? (
+          <div className="flex justify-center">
+            <SegmentedField
+              value={variant}
+              onValueChange={setVariant}
+              options={[
+                { value: "compact", label: t("tailscale.variant.compactSize") },
+                { value: "full", label: t("tailscale.variant.fullSize") },
+              ]}
+              ariaLabel={t("tailscale.variant.label")}
+              breakpoint="sm"
+              disabled={running}
+              glyph={(className) => (
+                <CheckIcon size={SEGMENTED.GLYPH} className={className} aria-hidden="true" />
+              )}
+            />
+          </div>
+        ) : null}
+
         <div className={cn(RAIL, "justify-center")}>
           <Button
             type="button"
             size="action"
-            onClick={runInstall}
+            onClick={() => void runInstall(compactAvailable ? variant : undefined)}
             disabled={running}
           >
             {running ? (

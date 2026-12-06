@@ -196,9 +196,9 @@ if [ "$REQUEST_METHOD" = "GET" ]; then
 
     # Filter by pre-release preference
     if [ "$include_prerelease" = "1" ]; then
-        release_filter='.[0]'
+        release_filter='[ .[] | select(.tag_name | startswith("v")) ] | .[0]'
     else
-        release_filter='[ .[] | select(.prerelease == false) ] | .[0]'
+        release_filter='[ .[] | select(.prerelease == false and (.tag_name | startswith("v"))) ] | .[0]'
     fi
 
     # Extract release info

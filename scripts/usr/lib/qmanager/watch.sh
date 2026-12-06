@@ -34,6 +34,7 @@ _wt_loaded=0
 _wt_roam_alert=true; _wt_roam_block=false; _wt_ip_on=true
 _wt_roam_next=0; _wt_roam_state=unknown; _wt_roam_pending=""; _wt_roam_since=0
 _wt_ip_next=0; _wt_ip_wan=""; _wt_ip_public=""; _wt_ip_seen=0
+_wt_rm_next=0; _wt_rm_last=""; _wt_rm_force=0; _wt_rm_cert=0
 _wt_ippt_on=true; _wt_ippt_ip=""; _wt_ippt_due=0; _wt_ippt_last_renew=-100000
 _wt_rt_on=true; _wt_rt_addr=""; _wt_rt_next=0; _wt_rt_seen=-1; _wt_rt_fails=0
 _wt_rt_state=unknown; _wt_rt_since=0; _wt_rt_target=""; _wt_up_now=0
@@ -240,6 +241,28 @@ _wt_check_ip() {
         _wt_event "public_ip_changed" "Public IP changed from $prev to $ip" "info"
         _wt_alert ip_change "Your public IP address changed from $prev to $ip."
     fi
+}
+
+# --- Remote access: DDNS refresh and certificate renewal -----------------------
+# Checked every 10 min; the update itself runs in the background when the target address changed or daily.
+_wt_check_remote() {
+    local up="$1" cfg=/etc/qmanager/ddns.json target pub
+    [ "$up" -ge "$_wt_rm_next" ] || return 0
+    _wt_rm_next=$((up + 600))
+    if [ "$up" -ge "$_wt_rm_cert" ] && _wt_clock_ok; then
+        _wt_rm_cert=$((up + 86400))
+        [ -f /etc/qmanager/cert.json ] && /usr/bin/qmanager_remote_mgr cert-renew-check >/dev/null 2>&1 &
+    fi
+    [ -f "$cfg" ] || return 0
+    [ "$(jq -r '(.enabled == true) and (.token_set == true)' "$cfg" 2>/dev/null)" = "true" ] || return 0
+    [ "${conn_internet_available:-}" = "true" ] || return 0
+    . /usr/lib/qmanager/ddns.sh
+    pub=$(jq -r '.public_ipv4 // empty' "$WT_PUBIP" 2>/dev/null)
+    target=$(ddns_target_ip "$pub")
+    [ -n "$target" ] || return 0
+    [ "$target" != "$_wt_rm_last" ] || [ "$up" -ge "$_wt_rm_force" ] || return 0
+    _wt_rm_last="$target"; _wt_rm_force=$((up + 86400))
+    ( ddns_update "$target" >/dev/null 2>&1 ) &
 }
 
 # --- Outages -----------------------------------------------------------------------
@@ -587,7 +610,7 @@ watch_check() {
     if [ "$_wt_loaded" != "1" ] || [ -f "$WT_RELOAD_FLAG" ]; then
         rm -f "$WT_RELOAD_FLAG" 2>/dev/null
         wt_load_config
-        _wt_roam_next=0; _wt_ip_next=0
+        _wt_roam_next=0; _wt_ip_next=0; _wt_rm_next=0; _wt_rm_last=""
     fi
     # Builtin read: watch_check runs every poll cycle and must not fork.
     read -r up before < /proc/uptime 2>/dev/null || return 0
@@ -599,6 +622,7 @@ watch_check() {
     _wt_check_sim
     [ "${modem_reachable:-true}" = "true" ] && _wt_check_roaming "$up"
     _wt_check_ip "$up"
+    _wt_check_remote "$up"
     _wt_check_month "$up"
     _wt_check_fw "$up"
     _wt_check_snap "$up"

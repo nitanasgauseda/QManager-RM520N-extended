@@ -955,6 +955,13 @@
     }
   },
   "tailscale": {
+    "variant": {
+      "label": "Versi",
+      "compactSize": "Ringkas (sekitar 15 MB)",
+      "fullSize": "Lengkap (sekitar 50 MB)",
+      "compact": "Ringkas",
+      "full": "Lengkap"
+    },
     "actions": {
       "cancel": "Batal",
       "retry": "Coba lagi"
@@ -1981,6 +1988,26 @@
     }
   },
   "longHistory": {
+    "quality": {
+      "title": "Latensi dan paket hilang",
+      "description": "Waktu pulang-pergi dan ping yang hilang selama periode.",
+      "latency": "Latensi",
+      "loss": "Paket hilang",
+      "latency_aria": "Latensi dari waktu ke waktu",
+      "loss_aria": "Paket hilang dari waktu ke waktu",
+      "empty_title": "Belum ada data",
+      "empty": "Belum ada data latensi pada periode ini."
+    },
+    "load": {
+      "title": "Beban modem",
+      "description": "Penggunaan prosesor dan memori kosong selama periode.",
+      "cpu": "CPU",
+      "mem_free": "Memori kosong",
+      "cpu_aria": "Penggunaan CPU dari waktu ke waktu",
+      "mem_aria": "Memori kosong dari waktu ke waktu",
+      "empty_title": "Belum ada data",
+      "empty": "Belum ada data beban pada periode ini."
+    },
     "page": {
       "title": "Riwayat Sinyal",
       "description": "Sinyal, lalu lintas, dan suhu dicatat setiap menit dan disimpan di modem selama berminggu-minggu.",
@@ -2604,6 +2631,71 @@
       "weak_signal": "Sinyal lemah",
       "interference": "Interferensi",
       "data_session": "Sinyal baik, sesi data terputus"
+    }
+  },
+  "netDiagnostics": {
+    "page": {
+      "title": "Diagnostik Jaringan",
+      "description": "Uji keterjangkauan, rute, pencarian nama, dan ukuran paket dari modem."
+    },
+    "empty": "Belum ada pengujian.",
+    "other_running": "Pengujian lain sedang berjalan.",
+    "running": "Berjalan…",
+    "host": "Host",
+    "ping": {
+      "title": "Ping",
+      "description": "Memeriksa apakah host menjawab dan seberapa cepat.",
+      "run": "Jalankan ping",
+      "count": "Jumlah",
+      "no_reply": "Tidak ada balasan",
+      "some_lost": "Sebagian paket hilang",
+      "all_replied": "Semua balasan diterima",
+      "replies": "Balasan",
+      "replies_value": "{{received}} dari {{sent}}",
+      "loss": "Paket hilang",
+      "min": "Tercepat",
+      "avg": "Rata-rata",
+      "max": "Terlambat"
+    },
+    "trace": {
+      "title": "Rute",
+      "description": "Menampilkan setiap lompatan menuju host.",
+      "run": "Lacak rute",
+      "max_hops": "Maks. lompatan",
+      "reached": "Tujuan tercapai",
+      "not_reached": "Tujuan tidak tercapai",
+      "no_hops": "Tidak ada lompatan yang menjawab.",
+      "hops_label": "Lompatan",
+      "no_reply": "tidak ada balasan"
+    },
+    "dns": {
+      "title": "Pencarian DNS",
+      "description": "Menerjemahkan nama ke alamatnya.",
+      "run": "Cari",
+      "name": "Nama",
+      "server": "Server",
+      "server_default": "Bawaan",
+      "resolved": "Terselesaikan",
+      "no_addresses": "Tidak ada alamat ditemukan"
+    },
+    "mtu": {
+      "title": "Paket terbesar (MTU)",
+      "description": "Mencari paket terbesar yang lewat tanpa dipecah.",
+      "run": "Ukur",
+      "largest": "Paket terbesar",
+      "bytes": "{{n}} byte",
+      "measured": "Terukur",
+      "unknown": "Tidak dapat diukur"
+    },
+    "toast": {
+      "failed": "Pengujian tidak selesai."
+    },
+    "errors": {
+      "invalid_host": "Nama atau alamat tidak valid.",
+      "failed": "Pengujian tidak dapat dijalankan.",
+      "unsupported": "Pengujian ini tidak tersedia di modem ini.",
+      "busy": "Pengujian lain sudah berjalan.",
+      "network": "Modem tidak dapat dijangkau."
     }
   }
 }

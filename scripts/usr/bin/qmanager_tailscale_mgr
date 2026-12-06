@@ -173,6 +173,16 @@ ts_coherent() {
 # -----------------------------------------------------------------------------
 # Update path — coherent install: run `tailscale update` and exit
 # -----------------------------------------------------------------------------
+VARIANT=$(cat "$TAILSCALE_DIR/.variant" 2>/dev/null)
+COMPACT_BASE="https://github.com/nitanasgauseda/QManager-RM520N-extended/releases/download/tailscale-compact"
+
+# A compact build cannot self-update: it is reinstalled from the fork's latest compact build instead.
+if ts_coherent && [ "$VARIANT" = compact ]; then
+    echo "Compact build — reinstalling the latest compact build..."
+    systemctl stop tailscaled 2>/dev/null || true
+    rm -f "$TAILSCALE_DIR/tailscale" "$TAILSCALE_DIR/tailscaled"
+fi
+
 if ts_coherent; then
     echo "Tailscale already installed — running update..."
     write_status '{"success":true,"status":"running","op":"update"'"$RUN_FIELD"',"message":"Updating Tailscale..."}'
@@ -213,6 +223,18 @@ fail_net() {
 }
 
 # Latest stable version + its published SHA-256. Fails closed; no pinned fallback.
+if [ "$VARIANT" = compact ]; then
+echo "Resolving the compact build..."
+TAILSCALE_VERSION=$(curl -fsSL --connect-timeout 15 -m 30 "$COMPACT_BASE/version.txt" | tr -d ' \r\n'); rc=$?
+case "$TAILSCALE_VERSION" in [0-9]*.[0-9]*.[0-9]*) ;; *) TAILSCALE_VERSION="" ;; esac
+case "$TAILSCALE_VERSION" in *[!0-9.]*) TAILSCALE_VERSION="" ;; esac
+[ -z "$TAILSCALE_VERSION" ] && fail_net version_lookup_failed "Could not check the compact Tailscale build" "$rc"
+TAILSCALE_TARBALL="tailscale-compact_arm.tgz"
+TAILSCALE_URL="$COMPACT_BASE/$TAILSCALE_TARBALL"
+TAILSCALE_EXTRACT_DIR="tailscale-compact"
+MIN_FREE_KB=25000
+else
+MIN_FREE_KB=55000
 echo "Resolving latest stable version..."
 meta=$(curl -fsS --connect-timeout 15 -m 30 "$PKGS_BASE/?mode=json"); rc=$?
 [ "$rc" -ne 0 ] && fail_net version_lookup_failed "Could not check the latest Tailscale version" "$rc"
@@ -226,10 +248,11 @@ esac
 TAILSCALE_TARBALL="tailscale_${TAILSCALE_VERSION}_${TAILSCALE_ARCH}.tgz"
 TAILSCALE_URL="$PKGS_BASE/${TAILSCALE_TARBALL}"
 TAILSCALE_EXTRACT_DIR="tailscale_${TAILSCALE_VERSION}_${TAILSCALE_ARCH}"
+fi
 echo "Version: $TAILSCALE_VERSION"
 echo "URL:     $TAILSCALE_URL"
 
-sha_body=$(curl -fsS --connect-timeout 15 -m 30 "${TAILSCALE_URL}.sha256"); rc=$?
+sha_body=$(curl -fsSL --connect-timeout 15 -m 30 "${TAILSCALE_URL}.sha256"); rc=$?
 [ "$rc" -ne 0 ] && fail_net checksum_lookup_failed "Could not fetch the Tailscale checksum" "$rc"
 TAILSCALE_SHA256=$(printf '%s' "$sha_body" | tr -d '\r' | awk 'NR==1 { print tolower($1) }')
 case "$TAILSCALE_SHA256" in
@@ -250,12 +273,12 @@ echo "Free space at start: $(free_now) KB"
 echo "Cleaning leftovers..."
 systemctl stop tailscaled 2>/dev/null || true
 rm -f "$TAILSCALE_DIR/tailscale" "$TAILSCALE_DIR/tailscaled"
-rm -rf "$TAILSCALE_SYSD_DIR" /usrdata/tailscale_*_"$TAILSCALE_ARCH"*
+rm -rf "$TAILSCALE_SYSD_DIR" /usrdata/tailscale_*_"$TAILSCALE_ARCH"* /usrdata/tailscale-compact
 sync
 free_kb=$(free_now)
 echo "Free space after cleanup: ${free_kb} KB"
 case "$free_kb" in ''|*[!0-9]*) free_kb=0 ;; esac
-if [ "$free_kb" -lt 55000 ]; then
+if [ "$free_kb" -lt "$MIN_FREE_KB" ]; then
     write_status '{"success":false,"status":"error"'"$FX"',"error":"no_space","message":"Not enough free storage to install Tailscale","detail":"free up space on the modem and retry"}'
     echo "=== ERROR: only ${free_kb} KB free on /usrdata ==="
     exit 1
@@ -272,7 +295,7 @@ SHA_DIR=$(mktemp -d /tmp/qmanager_ts.XXXXXX) && chmod 700 "$SHA_DIR" \
     || { rm -rf "$SHA_DIR"; write_status '{"success":false,"status":"error"'"$FX"',"error":"temp_failed","message":"Could not prepare the Tailscale install","detail":"temp directory unavailable"}'; exit 1; }
 ( sha256sum < "$SHA_FIFO" | awk '{ print $1 }' > "$SHA_OUT" ) &
 sha_pid=$!
-curl -fS --connect-timeout 20 --speed-limit 5000 --speed-time 60 -m 1000 -o - "$TAILSCALE_URL" | tee "$SHA_FIFO" \
+curl -fSL --connect-timeout 20 --speed-limit 5000 --speed-time 60 -m 1000 -o - "$TAILSCALE_URL" | tee "$SHA_FIFO" \
     | { tar -xzf - "$TAILSCALE_EXTRACT_DIR/tailscale" "$TAILSCALE_EXTRACT_DIR/tailscaled"; _t=$?; cat >/dev/null; exit $_t; }
 rcs=("${PIPESTATUS[@]}")
 wait "$sha_pid"
@@ -565,7 +588,12 @@ do_ensure_units() {
 # Main dispatch
 # =============================================================================
 case "${1:-}" in
-    install)      do_install ;;
+    install)
+        # Compact = the size-reduced build from the EU fork's releases; the inner script reads the marker.
+        mkdir -p "$TAILSCALE_DIR" && chmod 755 "$TAILSCALE_DIR"
+        case "${2:-full}" in compact) echo compact ;; *) echo full ;; esac > "$TAILSCALE_DIR/.variant"
+        chmod 644 "$TAILSCALE_DIR/.variant"
+        do_install ;;
     update)
         # An incoherent install the UI shows as installed is repaired by the fresh branch.
         if [ ! -f "$SYSTEMD_DIR/tailscaled.service" ] && [ ! -e "$TAILSCALE_DIR/tailscale" ]; then

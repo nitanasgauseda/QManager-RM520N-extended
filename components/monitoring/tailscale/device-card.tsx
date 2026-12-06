@@ -13,6 +13,7 @@ import {
   CardTitle,
 } from "@/components/ui/card";
 import { Skeleton } from "@/components/ui/skeleton";
+import { Tag } from "@/components/ui/tag";
 import type {
   InstallResult,
   TailscaleActionResult,
@@ -179,6 +180,11 @@ export function DeviceCard({
                 >
                   {row.value}
                 </span>
+                {row.key === "version" && status.variant_installed ? (
+                  <Tag variant="neutral" className="shrink-0">
+                    {t(`tailscale.variant.${status.variant_installed}`)}
+                  </Tag>
+                ) : null}
                 {row.key === "version" && (updateAvailable || updating) ? (
                   <UpdateControl
                     latestVersion={latestVersion}

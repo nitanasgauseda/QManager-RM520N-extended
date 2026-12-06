@@ -262,6 +262,9 @@ info "DNS Privacy removed (LAN DNS goes to dnsmasq again)"
 rm -f /usrdata/qmanager/bin/qmanager_dnsguard /usrdata/qmanager/bin/qmanager_esim /usrdata/qmanager/bin/qmanager_lpac
 rm -f /tmp/qmanager_esim_*.json /tmp/qmanager_esim_channels
 rm -rf /usrdata/qmanager/dnsguard
+# Remote access: acme.sh home, certificate job unit and runtime files (certs/ goes with the web server below).
+rm -rf /usrdata/qmanager/acme
+rm -f /run/systemd/system/qmanager-cert.service /tmp/qmanager_ddns.json /tmp/qmanager_cert.json /tmp/qmanager_diag.lock
 
 # Scenario schedule timer teardown — this .timer is armed live at runtime
 # by qmanager_scenario_schedule_arm (see the profile Connection Scenario

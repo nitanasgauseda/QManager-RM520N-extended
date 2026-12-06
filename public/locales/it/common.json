@@ -955,6 +955,13 @@
     }
   },
   "tailscale": {
+    "variant": {
+      "label": "Versione",
+      "compactSize": "Compatta (circa 15 MB)",
+      "fullSize": "Completa (circa 50 MB)",
+      "compact": "Compatta",
+      "full": "Completa"
+    },
     "actions": {
       "cancel": "Annulla",
       "retry": "Riprova"
@@ -1981,6 +1988,26 @@
     }
   },
   "longHistory": {
+    "quality": {
+      "title": "Latenza e perdita di pacchetti",
+      "description": "Tempo di andata e ritorno e ping persi nel periodo.",
+      "latency": "Latenza",
+      "loss": "Perdita pacchetti",
+      "latency_aria": "Latenza nel tempo",
+      "loss_aria": "Perdita di pacchetti nel tempo",
+      "empty_title": "Nessuna misura",
+      "empty": "Nessuna misura di latenza in questo periodo."
+    },
+    "load": {
+      "title": "Carico del modem",
+      "description": "Uso del processore e memoria libera nel periodo.",
+      "cpu": "CPU",
+      "mem_free": "Memoria libera",
+      "cpu_aria": "Uso della CPU nel tempo",
+      "mem_aria": "Memoria libera nel tempo",
+      "empty_title": "Nessuna misura",
+      "empty": "Nessuna misura di carico in questo periodo."
+    },
     "page": {
       "title": "Cronologia segnale",
       "description": "Segnale, traffico e temperatura registrati ogni minuto e conservati sul modem per settimane.",
@@ -2604,6 +2631,71 @@
       "weak_signal": "Segnale debole",
       "interference": "Interferenze",
       "data_session": "Segnale buono, sessione dati persa"
+    }
+  },
+  "netDiagnostics": {
+    "page": {
+      "title": "Diagnostica di rete",
+      "description": "Verifica raggiungibilità, percorso, risoluzione dei nomi e dimensione dei pacchetti dal modem."
+    },
+    "empty": "Nessun test eseguito.",
+    "other_running": "È in corso un altro test.",
+    "running": "In corso…",
+    "host": "Host",
+    "ping": {
+      "title": "Ping",
+      "description": "Verifica se un host risponde e con quale rapidità.",
+      "run": "Avvia ping",
+      "count": "Numero",
+      "no_reply": "Nessuna risposta",
+      "some_lost": "Alcuni pacchetti persi",
+      "all_replied": "Tutte le risposte ricevute",
+      "replies": "Risposte",
+      "replies_value": "{{received}} su {{sent}}",
+      "loss": "Perdita pacchetti",
+      "min": "Più veloce",
+      "avg": "Media",
+      "max": "Più lento"
+    },
+    "trace": {
+      "title": "Percorso",
+      "description": "Mostra ogni salto verso un host.",
+      "run": "Traccia percorso",
+      "max_hops": "Salti max",
+      "reached": "Destinazione raggiunta",
+      "not_reached": "Destinazione non raggiunta",
+      "no_hops": "Nessun salto ha risposto.",
+      "hops_label": "Salti",
+      "no_reply": "nessuna risposta"
+    },
+    "dns": {
+      "title": "Ricerca DNS",
+      "description": "Risolve un nome nei suoi indirizzi.",
+      "run": "Cerca",
+      "name": "Nome",
+      "server": "Server",
+      "server_default": "Predefinito",
+      "resolved": "Risolto",
+      "no_addresses": "Nessun indirizzo trovato"
+    },
+    "mtu": {
+      "title": "Pacchetto più grande (MTU)",
+      "description": "Trova il pacchetto più grande che passa senza essere diviso.",
+      "run": "Misura",
+      "largest": "Pacchetto più grande",
+      "bytes": "{{n}} byte",
+      "measured": "Misurato",
+      "unknown": "Misura non riuscita"
+    },
+    "toast": {
+      "failed": "Il test non è stato completato."
+    },
+    "errors": {
+      "invalid_host": "Nome o indirizzo non valido.",
+      "failed": "Impossibile eseguire il test.",
+      "unsupported": "Questo test non è disponibile su questo modem.",
+      "busy": "È già in corso un altro test.",
+      "network": "Impossibile raggiungere il modem."
     }
   }
 }

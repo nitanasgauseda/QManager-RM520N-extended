@@ -1,10 +1,12 @@
-# 🚀 QManager RM520N BETA v0.1.19-eu.2
+# 🚀 QManager RM520N BETA v0.1.19-eu.3
 
 This release fixes fresh installs, which v0.1.18 stopped partway through with a checksum error, and speeds up internet outage detection.
 
 > One-click OTA from **System Settings → Software Update** if you're on v0.1.5 or newer.
 
 **EU edition:** this is the original v0.1.19 plus everything the EU edition adds (Telegram alerts and commands, Tower Map, Cell Guard with jamming detection, eSIM, DNS Privacy, Security Check, Signal History, Outages, router watch and IP Passthrough renew, and more). The full list is in [CHANGELOG-EU.md](CHANGELOG-EU.md).
+
+**New in v0.1.19-eu.3:** **Network diagnostics** (ping, route, DNS lookup, largest packet) on **Monitoring → Diagnostics**; latency, packet loss, modem CPU and free memory charts on **Monitoring → Signal History**; **Remote access** on **System Settings** with Dynamic DNS (DuckDNS, Dynu or your own URL) and a trusted Let's Encrypt certificate through DuckDNS; and a **compact Tailscale** option that takes about a third of the space.
 
 **New in v0.1.19-eu.2:** **Blocked from the internet** and **Who is talking to whom** cards on **System Settings → Security**, changes since the last scan in **Cell Scanner**, a Cell Guard note when your cell suddenly measures about a kilometre nearer or farther, and a Refresh button on Cell Guard that shows it is working.
 

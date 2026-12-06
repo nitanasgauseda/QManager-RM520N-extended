@@ -1,0 +1,64 @@
+# Builds the size-reduced Tailscale (one binary, unused features left out) for the RM520N (ARMv7)
+# and publishes it on the "tailscale-compact" release, which qmanager_tailscale_mgr installs from.
+name: Tailscale compact build
+
+on:
+  workflow_dispatch:
+    inputs:
+      version:
+        description: "Tailscale version (empty = latest stable)"
+        required: false
+  schedule:
+    - cron: "17 3 * * 1"
+
+permissions:
+  contents: write
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Pick version
+        id: ver
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          v="${{ github.event.inputs.version }}"
+          [ -n "$v" ] || v=$(curl -fsS 'https://pkgs.tailscale.com/stable/?mode=json' | jq -r .TarballsVersion)
+          case "$v" in [0-9]*.[0-9]*.[0-9]*) ;; *) echo "bad version $v"; exit 1 ;; esac
+          cur=$(gh release download tailscale-compact -R "$GITHUB_REPOSITORY" -p version.txt -O - 2>/dev/null | tr -d '\n' || true)
+          echo "version=$v" >> "$GITHUB_OUTPUT"
+          if [ "$cur" = "$v" ] && [ "${{ github.event_name }}" = schedule ]; then echo "skip=1" >> "$GITHUB_OUTPUT"; fi
+
+      - uses: actions/checkout@v4
+        if: steps.ver.outputs.skip != '1'
+        with:
+          repository: tailscale/tailscale
+          ref: v${{ steps.ver.outputs.version }}
+
+      - uses: actions/setup-go@v5
+        if: steps.ver.outputs.skip != '1'
+        with:
+          go-version-file: go.mod
+
+      - name: Build
+        if: steps.ver.outputs.skip != '1'
+        run: |
+          mkdir -p out/tailscale-compact
+          GOOS=linux GOARCH=arm GOARM=7 ./build_dist.sh --extra-small --box -o out/tailscale-compact/tailscaled ./cmd/tailscaled
+          ln -s tailscaled out/tailscale-compact/tailscale
+          ls -l out/tailscale-compact
+          tar -C out -czf tailscale-compact_arm.tgz tailscale-compact
+          sha256sum tailscale-compact_arm.tgz > tailscale-compact_arm.tgz.sha256
+          echo "${{ steps.ver.outputs.version }}" > version.txt
+
+      - name: Publish
+        if: steps.ver.outputs.skip != '1'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh release view tailscale-compact -R "$GITHUB_REPOSITORY" >/dev/null 2>&1 \
+            || gh release create tailscale-compact -R "$GITHUB_REPOSITORY" --prerelease \
+                 --title "Tailscale compact build" --notes "Size-reduced Tailscale for QManager on the RM520N. Built by the workflow; not a QManager release."
+          gh release upload tailscale-compact -R "$GITHUB_REPOSITORY" --clobber \
+            tailscale-compact_arm.tgz tailscale-compact_arm.tgz.sha256 version.txt

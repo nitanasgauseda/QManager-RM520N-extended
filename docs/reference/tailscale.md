@@ -179,3 +179,9 @@ One page cascade (`staggerContainer` / `staggerItem`, 120ms, 10px), row cascades
 - [`platform-profile.md`](./platform-profile.md) — why `/etc/qmanager` cannot hold a root-pinned file
 - [`connection-watchdog.md`](./connection-watchdog.md) — the `/monitoring` sibling this family's shape grammar was restated alongside
 - `docs/BACKEND.md` §2.1 — the rootfs remount contract the installer follows
+
+## Compact build (EU)
+
+- `qmanager_tailscale_mgr install compact` writes `compact` to `/usrdata/tailscale/.variant` (`full` otherwise); the CGI sends `variant` on install and reports `compact_available` / `variant_installed`.
+- The build comes from the fork's `tailscale-compact` release (`version.txt`, `tailscale-compact_arm.tgz`, `.sha256`), made by `.github/workflows/tailscale-compact.yml`: `build_dist.sh --extra-small --box`, GOARM=7, one binary with `tailscale` as a symlink to `tailscaled`. Not UPX-packed: a packed binary is unpacked into RAM, and RAM is the scarcer resource.
+- Needs 25 MB free instead of 55 MB. A compact install is never updated with `tailscale update`; "update" reinstalls the latest compact build, keeping `tailscaled.state`.

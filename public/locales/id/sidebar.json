@@ -69,7 +69,9 @@
     "activity_log": "Log Aktivitas",
     "resources": "Sumber daya",
     "outages": "Gangguan",
-    "esim": "eSIM"
+    "esim": "eSIM",
+    "network_diagnostics": "Diagnostik",
+    "remote_access": "Akses Jarak Jauh"
   },
   "header": {
     "role": "Admin"

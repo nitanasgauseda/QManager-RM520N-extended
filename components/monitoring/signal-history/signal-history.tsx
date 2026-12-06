@@ -1,6 +1,6 @@
 "use client";
 
-import { useMemo, useState } from "react";
+import { useMemo, useState, type ReactNode } from "react";
 import Link from "next/link";
 import { useTranslation } from "react-i18next";
 import { CartesianGrid, Line, LineChart, XAxis, YAxis } from "recharts";
@@ -153,6 +153,52 @@ function MetricChart({
         <span>{unit}</span>
       </div>
     </div>
+  );
+}
+
+type PointKey = keyof LongHistory["points"][number];
+
+const hasAny = (data: LongHistory, keys: PointKey[]) =>
+  data.points.some((p) => keys.some((k) => typeof p[k] === "number"));
+
+/** A card of optional series: skeleton while loading, an empty state when no point in range carries them. */
+function OptionalChartsCard({
+  data,
+  prefix,
+  keys,
+  children,
+}: {
+  data: LongHistory | null;
+  prefix: "quality" | "load";
+  keys: PointKey[];
+  children: ReactNode;
+}) {
+  const { t } = useTranslation("common");
+  return (
+    <Card className={CARD}>
+      <CardHeader className={PAD}>
+        <CardTitle className="text-lg leading-tight">{t(`${K}.${prefix}.title`)}</CardTitle>
+        <CardDescription className="text-on-surface-variant text-sm">{t(`${K}.${prefix}.description`)}</CardDescription>
+      </CardHeader>
+      <CardContent className={cn(PAD, "flex flex-col gap-6")}>
+        {!data ? (
+          <>
+            <ChartSkeleton />
+            <ChartSkeleton />
+          </>
+        ) : hasAny(data, keys) ? (
+          children
+        ) : (
+          <div className="flex flex-col items-start gap-2 py-2">
+            <Badge variant="info">
+              <ActivityIcon className="size-3" aria-hidden />
+              {t(`${K}.${prefix}.empty_title`)}
+            </Badge>
+            <p className="text-on-surface-variant text-sm text-pretty">{t(`${K}.${prefix}.empty`)}</p>
+          </div>
+        )}
+      </CardContent>
+    </Card>
   );
 }
 
@@ -432,6 +478,51 @@ export default function SignalHistoryComponent() {
           </Card>
         </div>
       )}
+
+      {!empty && !(h.error && !data) ? (
+        <div className="grid grid-cols-1 gap-5 *:min-w-0 @5xl/main:grid-cols-2">
+          <OptionalChartsCard data={data} prefix="quality" keys={["latency_ms", "loss_pct"]}>
+            {data ? (
+              <>
+                <MetricChart
+                  data={data}
+                  range={range}
+                  unit="ms"
+                  ariaLabel={t(`${K}.quality.latency_aria`)}
+                  series={[{ key: "latency_ms", label: t(`${K}.quality.latency`), color: "var(--primary)" }]}
+                />
+                <MetricChart
+                  data={data}
+                  range={range}
+                  unit="%"
+                  ariaLabel={t(`${K}.quality.loss_aria`)}
+                  series={[{ key: "loss_pct", label: t(`${K}.quality.loss`), color: "var(--destructive)" }]}
+                />
+              </>
+            ) : null}
+          </OptionalChartsCard>
+          <OptionalChartsCard data={data} prefix="load" keys={["cpu_pct", "mem_free_mb"]}>
+            {data ? (
+              <>
+                <MetricChart
+                  data={data}
+                  range={range}
+                  unit="%"
+                  ariaLabel={t(`${K}.load.cpu_aria`)}
+                  series={[{ key: "cpu_pct", label: t(`${K}.load.cpu`), color: "var(--primary)" }]}
+                />
+                <MetricChart
+                  data={data}
+                  range={range}
+                  unit="MB"
+                  ariaLabel={t(`${K}.load.mem_aria`)}
+                  series={[{ key: "mem_free_mb", label: t(`${K}.load.mem_free`), color: "var(--on-surface-variant)" }]}
+                />
+              </>
+            ) : null}
+          </OptionalChartsCard>
+        </div>
+      ) : null}
 
       {!empty && !(h.error && !data) ? <AdvisorCard data={data} locale={i18n.language} /> : null}
 

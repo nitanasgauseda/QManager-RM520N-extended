@@ -1232,5 +1232,100 @@
     "open_origin": "開啟",
     "error_title": "無法讀取網頁連接埠",
     "error_description": "連接埠未能載入，請稍後重試。"
+  },
+  "remote_access": {
+    "page": {
+      "title": "遠端存取",
+      "description": "透過網域名稱存取數據機，並使用受信任的 HTTPS 憑證。"
+    },
+    "load_failed": "無法載入遠端存取設定。",
+    "retry": "重試",
+    "ddns": {
+      "title": "動態 DNS",
+      "description": "讓網域名稱持續指向數據機的位址。",
+      "enable_label": "動態 DNS",
+      "enable_consequence": "位址變更時自動更新網域名稱。",
+      "on": "開啟",
+      "off": "關閉",
+      "provider_label": "服務商",
+      "provider_custom": "自訂 URL",
+      "address_label": "指向",
+      "address_lan": "本地網路中的數據機",
+      "address_public": "公用位址",
+      "address_consequence": {
+        "lan": "部分路由器會封鎖指向本地位址的網域名稱，需要為此名稱加入例外。",
+        "public": "透過電信業者分配的位址存取數據機。"
+      },
+      "domain_label": {
+        "duckdns": "子網域",
+        "dynu": "主機名稱",
+        "custom": "更新 URL"
+      },
+      "custom_hint": "在需要填入位址的位置寫入 {ip}。",
+      "domain_error": {
+        "required": "請輸入名稱。",
+        "subdomain": "只能使用字母、數字和連字號。",
+        "hostname": "請輸入完整主機名稱，例如 myhome.dynu.net。",
+        "url": "請輸入完整的 https:// 位址。"
+      },
+      "token_label": {
+        "duckdns": "權杖",
+        "dynu": "密碼"
+      },
+      "token_saved": "已儲存",
+      "token_required": {
+        "duckdns": "請輸入 DuckDNS 權杖。",
+        "dynu": "請輸入 Dynu 密碼。"
+      },
+      "blocked_clean": "沒有需要儲存的變更。",
+      "cgnat_chip": "共用公用位址",
+      "cgnat_text": "電信業者共用同一個公用位址 (CGNAT)，因此無法從網際網路透過該名稱存取數據機，但仍可用於申請憑證。",
+      "last_update": "上次更新",
+      "last_ip": "上次位址",
+      "last_result": "上次結果",
+      "never": "從未",
+      "result_ok": "已更新",
+      "result_error": "失敗",
+      "unsaved": "有未儲存的變更",
+      "update_now": "立即更新",
+      "save": "儲存"
+    },
+    "cert": {
+      "title": "HTTPS 憑證",
+      "description": "數據機網頁使用的憑證。",
+      "kind": "憑證",
+      "kind_acme": "受信任",
+      "kind_self": "自我簽署",
+      "domain": "名稱",
+      "expires": "到期",
+      "issuing": "正在取得憑證…",
+      "needs_duckdns": "需要已儲存名稱和權杖的 DuckDNS。",
+      "last_failed": "上次嘗試失敗。",
+      "reach": "變更後，僅當該名稱指向數據機時 https://{{host}} 才能開啟它；IP 位址仍可使用，但瀏覽器會顯示警告。",
+      "reach_generic": "變更後，僅當新名稱指向數據機時才能用它開啟；IP 位址仍可使用，但瀏覽器會顯示警告。",
+      "issue": "取得受信任憑證",
+      "revert": "恢復為自我簽署",
+      "revert_title": "恢復為自我簽署憑證？",
+      "revert_description": "開啟數據機時瀏覽器將再次顯示警告。之後可以重新取得受信任憑證。"
+    },
+    "toast": {
+      "ddns_saved": "動態 DNS 已儲存。",
+      "ddns_save_failed": "動態 DNS 未儲存。",
+      "updated": "位址已更新。",
+      "update_failed": "位址更新失敗。",
+      "cert_issued": "受信任憑證已安裝。",
+      "cert_failed": "無法取得憑證。",
+      "reverted": "已恢復為自我簽署憑證。",
+      "revert_failed": "無法切換憑證。"
+    },
+    "errors": {
+      "invalid_domain": "名稱無效。",
+      "invalid_token": "權杖或密碼遭拒。",
+      "invalid_provider": "不支援該服務商。",
+      "failed": "數據機無法完成該要求。",
+      "needs_duckdns": "憑證需要已儲存名稱和權杖的 DuckDNS。",
+      "busy": "另一個憑證要求正在進行。",
+      "network": "無法連線到數據機。"
+    }
   }
 }

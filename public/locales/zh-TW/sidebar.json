@@ -69,7 +69,9 @@
     "activity_log": "活動記錄",
     "resources": "資源",
     "outages": "斷線紀錄",
-    "esim": "eSIM"
+    "esim": "eSIM",
+    "network_diagnostics": "診斷",
+    "remote_access": "遠端存取"
   },
   "header": {
     "role": "管理員"

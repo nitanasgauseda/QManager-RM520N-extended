@@ -69,7 +69,9 @@
     "activity_log": "活动日志",
     "resources": "资源",
     "outages": "断网记录",
-    "esim": "eSIM"
+    "esim": "eSIM",
+    "network_diagnostics": "诊断",
+    "remote_access": "远程访问"
   },
   "header": {
     "role": "管理员"

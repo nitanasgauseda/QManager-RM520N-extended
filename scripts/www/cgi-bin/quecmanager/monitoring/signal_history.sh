@@ -53,6 +53,7 @@ fi
 
 out=$(cat "$@" 2>/dev/null | awk -F, -v start="$start" -v bs="$bucket" '
     function num(v) { return v != "" && v ~ /^-?[0-9]+$/ }
+    function dec(v) { return v != "" && v ~ /^[0-9]+(\.[0-9]+)?$/ }
     $1 ~ /^[0-9]+$/ && $1 + 0 >= start + 0 {
         total++
         b = int($1 / bs) * bs
@@ -64,6 +65,10 @@ out=$(cat "$@" 2>/dev/null | awk -F, -v start="$start" -v bs="$bucket" '
         if (num($13)) { tp[b] += $13; ntp[b]++; if (!(b in tmax) || $13 + 0 > tmax[b]) tmax[b] = $13 + 0 }
         if (num($14)) { rx[b] += $14; nrx[b]++ }
         if (num($15)) { tx[b] += $15 }
+        if (dec($16)) { lat[b] += $16; nlat[b]++ }
+        if (dec($17)) { los[b] += $17; nlos[b]++ }
+        if (num($18)) { cpu[b] += $18; ncpu[b]++ }
+        if (num($19)) { if (!(b in mem) || $19 + 0 < mem[b]) mem[b] = $19 + 0 }
 
         if ($5 != "" || $3 != "") {
             k = $2 "|" $3 "|" $4 "|" $5 "|" $9
@@ -86,6 +91,10 @@ out=$(cat "$@" 2>/dev/null | awk -F, -v start="$start" -v bs="$bucket" '
             if (nns[b]) printf ",\"nsinr\":%.1f", ns[b] / nns[b]
             if (ntp[b]) printf ",\"temp\":%.1f,\"temp_max\":%d", tp[b] / ntp[b], tmax[b]
             if (nrx[b]) printf ",\"dl_mbps\":%.2f,\"ul_mbps\":%.2f", rx[b] * 8 / (nrx[b] * 60) / 1000000, tx[b] * 8 / (nrx[b] * 60) / 1000000
+            if (nlat[b]) printf ",\"latency_ms\":%.1f", lat[b] / nlat[b]
+            if (nlos[b]) printf ",\"loss_pct\":%.1f", los[b] / nlos[b]
+            if (ncpu[b]) printf ",\"cpu_pct\":%.0f", cpu[b] / ncpu[b]
+            if (b in mem) printf ",\"mem_free_mb\":%d", mem[b]
             printf ",\"rx_bytes\":%.0f,\"tx_bytes\":%.0f}\n", rx[b], tx[b]
         }
         for (k in cn) {

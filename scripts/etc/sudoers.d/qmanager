@@ -176,3 +176,5 @@ www-data ALL=(root) NOPASSWD: /usr/bin/qmanager_sim_registry_apply
 # Custom DNS management (dnsmasq config atomic swap + reload). The helper owns
 # the paths, ownership and HUP; no raw mv/chown/killall is granted.
 www-data ALL=(root) NOPASSWD: /usr/bin/qmanager_dns_apply
+# Remote access: DDNS update and certificate (fixed verbs).
+www-data ALL=(root) NOPASSWD: /usr/bin/qmanager_remote_mgr

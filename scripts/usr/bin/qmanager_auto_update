@@ -146,9 +146,9 @@ fi
 # --- Parse latest version ----------------------------------------------------
 
 if [ "$include_prerelease" = "1" ]; then
-    filter='.[0]'
+    filter='[ .[] | select(.tag_name | startswith("v")) ] | .[0]'
 else
-    filter='[ .[] | select(.prerelease == false) ] | .[0]'
+    filter='[ .[] | select(.prerelease == false and (.tag_name | startswith("v"))) ] | .[0]'
 fi
 
 latest_tag=$(jq -r "$filter | .tag_name // empty" "$tmp_body")

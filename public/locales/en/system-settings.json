@@ -1232,5 +1232,100 @@
     "open_origin": "Open",
     "error_title": "Couldn't read the web port",
     "error_description": "The ports didn't load. Try again in a moment."
+  },
+  "remote_access": {
+    "page": {
+      "title": "Remote Access",
+      "description": "Reach the modem by name and use a trusted HTTPS certificate."
+    },
+    "load_failed": "Could not load remote access settings.",
+    "retry": "Retry",
+    "ddns": {
+      "title": "Dynamic DNS",
+      "description": "Keeps a name pointed at the modem's address.",
+      "enable_label": "Dynamic DNS",
+      "enable_consequence": "Updates the name whenever the address changes.",
+      "on": "On",
+      "off": "Off",
+      "provider_label": "Provider",
+      "provider_custom": "Custom URL",
+      "address_label": "Points to",
+      "address_lan": "Modem on my network",
+      "address_public": "Public address",
+      "address_consequence": {
+        "lan": "Some routers block names that point to a local address and need an exception for this name.",
+        "public": "Reaches the modem through the address the operator assigns."
+      },
+      "domain_label": {
+        "duckdns": "Subdomain",
+        "dynu": "Host name",
+        "custom": "Update URL"
+      },
+      "custom_hint": "Write {ip} where the address goes.",
+      "domain_error": {
+        "required": "Enter a name.",
+        "subdomain": "Use letters, digits and hyphens only.",
+        "hostname": "Enter a full host name, like myhome.dynu.net.",
+        "url": "Enter a full https:// address."
+      },
+      "token_label": {
+        "duckdns": "Token",
+        "dynu": "Password"
+      },
+      "token_saved": "Saved",
+      "token_required": {
+        "duckdns": "Enter the DuckDNS token.",
+        "dynu": "Enter the Dynu password."
+      },
+      "blocked_clean": "No changes to save.",
+      "cgnat_chip": "Shared public address",
+      "cgnat_text": "The operator shares one public address (CGNAT), so the name will not reach the modem from the internet. It can still be used for a certificate.",
+      "last_update": "Last update",
+      "last_ip": "Last address",
+      "last_result": "Last result",
+      "never": "Never",
+      "result_ok": "Updated",
+      "result_error": "Failed",
+      "unsaved": "Unsaved changes",
+      "update_now": "Update now",
+      "save": "Save"
+    },
+    "cert": {
+      "title": "HTTPS certificate",
+      "description": "The certificate the modem's web page uses.",
+      "kind": "Certificate",
+      "kind_acme": "Trusted",
+      "kind_self": "Self-signed",
+      "domain": "Name",
+      "expires": "Expires",
+      "issuing": "Getting certificate…",
+      "needs_duckdns": "Needs DuckDNS with a saved name and token.",
+      "last_failed": "The last attempt failed.",
+      "reach": "After a change, https://{{host}} opens the modem only if that name points to it; the IP address keeps working with a browser warning.",
+      "reach_generic": "After a change, the new name opens the modem only if it points to it; the IP address keeps working with a browser warning.",
+      "issue": "Get trusted certificate",
+      "revert": "Back to self-signed",
+      "revert_title": "Switch back to the self-signed certificate?",
+      "revert_description": "The browser will warn again when you open the modem. You can get a trusted certificate again later."
+    },
+    "toast": {
+      "ddns_saved": "Dynamic DNS saved.",
+      "ddns_save_failed": "Dynamic DNS was not saved.",
+      "updated": "Address updated.",
+      "update_failed": "The address update failed.",
+      "cert_issued": "Trusted certificate installed.",
+      "cert_failed": "Could not get a certificate.",
+      "reverted": "Switched back to the self-signed certificate.",
+      "revert_failed": "Could not switch the certificate."
+    },
+    "errors": {
+      "invalid_domain": "The name is not valid.",
+      "invalid_token": "The token or password was rejected.",
+      "invalid_provider": "That provider is not supported.",
+      "failed": "The modem could not complete the request.",
+      "needs_duckdns": "A certificate needs DuckDNS with a saved name and token.",
+      "busy": "Another certificate request is running.",
+      "network": "The modem could not be reached."
+    }
   }
 }

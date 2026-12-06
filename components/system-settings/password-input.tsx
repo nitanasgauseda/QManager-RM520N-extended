@@ -23,6 +23,7 @@ interface PasswordInputProps extends FieldHostProps {
   invalid?: boolean;
   describedBy?: string;
   autoFocus?: boolean;
+  placeholder?: string;
   className?: string;
 }
 
@@ -36,6 +37,7 @@ export function PasswordInput({
   invalid,
   describedBy,
   autoFocus,
+  placeholder,
   host,
   className,
 }: PasswordInputProps) {
@@ -51,6 +53,7 @@ export function PasswordInput({
         host={host}
         autoComplete={autoComplete}
         autoFocus={autoFocus}
+        placeholder={placeholder}
         aria-invalid={invalid ? true : undefined}
         aria-describedby={describedBy}
         value={value}

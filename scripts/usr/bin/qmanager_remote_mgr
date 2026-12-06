@@ -1,0 +1,121 @@
+#!/bin/sh
+# qmanager_remote_mgr — root helper for Remote access: DDNS update and the Let's Encrypt certificate.
+# Fixed verbs (sudoers grants the bare path):
+#   ddns-update        update the name now, prints {"success":..,"result":"ok|error"}
+#   cert-issue         start issuing in a transient unit (it restarts lighttpd, so not in the CGI's cgroup)
+#   cert-revert        back to the self-signed certificate
+#   cert-run           internal: the issuing job itself
+#   cert-renew-check   renew when under 30 days remain (called by the poller)
+# See docs/reference/remote-access.md.
+
+PATH=/opt/bin:/opt/sbin:/usr/bin:/usr/sbin:/bin:/sbin
+export PATH
+umask 022
+
+[ -n "${SUDO_USER:-}" ] && for _v in $(env | sed -n 's/^\(DDNS_[A-Z_]*\|ACME_[A-Z_]*\|QM_[A-Z_]*\)=.*/\1/p'); do unset "$_v"; done
+
+CERT_DIR="/usrdata/qmanager/certs"
+ACME_HOME="/usrdata/qmanager/acme"
+CERT_STATE="/etc/qmanager/cert.json"
+CERT_STATUS="/tmp/qmanager_cert.json"
+UNIT="/run/systemd/system/qmanager-cert.service"
+ACME_VER="3.1.7"
+ACME_SHA="35bf6b947478666be137f938f77c5089954f120798220e6fff390949c5ea5692"
+DUCK_SHA="8be535b8d6270b7a37671da954d89c896df7af29c2f38d5029054ec315fe77af"
+RAW="https://raw.githubusercontent.com/acmesh-official/acme.sh/$ACME_VER"
+
+. /usr/lib/qmanager/ddns.sh
+
+json_status() {  # <issuing true|false> <error or empty>
+    e='null'; [ -n "$2" ] && e="\"$2\""
+    printf '{"issuing":%s,"last_error":%s,"at":%s}\n' "$1" "$e" "$(date +%s)" > "$CERT_STATUS.tmp" && mv -f "$CERT_STATUS.tmp" "$CERT_STATUS"
+    chmod 644 "$CERT_STATUS" 2>/dev/null
+}
+
+write_state() {  # <kind> <domain> <expires>
+    d='null'; [ -n "$2" ] && d="\"$2\""
+    x='null'; [ -n "$3" ] && x="$3"
+    printf '{"kind":"%s","domain":%s,"expires":%s}\n' "$1" "$d" "$x" > "$CERT_STATE.tmp" && mv -f "$CERT_STATE.tmp" "$CERT_STATE"
+    chown www-data:www-data "$CERT_STATE" 2>/dev/null; chmod 644 "$CERT_STATE" 2>/dev/null
+}
+
+duck_domain() {
+    [ "$(jq -r '.provider // ""' "$DDNS_CONFIG" 2>/dev/null)" = duckdns ] || return 1
+    d=$(jq -r '.domain // ""' "$DDNS_CONFIG" 2>/dev/null); d="${d%.duckdns.org}"
+    case "$d" in ''|*[!a-z0-9-]*) return 1 ;; esac
+    printf '%s.duckdns.org' "$d"
+}
+
+fetch_pinned() {  # <url> <dest> <sha256>
+    curl -sSfL --max-time 60 -o "$2.part" "$1" 2>/dev/null || return 1
+    [ "$(sha256sum "$2.part" | cut -d' ' -f1)" = "$3" ] || { rm -f "$2.part"; return 1; }
+    mv -f "$2.part" "$2"
+}
+
+cert_run() {
+    domain=$(duck_domain) || { json_status false needs_duckdns; exit 1; }
+    [ -s "$DDNS_TOKEN_FILE" ] || { json_status false needs_duckdns; exit 1; }
+    json_status true ""
+    if ! command -v openssl >/dev/null 2>&1; then
+        opkg update >/dev/null 2>&1; opkg install openssl-util >/dev/null 2>&1
+        command -v openssl >/dev/null 2>&1 || { json_status false openssl_install_failed; exit 1; }
+    fi
+    mkdir -p "$ACME_HOME/dnsapi" && chmod 700 "$ACME_HOME"
+    [ "$(sha256sum "$ACME_HOME/acme.sh" 2>/dev/null | cut -d' ' -f1)" = "$ACME_SHA" ] \
+        || fetch_pinned "$RAW/acme.sh" "$ACME_HOME/acme.sh" "$ACME_SHA" || { json_status false download_failed; exit 1; }
+    [ "$(sha256sum "$ACME_HOME/dnsapi/dns_duckdns.sh" 2>/dev/null | cut -d' ' -f1)" = "$DUCK_SHA" ] \
+        || fetch_pinned "$RAW/dnsapi/dns_duckdns.sh" "$ACME_HOME/dnsapi/dns_duckdns.sh" "$DUCK_SHA" || { json_status false download_failed; exit 1; }
+    chmod 700 "$ACME_HOME/acme.sh"
+    DuckDNS_Token=$(cat "$DDNS_TOKEN_FILE"); export DuckDNS_Token
+    "$ACME_HOME/acme.sh" --home "$ACME_HOME" --config-home "$ACME_HOME" --issue --dns dns_duckdns \
+        -d "$domain" --server letsencrypt --keylength ec-256 --dnssleep 60 --force >"$ACME_HOME/last.log" 2>&1
+    DuckDNS_Token=""
+    src="$ACME_HOME/${domain}_ecc"
+    [ -s "$src/fullchain.cer" ] && [ -s "$src/$domain.key" ] || { json_status false issue_failed; exit 1; }
+    [ -f "$CERT_DIR/server.crt.self" ] || { cp -p "$CERT_DIR/server.crt" "$CERT_DIR/server.crt.self"; cp -p "$CERT_DIR/server.key" "$CERT_DIR/server.key.self"; }
+    cp "$src/fullchain.cer" "$CERT_DIR/server.crt.new" && cp "$src/$domain.key" "$CERT_DIR/server.key.new" || { json_status false install_failed; exit 1; }
+    chmod 644 "$CERT_DIR/server.crt.new"; chmod 600 "$CERT_DIR/server.key.new"
+    mv -f "$CERT_DIR/server.key.new" "$CERT_DIR/server.key"; mv -f "$CERT_DIR/server.crt.new" "$CERT_DIR/server.crt"
+    exp=$(openssl x509 -enddate -noout -in "$CERT_DIR/server.crt" 2>/dev/null | sed 's/^notAfter=//')
+    exp=$(date -d "$exp" +%s 2>/dev/null || date -D '%b %d %H:%M:%S %Y GMT' -d "$exp" +%s 2>/dev/null)
+    write_state acme "$domain" "$exp"
+    json_status false ""
+    sync
+    systemctl restart lighttpd
+}
+
+start_unit() {
+    [ -f "$CERT_STATUS" ] && [ "$(jq -r '.issuing' "$CERT_STATUS" 2>/dev/null)" = true ] \
+        && systemctl is-active -q qmanager-cert 2>/dev/null && { echo '{"success":false,"error":"busy"}'; exit 1; }
+    duck_domain >/dev/null && [ -s "$DDNS_TOKEN_FILE" ] || { echo '{"success":false,"error":"needs_duckdns"}'; exit 1; }
+    mkdir -p /run/systemd/system
+    printf '[Unit]\nDescription=QManager certificate\n[Service]\nType=oneshot\nExecStart=/usr/bin/qmanager_remote_mgr cert-run\n' > "$UNIT"
+    systemctl daemon-reload
+    json_status true ""
+    systemctl start --no-block qmanager-cert.service && echo '{"success":true}' || { json_status false failed; echo '{"success":false,"error":"failed"}'; }
+}
+
+case "$1" in
+    ddns-update)
+        pub=$(jq -r '.public_ipv4 // empty' /tmp/qmanager_pubip.json 2>/dev/null)
+        r=$(ddns_update "$(ddns_target_ip "$pub")")
+        printf '{"success":true,"result":"%s"}\n' "${r:-error}"
+        ;;
+    cert-issue) start_unit ;;
+    cert-run) cert_run ;;
+    cert-revert)
+        [ -f "$CERT_DIR/server.crt.self" ] || { echo '{"success":false,"error":"failed"}'; exit 1; }
+        cp -p "$CERT_DIR/server.crt.self" "$CERT_DIR/server.crt" && cp -p "$CERT_DIR/server.key.self" "$CERT_DIR/server.key"
+        write_state self "" ""
+        echo '{"success":true}'
+        sync
+        ( sleep 2; systemctl restart lighttpd ) >/dev/null 2>&1 &
+        ;;
+    cert-renew-check)
+        [ "$(jq -r '.kind // "self"' "$CERT_STATE" 2>/dev/null)" = acme ] || exit 0
+        exp=$(jq -r '.expires // 0' "$CERT_STATE" 2>/dev/null)
+        case "$exp" in ''|*[!0-9]*) exp=0 ;; esac
+        [ "$exp" -gt 0 ] && [ $((exp - $(date +%s))) -lt 2592000 ] && start_unit >/dev/null
+        ;;
+    *) echo '{"success":false,"error":"unknown_verb"}'; exit 64 ;;
+esac

@@ -955,6 +955,13 @@
     }
   },
   "tailscale": {
+    "variant": {
+      "label": "版本",
+      "compactSize": "精简版（约 15 MB）",
+      "fullSize": "完整版（约 50 MB）",
+      "compact": "精简版",
+      "full": "完整版"
+    },
     "actions": {
       "cancel": "取消",
       "retry": "重试"
@@ -1981,6 +1988,26 @@
     }
   },
   "longHistory": {
+    "quality": {
+      "title": "延迟与丢包",
+      "description": "该时段内的往返时间和丢失的 Ping。",
+      "latency": "延迟",
+      "loss": "丢包率",
+      "latency_aria": "延迟随时间变化",
+      "loss_aria": "丢包率随时间变化",
+      "empty_title": "暂无数据",
+      "empty": "此时段内暂无延迟数据。"
+    },
+    "load": {
+      "title": "调制解调器负载",
+      "description": "该时段内的处理器占用和可用内存。",
+      "cpu": "CPU",
+      "mem_free": "可用内存",
+      "cpu_aria": "CPU 占用随时间变化",
+      "mem_aria": "可用内存随时间变化",
+      "empty_title": "暂无数据",
+      "empty": "此时段内暂无负载数据。"
+    },
     "page": {
       "title": "信号历史",
       "description": "每分钟记录信号、流量和温度，并在模组上保存数周。",
@@ -2604,6 +2631,71 @@
       "weak_signal": "信号弱",
       "interference": "信号干扰",
       "data_session": "信号正常，数据连接中断"
+    }
+  },
+  "netDiagnostics": {
+    "page": {
+      "title": "网络诊断",
+      "description": "从调制解调器测试连通性、路由、域名解析和数据包大小。"
+    },
+    "empty": "尚未运行测试。",
+    "other_running": "另一项测试正在运行。",
+    "running": "运行中…",
+    "host": "主机",
+    "ping": {
+      "title": "Ping",
+      "description": "检查主机是否响应以及响应速度。",
+      "run": "运行 Ping",
+      "count": "次数",
+      "no_reply": "无响应",
+      "some_lost": "部分数据包丢失",
+      "all_replied": "全部收到响应",
+      "replies": "响应",
+      "replies_value": "{{received}} / {{sent}}",
+      "loss": "丢包率",
+      "min": "最快",
+      "avg": "平均",
+      "max": "最慢"
+    },
+    "trace": {
+      "title": "路由",
+      "description": "显示通往主机的每一跳。",
+      "run": "追踪路由",
+      "max_hops": "最大跳数",
+      "reached": "已到达目标",
+      "not_reached": "未到达目标",
+      "no_hops": "没有任何一跳响应。",
+      "hops_label": "跳",
+      "no_reply": "无响应"
+    },
+    "dns": {
+      "title": "DNS 查询",
+      "description": "将域名解析为地址。",
+      "run": "查询",
+      "name": "域名",
+      "server": "服务器",
+      "server_default": "默认",
+      "resolved": "已解析",
+      "no_addresses": "未找到地址"
+    },
+    "mtu": {
+      "title": "最大数据包 (MTU)",
+      "description": "查找无需分片即可通过的最大数据包。",
+      "run": "测量",
+      "largest": "最大数据包",
+      "bytes": "{{n}} 字节",
+      "measured": "已测量",
+      "unknown": "无法测量"
+    },
+    "toast": {
+      "failed": "测试未完成。"
+    },
+    "errors": {
+      "invalid_host": "该域名或地址无效。",
+      "failed": "测试无法运行。",
+      "unsupported": "此调制解调器不支持该测试。",
+      "busy": "另一项测试已在运行。",
+      "network": "无法连接到调制解调器。"
     }
   }
 }

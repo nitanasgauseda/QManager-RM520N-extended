@@ -69,7 +69,9 @@
     "activity_log": "Activity Log",
     "resources": "Resources",
     "outages": "Outages",
-    "esim": "eSIM"
+    "esim": "eSIM",
+    "network_diagnostics": "Diagnostics",
+    "remote_access": "Remote Access"
   },
   "header": {
     "role": "Admin"

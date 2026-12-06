@@ -187,6 +187,7 @@ const TailscaleComponent = () => {
           runInstall={runInstall}
           onRefresh={reload}
           installHint={status?.install_hint}
+          compactAvailable={status?.compact_available === true}
         />
       </motion.div>
     );

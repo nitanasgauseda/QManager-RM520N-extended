@@ -77,8 +77,14 @@ export interface TailscalePeer {
   exit_node: boolean;
 }
 
+/** Which build of Tailscale is installed or requested. */
+export type TailscaleVariant = "compact" | "full";
+
 export interface TailscaleStatus {
   installed: boolean;
+  /** A smaller build can be installed on this device. */
+  compact_available?: boolean;
+  variant_installed?: TailscaleVariant | null;
   daemon_running?: boolean;
   enabled_on_boot?: boolean;
   ssh_enabled?: boolean;
@@ -117,7 +123,7 @@ export interface UseTailscaleReturn {
   setBootEnabled: (enabled: boolean) => Promise<boolean>;
   setSshEnabled: (enabled: boolean) => Promise<boolean>;
   uninstall: () => Promise<TailscaleActionResult>;
-  runInstall: () => Promise<void>;
+  runInstall: (variant?: TailscaleVariant) => Promise<void>;
   checkUpdate: (force?: boolean) => Promise<TailscaleActionResult>;
   runUpdate: () => Promise<TailscaleActionResult>;
   refresh: () => void;
@@ -494,7 +500,7 @@ export function useTailscale(): UseTailscaleReturn {
     }
   }, [postAction, toInstallResult, stopInstallPolling, fetchStatus]);
 
-  const runInstall = useCallback(async () => {
+  const runInstall = useCallback(async (variant?: TailscaleVariant) => {
     stopInstallPolling();
     setInstallResult({
       success: true,
@@ -503,7 +509,7 @@ export function useTailscale(): UseTailscaleReturn {
       message: "Starting installation...",
     });
     try {
-      const json = await postAction({ action: "install" });
+      const json = await postAction(variant ? { action: "install", variant } : { action: "install" });
       if (!mountedRef.current) return;
       if (!json.success) {
         // Refused up front (already running, already installed): no job to poll.

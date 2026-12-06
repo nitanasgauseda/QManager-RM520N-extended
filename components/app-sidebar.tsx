@@ -136,6 +136,7 @@ const navMonitoring: NavItem[] = [
       { t_key: "network_events", url: "/monitoring/events" },
       { t_key: "signal_history", url: "/monitoring/signal-history" },
       { t_key: "outages", url: "/monitoring/outages" },
+      { t_key: "network_diagnostics", url: "/monitoring/diagnostics" },
     ],
   },
   { t_key: "usage", url: "/monitoring/usage", icon: "thermostat" },
@@ -161,6 +162,7 @@ const navSystem: NavItem[] = [
     items: [
       { t_key: "languages", url: "/system-settings/languages" },
       { t_key: "device_access", url: "/system-settings/device-access" },
+      { t_key: "remote_access", url: "/system-settings/remote-access" },
       { t_key: "adaptive_polling", url: "/system-settings/adaptive-polling" },
       {
         t_key: "system_health_check",

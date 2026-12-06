@@ -1232,5 +1232,100 @@
     "open_origin": "Apri",
     "error_title": "Impossibile leggere la porta web",
     "error_description": "Le porte non si sono caricate. Riprova tra un attimo."
+  },
+  "remote_access": {
+    "page": {
+      "title": "Accesso remoto",
+      "description": "Raggiungi il modem tramite un nome e usa un certificato HTTPS attendibile."
+    },
+    "load_failed": "Impossibile caricare le impostazioni di accesso remoto.",
+    "retry": "Riprova",
+    "ddns": {
+      "title": "DNS dinamico",
+      "description": "Mantiene un nome collegato all'indirizzo del modem.",
+      "enable_label": "DNS dinamico",
+      "enable_consequence": "Aggiorna il nome a ogni cambio di indirizzo.",
+      "on": "Attivo",
+      "off": "Disattivo",
+      "provider_label": "Servizio",
+      "provider_custom": "URL personalizzato",
+      "address_label": "Punta a",
+      "address_lan": "Modem nella mia rete",
+      "address_public": "Indirizzo pubblico",
+      "address_consequence": {
+        "lan": "Alcuni router bloccano i nomi che puntano a un indirizzo locale e richiedono un'eccezione per questo nome.",
+        "public": "Raggiunge il modem tramite l'indirizzo assegnato dall'operatore."
+      },
+      "domain_label": {
+        "duckdns": "Sottodominio",
+        "dynu": "Nome host",
+        "custom": "URL di aggiornamento"
+      },
+      "custom_hint": "Scrivi {ip} dove va l'indirizzo.",
+      "domain_error": {
+        "required": "Inserisci un nome.",
+        "subdomain": "Usa solo lettere, cifre e trattini.",
+        "hostname": "Inserisci un nome host completo, come myhome.dynu.net.",
+        "url": "Inserisci un indirizzo https:// completo."
+      },
+      "token_label": {
+        "duckdns": "Token",
+        "dynu": "Password"
+      },
+      "token_saved": "Salvato",
+      "token_required": {
+        "duckdns": "Inserisci il token DuckDNS.",
+        "dynu": "Inserisci la password Dynu."
+      },
+      "blocked_clean": "Nessuna modifica da salvare.",
+      "cgnat_chip": "Indirizzo pubblico condiviso",
+      "cgnat_text": "L'operatore condivide un unico indirizzo pubblico (CGNAT), quindi il nome non raggiungerà il modem da Internet. Può comunque servire per un certificato.",
+      "last_update": "Ultimo aggiornamento",
+      "last_ip": "Ultimo indirizzo",
+      "last_result": "Ultimo esito",
+      "never": "Mai",
+      "result_ok": "Aggiornato",
+      "result_error": "Non riuscito",
+      "unsaved": "Modifiche non salvate",
+      "update_now": "Aggiorna ora",
+      "save": "Salva"
+    },
+    "cert": {
+      "title": "Certificato HTTPS",
+      "description": "Il certificato usato dalla pagina web del modem.",
+      "kind": "Certificato",
+      "kind_acme": "Attendibile",
+      "kind_self": "Autofirmato",
+      "domain": "Nome",
+      "expires": "Scadenza",
+      "issuing": "Richiesta del certificato…",
+      "needs_duckdns": "Richiede DuckDNS con nome e token salvati.",
+      "last_failed": "L'ultimo tentativo non è riuscito.",
+      "reach": "Dopo una modifica, https://{{host}} apre il modem solo se il nome punta a esso; l'indirizzo IP continua a funzionare con un avviso del browser.",
+      "reach_generic": "Dopo una modifica, il nuovo nome apre il modem solo se punta a esso; l'indirizzo IP continua a funzionare con un avviso del browser.",
+      "issue": "Ottieni certificato attendibile",
+      "revert": "Torna ad autofirmato",
+      "revert_title": "Tornare al certificato autofirmato?",
+      "revert_description": "Il browser mostrerà di nuovo un avviso all'apertura del modem. Potrai ottenere di nuovo un certificato attendibile in seguito."
+    },
+    "toast": {
+      "ddns_saved": "DNS dinamico salvato.",
+      "ddns_save_failed": "DNS dinamico non salvato.",
+      "updated": "Indirizzo aggiornato.",
+      "update_failed": "Aggiornamento dell'indirizzo non riuscito.",
+      "cert_issued": "Certificato attendibile installato.",
+      "cert_failed": "Impossibile ottenere un certificato.",
+      "reverted": "Ripristinato il certificato autofirmato.",
+      "revert_failed": "Impossibile cambiare il certificato."
+    },
+    "errors": {
+      "invalid_domain": "Il nome non è valido.",
+      "invalid_token": "Token o password rifiutati.",
+      "invalid_provider": "Servizio non supportato.",
+      "failed": "Il modem non ha potuto completare la richiesta.",
+      "needs_duckdns": "Il certificato richiede DuckDNS con nome e token salvati.",
+      "busy": "È in corso un'altra richiesta di certificato.",
+      "network": "Impossibile raggiungere il modem."
+    }
   }
 }

@@ -1232,5 +1232,100 @@
     "open_origin": "Buka",
     "error_title": "Tidak dapat membaca port web",
     "error_description": "Port tidak termuat. Coba lagi sebentar lagi."
+  },
+  "remote_access": {
+    "page": {
+      "title": "Akses Jarak Jauh",
+      "description": "Akses modem melalui nama dan gunakan sertifikat HTTPS tepercaya."
+    },
+    "load_failed": "Gagal memuat pengaturan akses jarak jauh.",
+    "retry": "Coba lagi",
+    "ddns": {
+      "title": "DNS Dinamis",
+      "description": "Menjaga nama tetap mengarah ke alamat modem.",
+      "enable_label": "DNS Dinamis",
+      "enable_consequence": "Memperbarui nama setiap kali alamat berubah.",
+      "on": "Aktif",
+      "off": "Nonaktif",
+      "provider_label": "Penyedia",
+      "provider_custom": "URL khusus",
+      "address_label": "Mengarah ke",
+      "address_lan": "Modem di jaringan saya",
+      "address_public": "Alamat publik",
+      "address_consequence": {
+        "lan": "Beberapa router memblokir nama yang mengarah ke alamat lokal dan memerlukan pengecualian untuk nama ini.",
+        "public": "Menjangkau modem melalui alamat yang diberikan operator."
+      },
+      "domain_label": {
+        "duckdns": "Subdomain",
+        "dynu": "Nama host",
+        "custom": "URL pembaruan"
+      },
+      "custom_hint": "Tulis {ip} di posisi alamat.",
+      "domain_error": {
+        "required": "Masukkan nama.",
+        "subdomain": "Gunakan huruf, angka, dan tanda hubung saja.",
+        "hostname": "Masukkan nama host lengkap, seperti myhome.dynu.net.",
+        "url": "Masukkan alamat https:// lengkap."
+      },
+      "token_label": {
+        "duckdns": "Token",
+        "dynu": "Kata sandi"
+      },
+      "token_saved": "Tersimpan",
+      "token_required": {
+        "duckdns": "Masukkan token DuckDNS.",
+        "dynu": "Masukkan kata sandi Dynu."
+      },
+      "blocked_clean": "Tidak ada perubahan untuk disimpan.",
+      "cgnat_chip": "Alamat publik bersama",
+      "cgnat_text": "Operator berbagi satu alamat publik (CGNAT), sehingga nama ini tidak akan menjangkau modem dari internet. Nama tetap bisa dipakai untuk sertifikat.",
+      "last_update": "Pembaruan terakhir",
+      "last_ip": "Alamat terakhir",
+      "last_result": "Hasil terakhir",
+      "never": "Belum pernah",
+      "result_ok": "Diperbarui",
+      "result_error": "Gagal",
+      "unsaved": "Perubahan belum disimpan",
+      "update_now": "Perbarui sekarang",
+      "save": "Simpan"
+    },
+    "cert": {
+      "title": "Sertifikat HTTPS",
+      "description": "Sertifikat yang dipakai halaman web modem.",
+      "kind": "Sertifikat",
+      "kind_acme": "Tepercaya",
+      "kind_self": "Ditandatangani sendiri",
+      "domain": "Nama",
+      "expires": "Kedaluwarsa",
+      "issuing": "Mengambil sertifikat…",
+      "needs_duckdns": "Memerlukan DuckDNS dengan nama dan token tersimpan.",
+      "last_failed": "Percobaan terakhir gagal.",
+      "reach": "Setelah perubahan, https://{{host}} membuka modem hanya jika nama itu mengarah ke modem; alamat IP tetap berfungsi dengan peringatan browser.",
+      "reach_generic": "Setelah perubahan, nama baru membuka modem hanya jika mengarah ke modem; alamat IP tetap berfungsi dengan peringatan browser.",
+      "issue": "Dapatkan sertifikat tepercaya",
+      "revert": "Kembali ke tanda tangan sendiri",
+      "revert_title": "Kembali ke sertifikat yang ditandatangani sendiri?",
+      "revert_description": "Browser akan kembali menampilkan peringatan saat membuka modem. Anda dapat mengambil sertifikat tepercaya lagi nanti."
+    },
+    "toast": {
+      "ddns_saved": "DNS Dinamis disimpan.",
+      "ddns_save_failed": "DNS Dinamis tidak disimpan.",
+      "updated": "Alamat diperbarui.",
+      "update_failed": "Pembaruan alamat gagal.",
+      "cert_issued": "Sertifikat tepercaya terpasang.",
+      "cert_failed": "Gagal mengambil sertifikat.",
+      "reverted": "Kembali ke sertifikat yang ditandatangani sendiri.",
+      "revert_failed": "Gagal mengganti sertifikat."
+    },
+    "errors": {
+      "invalid_domain": "Nama tidak valid.",
+      "invalid_token": "Token atau kata sandi ditolak.",
+      "invalid_provider": "Penyedia tersebut tidak didukung.",
+      "failed": "Modem tidak dapat menyelesaikan permintaan.",
+      "needs_duckdns": "Sertifikat memerlukan DuckDNS dengan nama dan token tersimpan.",
+      "busy": "Permintaan sertifikat lain sedang berjalan.",
+      "network": "Modem tidak dapat dijangkau."
+    }
   }
 }

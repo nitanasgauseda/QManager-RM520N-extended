@@ -19,7 +19,7 @@ The poller sources `usr/lib/qmanager/insights.sh` and calls `insights_check` eve
 
 ## History
 
-- One CSV line per minute, timed by `/proc/uptime`: `ts,net,lband,lpci,lenb,lrsrp,lrsrq,lsinr,nband,npci,nrsrp,nsinr,temp,rx,tx`. Signal values are minute averages; `rx`/`tx` are byte deltas of the persistent Data Used counters.
+- One CSV line per minute, timed by `/proc/uptime`: `ts,net,lband,lpci,lenb,lrsrp,lrsrq,lsinr,nband,npci,nrsrp,nsinr,temp,rx,tx,lat,loss,cpu,mem`. `lat`/`loss` are the ping window values at the minute, `cpu` is busy % from `/proc/stat` since the previous minute, `mem` is MemAvailable in MB; lines from before this change have 15 fields and the CGI skips the missing ones. Signal values are minute averages; `rx`/`tx` are byte deltas of the persistent Data Used counters.
 - Nothing is written while the clock is before 2023-11-14 (the 1970 boot window).
 - The flush skips writing when `/usrdata` has under 20 MB free, and deletes day files older than `history.days`. The poller flushes on TERM/INT so a restart loses nothing. About 100 KB per day.
 - The CGI buckets by 600 s / 3600 s / 14400 s and returns per-cell totals for the advisor: a cell is keyed `net|lband|pci|enb|nband`; the advisor ignores cells with under 30 minutes and suggests a lock only for a 3 dB average SINR gain over the most recent cell.

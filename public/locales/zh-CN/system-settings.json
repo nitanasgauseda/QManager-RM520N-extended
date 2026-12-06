@@ -1232,5 +1232,100 @@
     "open_origin": "打开",
     "error_title": "无法读取网页端口",
     "error_description": "端口未能加载，请稍后重试。"
+  },
+  "remote_access": {
+    "page": {
+      "title": "远程访问",
+      "description": "通过域名访问调制解调器，并使用受信任的 HTTPS 证书。"
+    },
+    "load_failed": "无法加载远程访问设置。",
+    "retry": "重试",
+    "ddns": {
+      "title": "动态 DNS",
+      "description": "让域名始终指向调制解调器的地址。",
+      "enable_label": "动态 DNS",
+      "enable_consequence": "地址变化时自动更新域名。",
+      "on": "开启",
+      "off": "关闭",
+      "provider_label": "服务商",
+      "provider_custom": "自定义 URL",
+      "address_label": "指向",
+      "address_lan": "本地网络中的调制解调器",
+      "address_public": "公网地址",
+      "address_consequence": {
+        "lan": "部分路由器会拦截指向本地地址的域名，需要为此域名添加例外。",
+        "public": "通过运营商分配的地址访问调制解调器。"
+      },
+      "domain_label": {
+        "duckdns": "子域名",
+        "dynu": "主机名",
+        "custom": "更新 URL"
+      },
+      "custom_hint": "在需要填写地址的位置写入 {ip}。",
+      "domain_error": {
+        "required": "请输入名称。",
+        "subdomain": "只能使用字母、数字和连字符。",
+        "hostname": "请输入完整主机名，例如 myhome.dynu.net。",
+        "url": "请输入完整的 https:// 地址。"
+      },
+      "token_label": {
+        "duckdns": "令牌",
+        "dynu": "密码"
+      },
+      "token_saved": "已保存",
+      "token_required": {
+        "duckdns": "请输入 DuckDNS 令牌。",
+        "dynu": "请输入 Dynu 密码。"
+      },
+      "blocked_clean": "没有需要保存的更改。",
+      "cgnat_chip": "共享公网地址",
+      "cgnat_text": "运营商共享同一个公网地址 (CGNAT)，因此无法从互联网通过该域名访问调制解调器，但仍可用于申请证书。",
+      "last_update": "上次更新",
+      "last_ip": "上次地址",
+      "last_result": "上次结果",
+      "never": "从未",
+      "result_ok": "已更新",
+      "result_error": "失败",
+      "unsaved": "有未保存的更改",
+      "update_now": "立即更新",
+      "save": "保存"
+    },
+    "cert": {
+      "title": "HTTPS 证书",
+      "description": "调制解调器网页使用的证书。",
+      "kind": "证书",
+      "kind_acme": "受信任",
+      "kind_self": "自签名",
+      "domain": "域名",
+      "expires": "到期",
+      "issuing": "正在获取证书…",
+      "needs_duckdns": "需要已保存域名和令牌的 DuckDNS。",
+      "last_failed": "上次尝试失败。",
+      "reach": "更改后，仅当该域名指向调制解调器时 https://{{host}} 才能打开它；IP 地址仍可使用，但浏览器会显示警告。",
+      "reach_generic": "更改后，仅当新域名指向调制解调器时才能用它打开；IP 地址仍可使用，但浏览器会显示警告。",
+      "issue": "获取受信任证书",
+      "revert": "恢复为自签名",
+      "revert_title": "恢复为自签名证书？",
+      "revert_description": "打开调制解调器时浏览器将再次显示警告。之后可以重新获取受信任证书。"
+    },
+    "toast": {
+      "ddns_saved": "动态 DNS 已保存。",
+      "ddns_save_failed": "动态 DNS 未保存。",
+      "updated": "地址已更新。",
+      "update_failed": "地址更新失败。",
+      "cert_issued": "受信任证书已安装。",
+      "cert_failed": "无法获取证书。",
+      "reverted": "已恢复为自签名证书。",
+      "revert_failed": "无法切换证书。"
+    },
+    "errors": {
+      "invalid_domain": "域名无效。",
+      "invalid_token": "令牌或密码被拒绝。",
+      "invalid_provider": "不支持该服务商。",
+      "failed": "调制解调器无法完成该请求。",
+      "needs_duckdns": "证书需要已保存域名和令牌的 DuckDNS。",
+      "busy": "另一个证书请求正在进行。",
+      "network": "无法连接到调制解调器。"
+    }
   }
 }

@@ -146,6 +146,10 @@ ts_update_facts() {
 # GET — Fetch installation status, daemon state, connection info, peers
 # =============================================================================
 if [ "$REQUEST_METHOD" = "GET" ]; then
+    # Compact build choice (EU): which variant is installed, read from the marker the helper writes.
+    ts_variant=$(cat /usrdata/tailscale/.variant 2>/dev/null)
+    case "$ts_variant" in compact|full) ts_variant="\"$ts_variant\"" ;; *) ts_variant=null ;; esac
+    TS_EXTRA="{\"compact_available\":true,\"variant_installed\":$ts_variant}"
 
     if ts_update_busy; then
         jq -n '{ success: true, installed: true, busy: "update" }'
@@ -155,11 +159,11 @@ if [ "$REQUEST_METHOD" = "GET" ]; then
     # --- Tier 1: Not installed -----------------------------------------------
     if ! is_installed; then
         qlog_info "Tailscale not installed"
-        jq -n '{
+        jq -n --argjson ts_extra "$TS_EXTRA" '{
             success: true,
             installed: false,
             install_hint: "Install via the button above or SSH: sudo qmanager_tailscale_mgr install"
-        }'
+        } + $ts_extra'
         exit 0
     fi
 
@@ -172,6 +176,7 @@ if [ "$REQUEST_METHOD" = "GET" ]; then
         qlog_info "Tailscale installed but daemon not running"
         ssh_enabled=$(get_ssh_pref)
         jq -n \
+            --argjson ts_extra "$TS_EXTRA" \
             --argjson installed true \
             --argjson daemon_running false \
             --argjson enabled_on_boot "$boot_enabled" \
@@ -188,7 +193,7 @@ if [ "$REQUEST_METHOD" = "GET" ]; then
                 version: $version,
                 latest_version: $latest_version,
                 update_available: $update_available
-            }'
+            } + $ts_extra'
         exit 0
     fi
 
@@ -201,6 +206,7 @@ if [ "$REQUEST_METHOD" = "GET" ]; then
         qlog_error "Failed to get tailscale status JSON"
         ssh_enabled=$(get_ssh_pref)
         jq -n \
+            --argjson ts_extra "$TS_EXTRA" \
             --argjson installed true \
             --argjson daemon_running true \
             --argjson enabled_on_boot "$boot_enabled" \
@@ -219,7 +225,7 @@ if [ "$REQUEST_METHOD" = "GET" ]; then
                 update_available: $update_available,
                 backend_state: "Unknown",
                 error_detail: "Could not retrieve status from tailscale daemon"
-            }'
+            } + $ts_extra'
         exit 0
     fi
 
@@ -274,6 +280,7 @@ if [ "$REQUEST_METHOD" = "GET" ]; then
     # Assemble full response
     ssh_enabled=$(get_ssh_pref)
     jq -n \
+            --argjson ts_extra "$TS_EXTRA" \
         --argjson installed true \
         --argjson daemon_running true \
         --argjson enabled_on_boot "$boot_enabled" \
@@ -302,7 +309,7 @@ if [ "$REQUEST_METHOD" = "GET" ]; then
             tailnet: $tailnet,
             peers: $peers,
             health: $health
-        }'
+        } + $ts_extra'
     exit 0
 fi
 
@@ -343,7 +350,8 @@ if [ "$REQUEST_METHOD" = "POST" ]; then
         qlog_info "Starting Tailscale installation via helper"
 
         # Spawn background installer — helper writes progress to INSTALL_RESULT
-        ( $_SUDO /usr/bin/qmanager_tailscale_mgr install ) </dev/null >/dev/null 2>&1 &
+        ts_var=$(printf '%s' "$POST_DATA" | jq -r 'if .variant == "compact" then "compact" else "full" end' 2>/dev/null)
+        ( $_SUDO /usr/bin/qmanager_tailscale_mgr install "${ts_var:-full}" ) </dev/null >/dev/null 2>&1 &
 
         cgi_success
         exit 0

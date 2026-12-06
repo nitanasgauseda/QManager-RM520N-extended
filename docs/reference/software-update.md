@@ -623,3 +623,5 @@ Subtrees: `page`, `actions`, `band`, `card`, `delta`, `steps`, `notice`, `notes`
 - [`i18n.md`](./i18n.md) — the translation gate
 - [`tailwind-prose-hazard.md`](./tailwind-prose-hazard.md) — why this doc describes bracketed
   utility spellings in words instead of quoting them
+
+- **EU:** only releases whose tag starts with `v` are offered (manual check and auto update), so the `tailscale-compact` build release is never taken for a QManager update.

@@ -117,6 +117,11 @@ export interface HistoryPointRaw {
   temp_max?: number;
   dl_mbps?: number;
   ul_mbps?: number;
+  /** Optional on newer data only; absent on points recorded before they were collected. */
+  latency_ms?: number;
+  loss_pct?: number;
+  cpu_pct?: number;
+  mem_free_mb?: number;
   rx_bytes: number;
   tx_bytes: number;
 }

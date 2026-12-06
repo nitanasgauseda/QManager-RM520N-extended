@@ -955,6 +955,13 @@
     }
   },
   "tailscale": {
+    "variant": {
+      "label": "版本",
+      "compactSize": "精簡版（約 15 MB）",
+      "fullSize": "完整版（約 50 MB）",
+      "compact": "精簡版",
+      "full": "完整版"
+    },
     "actions": {
       "cancel": "取消",
       "retry": "重試"
@@ -1981,6 +1988,26 @@
     }
   },
   "longHistory": {
+    "quality": {
+      "title": "延遲與封包遺失",
+      "description": "該期間內的往返時間與遺失的 Ping。",
+      "latency": "延遲",
+      "loss": "封包遺失率",
+      "latency_aria": "延遲隨時間變化",
+      "loss_aria": "封包遺失率隨時間變化",
+      "empty_title": "尚無資料",
+      "empty": "此期間內尚無延遲資料。"
+    },
+    "load": {
+      "title": "數據機負載",
+      "description": "該期間內的處理器使用率與可用記憶體。",
+      "cpu": "CPU",
+      "mem_free": "可用記憶體",
+      "cpu_aria": "CPU 使用率隨時間變化",
+      "mem_aria": "可用記憶體隨時間變化",
+      "empty_title": "尚無資料",
+      "empty": "此期間內尚無負載資料。"
+    },
     "page": {
       "title": "訊號歷史",
       "description": "每分鐘記錄訊號、流量與溫度，並在模組上保存數週。",
@@ -2604,6 +2631,71 @@
       "weak_signal": "訊號弱",
       "interference": "訊號干擾",
       "data_session": "訊號正常，數據連線中斷"
+    }
+  },
+  "netDiagnostics": {
+    "page": {
+      "title": "網路診斷",
+      "description": "從數據機測試連通性、路由、網域名稱解析與封包大小。"
+    },
+    "empty": "尚未執行測試。",
+    "other_running": "另一項測試正在執行。",
+    "running": "執行中…",
+    "host": "主機",
+    "ping": {
+      "title": "Ping",
+      "description": "檢查主機是否回應以及回應速度。",
+      "run": "執行 Ping",
+      "count": "次數",
+      "no_reply": "無回應",
+      "some_lost": "部分封包遺失",
+      "all_replied": "全部收到回應",
+      "replies": "回應",
+      "replies_value": "{{received}} / {{sent}}",
+      "loss": "封包遺失率",
+      "min": "最快",
+      "avg": "平均",
+      "max": "最慢"
+    },
+    "trace": {
+      "title": "路由",
+      "description": "顯示通往主機的每一跳。",
+      "run": "追蹤路由",
+      "max_hops": "最大跳數",
+      "reached": "已到達目標",
+      "not_reached": "未到達目標",
+      "no_hops": "沒有任何一跳回應。",
+      "hops_label": "跳",
+      "no_reply": "無回應"
+    },
+    "dns": {
+      "title": "DNS 查詢",
+      "description": "將網域名稱解析為位址。",
+      "run": "查詢",
+      "name": "網域名稱",
+      "server": "伺服器",
+      "server_default": "預設",
+      "resolved": "已解析",
+      "no_addresses": "找不到位址"
+    },
+    "mtu": {
+      "title": "最大封包 (MTU)",
+      "description": "找出無需分段即可通過的最大封包。",
+      "run": "測量",
+      "largest": "最大封包",
+      "bytes": "{{n}} 位元組",
+      "measured": "已測量",
+      "unknown": "無法測量"
+    },
+    "toast": {
+      "failed": "測試未完成。"
+    },
+    "errors": {
+      "invalid_host": "該名稱或位址無效。",
+      "failed": "測試無法執行。",
+      "unsupported": "此數據機不支援該測試。",
+      "busy": "另一項測試已在執行。",
+      "network": "無法連線到數據機。"
     }
   }
 }
