@@ -1033,7 +1033,8 @@
       "updateDialogDescription": "新版本启动期间，隧道会重新连接几秒钟。",
       "update": "更新",
       "updateLogTitle": "更新日志",
-      "version": "v{{version}}"
+      "version": "v{{version}}",
+      "sshCompact": "精简版不包含 Tailscale SSH。通过 Tailscale 以普通 SSH 连接调制解调器仍然可用。"
     },
     "device": {
       "title": "此设备",
@@ -2060,7 +2061,21 @@
     "storage": "已保存 {{days}} 天，{{size}}。",
     "storage_hint_label": "关于历史存储",
     "storage_hint": "数据每 15 分钟写入一次闪存以减少磨损。较早的日期会自动删除。",
-    "storage_link": "更改"
+    "storage_link": "更改",
+    "hours": {
+      "title": "按时段的速度",
+      "description": "连接使用期间每天各小时的平均下载速度，显示什么时候最快、什么时候最慢。",
+      "avg": "平均下载",
+      "fastest": "最快",
+      "slowest": "最慢",
+      "at": "{{time}}：{{speed}} Mbps",
+      "aria": "每天各小时平均下载速度的柱状图",
+      "busy": "使用了 {{time}}",
+      "no_traffic": "无流量记录",
+      "legend": "使用期间的平均下载速度，单位 Mbps。空槽表示该小时没有流量。",
+      "empty_title": "尚无繁忙时段",
+      "empty": "连接在此时间范围内有流量后，速度会显示在这里。"
+    }
   },
   "usage": {
     "page": {

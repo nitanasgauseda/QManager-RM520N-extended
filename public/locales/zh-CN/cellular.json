@@ -2870,5 +2870,123 @@
       "qr_none": "图片中未找到二维码。请靠近一些并在光线充足处重试。",
       "qr_not_esim": "该二维码不是 eSIM 激活码。"
     }
+  },
+  "link_check": {
+    "page": {
+      "title": "链路检查",
+      "description": "查看当前限制下载速度的因素，并调整天线方向以获得更多数据流。"
+    },
+    "tech": {
+      "nr": "5G NR",
+      "lte": "LTE"
+    },
+    "metric": {
+      "rsrp": "RSRP",
+      "sinr": "SINR",
+      "rsrq": "RSRQ",
+      "pci": "PCI"
+    },
+    "streams": {
+      "title": "下载数据流",
+      "description": "调制解调器在承载下载的载波上接收的并行数据流。",
+      "of": "/ {{max}}",
+      "upload": "上传数据流：{{count}}",
+      "idle": "只有在有数据传输时，调制解调器才会报告数据流。",
+      "session": "自打开页面起",
+      "load": "负载测试期间",
+      "samples": "样本：{{count}}",
+      "row_aria": "数据流：{{n}}，",
+      "empty_session": "尚无数据传输时的读数。",
+      "empty_load": "运行负载测试以填充此处。",
+      "note": "数据流只会在有数据传输时增加，因此请使用负载测试。",
+      "reset": "重置"
+    },
+    "load": {
+      "run": "运行负载测试",
+      "running": "测试中…",
+      "result": "下载 {{down}} Mbps，上传 {{up}} Mbps",
+      "cost": "约消耗 300–500 MB 流量。",
+      "unavailable": "此调制解调器未安装测速工具。",
+      "toast_done": "负载测试完成：下载 {{down}} Mbps，上传 {{up}} Mbps。",
+      "toast_failed": "负载测试失败。",
+      "phase": {
+        "initializing": "正在连接…",
+        "ping": "正在测量延迟…",
+        "download": "正在测量下载…",
+        "upload": "正在测量上传…"
+      }
+    },
+    "antennas": {
+      "title": "天线",
+      "description": "每个天线端口的信号。端口信号弱或无信号会减少数据流。",
+      "nsa_note": "在 5G NSA 下，LTE 只使用两个端口属于正常。",
+      "weak": "偏弱",
+      "silent": "无信号",
+      "not_reported": "未报告"
+    },
+    "carriers": {
+      "title": "载波",
+      "description": "调制解调器聚合的每个载波，主载波在前。",
+      "primary": "主载波",
+      "secondary": "辅载波",
+      "total": "总带宽",
+      "empty": "未报告任何载波。"
+    },
+    "findings": {
+      "title": "限制速度的因素",
+      "description": "基于实时读数的检查，最重要的排在前面。",
+      "label": {
+        "signal": "信号质量",
+        "antenna": "天线偏弱",
+        "silent": "天线无信号",
+        "spread": "天线分布",
+        "busy": "小区繁忙",
+        "setting": "设置已关闭",
+        "clear": "一切正常"
+      },
+      "text": {
+        "signal": "SINR 为 {{sinr}} dB，信号质量是瓶颈：请调整天线方向或位置。",
+        "weak": "{{port}} 比最佳端口弱 {{gap}} dB：请检查该天线及其线缆。",
+        "silent": "{{port}} 没有信号而其他端口有：请检查该天线及其线缆。",
+        "spread": "信号良好但负载时大多只有 2 个数据流：各天线接收的信号太相似，请让它们朝不同角度散开，并远离金属。",
+        "busy": "主载波的 RSRQ 为 {{rsrq}} dB，小区繁忙：请换个时间或频段再试。",
+        "setting_lte_ca": "LTE 载波聚合已关闭，LTE 载波不会被合并。",
+        "setting_nr_ca": "5G 载波聚合已关闭，5G 载波不会被合并。",
+        "setting_nr_4x4": "5G 4×4 MIMO 已关闭，5G 最多只有 2 个下载数据流。",
+        "setting_ul_256qam": "上行 256QAM 已关闭，会限制上传速度。",
+        "clear": "没有明显限制速度的因素。"
+      }
+    },
+    "settings": {
+      "title": "速度相关设置",
+      "description": "决定最高速度的网络和无线设置。只读。",
+      "cap_dl": "运营商限速（下载）",
+      "cap_ul": "运营商限速（上传）",
+      "lte_ca": "LTE 载波聚合",
+      "nr_ca": "5G 载波聚合",
+      "nr_4x4": "5G 4×4 MIMO",
+      "ul_256qam": "上行 256QAM",
+      "on": "开启",
+      "off": "关闭",
+      "unknown": "未知",
+      "not_reported": "未报告"
+    },
+    "units": {
+      "gbps": "{{v}} Gbit/s",
+      "mbps": "{{v}} Mbit/s"
+    },
+    "states": {
+      "loading": "正在加载链路读数",
+      "retry": "重试",
+      "error": {
+        "title": "无法读取链路",
+        "busy": "调制解调器正忙于处理其他请求，会自动继续重试。",
+        "generic": "调制解调器没有响应，会自动继续重试。"
+      },
+      "none": {
+        "title": "未连接",
+        "description": "调制解调器未连接到网络，暂时没有可检查的内容。"
+      }
+    }
   }
 }

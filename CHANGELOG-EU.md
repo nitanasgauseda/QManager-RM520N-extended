@@ -6,6 +6,8 @@ Install: copy `qmanager.tar.gz` to the modem, then `cd /tmp && tar xzf qmanager.
 
 ## ✨ New Features
 
+- **Link Check.** **Cellular → Link Check** shows how many MIMO streams the modem gets (now, and during a built-in load test), signal and SINR on each antenna with weak ports marked, the combined carriers and total bandwidth, the operator speed cap and speed settings, and a short list of what limits speed. Refreshes every 2 seconds only while open.
+- **Speed by time of day.** **Monitoring → Signal History** shows the average download speed for each hour of the day from the stored history.
 - **Network diagnostics.** **Monitoring → Diagnostics** runs ping, a route trace, a DNS lookup and a largest-packet (MTU) test from the modem, one at a time and only when you press the button.
 - **More long-term history.** **Monitoring → Signal History** adds latency and packet loss, and modem CPU load and free memory, from the same once-a-minute history (no extra flash writes).
 - **Remote access.** **System Settings → Remote access**: Dynamic DNS for DuckDNS, Dynu or a custom URL, pointed at the modem on your network or at the public address; and a trusted Let's Encrypt certificate through DuckDNS, renewed automatically, with a button to go back to the self-signed one.

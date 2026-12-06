@@ -2870,5 +2870,123 @@
       "qr_none": "No QR code found in the picture. Try again closer and in good light.",
       "qr_not_esim": "That QR code is not an eSIM activation code."
     }
+  },
+  "link_check": {
+    "page": {
+      "title": "Link Check",
+      "description": "See what limits your download speed right now, and aim the antennas for more streams."
+    },
+    "tech": {
+      "nr": "5G NR",
+      "lte": "LTE"
+    },
+    "metric": {
+      "rsrp": "RSRP",
+      "sinr": "SINR",
+      "rsrq": "RSRQ",
+      "pci": "PCI"
+    },
+    "streams": {
+      "title": "Download streams",
+      "description": "Parallel data streams the modem receives on the carrier that carries your download.",
+      "of": "of {{max}}",
+      "upload": "Upload streams: {{count}}",
+      "idle": "The modem reports streams only while data flows.",
+      "session": "Since page opened",
+      "load": "During load test",
+      "samples": "Samples: {{count}}",
+      "row_aria": "Streams: {{n}},",
+      "empty_session": "No readings with data flowing yet.",
+      "empty_load": "Run the load test to fill this.",
+      "note": "Streams only rise while data flows, so use the load test.",
+      "reset": "Reset"
+    },
+    "load": {
+      "run": "Run load test",
+      "running": "Testing…",
+      "result": "Download {{down}} Mbps, upload {{up}} Mbps",
+      "cost": "Uses roughly 300–500 MB of data.",
+      "unavailable": "The speed test is not installed on this modem.",
+      "toast_done": "Load test finished: {{down}} Mbps down, {{up}} Mbps up.",
+      "toast_failed": "The load test failed.",
+      "phase": {
+        "initializing": "Connecting…",
+        "ping": "Measuring latency…",
+        "download": "Measuring download…",
+        "upload": "Measuring upload…"
+      }
+    },
+    "antennas": {
+      "title": "Antennas",
+      "description": "Signal on each antenna port. A weak or silent port costs streams.",
+      "nsa_note": "In 5G NSA, LTE using only two ports is normal.",
+      "weak": "Weak",
+      "silent": "No signal",
+      "not_reported": "Not reported"
+    },
+    "carriers": {
+      "title": "Carriers",
+      "description": "Each carrier the modem combines, primary first.",
+      "primary": "Primary",
+      "secondary": "Secondary",
+      "total": "Total bandwidth",
+      "empty": "No carriers reported."
+    },
+    "findings": {
+      "title": "What limits speed",
+      "description": "Checks on the live readings, most important first.",
+      "label": {
+        "signal": "Signal quality",
+        "antenna": "Weak antenna",
+        "silent": "Silent antenna",
+        "spread": "Antenna spread",
+        "busy": "Busy cell",
+        "setting": "Setting off",
+        "clear": "All clear"
+      },
+      "text": {
+        "signal": "SINR is {{sinr}} dB, so signal quality is the limit: aim or move the antennas.",
+        "weak": "{{port}} is {{gap}} dB weaker than the best port: check that antenna and its cable.",
+        "silent": "{{port}} reports no signal while the others do: check that antenna and its cable.",
+        "spread": "Mostly 2 streams under load despite a clean signal: the antennas see too alike, so fan them out at different angles, away from metal.",
+        "busy": "RSRQ on the primary carrier is {{rsrq}} dB, so the cell is busy: try another time or band.",
+        "setting_lte_ca": "LTE carrier aggregation is off, so LTE carriers are not combined.",
+        "setting_nr_ca": "5G carrier aggregation is off, so 5G carriers are not combined.",
+        "setting_nr_4x4": "5G 4×4 MIMO is off, so 5G is capped at 2 download streams.",
+        "setting_ul_256qam": "Upload 256QAM is off, which caps upload speed.",
+        "clear": "Nothing obvious limits speed."
+      }
+    },
+    "settings": {
+      "title": "Speed settings",
+      "description": "Network and radio settings that set the top speed. Read only.",
+      "cap_dl": "Operator speed cap, download",
+      "cap_ul": "Operator speed cap, upload",
+      "lte_ca": "LTE carrier aggregation",
+      "nr_ca": "5G carrier aggregation",
+      "nr_4x4": "5G 4×4 MIMO",
+      "ul_256qam": "Upload 256QAM",
+      "on": "On",
+      "off": "Off",
+      "unknown": "Unknown",
+      "not_reported": "Not reported"
+    },
+    "units": {
+      "gbps": "{{v}} Gbit/s",
+      "mbps": "{{v}} Mbit/s"
+    },
+    "states": {
+      "loading": "Loading link readings",
+      "retry": "Try again",
+      "error": {
+        "title": "Couldn't read the link",
+        "busy": "The modem is busy with other requests. It keeps retrying on its own.",
+        "generic": "The modem did not answer. It keeps retrying on its own."
+      },
+      "none": {
+        "title": "No connection",
+        "description": "The modem is not connected to a network, so there is nothing to check yet."
+      }
+    }
   }
 }

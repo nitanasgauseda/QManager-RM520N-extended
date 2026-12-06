@@ -71,7 +71,8 @@
     "outages": "Gangguan",
     "esim": "eSIM",
     "network_diagnostics": "Diagnostik",
-    "remote_access": "Akses Jarak Jauh"
+    "remote_access": "Akses Jarak Jauh",
+    "link_check": "Cek Koneksi"
   },
   "header": {
     "role": "Admin"

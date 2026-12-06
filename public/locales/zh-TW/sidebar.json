@@ -71,7 +71,8 @@
     "outages": "斷線紀錄",
     "esim": "eSIM",
     "network_diagnostics": "診斷",
-    "remote_access": "遠端存取"
+    "remote_access": "遠端存取",
+    "link_check": "連線檢查"
   },
   "header": {
     "role": "管理員"

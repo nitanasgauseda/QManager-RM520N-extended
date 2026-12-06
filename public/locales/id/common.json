@@ -1033,7 +1033,8 @@
       "updateDialogDescription": "Tunnel tersambung ulang selama beberapa detik saat versi baru dimulai.",
       "update": "Perbarui",
       "updateLogTitle": "Log pembaruan",
-      "version": "v{{version}}"
+      "version": "v{{version}}",
+      "sshCompact": "Versi ringkas tidak menyertakan Tailscale SSH. SSH biasa ke modem melalui Tailscale tetap berfungsi."
     },
     "device": {
       "title": "Perangkat ini",
@@ -2060,7 +2061,21 @@
     "storage": "{{days}} hari tersimpan, {{size}}.",
     "storage_hint_label": "Tentang penyimpanan riwayat",
     "storage_hint": "Titik ditulis ke flash setiap 15 menit agar flash awet. Hari yang lebih lama dihapus otomatis.",
-    "storage_link": "Ubah"
+    "storage_link": "Ubah",
+    "hours": {
+      "title": "Kecepatan menurut jam",
+      "description": "Rata-rata kecepatan unduh untuk setiap jam saat koneksi dipakai, menunjukkan kapan paling cepat dan paling lambat.",
+      "avg": "Rata-rata unduh",
+      "fastest": "Paling cepat",
+      "slowest": "Paling lambat",
+      "at": "{{time}}: {{speed}} Mbps",
+      "aria": "Diagram batang rata-rata kecepatan unduh untuk setiap jam",
+      "busy": "Dipakai selama {{time}}",
+      "no_traffic": "Tidak ada lalu lintas tercatat",
+      "legend": "Rata-rata kecepatan unduh saat dipakai, dalam Mbps. Slot kosong adalah jam tanpa lalu lintas.",
+      "empty_title": "Belum ada jam sibuk",
+      "empty": "Kecepatan muncul di sini setelah koneksi membawa lalu lintas dalam rentang ini."
+    }
   },
   "usage": {
     "page": {

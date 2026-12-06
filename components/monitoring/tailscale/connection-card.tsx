@@ -165,6 +165,7 @@ export function ConnectionCard({
   const backendState = status.backend_state ?? "";
   const bootEnabled = status.enabled_on_boot ?? false;
   const sshEnabled = status.ssh_enabled ?? false;
+  const compactBuild = status.variant_installed === "compact";
   const authUrl = status.auth_url;
 
   // The accept-routes advisory is normal on this device and is not a fault.
@@ -432,47 +433,54 @@ export function ConnectionCard({
           disabled={updating}
         />
 
-        <SettingRow
-          title={t("tailscale.connection.sshTitle")}
-          description={t("tailscale.connection.sshDescription")}
-          note={sshPending ? t("tailscale.connection.sshPending") : undefined}
-          checked={sshEnabled}
-          onCheckedChange={handleSsh}
-          control={
-            sshLocked && !isTogglingSsh ? (
-              <Tooltip>
-                <TooltipTrigger asChild>
-                  {/* The pill is disabled, so the tooltip needs its own
-                      target — a real tab stop, so it carries a name and a ring. */}
-                  <span
-                    tabIndex={0}
-                    role="button"
-                    aria-disabled
-                    aria-label={t("tailscale.connection.sshTitle")}
-                    className={SWITCH_ROW.CONTROL_WRAP}
-                  >
-                    <SegmentedField
-                      value={sshEnabled ? "on" : "off"}
-                      onValueChange={() => {}}
-                      ariaLabel={t("tailscale.connection.sshTitle")}
-                      disabled
-                      breakpoint="never"
-                      glyph={renderCheckGlyph}
-                      options={[
-                        { value: "off", label: t("tailscale.connection.off") },
-                        { value: "on", label: t("tailscale.connection.on") },
-                      ]}
-                    />
-                  </span>
-                </TooltipTrigger>
-                <TooltipContent>
-                  {t("tailscale.connection.sshLocked")}
-                </TooltipContent>
-              </Tooltip>
-            ) : undefined
-          }
-          disabled={isTogglingSsh || updating}
-        />
+        {/* The compact build ships without Tailscale SSH, so there is nothing to toggle. */}
+        {compactBuild ? (
+          <p className="px-1 text-sm text-on-surface-variant text-pretty">
+            {t("tailscale.connection.sshCompact")}
+          </p>
+        ) : (
+          <SettingRow
+            title={t("tailscale.connection.sshTitle")}
+            description={t("tailscale.connection.sshDescription")}
+            note={sshPending ? t("tailscale.connection.sshPending") : undefined}
+            checked={sshEnabled}
+            onCheckedChange={handleSsh}
+            control={
+              sshLocked && !isTogglingSsh ? (
+                <Tooltip>
+                  <TooltipTrigger asChild>
+                    {/* The pill is disabled, so the tooltip needs its own
+                        target — a real tab stop, so it carries a name and a ring. */}
+                    <span
+                      tabIndex={0}
+                      role="button"
+                      aria-disabled
+                      aria-label={t("tailscale.connection.sshTitle")}
+                      className={SWITCH_ROW.CONTROL_WRAP}
+                    >
+                      <SegmentedField
+                        value={sshEnabled ? "on" : "off"}
+                        onValueChange={() => {}}
+                        ariaLabel={t("tailscale.connection.sshTitle")}
+                        disabled
+                        breakpoint="never"
+                        glyph={renderCheckGlyph}
+                        options={[
+                          { value: "off", label: t("tailscale.connection.off") },
+                          { value: "on", label: t("tailscale.connection.on") },
+                        ]}
+                      />
+                    </span>
+                  </TooltipTrigger>
+                  <TooltipContent>
+                    {t("tailscale.connection.sshLocked")}
+                  </TooltipContent>
+                </Tooltip>
+              ) : undefined
+            }
+            disabled={isTogglingSsh || updating}
+          />
+        )}
 
         <div className={RAIL}>{rail}</div>
       </CardContent>

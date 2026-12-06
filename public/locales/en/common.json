@@ -1033,7 +1033,8 @@
       "updateDialogDescription": "The tunnel reconnects for a few seconds while the new version starts.",
       "update": "Update",
       "updateLogTitle": "Update Log",
-      "version": "v{{version}}"
+      "version": "v{{version}}",
+      "sshCompact": "The compact build does not include Tailscale SSH. Normal SSH to the modem over Tailscale still works."
     },
     "device": {
       "title": "This device",
@@ -2060,7 +2061,21 @@
     "storage": "{{days}} days stored, {{size}}.",
     "storage_hint_label": "About history storage",
     "storage_hint": "Points are written to flash once every 15 minutes to spare it. Older days are deleted automatically.",
-    "storage_link": "Change"
+    "storage_link": "Change",
+    "hours": {
+      "title": "Speed by time of day",
+      "description": "Average download speed for each hour of the day while the connection was in use, showing when it is fastest and slowest.",
+      "avg": "Average download",
+      "fastest": "Fastest",
+      "slowest": "Slowest",
+      "at": "{{time}}: {{speed}} Mbps",
+      "aria": "Bar chart of average download speed for each hour of the day",
+      "busy": "In use for {{time}}",
+      "no_traffic": "No traffic recorded",
+      "legend": "Average download speed while in use, in Mbps. Empty slots are hours with no traffic.",
+      "empty_title": "No busy hours yet",
+      "empty": "Speeds appear here once the connection has carried traffic in this range."
+    }
   },
   "usage": {
     "page": {

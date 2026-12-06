@@ -71,7 +71,8 @@
     "outages": "Outages",
     "esim": "eSIM",
     "network_diagnostics": "Diagnostics",
-    "remote_access": "Remote Access"
+    "remote_access": "Remote Access",
+    "link_check": "Link Check"
   },
   "header": {
     "role": "Admin"

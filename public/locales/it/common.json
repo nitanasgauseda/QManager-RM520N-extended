@@ -1033,7 +1033,8 @@
       "updateDialogDescription": "Il tunnel si riconnette per qualche secondo mentre si avvia la nuova versione.",
       "update": "Aggiorna",
       "updateLogTitle": "Registro dell'aggiornamento",
-      "version": "v{{version}}"
+      "version": "v{{version}}",
+      "sshCompact": "La versione compatta non include Tailscale SSH. L'SSH normale verso il modem tramite Tailscale funziona comunque."
     },
     "device": {
       "title": "Questo dispositivo",
@@ -2060,7 +2061,21 @@
     "storage": "{{days}} giorni salvati, {{size}}.",
     "storage_hint_label": "Informazioni sull'archiviazione",
     "storage_hint": "I punti vengono scritti nella memoria flash ogni 15 minuti per preservarla. I giorni più vecchi vengono eliminati automaticamente.",
-    "storage_link": "Modifica"
+    "storage_link": "Modifica",
+    "hours": {
+      "title": "Velocità per ora del giorno",
+      "description": "Velocità media di download per ogni ora del giorno mentre la connessione era in uso, per vedere quando è più veloce e più lenta.",
+      "avg": "Download medio",
+      "fastest": "Più veloce",
+      "slowest": "Più lenta",
+      "at": "{{time}}: {{speed}} Mbps",
+      "aria": "Grafico a barre della velocità media di download per ogni ora del giorno",
+      "busy": "In uso per {{time}}",
+      "no_traffic": "Nessun traffico registrato",
+      "legend": "Velocità media di download durante l'uso, in Mbps. Gli spazi vuoti sono ore senza traffico.",
+      "empty_title": "Ancora nessuna ora di utilizzo",
+      "empty": "Le velocità compaiono qui quando la connessione ha trasportato traffico in questo intervallo."
+    }
   },
   "usage": {
     "page": {

@@ -51,7 +51,12 @@ if [ "$#" -eq 0 ]; then
     exit 0
 fi
 
-out=$(cat "$@" 2>/dev/null | awk -F, -v start="$start" -v bs="$bucket" '
+# Local UTC offset in seconds, for the speed-by-hour-of-day table.
+tzo=$(date +%z 2>/dev/null); case "$tzo" in [+-][0-9][0-9][0-9][0-9]) ;; *) tzo=+0000 ;; esac
+tzh=$(printf '%s' "$tzo" | cut -c2-3); tzm=$(printf '%s' "$tzo" | cut -c4-5)
+tzs=$(( ${tzh#0} * 3600 + ${tzm#0} * 60 ))
+case "$tzo" in -*) tzs=$((0 - tzs)) ;; esac
+out=$(cat "$@" 2>/dev/null | awk -F, -v start="$start" -v bs="$bucket" -v tzs="$tzs" '
     function num(v) { return v != "" && v ~ /^-?[0-9]+$/ }
     function dec(v) { return v != "" && v ~ /^[0-9]+(\.[0-9]+)?$/ }
     $1 ~ /^[0-9]+$/ && $1 + 0 >= start + 0 {
@@ -77,7 +82,7 @@ out=$(cat "$@" 2>/dev/null | awk -F, -v start="$start" -v bs="$bucket" '
             if (num($7)) { crq[k] += $7; ncrq[k]++ }
             if (num($8)) { csi[k] += $8; ncsi[k]++ }
             if (num($12)) { cns[k] += $12; ncns[k]++ }
-            if (num($14) && $14 + 0 >= 5000000) { busy[k]++; brx[k] += $14 }
+            if (num($14) && $14 + 0 >= 5000000) { busy[k]++; brx[k] += $14; hr = int((($1 + tzs) % 86400) / 3600); hb[hr]++; hx[hr] += $14 }
             if (num($14) && $14 + 0 > cmax[k]) cmax[k] = $14 + 0
             if ($1 + 0 > clast[k]) clast[k] = $1 + 0
         }
@@ -107,16 +112,18 @@ out=$(cat "$@" 2>/dev/null | awk -F, -v start="$start" -v bs="$bucket" '
             if (busy[k]) printf ",\"busy_minutes\":%d,\"busy_dl_mbps\":%.2f", busy[k], brx[k] * 8 / (busy[k] * 60) / 1000000
             printf ",\"peak_dl_mbps\":%.2f}\n", cmax[k] * 8 / 60 / 1000000
         }
+        for (hr = 0; hr < 24; hr++) if (hb[hr]) printf "H {\"h\":%d,\"busy_minutes\":%d,\"avg_dl_mbps\":%.2f}\n", hr, hb[hr], hx[hr] * 8 / (hb[hr] * 60) / 1000000
         printf "T %d\n", total
     }')
 
 points=$(printf '%s\n' "$out" | grep '^P ' | sort -n -k2 | cut -d' ' -f3- | jq -s -c '.' 2>/dev/null)
 cells=$(printf '%s\n' "$out" | grep '^C ' | cut -d' ' -f2- | jq -s -c 'sort_by(-.minutes)' 2>/dev/null)
 minutes=$(printf '%s\n' "$out" | sed -n 's/^T //p')
+hours=$(printf '%s\n' "$out" | grep '^H ' | cut -d' ' -f2- | jq -s -c '.' 2>/dev/null); [ -n "$hours" ] || hours='[]'
 [ -n "$points" ] || points='[]'
 [ -n "$cells" ] || cells='[]'
 case "$minutes" in ''|*[!0-9]*) minutes=0 ;; esac
 
 jq -n --arg r "$range" --argjson b "$bucket" --argjson p "$points" --argjson c "$cells" \
-    --argjson m "$minutes" --argjson d "$days_stored" --argjson bytes "$bytes_stored" \
-    '{success: true, range: $r, bucket_s: $b, points: $p, cells: $c, minutes: $m, days_stored: $d, bytes_stored: $bytes}'
+    --argjson m "$minutes" --argjson d "$days_stored" --argjson bytes "$bytes_stored" --argjson hrs "$hours" \
+    '{success: true, range: $r, bucket_s: $b, points: $p, cells: $c, minutes: $m, days_stored: $d, bytes_stored: $bytes, hours: $hrs}'

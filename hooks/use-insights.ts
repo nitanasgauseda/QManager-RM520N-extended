@@ -143,6 +143,13 @@ export interface HistoryCell {
   peak_dl_mbps: number;
 }
 
+/** One local hour of the day, averaged over minutes with real traffic in the range. */
+export interface HistoryHour {
+  h: number;
+  busy_minutes: number;
+  avg_dl_mbps: number;
+}
+
 export interface LongHistory {
   range: HistoryRange;
   bucket_s: number;
@@ -151,6 +158,8 @@ export interface LongHistory {
   minutes: number;
   days_stored: number;
   bytes_stored: number;
+  /** Absent from backends older than the speed-by-hour table. */
+  hours?: HistoryHour[];
 }
 
 export function useLongHistory(range: HistoryRange) {

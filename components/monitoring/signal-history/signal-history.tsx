@@ -3,7 +3,7 @@
 import { useMemo, useState, type ReactNode } from "react";
 import Link from "next/link";
 import { useTranslation } from "react-i18next";
-import { CartesianGrid, Line, LineChart, XAxis, YAxis } from "recharts";
+import { Bar, BarChart, CartesianGrid, Line, LineChart, XAxis, YAxis } from "recharts";
 import {
   ActivityIcon,
   AlertCircleIcon,
@@ -23,7 +23,7 @@ import { SegmentedField, SEGMENTED } from "@/components/ui/segmented-field";
 import { Skeleton } from "@/components/ui/skeleton";
 import { Tag } from "@/components/ui/tag";
 import { useChartSeriesMotion } from "@/hooks/use-chart-motion";
-import { useLongHistory, type HistoryCell, type HistoryRange, type LongHistory } from "@/hooks/use-insights";
+import { useLongHistory, type HistoryCell, type HistoryHour, type HistoryRange, type LongHistory } from "@/hooks/use-insights";
 import { cn } from "@/lib/utils";
 
 const K = "longHistory";
@@ -325,6 +325,120 @@ function AdvisorCard({ data, locale }: { data: LongHistory | null; locale: strin
   );
 }
 
+function hourLabel(h: number, locale: string) {
+  const d = new Date(2000, 0, 1, h, 0);
+  return d.toLocaleTimeString(locale, { hour: "2-digit", minute: "2-digit" });
+}
+
+type HourSlot = { h: number; avg: number | null; busy: number };
+
+/** Average download speed by local hour of day; hours with no traffic stay as empty slots. */
+function SpeedByHourCard({ data, locale }: { data: LongHistory | null; locale: string }) {
+  const { t } = useTranslation("common");
+  const motion = useChartSeriesMotion();
+  const hours: HistoryHour[] = data?.hours ?? [];
+  const slots: HourSlot[] = Array.from({ length: 24 }, (_, h) => {
+    const row = hours.find((x) => x.h === h);
+    return { h, avg: row ? row.avg_dl_mbps : null, busy: row ? row.busy_minutes : 0 };
+  });
+  const filled = slots.filter((s): s is HourSlot & { avg: number } => s.avg !== null);
+  const fastest = filled.reduce<(typeof filled)[number] | null>((a, s) => (!a || s.avg > a.avg ? s : a), null);
+  const slowest = filled.reduce<(typeof filled)[number] | null>((a, s) => (!a || s.avg < a.avg ? s : a), null);
+  const config = { avg: { label: t(`${K}.hours.avg`), color: "var(--downlink)" } } satisfies ChartConfig;
+  const fmt = (v: number) => (v >= 100 ? v.toFixed(0) : v.toFixed(1));
+
+  return (
+    <Card className={CARD}>
+      <CardHeader className={PAD}>
+        <CardTitle className="text-lg leading-tight">{t(`${K}.hours.title`)}</CardTitle>
+        <CardDescription className="text-on-surface-variant text-sm">{t(`${K}.hours.description`)}</CardDescription>
+      </CardHeader>
+      <CardContent className={cn(PAD, "flex flex-col gap-4")}>
+        {!data ? (
+          <ChartSkeleton />
+        ) : filled.length === 0 ? (
+          <div className="flex flex-col items-start gap-2 py-2">
+            <Badge variant="info">
+              <ActivityIcon className="size-3" aria-hidden />
+              {t(`${K}.hours.empty_title`)}
+            </Badge>
+            <p className="text-on-surface-variant text-sm text-pretty">{t(`${K}.hours.empty`)}</p>
+          </div>
+        ) : (
+          <>
+            {fastest && slowest && fastest !== slowest ? (
+              <div className="flex flex-wrap gap-x-8 gap-y-2">
+                {[
+                  { key: "fastest", s: fastest },
+                  { key: "slowest", s: slowest },
+                ].map(({ key, s }) => (
+                  <div key={key} className="flex flex-col">
+                    <span className="text-on-surface-variant text-[0.6875rem] font-semibold tracking-[0.09em] uppercase">
+                      {t(`${K}.hours.${key}`)}
+                    </span>
+                    <span className="text-xl font-bold tabular-nums">
+                      {t(`${K}.hours.at`, { time: hourLabel(s.h, locale), speed: fmt(s.avg) })}
+                    </span>
+                  </div>
+                ))}
+              </div>
+            ) : null}
+            <div className="relative h-48" role="img" aria-label={t(`${K}.hours.aria`)}>
+              <ChartContainer config={config} className={cn("absolute inset-0 aspect-auto", TICK_INK)}>
+                <BarChart data={slots} margin={{ top: 8, right: 12, bottom: 0, left: 0 }} barCategoryGap={3}>
+                  <CartesianGrid vertical={false} />
+                  <XAxis
+                    dataKey="h"
+                    tickLine={false}
+                    axisLine={false}
+                    tickMargin={8}
+                    interval={2}
+                    tickFormatter={(h: number) => hourLabel(h, locale)}
+                  />
+                  <YAxis width={44} tickLine={false} axisLine={false} tickMargin={6} allowDecimals={false} />
+                  <ChartTooltip
+                    cursor={false}
+                    content={
+                      <ChartTooltipContent
+                        hideIndicator
+                        labelFormatter={(_, payload) => {
+                          const h = payload?.[0]?.payload?.h as number | undefined;
+                          return h === undefined ? "" : `${hourLabel(h, locale)}–${hourLabel((h + 1) % 24, locale)}`;
+                        }}
+                        formatter={(_value, _name, item) => {
+                          const slot = item.payload as HourSlot;
+                          return slot.avg === null ? (
+                            <span className="text-on-surface-variant">{t(`${K}.hours.no_traffic`)}</span>
+                          ) : (
+                            <div className="flex w-full flex-col gap-0.5">
+                              <span className="font-semibold tabular-nums">{fmt(slot.avg)} Mbps</span>
+                              <span className="text-on-surface-variant tabular-nums">
+                                {t(`${K}.hours.busy`, { time: fmtHours(slot.busy) })}
+                              </span>
+                            </div>
+                          );
+                        }}
+                      />
+                    }
+                  />
+                  <Bar
+                    dataKey="avg"
+                    fill="var(--color-avg)"
+                    radius={[4, 4, 0, 0]}
+                    background={{ fill: "var(--surface-container)", radius: 4 }}
+                    {...motion}
+                  />
+                </BarChart>
+              </ChartContainer>
+            </div>
+            <span className="text-on-surface-variant text-xs font-medium">{t(`${K}.hours.legend`)}</span>
+          </>
+        )}
+      </CardContent>
+    </Card>
+  );
+}
+
 export default function SignalHistoryComponent() {
   const { t, i18n } = useTranslation("common");
   const [range, setRange] = useState<HistoryRange>("24h");
@@ -523,6 +637,8 @@ export default function SignalHistoryComponent() {
           </OptionalChartsCard>
         </div>
       ) : null}
+
+      {!empty && !(h.error && !data) ? <SpeedByHourCard data={data} locale={i18n.language} /> : null}
 
       {!empty && !(h.error && !data) ? <AdvisorCard data={data} locale={i18n.language} /> : null}
 

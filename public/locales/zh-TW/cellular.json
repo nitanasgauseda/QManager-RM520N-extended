@@ -2870,5 +2870,123 @@
       "qr_none": "圖片中未找到 QR 碼。請靠近一些並在光線充足處重試。",
       "qr_not_esim": "該 QR 碼不是 eSIM 啟用碼。"
     }
+  },
+  "link_check": {
+    "page": {
+      "title": "連線檢查",
+      "description": "查看目前限制下載速度的因素，並調整天線方向以取得更多資料流。"
+    },
+    "tech": {
+      "nr": "5G NR",
+      "lte": "LTE"
+    },
+    "metric": {
+      "rsrp": "RSRP",
+      "sinr": "SINR",
+      "rsrq": "RSRQ",
+      "pci": "PCI"
+    },
+    "streams": {
+      "title": "下載資料流",
+      "description": "數據機在承載下載的載波上接收的並行資料流。",
+      "of": "/ {{max}}",
+      "upload": "上傳資料流：{{count}}",
+      "idle": "只有在資料傳輸時，數據機才會回報資料流。",
+      "session": "自開啟頁面起",
+      "load": "負載測試期間",
+      "samples": "樣本：{{count}}",
+      "row_aria": "資料流：{{n}}，",
+      "empty_session": "尚無資料傳輸時的讀數。",
+      "empty_load": "執行負載測試以填入此處。",
+      "note": "資料流只會在資料傳輸時增加，因此請使用負載測試。",
+      "reset": "重設"
+    },
+    "load": {
+      "run": "執行負載測試",
+      "running": "測試中…",
+      "result": "下載 {{down}} Mbps，上傳 {{up}} Mbps",
+      "cost": "約消耗 300–500 MB 數據量。",
+      "unavailable": "此數據機未安裝測速工具。",
+      "toast_done": "負載測試完成：下載 {{down}} Mbps，上傳 {{up}} Mbps。",
+      "toast_failed": "負載測試失敗。",
+      "phase": {
+        "initializing": "正在連線…",
+        "ping": "正在測量延遲…",
+        "download": "正在測量下載…",
+        "upload": "正在測量上傳…"
+      }
+    },
+    "antennas": {
+      "title": "天線",
+      "description": "每個天線連接埠的訊號。連接埠訊號弱或沒有訊號會減少資料流。",
+      "nsa_note": "在 5G NSA 下，LTE 只使用兩個連接埠屬於正常。",
+      "weak": "偏弱",
+      "silent": "無訊號",
+      "not_reported": "未回報"
+    },
+    "carriers": {
+      "title": "載波",
+      "description": "數據機聚合的每個載波，主載波在前。",
+      "primary": "主載波",
+      "secondary": "輔載波",
+      "total": "總頻寬",
+      "empty": "未回報任何載波。"
+    },
+    "findings": {
+      "title": "限制速度的因素",
+      "description": "根據即時讀數的檢查，最重要的排在前面。",
+      "label": {
+        "signal": "訊號品質",
+        "antenna": "天線偏弱",
+        "silent": "天線無訊號",
+        "spread": "天線分佈",
+        "busy": "基地台繁忙",
+        "setting": "設定已關閉",
+        "clear": "一切正常"
+      },
+      "text": {
+        "signal": "SINR 為 {{sinr}} dB，訊號品質是瓶頸：請調整天線方向或位置。",
+        "weak": "{{port}} 比最佳連接埠弱 {{gap}} dB：請檢查該天線及其線材。",
+        "silent": "{{port}} 沒有訊號而其他連接埠有：請檢查該天線及其線材。",
+        "spread": "訊號良好但負載時大多只有 2 個資料流：各天線接收的訊號太相似，請讓它們朝不同角度散開，並遠離金屬。",
+        "busy": "主載波的 RSRQ 為 {{rsrq}} dB，基地台繁忙：請換個時間或頻段再試。",
+        "setting_lte_ca": "LTE 載波聚合已關閉，LTE 載波不會被合併。",
+        "setting_nr_ca": "5G 載波聚合已關閉，5G 載波不會被合併。",
+        "setting_nr_4x4": "5G 4×4 MIMO 已關閉，5G 最多只有 2 個下載資料流。",
+        "setting_ul_256qam": "上行 256QAM 已關閉，會限制上傳速度。",
+        "clear": "沒有明顯限制速度的因素。"
+      }
+    },
+    "settings": {
+      "title": "速度相關設定",
+      "description": "決定最高速度的網路與無線設定。唯讀。",
+      "cap_dl": "電信業者限速（下載）",
+      "cap_ul": "電信業者限速（上傳）",
+      "lte_ca": "LTE 載波聚合",
+      "nr_ca": "5G 載波聚合",
+      "nr_4x4": "5G 4×4 MIMO",
+      "ul_256qam": "上行 256QAM",
+      "on": "開啟",
+      "off": "關閉",
+      "unknown": "未知",
+      "not_reported": "未回報"
+    },
+    "units": {
+      "gbps": "{{v}} Gbit/s",
+      "mbps": "{{v}} Mbit/s"
+    },
+    "states": {
+      "loading": "正在載入連線讀數",
+      "retry": "重試",
+      "error": {
+        "title": "無法讀取連線",
+        "busy": "數據機正忙於處理其他要求，會自動繼續重試。",
+        "generic": "數據機沒有回應，會自動繼續重試。"
+      },
+      "none": {
+        "title": "未連線",
+        "description": "數據機未連線到網路，目前沒有可檢查的內容。"
+      }
+    }
   }
 }

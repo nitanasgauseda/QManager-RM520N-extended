@@ -2870,5 +2870,123 @@
       "qr_none": "Nessun codice QR trovato nella foto. Riprova più vicino e con buona luce.",
       "qr_not_esim": "Quel codice QR non è un codice di attivazione eSIM."
     }
+  },
+  "link_check": {
+    "page": {
+      "title": "Verifica collegamento",
+      "description": "Scopri cosa limita ora la velocità di download e orienta le antenne per avere più flussi."
+    },
+    "tech": {
+      "nr": "5G NR",
+      "lte": "LTE"
+    },
+    "metric": {
+      "rsrp": "RSRP",
+      "sinr": "SINR",
+      "rsrq": "RSRQ",
+      "pci": "PCI"
+    },
+    "streams": {
+      "title": "Flussi in download",
+      "description": "Flussi di dati paralleli che il modem riceve sulla portante che trasporta il download.",
+      "of": "su {{max}}",
+      "upload": "Flussi in upload: {{count}}",
+      "idle": "Il modem indica i flussi solo mentre passano dati.",
+      "session": "Da quando è aperta la pagina",
+      "load": "Durante il test di carico",
+      "samples": "Campioni: {{count}}",
+      "row_aria": "Flussi: {{n}},",
+      "empty_session": "Ancora nessuna lettura con dati in transito.",
+      "empty_load": "Avvia il test di carico per riempire questa parte.",
+      "note": "I flussi aumentano solo mentre passano dati, quindi usa il test di carico.",
+      "reset": "Azzera"
+    },
+    "load": {
+      "run": "Avvia test di carico",
+      "running": "Test in corso…",
+      "result": "Download {{down}} Mbps, upload {{up}} Mbps",
+      "cost": "Consuma circa 300–500 MB di dati.",
+      "unavailable": "Il test di velocità non è installato su questo modem.",
+      "toast_done": "Test di carico completato: {{down}} Mbps in download, {{up}} Mbps in upload.",
+      "toast_failed": "Il test di carico non è riuscito.",
+      "phase": {
+        "initializing": "Connessione…",
+        "ping": "Misura della latenza…",
+        "download": "Misura del download…",
+        "upload": "Misura dell'upload…"
+      }
+    },
+    "antennas": {
+      "title": "Antenne",
+      "description": "Segnale su ogni porta d'antenna. Una porta debole o muta costa flussi.",
+      "nsa_note": "In 5G NSA è normale che LTE usi solo due porte.",
+      "weak": "Debole",
+      "silent": "Nessun segnale",
+      "not_reported": "Non rilevato"
+    },
+    "carriers": {
+      "title": "Portanti",
+      "description": "Ogni portante che il modem combina, la primaria per prima.",
+      "primary": "Primaria",
+      "secondary": "Secondaria",
+      "total": "Banda totale",
+      "empty": "Nessuna portante rilevata."
+    },
+    "findings": {
+      "title": "Cosa limita la velocità",
+      "description": "Controlli sulle letture in tempo reale, dal più importante.",
+      "label": {
+        "signal": "Qualità del segnale",
+        "antenna": "Antenna debole",
+        "silent": "Antenna muta",
+        "spread": "Distanza tra antenne",
+        "busy": "Cella affollata",
+        "setting": "Impostazione disattivata",
+        "clear": "Tutto a posto"
+      },
+      "text": {
+        "signal": "Il SINR è {{sinr}} dB, quindi il limite è la qualità del segnale: orienta o sposta le antenne.",
+        "weak": "{{port}} è {{gap}} dB più debole della porta migliore: controlla quell'antenna e il suo cavo.",
+        "silent": "{{port}} non riceve segnale mentre le altre sì: controlla quell'antenna e il suo cavo.",
+        "spread": "Sotto carico quasi sempre 2 flussi nonostante un segnale pulito: le antenne vedono troppo la stessa cosa, quindi aprile a ventaglio con angoli diversi, lontano dal metallo.",
+        "busy": "L'RSRQ sulla portante primaria è {{rsrq}} dB, quindi la cella è affollata: riprova in un altro orario o su un'altra banda.",
+        "setting_lte_ca": "L'aggregazione di portanti LTE è disattivata, quindi le portanti LTE non vengono combinate.",
+        "setting_nr_ca": "L'aggregazione di portanti 5G è disattivata, quindi le portanti 5G non vengono combinate.",
+        "setting_nr_4x4": "Il MIMO 4×4 in 5G è disattivato, quindi il 5G si ferma a 2 flussi in download.",
+        "setting_ul_256qam": "La 256QAM in upload è disattivata e limita la velocità di upload.",
+        "clear": "Nessun limite evidente alla velocità."
+      }
+    },
+    "settings": {
+      "title": "Impostazioni di velocità",
+      "description": "Impostazioni di rete e radio che fissano la velocità massima. Sola lettura.",
+      "cap_dl": "Limite dell'operatore, download",
+      "cap_ul": "Limite dell'operatore, upload",
+      "lte_ca": "Aggregazione di portanti LTE",
+      "nr_ca": "Aggregazione di portanti 5G",
+      "nr_4x4": "MIMO 4×4 in 5G",
+      "ul_256qam": "256QAM in upload",
+      "on": "Attiva",
+      "off": "Disattivata",
+      "unknown": "Sconosciuto",
+      "not_reported": "Non rilevato"
+    },
+    "units": {
+      "gbps": "{{v}} Gbit/s",
+      "mbps": "{{v}} Mbit/s"
+    },
+    "states": {
+      "loading": "Caricamento delle letture del collegamento",
+      "retry": "Riprova",
+      "error": {
+        "title": "Impossibile leggere il collegamento",
+        "busy": "Il modem è occupato con altre richieste. Continua a riprovare da solo.",
+        "generic": "Il modem non ha risposto. Continua a riprovare da solo."
+      },
+      "none": {
+        "title": "Nessuna connessione",
+        "description": "Il modem non è connesso a una rete, quindi non c'è ancora nulla da verificare."
+      }
+    }
   }
 }

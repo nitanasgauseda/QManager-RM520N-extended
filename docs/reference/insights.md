@@ -39,3 +39,4 @@ The poller sources `usr/lib/qmanager/insights.sh` and calls `insights_check` eve
 ## Backup
 
 See [settings-backup.md](settings-backup.md); `insights.json` is in the backup, the state file is not.
+- **Speed by hour:** the CGI also returns `hours[]` — per local hour (offset from `date +%z`, parsed without octal arithmetic), the count and average download of busy minutes (≥ 5 MB in the minute).

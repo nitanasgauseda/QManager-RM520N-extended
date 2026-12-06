@@ -42,6 +42,7 @@ const navCellular: NavItem[] = [
     items: [
       { t_key: "antenna_statistics", url: "/cellular/antenna-statistics" },
       { t_key: "antenna_alignment", url: "/cellular/antenna-alignment" },
+      { t_key: "link_check", url: "/cellular/link-check" },
       { t_key: "tower_map", url: "/cellular/tower-map" },
     ],
   },

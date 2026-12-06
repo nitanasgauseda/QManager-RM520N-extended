@@ -2870,5 +2870,123 @@
       "qr_none": "Kode QR tidak ditemukan di gambar. Coba lagi lebih dekat dengan cahaya cukup.",
       "qr_not_esim": "Kode QR itu bukan kode aktivasi eSIM."
     }
+  },
+  "link_check": {
+    "page": {
+      "title": "Cek Koneksi",
+      "description": "Lihat apa yang membatasi kecepatan unduh saat ini, dan arahkan antena untuk mendapat lebih banyak aliran."
+    },
+    "tech": {
+      "nr": "5G NR",
+      "lte": "LTE"
+    },
+    "metric": {
+      "rsrp": "RSRP",
+      "sinr": "SINR",
+      "rsrq": "RSRQ",
+      "pci": "PCI"
+    },
+    "streams": {
+      "title": "Aliran unduh",
+      "description": "Aliran data paralel yang diterima modem pada carrier yang membawa unduhan Anda.",
+      "of": "dari {{max}}",
+      "upload": "Aliran unggah: {{count}}",
+      "idle": "Modem hanya melaporkan aliran saat data sedang mengalir.",
+      "session": "Sejak halaman dibuka",
+      "load": "Selama uji beban",
+      "samples": "Sampel: {{count}}",
+      "row_aria": "Aliran: {{n}},",
+      "empty_session": "Belum ada pembacaan saat data mengalir.",
+      "empty_load": "Jalankan uji beban untuk mengisi bagian ini.",
+      "note": "Aliran hanya naik saat data mengalir, jadi gunakan uji beban.",
+      "reset": "Atur ulang"
+    },
+    "load": {
+      "run": "Jalankan uji beban",
+      "running": "Menguji…",
+      "result": "Unduh {{down}} Mbps, unggah {{up}} Mbps",
+      "cost": "Memakai sekitar 300–500 MB data.",
+      "unavailable": "Uji kecepatan tidak terpasang di modem ini.",
+      "toast_done": "Uji beban selesai: unduh {{down}} Mbps, unggah {{up}} Mbps.",
+      "toast_failed": "Uji beban gagal.",
+      "phase": {
+        "initializing": "Menghubungkan…",
+        "ping": "Mengukur latensi…",
+        "download": "Mengukur unduhan…",
+        "upload": "Mengukur unggahan…"
+      }
+    },
+    "antennas": {
+      "title": "Antena",
+      "description": "Sinyal di setiap port antena. Port yang lemah atau diam mengurangi aliran.",
+      "nsa_note": "Pada 5G NSA, LTE hanya memakai dua port itu normal.",
+      "weak": "Lemah",
+      "silent": "Tanpa sinyal",
+      "not_reported": "Tidak dilaporkan"
+    },
+    "carriers": {
+      "title": "Carrier",
+      "description": "Setiap carrier yang digabungkan modem, carrier utama lebih dulu.",
+      "primary": "Utama",
+      "secondary": "Sekunder",
+      "total": "Total bandwidth",
+      "empty": "Tidak ada carrier yang dilaporkan."
+    },
+    "findings": {
+      "title": "Yang membatasi kecepatan",
+      "description": "Pemeriksaan pada pembacaan langsung, yang terpenting lebih dulu.",
+      "label": {
+        "signal": "Kualitas sinyal",
+        "antenna": "Antena lemah",
+        "silent": "Antena diam",
+        "spread": "Sebaran antena",
+        "busy": "Sel padat",
+        "setting": "Pengaturan mati",
+        "clear": "Semua baik"
+      },
+      "text": {
+        "signal": "SINR {{sinr}} dB, jadi kualitas sinyal yang membatasi: arahkan atau pindahkan antena.",
+        "weak": "{{port}} {{gap}} dB lebih lemah dari port terbaik: periksa antena itu dan kabelnya.",
+        "silent": "{{port}} tidak menerima sinyal sementara port lain menerima: periksa antena itu dan kabelnya.",
+        "spread": "Sebagian besar hanya 2 aliran saat beban meski sinyal bersih: antena menangkap terlalu mirip, jadi bentangkan dengan sudut berbeda, jauh dari logam.",
+        "busy": "RSRQ di carrier utama {{rsrq}} dB, jadi sel sedang padat: coba di waktu lain atau band lain.",
+        "setting_lte_ca": "Agregasi carrier LTE mati, jadi carrier LTE tidak digabungkan.",
+        "setting_nr_ca": "Agregasi carrier 5G mati, jadi carrier 5G tidak digabungkan.",
+        "setting_nr_4x4": "MIMO 4×4 5G mati, jadi 5G dibatasi 2 aliran unduh.",
+        "setting_ul_256qam": "256QAM unggah mati, sehingga kecepatan unggah dibatasi.",
+        "clear": "Tidak ada yang jelas membatasi kecepatan."
+      }
+    },
+    "settings": {
+      "title": "Pengaturan kecepatan",
+      "description": "Pengaturan jaringan dan radio yang menentukan kecepatan maksimum. Hanya baca.",
+      "cap_dl": "Batas kecepatan operator, unduh",
+      "cap_ul": "Batas kecepatan operator, unggah",
+      "lte_ca": "Agregasi carrier LTE",
+      "nr_ca": "Agregasi carrier 5G",
+      "nr_4x4": "MIMO 4×4 5G",
+      "ul_256qam": "256QAM unggah",
+      "on": "Aktif",
+      "off": "Mati",
+      "unknown": "Tidak diketahui",
+      "not_reported": "Tidak dilaporkan"
+    },
+    "units": {
+      "gbps": "{{v}} Gbit/s",
+      "mbps": "{{v}} Mbit/s"
+    },
+    "states": {
+      "loading": "Memuat pembacaan koneksi",
+      "retry": "Coba lagi",
+      "error": {
+        "title": "Tidak dapat membaca koneksi",
+        "busy": "Modem sedang sibuk melayani permintaan lain. Modem terus mencoba lagi sendiri.",
+        "generic": "Modem tidak menjawab. Modem terus mencoba lagi sendiri."
+      },
+      "none": {
+        "title": "Tidak ada koneksi",
+        "description": "Modem tidak terhubung ke jaringan, jadi belum ada yang bisa diperiksa."
+      }
+    }
   }
 }
