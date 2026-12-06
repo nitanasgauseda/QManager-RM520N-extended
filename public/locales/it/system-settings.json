@@ -1306,7 +1306,8 @@
       "issue": "Ottieni certificato attendibile",
       "revert": "Torna ad autofirmato",
       "revert_title": "Tornare al certificato autofirmato?",
-      "revert_description": "Il browser mostrerà di nuovo un avviso all'apertura del modem. Potrai ottenere di nuovo un certificato attendibile in seguito."
+      "revert_description": "Il browser mostrerà di nuovo un avviso all'apertura del modem. Potrai ottenere di nuovo un certificato attendibile in seguito.",
+      "switched": "Il certificato è installato e il server web è stato riavviato. Questo indirizzo ora mostra un avviso del browser: da casa apri invece https://{{host}}."
     },
     "toast": {
       "ddns_saved": "DNS dinamico salvato.",

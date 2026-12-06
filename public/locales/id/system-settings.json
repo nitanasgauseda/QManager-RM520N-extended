@@ -1306,7 +1306,8 @@
       "issue": "Dapatkan sertifikat tepercaya",
       "revert": "Kembali ke tanda tangan sendiri",
       "revert_title": "Kembali ke sertifikat yang ditandatangani sendiri?",
-      "revert_description": "Browser akan kembali menampilkan peringatan saat membuka modem. Anda dapat mengambil sertifikat tepercaya lagi nanti."
+      "revert_description": "Browser akan kembali menampilkan peringatan saat membuka modem. Anda dapat mengambil sertifikat tepercaya lagi nanti.",
+      "switched": "Sertifikat terpasang dan server web telah dimulai ulang. Alamat ini sekarang menampilkan peringatan browser: dari rumah, buka https://{{host}}."
     },
     "toast": {
       "ddns_saved": "DNS Dinamis disimpan.",

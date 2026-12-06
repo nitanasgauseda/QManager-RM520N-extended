@@ -425,10 +425,12 @@ function CertCard({
   state,
   issueCert,
   revertCert,
+  switched,
 }: {
   state: RemoteAccessState;
   issueCert: ReturnType<typeof useRemoteAccess>["issueCert"];
   revertCert: ReturnType<typeof useRemoteAccess>["revertCert"];
+  switched: boolean;
 }) {
   const { t, i18n } = useTranslation("system-settings");
   const cert = state.cert;
@@ -518,6 +520,13 @@ function CertCard({
             )}
           </Receipt>
         </div>
+
+        {switched ? (
+          <div className={cn(NOTICE.BOX, NOTICE.INFO)}>
+            <ShieldCheckIcon className={NOTICE.GLYPH} aria-hidden />
+            <span className={NOTICE.TEXT}>{t(`${K}.cert.switched`, { host: host ?? "" })}</span>
+          </div>
+        ) : null}
 
         {cert.last_error && !cert.issuing ? (
           <div className={cn(NOTICE.BOX, NOTICE.FAILED)}>
@@ -626,7 +635,7 @@ export default function RemoteAccess() {
           />
         </motion.div>
         <motion.div variants={staggerItem} className={CARD_CELL}>
-          <CertCard state={ra.state} issueCert={ra.issueCert} revertCert={ra.revertCert} />
+          <CertCard state={ra.state} issueCert={ra.issueCert} revertCert={ra.revertCert} switched={ra.switched} />
         </motion.div>
       </>
     );

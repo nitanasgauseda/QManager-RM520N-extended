@@ -240,6 +240,7 @@ export const NOTICE = {
   BOX: "flex items-start gap-2.5 rounded-field px-4 py-3",
   STALE: "bg-warning-container text-on-warning-container",
   FAILED: "bg-destructive-container text-on-destructive-container",
+  INFO: "bg-primary-container text-on-primary-container",
   /** The leading glyph, nudged onto the first line's optical baseline. */
   GLYPH: "mt-0.5 size-4 flex-none",
   TEXT: "text-[0.8125rem] leading-relaxed text-pretty",

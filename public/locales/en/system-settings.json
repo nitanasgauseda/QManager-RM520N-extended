@@ -1306,7 +1306,8 @@
       "issue": "Get trusted certificate",
       "revert": "Back to self-signed",
       "revert_title": "Switch back to the self-signed certificate?",
-      "revert_description": "The browser will warn again when you open the modem. You can get a trusted certificate again later."
+      "revert_description": "The browser will warn again when you open the modem. You can get a trusted certificate again later.",
+      "switched": "The certificate is installed and the web server restarted with it. This address now shows a browser warning: open https://{{host}} from home instead."
     },
     "toast": {
       "ddns_saved": "Dynamic DNS saved.",

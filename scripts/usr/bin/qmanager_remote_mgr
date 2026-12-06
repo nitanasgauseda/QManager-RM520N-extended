@@ -76,12 +76,19 @@ cert_run() {
     cp "$src/fullchain.cer" "$CERT_DIR/server.crt.new" && cp "$src/$domain.key" "$CERT_DIR/server.key.new" || { json_status false install_failed; exit 1; }
     chmod 644 "$CERT_DIR/server.crt.new"; chmod 600 "$CERT_DIR/server.key.new"
     mv -f "$CERT_DIR/server.key.new" "$CERT_DIR/server.key"; mv -f "$CERT_DIR/server.crt.new" "$CERT_DIR/server.crt"
-    exp=$(openssl x509 -enddate -noout -in "$CERT_DIR/server.crt" 2>/dev/null | sed 's/^notAfter=//')
-    exp=$(date -d "$exp" +%s 2>/dev/null || date -D '%b %d %H:%M:%S %Y GMT' -d "$exp" +%s 2>/dev/null)
+    exp=$(cert_expiry "$CERT_DIR/server.crt")
     write_state acme "$domain" "$exp"
     json_status false ""
     sync
     systemctl restart lighttpd
+}
+
+# notAfter ("Mar  6 20:10:03 2027 GMT") as epoch; BusyBox date only parses "YYYY-MM-DD hh:mm:ss".
+cert_expiry() {
+    set -- $(openssl x509 -enddate -noout -in "$1" 2>/dev/null | sed 's/^notAfter=//')
+    m=$(echo "JanFebMarAprMayJunJulAugSepOctNovDec" | awk -v m="$1" '{ i = index($0, m); if (i) printf "%02d", (i + 2) / 3 }')
+    [ -n "$m" ] && [ -n "$4" ] || return 0
+    date -u -d "$4-$m-$(printf '%02d' "$2") $3" +%s 2>/dev/null
 }
 
 start_unit() {
@@ -114,6 +121,7 @@ case "$1" in
     cert-renew-check)
         [ "$(jq -r '.kind // "self"' "$CERT_STATE" 2>/dev/null)" = acme ] || exit 0
         exp=$(jq -r '.expires // 0' "$CERT_STATE" 2>/dev/null)
+        case "$exp" in ''|*[!0-9]*) exp=$(cert_expiry "$CERT_DIR/server.crt") ;; esac
         case "$exp" in ''|*[!0-9]*) exp=0 ;; esac
         [ "$exp" -gt 0 ] && [ $((exp - $(date +%s))) -lt 2592000 ] && start_unit >/dev/null
         ;;

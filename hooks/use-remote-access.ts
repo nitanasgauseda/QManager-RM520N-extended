@@ -61,6 +61,11 @@ export function useRemoteAccess() {
   const [error, setError] = useState<string | null>(null);
   const [isLoading, setIsLoading] = useState(true);
   const mounted = useRef(true);
+  // While a certificate is issued the web server restarts with the new certificate, which the browser
+  // refuses on this address; repeated failures then mean "installed, open the new name".
+  const [switched, setSwitched] = useState(false);
+  const issuingRef = useRef(false);
+  const failures = useRef(0);
 
   const load = useCallback(async (): Promise<RemoteAccessState | null> => {
     try {
@@ -68,13 +73,15 @@ export function useRemoteAccess() {
       const json = await res.json();
       if (!json?.success) throw new Error(json?.error ?? "failed");
       const next: RemoteAccessState = { ddns: json.ddns, cert: json.cert, public: json.public };
+      failures.current = 0;
       if (mounted.current) {
         setState(next);
         setError(null);
       }
       return next;
     } catch (e) {
-      if (mounted.current) setError(e instanceof Error ? e.message : "failed");
+      if (issuingRef.current && ++failures.current >= 2 && mounted.current) setSwitched(true);
+      else if (mounted.current) setError(e instanceof Error ? e.message : "failed");
       return null;
     } finally {
       if (mounted.current) setIsLoading(false);
@@ -90,11 +97,12 @@ export function useRemoteAccess() {
   }, [load]);
 
   const issuing = state?.cert.issuing === true;
+  issuingRef.current = issuing;
   useEffect(() => {
-    if (!issuing) return;
+    if (!issuing || switched) return;
     const id = setInterval(() => void load(), ISSUING_POLL_MS);
     return () => clearInterval(id);
-  }, [issuing, load]);
+  }, [issuing, switched, load]);
 
   const call = useCallback(
     async (body: Record<string, unknown>): Promise<RemoteResult & { result?: string }> => {
@@ -117,5 +125,5 @@ export function useRemoteAccess() {
   const issueCert = useCallback(() => call({ action: "issue_cert" }), [call]);
   const revertCert = useCallback(() => call({ action: "revert_cert" }), [call]);
 
-  return { state, error, isLoading, refresh: load, saveDdns, updateNow, issueCert, revertCert };
+  return { state, error, isLoading, switched, refresh: load, saveDdns, updateNow, issueCert, revertCert };
 }

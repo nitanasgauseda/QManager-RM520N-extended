@@ -1,10 +1,12 @@
-# 🚀 QManager RM520N BETA v0.1.19-eu.3
+# 🚀 QManager RM520N BETA v0.1.19-eu.4
 
 This release fixes fresh installs, which v0.1.18 stopped partway through with a checksum error, and speeds up internet outage detection.
 
 > One-click OTA from **System Settings → Software Update** if you're on v0.1.5 or newer.
 
 **EU edition:** this is the original v0.1.19 plus everything the EU edition adds (Telegram alerts and commands, Tower Map, Cell Guard with jamming detection, eSIM, DNS Privacy, Security Check, Signal History, Outages, router watch and IP Passthrough renew, and more). The full list is in [CHANGELOG-EU.md](CHANGELOG-EU.md).
+
+**Fixed in v0.1.19-eu.4:** after **Get trusted certificate** the Remote access page no longer waits forever: it says the certificate is installed and which address to open; the certificate expiry date is now read correctly, so automatic renewal works.
 
 **New in v0.1.19-eu.3:** **Network diagnostics** (ping, route, DNS lookup, largest packet) on **Monitoring → Diagnostics**; latency, packet loss, modem CPU and free memory charts on **Monitoring → Signal History**; **Remote access** on **System Settings** with Dynamic DNS (DuckDNS, Dynu or your own URL) and a trusted Let's Encrypt certificate through DuckDNS; and a **compact Tailscale** option that takes about a third of the space.
 
