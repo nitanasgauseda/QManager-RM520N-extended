@@ -1,10 +1,12 @@
-# 🚀 QManager RM520N BETA v0.1.19-eu.5
+# 🚀 QManager RM520N BETA v0.1.19-eu.6
 
 This release fixes fresh installs, which v0.1.18 stopped partway through with a checksum error, and speeds up internet outage detection.
 
 > One-click OTA from **System Settings → Software Update** if you're on v0.1.5 or newer.
 
 **EU edition:** this is the original v0.1.19 plus everything the EU edition adds (Telegram alerts and commands, Tower Map, Cell Guard with jamming detection, eSIM, DNS Privacy, Security Check, Signal History, Outages, router watch and IP Passthrough renew, and more). The full list is in [CHANGELOG-EU.md](CHANGELOG-EU.md).
+
+**Fixed in v0.1.19-eu.6:** **Link Check** showed "Couldn't read the link" on the modem; it now reads the link.
 
 **New in v0.1.19-eu.5:** **Cellular → Link Check** shows what limits your download speed: MIMO streams now and during a load test, signal on each antenna, the combined carriers and the operator speed cap; **Monitoring → Signal History** adds speed by time of day; the compact Tailscale build hides the Tailscale SSH switch it does not support.
 

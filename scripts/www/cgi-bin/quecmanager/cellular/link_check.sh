@@ -14,6 +14,7 @@ case "${QUERY_STRING:-}" in *full=1*) full=true ;; esac
 raw=$(qcmd 'AT+QCAINFO;+QRSRP;+QSINR' 2>/dev/null | tr -d '\r')
 [ -n "$raw" ] || { cgi_error "modem_busy" "The modem did not answer"; exit 0; }
 
+# BusyBox 1.31 awk reads "name (" as a function call: never put a variable directly before "(".
 # nr5g_mimo_layers can crash the modem outside SA, so NSA uses nr5g_mimo_info (verified on RM520N-EU NSA).
 mimo=""
 if printf '%s\n' "$raw" | grep -q '"SCC",[0-9]*,[0-9]*,"NR5G'; then
@@ -45,7 +46,7 @@ function nrbw(i) { split("5 10 15 20 25 30 40 50 60 70 80 90 100 200 400", bwt, 
 /^\+QRSRP:|^\+QSINR:/ {
     kind = ($0 ~ /QRSRP/) ? "rsrp" : "sinr"; sub(/^\+Q[A-Z]*: /, ""); n = split($0, f, ",")
     t = (f[n] ~ /NR5G/) ? "nr" : "lte"; s = ""
-    for (i = 1; i <= 4; i++) { v = f[i] + 0; ok = num(f[i]) && v > -140 && v != -32768 && !(kind == "rsrp" && v >= 0); s = s (i > 1 ? "," : "") (ok ? v : "null") }
+    for (i = 1; i <= 4; i++) { v = f[i] + 0; ok = num(f[i]) && v > -140 && v != -32768 && !(kind == "rsrp" && v >= 0); sep = (i > 1) ? "," : ""; val = ok ? v : "null"; s = s sep val }
     ant[t "_" kind] = "[" s "]"
     next
 }
