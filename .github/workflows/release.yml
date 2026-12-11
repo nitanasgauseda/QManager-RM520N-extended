@@ -1,55 +1,67 @@
-# Builds qmanager.tar.gz + sha256sum.txt and publishes the GitHub release when a v*-eu.* tag is pushed.
-# Release text: docs/releases/<tag>.md when present. Software Update downloads these two assets by name.
+# Builds qmanager.tar.gz + sha256sum.txt and publishes the GitHub release for the version in package.json
+# when that version reaches eu-edition and has no release yet. The release creates its own tag.
+# Release text: docs/releases/<version>.md when present. Software Update downloads the two assets by name.
 name: Release
 
 on:
   push:
-    tags:
-      - "v*-eu.*"
+    branches:
+      - eu-edition
+    paths:
+      - package.json
   workflow_dispatch:
     inputs:
-      tag:
-        description: "Existing tag to (re)build, e.g. v0.1.19-eu.7"
-        required: true
+      rebuild:
+        description: "Rebuild and re-upload the assets even if the release exists"
+        type: boolean
+        default: false
 
 permissions:
   contents: write
 
 concurrency:
-  group: release-${{ github.event.inputs.tag || github.ref_name }}
+  group: release
   cancel-in-progress: false
 
 jobs:
   release:
     runs-on: ubuntu-latest
-    env:
-      TAG: ${{ github.event.inputs.tag || github.ref_name }}
     steps:
       - uses: actions/checkout@v4
-        with:
-          ref: ${{ env.TAG }}
 
-      - name: Version matches tag
+      - name: Pick version
+        id: v
+        env:
+          GH_TOKEN: ${{ github.token }}
         run: |
-          v=$(jq -r .version package.json)
-          [ "$v" = "$TAG" ] || { echo "package.json version $v does not match tag $TAG"; exit 1; }
+          TAG=$(jq -r .version package.json)
+          case "$TAG" in v*-eu.*) ;; *) echo "not an EU version: $TAG"; echo "skip=1" >> "$GITHUB_OUTPUT"; exit 0 ;; esac
+          echo "TAG=$TAG" >> "$GITHUB_ENV"
+          if gh release view "$TAG" -R "$GITHUB_REPOSITORY" >/dev/null 2>&1 && [ "${{ github.event.inputs.rebuild }}" != "true" ]; then
+            echo "release $TAG exists"; echo "skip=1" >> "$GITHUB_OUTPUT"
+          fi
 
       - uses: actions/setup-go@v5
+        if: steps.v.outputs.skip != '1'
         with:
           go-version: "1.22"
           cache: false
 
       - uses: oven-sh/setup-bun@v2
+        if: steps.v.outputs.skip != '1'
         with:
           bun-version: "1.4.4"
 
       - name: Install
+        if: steps.v.outputs.skip != '1'
         run: bun install --frozen-lockfile
 
       - name: Build frontend
+        if: steps.v.outputs.skip != '1'
         run: bun run build
 
       - name: Package
+        if: steps.v.outputs.skip != '1'
         run: |
           bash build.sh
           cd qmanager-build
@@ -57,6 +69,7 @@ jobs:
           ls -l qmanager.tar.gz sha256sum.txt
 
       - name: Publish release
+        if: steps.v.outputs.skip != '1'
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
@@ -68,7 +81,7 @@ jobs:
           if gh release view "$TAG" -R "$GITHUB_REPOSITORY" >/dev/null 2>&1; then
             gh release edit "$TAG" -R "$GITHUB_REPOSITORY" --notes-file "$notes"
           else
-            gh release create "$TAG" -R "$GITHUB_REPOSITORY" --title "$TAG" --notes-file "$notes" --verify-tag
+            gh release create "$TAG" -R "$GITHUB_REPOSITORY" --title "$TAG" --notes-file "$notes" --target "$GITHUB_SHA"
           fi
           gh release upload "$TAG" -R "$GITHUB_REPOSITORY" --clobber \
             qmanager-build/qmanager.tar.gz qmanager-build/sha256sum.txt

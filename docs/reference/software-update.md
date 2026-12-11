@@ -625,4 +625,4 @@ Subtrees: `page`, `actions`, `band`, `card`, `delta`, `steps`, `notice`, `notes`
   utility spellings in words instead of quoting them
 
 - **EU:** only releases whose tag starts with `v` are offered (manual check and auto update), so the `tailscale-compact` build release is never taken for a QManager update.
-- **EU releases are built by CI:** `.github/workflows/release.yml` runs on a pushed `v*-eu.*` tag (or by hand with a tag), checks that `package.json` has the same version, builds with Go 1.22 and bun 1.4.4, runs `build.sh`, verifies `sha256sum.txt` and creates or updates the release with both assets. The release text is `docs/releases/<tag>.md` when it exists.
+- **EU releases are built by CI:** `.github/workflows/release.yml` runs when `package.json` changes on `eu-edition` and its version (`v*-eu.*`) has no release yet (or by hand with `rebuild`), creates the release and its tag at that commit, builds with Go 1.22 and bun 1.4.4, runs `build.sh`, verifies `sha256sum.txt` and creates or updates the release with both assets. The release text is `docs/releases/<tag>.md` when it exists.
