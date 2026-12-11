@@ -9,6 +9,7 @@ import { useSpeedtest } from "@/hooks/use-speedtest";
 import { CellularPageHeader } from "../page-header";
 import { AntennasCard, CarriersCard, FindingsCard, SettingsCard } from "./detail-cards";
 import { computeFindings } from "./findings";
+import { BeamsCard, RadioCard, ShareCard } from "./radio-cards";
 import { NARROW_CELL, PAGE_SHELL, ROW, WIDE_CELL } from "./shapes";
 import { LinkCheckError, LinkCheckNoConnection, LinkCheckSkeleton } from "./states";
 import { StreamsCard } from "./streams-card";
@@ -17,11 +18,11 @@ export default function LinkCheck() {
   const { t } = useTranslation("cellular");
   const speedtest = useSpeedtest();
   const link = useLinkCheck({ loadActive: speedtest.phase === "download" });
-  const { snapshot, settings, load } = link;
+  const { snapshot, settings, load, loadShare } = link;
 
   const findings = useMemo(
-    () => (snapshot ? computeFindings(snapshot, settings, load) : []),
-    [snapshot, settings, load],
+    () => (snapshot ? computeFindings(snapshot, settings, load, loadShare) : []),
+    [snapshot, settings, load, loadShare],
   );
 
   let body: React.ReactNode;
@@ -59,7 +60,38 @@ export default function LinkCheck() {
             <CarriersCard snapshot={snapshot} />
           </div>
         </div>
-        <SettingsCard settings={settings} />
+        {snapshot.rat === "LTE" ? (
+          <>
+            <div className={ROW}>
+              <div className={WIDE_CELL}>
+                <ShareCard snapshot={snapshot} loadShare={loadShare} />
+              </div>
+              <div className={NARROW_CELL}>
+                <RadioCard snapshot={snapshot} />
+              </div>
+            </div>
+            <SettingsCard settings={settings} />
+          </>
+        ) : (
+          <>
+            <div className={ROW}>
+              <div className={WIDE_CELL}>
+                <BeamsCard snapshot={snapshot} changes={link.beamChanges} onResetChanges={link.resetBeamChanges} />
+              </div>
+              <div className={NARROW_CELL}>
+                <ShareCard snapshot={snapshot} loadShare={loadShare} />
+              </div>
+            </div>
+            <div className={ROW}>
+              <div className={WIDE_CELL}>
+                <SettingsCard settings={settings} />
+              </div>
+              <div className={NARROW_CELL}>
+                <RadioCard snapshot={snapshot} />
+              </div>
+            </div>
+          </>
+        )}
       </>
     );
   }

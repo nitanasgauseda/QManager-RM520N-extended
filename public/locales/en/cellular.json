@@ -637,6 +637,20 @@
       "pci": "PCI {{pci}}",
       "earfcn": "EARFCN {{earfcn}}",
       "nrarfcn": "NR-ARFCN {{earfcn}}"
+    },
+    "spectrum": {
+      "view_label": "Results view",
+      "view_table": "Table",
+      "view_spectrum": "Spectrum",
+      "new": "New",
+      "new_count_one": "{{count}} cell was not in the previous sweep.",
+      "new_count_other": "{{count}} cells were not in the previous sweep.",
+      "tech_nr": "5G NR",
+      "tech_lte": "LTE",
+      "cells_one": "{{count}} cell",
+      "cells_other": "{{count}} cells",
+      "meta_lte": "PCI {{pci}} · EARFCN {{earfcn}}",
+      "meta_nr": "PCI {{pci}} · NR-ARFCN {{earfcn}}"
     }
   },
   "core_settings": {
@@ -2784,6 +2798,20 @@
       "set_home_first": "Set your location to see the direction",
       "aim": "Aim",
       "aiming": "Aiming"
+    },
+    "operator": {
+      "title": "What the operator knows about your location",
+      "description": "Read from the network's own measurements of this modem.",
+      "centre": "Centre of the ring",
+      "ring": "Distance from the tower",
+      "ring_value": "{{distance}} ± {{step}} m (TA {{ta}})",
+      "neighbours": "Neighbour cells measured",
+      "no_ta": "The modem reports no timing advance right now, so the ring distance is not known.",
+      "no_tower": "The serving tower is not on the map yet, so the ring has no centre.",
+      "always": "The network always knows this ring: how far you are from the serving tower.",
+      "narrow": "With the neighbour cells your modem measures, it can narrow that ring to a much smaller area.",
+      "error": "Could not read the location data.",
+      "retry": "Try again"
     }
   },
   "esim": {
@@ -2942,7 +2970,9 @@
         "spread": "Antenna spread",
         "busy": "Busy cell",
         "setting": "Setting off",
-        "clear": "All clear"
+        "clear": "All clear",
+        "shared": "Shared cell",
+        "uplink": "Weak uplink"
       },
       "text": {
         "signal": "SINR is {{sinr}} dB, so signal quality is the limit: aim or move the antennas.",
@@ -2954,7 +2984,9 @@
         "setting_nr_ca": "5G carrier aggregation is off, so 5G carriers are not combined.",
         "setting_nr_4x4": "5G 4×4 MIMO is off, so 5G is capped at 2 download streams.",
         "setting_ul_256qam": "Upload 256QAM is off, which caps upload speed.",
-        "clear": "Nothing obvious limits speed."
+        "clear": "Nothing obvious limits speed.",
+        "shared": "Under load you got {{pct}} % of the cell on average, so many users share it: try another time or band.",
+        "uplink": "The modem transmits at {{dbm}} dBm, near its maximum, so the uplink is weak: improve the antennas."
       }
     },
     "settings": {
@@ -2987,6 +3019,47 @@
         "title": "No connection",
         "description": "The modem is not connected to a network, so there is nothing to check yet."
       }
+    },
+    "share": {
+      "title": "Cell share",
+      "description": "How much of the cell's capacity goes to you right now.",
+      "lead_nr": "Your share of the 5G cell right now.",
+      "lead_lte": "Your share of the LTE cell right now.",
+      "none": "The modem reports no share yet.",
+      "row_aria": "Channel {{arfcn}}:",
+      "load": "During load test",
+      "avg": "Average",
+      "min": "Lowest",
+      "note": "Only meaningful while data flows, so use the load test."
+    },
+    "beams": {
+      "title": "5G beams",
+      "description": "The 5G beam serving you and the other 5G cells the modem hears. Use it while aiming.",
+      "serving": "Serving beam",
+      "pci": "PCI {{pci}}",
+      "no_serving": "The serving 5G cell reports no beam.",
+      "changes": "Beam changes since page opened",
+      "reset_changes": "Reset beam changes",
+      "others": "Other 5G cells",
+      "no_others": "No other 5G cells heard.",
+      "cell": "PCI {{pci}} · beam {{beam}}",
+      "note": "A steady beam with stronger RSRP means the antennas point well."
+    },
+    "radio": {
+      "title": "Modulation and transmit power",
+      "description": "How densely data is packed, and how hard the modem works to send.",
+      "mcs_title": "Modulation",
+      "mcs_nr_dl": "5G download",
+      "mcs_nr_ul": "5G upload",
+      "mcs_lte_ul": "LTE upload",
+      "level_basic": "Basic",
+      "level_medium": "Medium",
+      "level_high": "High density",
+      "mcs_note": "Higher numbers pack more data per transmission and need a cleaner signal.",
+      "tx_title": "Transmit power",
+      "full_power": "Full power",
+      "tx_note": "Lower is an easier link. Near 23 dBm the modem is at full power and upload suffers.",
+      "not_reported": "Not reported."
     }
   }
 }

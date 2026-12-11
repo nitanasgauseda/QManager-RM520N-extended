@@ -2074,7 +2074,13 @@
       "no_traffic": "Tidak ada lalu lintas tercatat",
       "legend": "Rata-rata kecepatan unduh saat dipakai, dalam Mbps. Slot kosong adalah jam tanpa lalu lintas.",
       "empty_title": "Belum ada jam sibuk",
-      "empty": "Kecepatan muncul di sini setelah koneksi membawa lalu lintas dalam rentang ini."
+      "empty": "Kecepatan muncul di sini setelah koneksi membawa lalu lintas dalam rentang ini.",
+      "share": "Bagian sel",
+      "busiest": "Jam sel tersibuk",
+      "share_at": "{{time}}: bagian {{pct}} %",
+      "share_tip": "Bagian sel {{pct}} %",
+      "share_aria": "Diagram batang bagian rata-rata Anda dari sel untuk setiap jam",
+      "share_legend": "Batang bawah: bagian rata-rata Anda dari kapasitas sel. Bagian lebih kecil berarti sel lebih sibuk."
     }
   },
   "usage": {

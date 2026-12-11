@@ -1,4 +1,4 @@
-# 🚀 QManager RM520N BETA v0.1.19-eu.7
+# 🚀 QManager RM520N BETA v0.1.19-eu.8
 
 This release fixes fresh installs, which v0.1.18 stopped partway through with a checksum error, and speeds up internet outage detection.
 

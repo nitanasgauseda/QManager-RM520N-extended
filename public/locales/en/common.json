@@ -2074,7 +2074,13 @@
       "no_traffic": "No traffic recorded",
       "legend": "Average download speed while in use, in Mbps. Empty slots are hours with no traffic.",
       "empty_title": "No busy hours yet",
-      "empty": "Speeds appear here once the connection has carried traffic in this range."
+      "empty": "Speeds appear here once the connection has carried traffic in this range.",
+      "share": "Cell share",
+      "busiest": "Busiest cell hour",
+      "share_at": "{{time}}: {{pct}} % share",
+      "share_tip": "Cell share {{pct}} %",
+      "share_aria": "Bar chart of your average share of the cell for each hour of the day",
+      "share_legend": "Lower bars: your average share of the cell's capacity. A lower share means a busier cell."
     }
   },
   "usage": {

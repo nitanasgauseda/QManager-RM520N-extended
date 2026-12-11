@@ -637,6 +637,20 @@
       "pci": "PCI {{pci}}",
       "earfcn": "EARFCN {{earfcn}}",
       "nrarfcn": "NR-ARFCN {{earfcn}}"
+    },
+    "spectrum": {
+      "view_label": "Вид результатов",
+      "view_table": "Таблица",
+      "view_spectrum": "Спектр",
+      "new": "Новая",
+      "new_count_one": "{{count}} соты не было в прошлом сканировании.",
+      "new_count_other": "{{count}} сот не было в прошлом сканировании.",
+      "tech_nr": "5G NR",
+      "tech_lte": "LTE",
+      "cells_one": "{{count}} сота",
+      "cells_other": "{{count}} сот",
+      "meta_lte": "PCI {{pci}} · EARFCN {{earfcn}}",
+      "meta_nr": "PCI {{pci}} · NR-ARFCN {{earfcn}}"
     }
   },
   "core_settings": {

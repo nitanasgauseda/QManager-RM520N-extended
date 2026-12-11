@@ -91,6 +91,63 @@ export const FINDING = {
   TEXT: "text-sm leading-relaxed text-pretty",
 } as const;
 
+// Cell share -------------------------------------------------------------------
+
+export const SHARE = {
+  READOUT: "flex h-[52px] items-end gap-3",
+  NUMERAL: "text-[52px] font-semibold leading-none tabular-nums",
+  UNIT: "pb-1 text-lg font-semibold text-on-surface-variant",
+  CAPTION: "min-h-5 text-sm text-on-surface-variant text-pretty",
+  STACK: "flex flex-col gap-2",
+  /** Tech tag and channel, the bar, the percentage. */
+  ROW: "grid h-8 grid-cols-[minmax(0,9rem)_1fr_3rem] items-center gap-3",
+  NAME: "flex min-w-0 items-center gap-2",
+  CHANNEL: "min-w-0 truncate text-[13px]/5 font-semibold tabular-nums text-on-surface-variant",
+  TRACK: "h-2 w-full overflow-hidden rounded-pill bg-surface-container",
+  /** Identity fill: NR is the primary ramp, LTE its own. Width is static. */
+  FILL_NR: "h-full rounded-pill bg-primary",
+  FILL_LTE: "h-full rounded-pill bg-lte",
+  VALUE: "text-right text-[13px]/5 font-semibold tabular-nums",
+  TILE: "flex flex-col gap-2 rounded-tile bg-surface-container px-4 py-3.5",
+  TILE_HEAD: "flex h-8 items-center justify-between gap-2",
+  TILE_FIGURES: "grid h-10 grid-cols-2 gap-4",
+  TILE_FIGURE: "flex min-w-0 flex-col",
+  TILE_VALUE: "text-xl font-semibold leading-tight tabular-nums",
+  TILE_EMPTY: "flex h-10 items-center text-sm text-on-surface-variant text-pretty",
+} as const;
+
+// 5G beams ---------------------------------------------------------------------
+
+export const BEAM = {
+  /** Serving beam number left, its RSRP right. */
+  HERO: "flex flex-wrap items-end justify-between gap-x-6 gap-y-3",
+  READOUT: "flex h-[52px] items-end gap-3",
+  NUMERAL: "text-[52px] font-semibold leading-none tabular-nums",
+  OF: "pb-1 text-lg font-semibold text-on-surface-variant tabular-nums",
+  SIGNAL: "flex w-44 flex-col gap-1.5",
+  SIGNAL_HEAD: "flex items-baseline justify-between gap-2",
+  SIGNAL_VALUE: "text-xl font-semibold leading-none tabular-nums",
+  CHANGES: "flex h-10 items-center justify-between gap-3 rounded-pill bg-surface-container ps-4 pe-1",
+  CHANGES_KEY: "min-w-0 truncate text-[13px]/5 font-semibold text-on-surface-variant",
+  CHANGES_VALUE: "text-[13px]/5 font-semibold tabular-nums",
+  STACK: "flex flex-col gap-2",
+  /** Cell and beam left, RSRP with its bar right. */
+  ROW: "grid h-12 grid-cols-[minmax(0,1fr)_10rem] items-center gap-4 rounded-tile bg-surface-container px-4",
+  ROW_NAME: "min-w-0 truncate text-[13px]/5 font-semibold tabular-nums",
+  EMPTY: "text-sm text-on-surface-variant text-pretty",
+} as const;
+
+// Modulation and transmit power ------------------------------------------------
+
+export const RADIO = {
+  SECTION: "flex flex-col gap-2",
+  NOTE: "text-xs text-on-surface-variant text-pretty",
+  ROW: "flex h-10 items-center justify-between gap-4 rounded-pill bg-surface-container px-4",
+  KEY: "min-w-0 truncate text-[13px]/5 font-semibold text-on-surface-variant",
+  VALUE: "flex shrink-0 items-center gap-2 text-right text-[13px]/5 font-semibold tabular-nums",
+  VALUE_NOTE: "font-medium text-on-surface-variant",
+} as const;
+
 // Settings ---------------------------------------------------------------------
 
 export const SETTING = {
@@ -104,7 +161,16 @@ export const SETTING = {
 
 export const GLYPH = { CHIP: 12, INLINE: 16, ACTION: 18 } as const;
 
-export type FindingKind = "signal" | "antenna" | "silent" | "spread" | "busy" | "setting" | "clear";
+export type FindingKind =
+  | "signal"
+  | "antenna"
+  | "silent"
+  | "spread"
+  | "busy"
+  | "shared"
+  | "uplink"
+  | "setting"
+  | "clear";
 
 /** One glyph per finding kind; no two kinds share one. */
 export const FINDING_GLYPH = {
@@ -113,6 +179,8 @@ export const FINDING_GLYPH = {
   silent: "do_not_disturb_on",
   spread: "alt_route",
   busy: "cell_tower",
+  shared: "percent",
+  uplink: "arrow_circle_up",
   setting: "tune",
   clear: "check_circle",
 } as const satisfies Record<FindingKind, MaterialSymbolName>;
@@ -123,6 +191,8 @@ export const FINDING_VARIANT = {
   silent: "warning",
   spread: "warning",
   busy: "warning",
+  shared: "warning",
+  uplink: "warning",
   setting: "info",
   clear: "success",
 } as const satisfies Record<FindingKind, "warning" | "info" | "success">;
@@ -139,4 +209,6 @@ export const SKELETON = {
   CARRIER_ROW: "h-[5.25rem] w-full rounded-tile",
   FINDING: "h-14 w-full rounded-inline",
   SETTING_ROW: "h-10 w-full rounded-pill",
+  SHARE_ROW: "h-8 w-full rounded-pill",
+  BEAM_ROW: "h-12 w-full rounded-tile",
 } as const;

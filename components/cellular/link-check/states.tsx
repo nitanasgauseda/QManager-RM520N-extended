@@ -13,7 +13,9 @@ import {
   HERO_SHELL,
   NARROW_CELL,
   PORTS,
+  BEAM,
   ROW,
+  SHARE,
   SKELETON,
   STREAMS,
   WIDE_CELL,
@@ -76,6 +78,34 @@ export function LinkCheckSkeleton() {
               {[0, 1, 2].map((i) => (
                 <Skeleton key={i} className={SKELETON.CARRIER_ROW} />
               ))}
+            </div>
+          </Card>
+        </div>
+      </div>
+      <div className={ROW} aria-hidden>
+        <div className={WIDE_CELL}>
+          <Card className={CARD_SHELL}>
+            <HeaderGhost />
+            <div className={CARD_CONTENT}>
+              <Skeleton className={SKELETON.NUMERAL} />
+              <div className={BEAM.STACK}>
+                {[0, 1].map((i) => (
+                  <Skeleton key={i} className={SKELETON.BEAM_ROW} />
+                ))}
+              </div>
+            </div>
+          </Card>
+        </div>
+        <div className={NARROW_CELL}>
+          <Card className={CARD_SHELL}>
+            <HeaderGhost />
+            <div className={CARD_CONTENT}>
+              <Skeleton className={SKELETON.NUMERAL} />
+              <div className={SHARE.STACK}>
+                {[0, 1, 2].map((i) => (
+                  <Skeleton key={i} className={SKELETON.SHARE_ROW} />
+                ))}
+              </div>
             </div>
           </Card>
         </div>

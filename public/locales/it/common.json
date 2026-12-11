@@ -2074,7 +2074,13 @@
       "no_traffic": "Nessun traffico registrato",
       "legend": "Velocità media di download durante l'uso, in Mbps. Gli spazi vuoti sono ore senza traffico.",
       "empty_title": "Ancora nessuna ora di utilizzo",
-      "empty": "Le velocità compaiono qui quando la connessione ha trasportato traffico in questo intervallo."
+      "empty": "Le velocità compaiono qui quando la connessione ha trasportato traffico in questo intervallo.",
+      "share": "Quota della cella",
+      "busiest": "Ora più affollata",
+      "share_at": "{{time}}: quota {{pct}} %",
+      "share_tip": "Quota della cella {{pct}} %",
+      "share_aria": "Grafico a barre della tua quota media della cella per ogni ora del giorno",
+      "share_legend": "Barre in basso: la tua quota media della capacità della cella. Una quota più bassa indica una cella più affollata."
     }
   },
   "usage": {

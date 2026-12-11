@@ -43,19 +43,68 @@ export interface LinkSettings {
   ul_256qam: boolean | null;
 }
 
+/** Share of one carrier's radio resources given to this modem. */
+export interface LinkShare {
+  tech: LinkTech;
+  arfcn: number;
+  share_pct: number;
+}
+
+/** Modulation-and-coding index per direction; null when not reported. */
+export interface LinkMcs {
+  nr_dl: number | null;
+  nr_ul: number | null;
+  lte_ul: number | null;
+}
+
+/** The best 5G SSB beam of one NR cell the modem hears. */
+export interface LinkBeam {
+  pci: number;
+  beam: number;
+  rsrp: number;
+  rsrq: number | null;
+}
+
+export interface LinkTxPower {
+  lte: number | null;
+  nr: number | null;
+}
+
+/** `full=1` only: timing-advance index (one step is about 78 m) and neighbour cells measured. */
+export interface LinkLocation {
+  lte_ta: number | null;
+  neighbours: number;
+}
+
 export interface LinkSnapshot {
   at: number;
   rat: LinkRat;
   carriers: LinkCarrier[];
   antennas: { lte: LinkPortSet; nr: LinkPortSet };
   layers: { lte: LinkLayers | null; nr: LinkLayers | null };
+  share: LinkShare[];
+  mcs: LinkMcs;
+  beams: LinkBeam[];
+  tx_dbm: LinkTxPower;
 }
 
 interface LinkResponse extends Partial<LinkSnapshot> {
   success: boolean;
   error?: string;
   settings?: LinkSettings;
+  location?: LinkLocation;
 }
+
+/** Lead-carrier share samples taken during the load test. */
+export interface ShareStats {
+  n: number;
+  sum: number;
+  min: number | null;
+}
+const EMPTY_SHARE: ShareStats = { n: 0, sum: 0, min: null };
+
+const EMPTY_MCS: LinkMcs = { nr_dl: null, nr_ul: null, lte_ul: null };
+const EMPTY_TX: LinkTxPower = { lte: null, nr: null };
 
 /** Share of samples at 1, 2, 3 and 4 download streams. */
 export type StreamTally = [number, number, number, number];
@@ -66,6 +115,23 @@ export function downloadLayers(s: LinkSnapshot): LinkLayers | null {
   if (s.rat === "LTE") return s.layers.lte;
   if (s.rat === "NSA" || s.rat === "SA") return s.layers.nr;
   return null;
+}
+
+/** Share of the carrier that carries the download: NR whenever 5G is up, LTE otherwise. */
+export function leadShare(s: LinkSnapshot): number | null {
+  return (s.share.find((x) => x.tech === "NR") ?? s.share[0])?.share_pct ?? null;
+}
+
+/** PCI of the NR carrier in use, primary first. */
+export function servingNrPci(s: LinkSnapshot): number | null {
+  const nr = s.carriers.filter((c) => c.tech === "NR");
+  return (nr.find((c) => c.role === "PCC") ?? nr[0])?.pci ?? null;
+}
+
+function servingBeamKey(s: LinkSnapshot): string | null {
+  const pci = servingNrPci(s);
+  const b = pci === null ? undefined : s.beams.find((x) => x.pci === pci);
+  return b ? `${b.pci}:${b.beam}` : null;
 }
 
 function addSample(tally: StreamTally, dl: number): StreamTally {
@@ -81,6 +147,9 @@ export function useLinkCheck({ loadActive }: { loadActive: boolean }) {
   const [error, setError] = useState<string | null>(null);
   const [session, setSession] = useState<StreamTally>(EMPTY_TALLY);
   const [load, setLoad] = useState<StreamTally>(EMPTY_TALLY);
+  const [loadShare, setLoadShare] = useState<ShareStats>(EMPTY_SHARE);
+  const [beamChanges, setBeamChanges] = useState(0);
+  const lastBeamRef = useRef<string | null>(null);
 
   const mountedRef = useRef(true);
   const timerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
@@ -109,6 +178,10 @@ export function useLinkCheck({ loadActive }: { loadActive: boolean }) {
         carriers: json.carriers ?? [],
         antennas: json.antennas ?? { lte: { rsrp: null, sinr: null }, nr: { rsrp: null, sinr: null } },
         layers: json.layers ?? { lte: null, nr: null },
+        share: json.share ?? [],
+        mcs: json.mcs ?? EMPTY_MCS,
+        beams: json.beams ?? [],
+        tx_dbm: json.tx_dbm ?? EMPTY_TX,
       };
       setSnapshot(snap);
       setError(null);
@@ -120,6 +193,15 @@ export function useLinkCheck({ loadActive }: { loadActive: boolean }) {
       if (layers && layers.dl > 0) {
         setSession((t) => addSample(t, layers.dl));
         if (loadActiveRef.current) setLoad((t) => addSample(t, layers.dl));
+      }
+      const share = leadShare(snap);
+      if (loadActiveRef.current && share !== null) {
+        setLoadShare((st) => ({ n: st.n + 1, sum: st.sum + share, min: st.min === null ? share : Math.min(st.min, share) }));
+      }
+      const beam = servingBeamKey(snap);
+      if (beam !== null) {
+        if (lastBeamRef.current !== null && lastBeamRef.current !== beam) setBeamChanges((n) => n + 1);
+        lastBeamRef.current = beam;
       }
     } catch {
       if (mountedRef.current) setError("network");
@@ -160,8 +242,13 @@ export function useLinkCheck({ loadActive }: { loadActive: boolean }) {
   const resetTallies = useCallback(() => {
     setSession(EMPTY_TALLY);
     setLoad(EMPTY_TALLY);
+    setLoadShare(EMPTY_SHARE);
   }, []);
-  const resetLoad = useCallback(() => setLoad(EMPTY_TALLY), []);
+  const resetLoad = useCallback(() => {
+    setLoad(EMPTY_TALLY);
+    setLoadShare(EMPTY_SHARE);
+  }, []);
+  const resetBeamChanges = useCallback(() => setBeamChanges(0), []);
 
   return {
     snapshot,
@@ -173,5 +260,45 @@ export function useLinkCheck({ loadActive }: { loadActive: boolean }) {
     load,
     resetTallies,
     resetLoad,
+    loadShare,
+    beamChanges,
+    resetBeamChanges,
   };
+}
+
+/** One `full=1` read on mount, for the operator-location card on the Tower Map. */
+export function useLinkLocation() {
+  const [location, setLocation] = useState<LinkLocation | null>(null);
+  const [error, setError] = useState<string | null>(null);
+  const [isLoading, setIsLoading] = useState(true);
+  const mountedRef = useRef(true);
+
+  const load = useCallback(async () => {
+    setIsLoading(true);
+    try {
+      const res = await authFetch(`${CGI}?full=1`);
+      const json = (await res.json()) as LinkResponse;
+      if (!mountedRef.current) return;
+      if (!json.success) {
+        setError(json.error ?? "failed");
+      } else {
+        setLocation(json.location ?? { lte_ta: null, neighbours: 0 });
+        setError(null);
+      }
+    } catch {
+      if (mountedRef.current) setError("network");
+    } finally {
+      if (mountedRef.current) setIsLoading(false);
+    }
+  }, []);
+
+  useEffect(() => {
+    mountedRef.current = true;
+    void load();
+    return () => {
+      mountedRef.current = false;
+    };
+  }, [load]);
+
+  return { location, error, isLoading, retry: load };
 }

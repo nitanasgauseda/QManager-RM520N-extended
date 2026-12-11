@@ -330,7 +330,7 @@ function hourLabel(h: number, locale: string) {
   return d.toLocaleTimeString(locale, { hour: "2-digit", minute: "2-digit" });
 }
 
-type HourSlot = { h: number; avg: number | null; busy: number };
+type HourSlot = { h: number; avg: number | null; busy: number; share: number | null };
 
 /** Average download speed by local hour of day; hours with no traffic stay as empty slots. */
 function SpeedByHourCard({ data, locale }: { data: LongHistory | null; locale: string }) {
@@ -339,12 +339,23 @@ function SpeedByHourCard({ data, locale }: { data: LongHistory | null; locale: s
   const hours: HistoryHour[] = data?.hours ?? [];
   const slots: HourSlot[] = Array.from({ length: 24 }, (_, h) => {
     const row = hours.find((x) => x.h === h);
-    return { h, avg: row ? row.avg_dl_mbps : null, busy: row ? row.busy_minutes : 0 };
+    return {
+      h,
+      avg: row ? row.avg_dl_mbps : null,
+      busy: row ? row.busy_minutes : 0,
+      share: typeof row?.avg_share_pct === "number" ? row.avg_share_pct : null,
+    };
   });
   const filled = slots.filter((s): s is HourSlot & { avg: number } => s.avg !== null);
   const fastest = filled.reduce<(typeof filled)[number] | null>((a, s) => (!a || s.avg > a.avg ? s : a), null);
   const slowest = filled.reduce<(typeof filled)[number] | null>((a, s) => (!a || s.avg < a.avg ? s : a), null);
-  const config = { avg: { label: t(`${K}.hours.avg`), color: "var(--downlink)" } } satisfies ChartConfig;
+  const shared = slots.filter((s): s is HourSlot & { share: number } => s.share !== null);
+  // The lowest share is the hour the cell is most crowded.
+  const busiest = shared.reduce<(typeof shared)[number] | null>((a, s) => (!a || s.share < a.share ? s : a), null);
+  const config = {
+    avg: { label: t(`${K}.hours.avg`), color: "var(--downlink)" },
+    share: { label: t(`${K}.hours.share`), color: "var(--on-surface-variant)" },
+  } satisfies ChartConfig;
   const fmt = (v: number) => (v >= 100 ? v.toFixed(0) : v.toFixed(1));
 
   return (
@@ -366,21 +377,33 @@ function SpeedByHourCard({ data, locale }: { data: LongHistory | null; locale: s
           </div>
         ) : (
           <>
-            {fastest && slowest && fastest !== slowest ? (
+            {(fastest && slowest && fastest !== slowest) || busiest ? (
               <div className="flex flex-wrap gap-x-8 gap-y-2">
-                {[
-                  { key: "fastest", s: fastest },
-                  { key: "slowest", s: slowest },
-                ].map(({ key, s }) => (
-                  <div key={key} className="flex flex-col">
+                {fastest && slowest && fastest !== slowest
+                  ? [
+                      { key: "fastest", s: fastest },
+                      { key: "slowest", s: slowest },
+                    ].map(({ key, s }) => (
+                      <div key={key} className="flex flex-col">
+                        <span className="text-on-surface-variant text-[0.6875rem] font-semibold tracking-[0.09em] uppercase">
+                          {t(`${K}.hours.${key}`)}
+                        </span>
+                        <span className="text-xl font-bold tabular-nums">
+                          {t(`${K}.hours.at`, { time: hourLabel(s.h, locale), speed: fmt(s.avg) })}
+                        </span>
+                      </div>
+                    ))
+                  : null}
+                {busiest ? (
+                  <div className="flex flex-col">
                     <span className="text-on-surface-variant text-[0.6875rem] font-semibold tracking-[0.09em] uppercase">
-                      {t(`${K}.hours.${key}`)}
+                      {t(`${K}.hours.busiest`)}
                     </span>
                     <span className="text-xl font-bold tabular-nums">
-                      {t(`${K}.hours.at`, { time: hourLabel(s.h, locale), speed: fmt(s.avg) })}
+                      {t(`${K}.hours.share_at`, { time: hourLabel(busiest.h, locale), pct: Math.round(busiest.share) })}
                     </span>
                   </div>
-                ))}
+                ) : null}
               </div>
             ) : null}
             <div className="relative h-48" role="img" aria-label={t(`${K}.hours.aria`)}>
@@ -415,6 +438,11 @@ function SpeedByHourCard({ data, locale }: { data: LongHistory | null; locale: s
                               <span className="text-on-surface-variant tabular-nums">
                                 {t(`${K}.hours.busy`, { time: fmtHours(slot.busy) })}
                               </span>
+                              {slot.share !== null ? (
+                                <span className="text-on-surface-variant tabular-nums">
+                                  {t(`${K}.hours.share_tip`, { pct: Math.round(slot.share) })}
+                                </span>
+                              ) : null}
                             </div>
                           );
                         }}
@@ -431,7 +459,49 @@ function SpeedByHourCard({ data, locale }: { data: LongHistory | null; locale: s
                 </BarChart>
               </ChartContainer>
             </div>
+            {busiest ? (
+              <div className="relative h-14" role="img" aria-label={t(`${K}.hours.share_aria`)}>
+                <ChartContainer config={config} className="absolute inset-0 aspect-auto">
+                  <BarChart data={slots} margin={{ top: 4, right: 12, bottom: 0, left: 0 }} barCategoryGap={3}>
+                    <XAxis dataKey="h" hide />
+                    <YAxis width={44} domain={[0, 100]} tick={false} tickLine={false} axisLine={false} />
+                    <ChartTooltip
+                      cursor={false}
+                      content={
+                        <ChartTooltipContent
+                          hideIndicator
+                          labelFormatter={(_, payload) => {
+                            const h = payload?.[0]?.payload?.h as number | undefined;
+                            return h === undefined ? "" : `${hourLabel(h, locale)}–${hourLabel((h + 1) % 24, locale)}`;
+                          }}
+                          formatter={(_value, _name, item) => {
+                            const slot = item.payload as HourSlot;
+                            return slot.share === null ? (
+                              <span className="text-on-surface-variant">{t(`${K}.hours.no_traffic`)}</span>
+                            ) : (
+                              <span className="font-semibold tabular-nums">
+                                {t(`${K}.hours.share_tip`, { pct: Math.round(slot.share) })}
+                              </span>
+                            );
+                          }}
+                        />
+                      }
+                    />
+                    <Bar
+                      dataKey="share"
+                      fill="var(--color-share)"
+                      radius={[3, 3, 0, 0]}
+                      background={{ fill: "var(--surface-container)", radius: 3 }}
+                      {...motion}
+                    />
+                  </BarChart>
+                </ChartContainer>
+              </div>
+            ) : null}
             <span className="text-on-surface-variant text-xs font-medium">{t(`${K}.hours.legend`)}</span>
+            {busiest ? (
+              <span className="text-on-surface-variant text-xs font-medium">{t(`${K}.hours.share_legend`)}</span>
+            ) : null}
           </>
         )}
       </CardContent>

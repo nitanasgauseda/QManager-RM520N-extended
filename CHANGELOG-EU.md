@@ -6,6 +6,11 @@ Install: copy `qmanager.tar.gz` to the modem, then `cd /tmp && tar xzf qmanager.
 
 ## ✨ New Features
 
+- **Cell share, 5G beams and transmit power.** **Cellular → Link Check** shows how much of the cell's capacity you get per carrier, the modulation level, the 5G beam serving you (with a change counter for aiming antennas) and the modem's transmit power.
+- **Busiest cell hour.** **Monitoring → Signal History** adds your average cell share per hour of the day.
+- **What the operator knows about your location.** **Cellular → Tower Map** shows the distance ring the network always knows and how many neighbour cells the modem measures.
+- **False network time.** Cell Guard compares the cell's network time with internet time every 30 minutes and warns when they are more than 5 minutes apart.
+- **Spectrum view.** **Cellular → Cell Scanner** groups scan results by technology and band and marks new cells.
 - **Install as an app.** Open QManager over its trusted address and choose **Add to Home screen** / **Install app**: it opens full screen with its own icon. No offline copy is kept, so an update is never hidden.
 - **More operator tests.** **System Settings → Security Check → Operator and SIM**: DNS interception, error-page redirection, page modification (the same page over HTTP and HTTPS) and blocked outgoing ports (18 common TCP ports).
 - **Link Check.** **Cellular → Link Check** shows how many MIMO streams the modem gets (now, and during a built-in load test), signal and SINR on each antenna with weak ports marked, the combined carriers and total bandwidth, the operator speed cap and speed settings, and a short list of what limits speed. Refreshes every 2 seconds only while open.

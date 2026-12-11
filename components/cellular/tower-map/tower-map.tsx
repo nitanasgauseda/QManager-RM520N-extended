@@ -16,6 +16,7 @@ import { SaveButton } from "@/components/ui/save-button";
 import { MaterialSymbol } from "@/components/ui/material-symbol";
 import { SegmentedField, SEGMENTED } from "@/components/ui/segmented-field";
 import { Skeleton } from "@/components/ui/skeleton";
+import { useLinkLocation } from "@/hooks/use-link-check";
 import { useModemStatus } from "@/hooks/use-modem-status";
 import { useTowerMap } from "@/hooks/use-tower-map";
 import {
@@ -23,6 +24,7 @@ import {
   cellMapperUrl,
   compassPoint,
   distanceM,
+  LTE_TA_STEP_M,
   magneticBearing,
   taAgreement,
   towerIdFromCell,
@@ -73,6 +75,70 @@ function Row({ label, value, children }: { label: string; value?: string; childr
       <span className={cn(ROW_LABEL, "shrink-0")}>{label}</span>
       {children ?? <span className={ROW_VALUE}>{value || "—"}</span>}
     </div>
+  );
+}
+
+/** The timing-advance ring and neighbour count, as the network sees them. */
+function OperatorLocationCard({ centre }: { centre: string | null }) {
+  const { t } = useTranslation("cellular");
+  const { location, error, isLoading, retry } = useLinkLocation();
+  const ta = location?.lte_ta ?? null;
+
+  let body: React.ReactNode;
+  if (isLoading && !location) {
+    body = (
+      <>
+        <Skeleton className="h-[2.625rem] w-full rounded-pill" />
+        <Skeleton className="h-[2.625rem] w-full rounded-pill" />
+      </>
+    );
+  } else if (error && !location) {
+    body = (
+      <div className="flex flex-wrap items-center justify-between gap-3">
+        <p className="text-on-surface-variant text-sm text-pretty">{t(`${K}.operator.error`)}</p>
+        <Button type="button" size="action" variant="tonal-neutral" onClick={() => void retry()}>
+          <MaterialSymbol name="refresh" size={18} />
+          {t(`${K}.operator.retry`)}
+        </Button>
+      </div>
+    );
+  } else {
+    body = (
+      <>
+        {ta !== null && centre ? <Row label={t(`${K}.operator.centre`)} value={centre} /> : null}
+        {ta !== null ? (
+          <Row label={t(`${K}.operator.ring`)}>
+            <span className={ROW_VALUE}>
+              {t(`${K}.operator.ring_value`, { distance: fmtDistance(ta * LTE_TA_STEP_M), step: Math.round(LTE_TA_STEP_M), ta })}
+            </span>
+          </Row>
+        ) : null}
+        <Row label={t(`${K}.operator.neighbours`)} value={String(location?.neighbours ?? 0)} />
+        {ta === null ? (
+          <p className="text-on-surface-variant pt-1 text-sm text-pretty">{t(`${K}.operator.no_ta`)}</p>
+        ) : !centre ? (
+          <p className="text-on-surface-variant pt-1 text-sm text-pretty">{t(`${K}.operator.no_tower`)}</p>
+        ) : null}
+      </>
+    );
+  }
+
+  return (
+    <Card className={CARD}>
+      <CardHeader className={PAD}>
+        <CardTitle className="text-lg leading-tight">{t(`${K}.operator.title`)}</CardTitle>
+        <CardDescription className="text-on-surface-variant text-sm">{t(`${K}.operator.description`)}</CardDescription>
+      </CardHeader>
+      <CardContent className={cn(PAD, "grid grid-cols-1 gap-x-8 gap-y-4 @3xl/card:grid-cols-2")}>
+        <div className="flex min-w-0 flex-col gap-[0.3125rem]" aria-busy={isLoading && !location}>
+          {body}
+        </div>
+        <div className="flex max-w-[60ch] flex-col gap-2 text-sm leading-relaxed text-pretty">
+          <p>{t(`${K}.operator.always`)}</p>
+          <p className="text-on-surface-variant">{t(`${K}.operator.narrow`)}</p>
+        </div>
+      </CardContent>
+    </Card>
   );
 }
 
@@ -502,6 +568,8 @@ export default function TowerMapComponent() {
           />
         </Card>
       </div>
+
+      <OperatorLocationCard centre={towerAt && servingId !== null ? `${idLabel} ${servingId}` : null} />
 
       <Card className={CARD}>
         <CardHeader className={PAD}>

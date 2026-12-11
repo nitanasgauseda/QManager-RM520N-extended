@@ -82,7 +82,7 @@ out=$(cat "$@" 2>/dev/null | awk -F, -v start="$start" -v bs="$bucket" -v tzs="$
             if (num($7)) { crq[k] += $7; ncrq[k]++ }
             if (num($8)) { csi[k] += $8; ncsi[k]++ }
             if (num($12)) { cns[k] += $12; ncns[k]++ }
-            if (num($14) && $14 + 0 >= 5000000) { busy[k]++; brx[k] += $14; hr = int((($1 + tzs) % 86400) / 3600); hb[hr]++; hx[hr] += $14 }
+            if (num($14) && $14 + 0 >= 5000000) { busy[k]++; brx[k] += $14; hr = int((($1 + tzs) % 86400) / 3600); hb[hr]++; hx[hr] += $14; if (num($20)) { hs[hr] += $20; hn[hr]++ } if (num($21)) { hm[hr] += $21; hk[hr]++ } }
             if (num($14) && $14 + 0 > cmax[k]) cmax[k] = $14 + 0
             if ($1 + 0 > clast[k]) clast[k] = $1 + 0
         }
@@ -112,7 +112,12 @@ out=$(cat "$@" 2>/dev/null | awk -F, -v start="$start" -v bs="$bucket" -v tzs="$
             if (busy[k]) printf ",\"busy_minutes\":%d,\"busy_dl_mbps\":%.2f", busy[k], brx[k] * 8 / (busy[k] * 60) / 1000000
             printf ",\"peak_dl_mbps\":%.2f}\n", cmax[k] * 8 / 60 / 1000000
         }
-        for (hr = 0; hr < 24; hr++) if (hb[hr]) printf "H {\"h\":%d,\"busy_minutes\":%d,\"avg_dl_mbps\":%.2f}\n", hr, hb[hr], hx[hr] * 8 / (hb[hr] * 60) / 1000000
+        for (hr = 0; hr < 24; hr++) if (hb[hr]) {
+            printf "H {\"h\":%d,\"busy_minutes\":%d,\"avg_dl_mbps\":%.2f", hr, hb[hr], hx[hr] * 8 / (hb[hr] * 60) / 1000000
+            if (hn[hr]) printf ",\"avg_share_pct\":%.0f", hs[hr] / hn[hr]
+            if (hk[hr]) printf ",\"avg_mcs\":%.1f", hm[hr] / hk[hr]
+            printf "}\n"
+        }
         printf "T %d\n", total
     }')
 

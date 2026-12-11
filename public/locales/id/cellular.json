@@ -637,6 +637,20 @@
       "pci": "PCI {{pci}}",
       "earfcn": "EARFCN {{earfcn}}",
       "nrarfcn": "NR-ARFCN {{earfcn}}"
+    },
+    "spectrum": {
+      "view_label": "Tampilan hasil",
+      "view_table": "Tabel",
+      "view_spectrum": "Spektrum",
+      "new": "Baru",
+      "new_count_one": "{{count}} sel tidak ada di pemindaian sebelumnya.",
+      "new_count_other": "{{count}} sel tidak ada di pemindaian sebelumnya.",
+      "tech_nr": "5G NR",
+      "tech_lte": "LTE",
+      "cells_one": "{{count}} sel",
+      "cells_other": "{{count}} sel",
+      "meta_lte": "PCI {{pci}} · EARFCN {{earfcn}}",
+      "meta_nr": "PCI {{pci}} · NR-ARFCN {{earfcn}}"
     }
   },
   "core_settings": {
@@ -2784,6 +2798,20 @@
       "set_home_first": "Atur lokasi Anda untuk melihat arah",
       "aim": "Arahkan",
       "aiming": "Diarahkan"
+    },
+    "operator": {
+      "title": "Yang diketahui operator tentang lokasi Anda",
+      "description": "Dibaca dari pengukuran jaringan sendiri terhadap modem ini.",
+      "centre": "Pusat lingkaran",
+      "ring": "Jarak dari menara",
+      "ring_value": "{{distance}} ± {{step}} m (TA {{ta}})",
+      "neighbours": "Sel tetangga yang diukur",
+      "no_ta": "Modem tidak melaporkan timing advance saat ini, jadi jarak lingkaran tidak diketahui.",
+      "no_tower": "Menara aktif belum ada di peta, jadi lingkaran tidak punya pusat.",
+      "always": "Jaringan selalu mengetahui lingkaran ini: seberapa jauh Anda dari menara aktif.",
+      "narrow": "Dengan sel tetangga yang diukur modem Anda, jaringan dapat mempersempitnya ke area yang jauh lebih kecil.",
+      "error": "Tidak dapat membaca data lokasi.",
+      "retry": "Coba lagi"
     }
   },
   "esim": {
@@ -2942,7 +2970,9 @@
         "spread": "Sebaran antena",
         "busy": "Sel padat",
         "setting": "Pengaturan mati",
-        "clear": "Semua baik"
+        "clear": "Semua baik",
+        "shared": "Sel ramai",
+        "uplink": "Uplink lemah"
       },
       "text": {
         "signal": "SINR {{sinr}} dB, jadi kualitas sinyal yang membatasi: arahkan atau pindahkan antena.",
@@ -2954,7 +2984,9 @@
         "setting_nr_ca": "Agregasi carrier 5G mati, jadi carrier 5G tidak digabungkan.",
         "setting_nr_4x4": "MIMO 4×4 5G mati, jadi 5G dibatasi 2 aliran unduh.",
         "setting_ul_256qam": "256QAM unggah mati, sehingga kecepatan unggah dibatasi.",
-        "clear": "Tidak ada yang jelas membatasi kecepatan."
+        "clear": "Tidak ada yang jelas membatasi kecepatan.",
+        "shared": "Saat beban, Anda rata-rata mendapat {{pct}} % dari sel, jadi banyak pengguna berbagi: coba waktu atau band lain.",
+        "uplink": "Modem memancar pada {{dbm}} dBm, mendekati maksimum, jadi uplink lemah: perbaiki antena."
       }
     },
     "settings": {
@@ -2987,6 +3019,47 @@
         "title": "Tidak ada koneksi",
         "description": "Modem tidak terhubung ke jaringan, jadi belum ada yang bisa diperiksa."
       }
+    },
+    "share": {
+      "title": "Bagian sel",
+      "description": "Seberapa besar kapasitas sel yang diberikan kepada Anda saat ini.",
+      "lead_nr": "Bagian Anda dari sel 5G saat ini.",
+      "lead_lte": "Bagian Anda dari sel LTE saat ini.",
+      "none": "Modem belum melaporkan bagian.",
+      "row_aria": "Kanal {{arfcn}}:",
+      "load": "Selama uji beban",
+      "avg": "Rata-rata",
+      "min": "Terendah",
+      "note": "Hanya bermakna saat data mengalir, jadi gunakan uji beban."
+    },
+    "beams": {
+      "title": "Beam 5G",
+      "description": "Beam 5G yang melayani Anda dan sel 5G lain yang didengar modem. Gunakan saat mengarahkan antena.",
+      "serving": "Beam aktif",
+      "pci": "PCI {{pci}}",
+      "no_serving": "Sel 5G aktif tidak melaporkan beam.",
+      "changes": "Pergantian beam sejak halaman dibuka",
+      "reset_changes": "Atur ulang pergantian beam",
+      "others": "Sel 5G lain",
+      "no_others": "Tidak ada sel 5G lain yang terdengar.",
+      "cell": "PCI {{pci}} · beam {{beam}}",
+      "note": "Beam yang stabil dengan RSRP lebih kuat berarti antena mengarah dengan baik."
+    },
+    "radio": {
+      "title": "Modulasi dan daya pancar",
+      "description": "Seberapa padat data dikemas, dan seberapa keras modem bekerja untuk mengirim.",
+      "mcs_title": "Modulasi",
+      "mcs_nr_dl": "Unduhan 5G",
+      "mcs_nr_ul": "Unggahan 5G",
+      "mcs_lte_ul": "Unggahan LTE",
+      "level_basic": "Dasar",
+      "level_medium": "Sedang",
+      "level_high": "Kepadatan tinggi",
+      "mcs_note": "Angka lebih tinggi mengemas lebih banyak data per transmisi dan butuh sinyal lebih bersih.",
+      "tx_title": "Daya pancar",
+      "full_power": "Daya penuh",
+      "tx_note": "Lebih rendah berarti tautan lebih mudah. Mendekati 23 dBm modem bekerja pada daya penuh dan unggahan menurun.",
+      "not_reported": "Tidak dilaporkan."
     }
   }
 }

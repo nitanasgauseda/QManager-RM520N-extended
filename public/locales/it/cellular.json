@@ -637,6 +637,20 @@
       "pci": "PCI {{pci}}",
       "earfcn": "EARFCN {{earfcn}}",
       "nrarfcn": "NR-ARFCN {{earfcn}}"
+    },
+    "spectrum": {
+      "view_label": "Vista dei risultati",
+      "view_table": "Tabella",
+      "view_spectrum": "Spettro",
+      "new": "Nuova",
+      "new_count_one": "{{count}} cella non era nella scansione precedente.",
+      "new_count_other": "{{count}} celle non erano nella scansione precedente.",
+      "tech_nr": "5G NR",
+      "tech_lte": "LTE",
+      "cells_one": "{{count}} cella",
+      "cells_other": "{{count}} celle",
+      "meta_lte": "PCI {{pci}} · EARFCN {{earfcn}}",
+      "meta_nr": "PCI {{pci}} · NR-ARFCN {{earfcn}}"
     }
   },
   "core_settings": {
@@ -2784,6 +2798,20 @@
       "set_home_first": "Imposta la tua posizione per vedere la direzione",
       "aim": "Punta",
       "aiming": "Puntata"
+    },
+    "operator": {
+      "title": "Cosa sa l'operatore della tua posizione",
+      "description": "Letto dalle misure che la rete stessa fa di questo modem.",
+      "centre": "Centro dell'anello",
+      "ring": "Distanza dalla torre",
+      "ring_value": "{{distance}} ± {{step}} m (TA {{ta}})",
+      "neighbours": "Celle vicine misurate",
+      "no_ta": "Il modem non riporta ora il timing advance, quindi la distanza dell'anello non è nota.",
+      "no_tower": "La torre in uso non è ancora sulla mappa, quindi l'anello non ha un centro.",
+      "always": "La rete conosce sempre questo anello: quanto sei lontano dalla torre in uso.",
+      "narrow": "Con le celle vicine misurate dal modem, può restringere l'anello a un'area molto più piccola.",
+      "error": "Impossibile leggere i dati di posizione.",
+      "retry": "Riprova"
     }
   },
   "esim": {
@@ -2942,7 +2970,9 @@
         "spread": "Distanza tra antenne",
         "busy": "Cella affollata",
         "setting": "Impostazione disattivata",
-        "clear": "Tutto a posto"
+        "clear": "Tutto a posto",
+        "shared": "Cella condivisa",
+        "uplink": "Uplink debole"
       },
       "text": {
         "signal": "Il SINR è {{sinr}} dB, quindi il limite è la qualità del segnale: orienta o sposta le antenne.",
@@ -2954,7 +2984,9 @@
         "setting_nr_ca": "L'aggregazione di portanti 5G è disattivata, quindi le portanti 5G non vengono combinate.",
         "setting_nr_4x4": "Il MIMO 4×4 in 5G è disattivato, quindi il 5G si ferma a 2 flussi in download.",
         "setting_ul_256qam": "La 256QAM in upload è disattivata e limita la velocità di upload.",
-        "clear": "Nessun limite evidente alla velocità."
+        "clear": "Nessun limite evidente alla velocità.",
+        "shared": "Sotto carico hai ottenuto in media il {{pct}} % della cella, quindi molti utenti la condividono: prova un altro orario o banda.",
+        "uplink": "Il modem trasmette a {{dbm}} dBm, vicino al massimo, quindi l'uplink è debole: migliora le antenne."
       }
     },
     "settings": {
@@ -2987,6 +3019,47 @@
         "title": "Nessuna connessione",
         "description": "Il modem non è connesso a una rete, quindi non c'è ancora nulla da verificare."
       }
+    },
+    "share": {
+      "title": "Quota della cella",
+      "description": "Quanta capacità della cella va a te in questo momento.",
+      "lead_nr": "La tua quota della cella 5G in questo momento.",
+      "lead_lte": "La tua quota della cella LTE in questo momento.",
+      "none": "Il modem non riporta ancora una quota.",
+      "row_aria": "Canale {{arfcn}}:",
+      "load": "Durante il test di carico",
+      "avg": "Media",
+      "min": "Minima",
+      "note": "Ha senso solo mentre passano dati, quindi usa il test di carico."
+    },
+    "beams": {
+      "title": "Fasci 5G",
+      "description": "Il fascio 5G che ti serve e le altre celle 5G che il modem sente. Usalo mentre orienti le antenne.",
+      "serving": "Fascio in uso",
+      "pci": "PCI {{pci}}",
+      "no_serving": "La cella 5G in uso non riporta un fascio.",
+      "changes": "Cambi di fascio dall'apertura della pagina",
+      "reset_changes": "Azzera i cambi di fascio",
+      "others": "Altre celle 5G",
+      "no_others": "Nessun'altra cella 5G sentita.",
+      "cell": "PCI {{pci}} · fascio {{beam}}",
+      "note": "Un fascio stabile con RSRP più forte indica antenne ben orientate."
+    },
+    "radio": {
+      "title": "Modulazione e potenza di trasmissione",
+      "description": "Quanto sono compressi i dati e quanto lavora il modem per trasmettere.",
+      "mcs_title": "Modulazione",
+      "mcs_nr_dl": "Download 5G",
+      "mcs_nr_ul": "Upload 5G",
+      "mcs_lte_ul": "Upload LTE",
+      "level_basic": "Base",
+      "level_medium": "Media",
+      "level_high": "Alta densità",
+      "mcs_note": "Numeri più alti inviano più dati per trasmissione e richiedono un segnale più pulito.",
+      "tx_title": "Potenza di trasmissione",
+      "full_power": "Piena potenza",
+      "tx_note": "Più bassa è, più facile è il collegamento. Vicino a 23 dBm il modem è a piena potenza e l'upload ne soffre.",
+      "not_reported": "Non riportato."
     }
   }
 }

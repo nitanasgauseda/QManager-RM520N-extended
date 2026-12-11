@@ -306,6 +306,32 @@ export function networkIdentity(networkType: string): TagVariant {
 }
 
 // -----------------------------------------------------------------------------
+// Spectrum view (full sweep): technology -> band -> one bar per cell
+// -----------------------------------------------------------------------------
+
+export const SPECTRUM = {
+  ROOT: "flex flex-col gap-6",
+  SUMMARY: "text-sm text-on-surface-variant text-pretty",
+  TECH: "flex flex-col gap-3",
+  TECH_HEAD: "flex items-baseline justify-between gap-3",
+  TECH_TITLE: "text-sm font-semibold",
+  COUNT: "shrink-0 text-xs text-on-surface-variant tabular-nums",
+  /** Band groups side by side once the card is wide. */
+  BANDS: "grid grid-cols-1 gap-x-8 gap-y-5 @3xl/section:grid-cols-2",
+  BAND: "flex min-w-0 flex-col gap-2",
+  BAND_HEAD: "flex h-7 items-center justify-between gap-2",
+  LIST: "flex flex-col gap-1",
+  /** Name and value on one line, bar under them; bar between them on a wide card. */
+  ROW: "grid grid-cols-[minmax(0,1fr)_4.5rem] items-center gap-x-3 gap-y-1.5 rounded-tile bg-surface-container px-3.5 py-2.5 @xl/section:grid-cols-[minmax(0,1fr)_minmax(5rem,9rem)_4.5rem]",
+  NAME_CELL: "flex min-w-0 flex-col",
+  NAME_LINE: "flex h-[1.375rem] min-w-0 items-center gap-2",
+  NAME: "min-w-0 truncate text-[13px]/5 font-semibold",
+  META: "truncate text-xs text-on-surface-variant tabular-nums",
+  LANE: "order-3 col-span-2 flex h-2 items-center @xl/section:order-none @xl/section:col-span-1",
+  VALUE: "text-right text-[13px]/5 font-semibold tabular-nums",
+} as const;
+
+// -----------------------------------------------------------------------------
 // Skeleton mirrors — ALWAYS LAST
 // -----------------------------------------------------------------------------
 

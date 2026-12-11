@@ -637,6 +637,20 @@
       "pci": "PCI {{pci}}",
       "earfcn": "EARFCN {{earfcn}}",
       "nrarfcn": "NR-ARFCN {{earfcn}}"
+    },
+    "spectrum": {
+      "view_label": "结果视图",
+      "view_table": "表格",
+      "view_spectrum": "频谱",
+      "new": "新",
+      "new_count_one": "有 {{count}} 个小区不在上次扫描中。",
+      "new_count_other": "有 {{count}} 个小区不在上次扫描中。",
+      "tech_nr": "5G NR",
+      "tech_lte": "LTE",
+      "cells_one": "{{count}} 个小区",
+      "cells_other": "{{count}} 个小区",
+      "meta_lte": "PCI {{pci}} · EARFCN {{earfcn}}",
+      "meta_nr": "PCI {{pci}} · NR-ARFCN {{earfcn}}"
     }
   },
   "core_settings": {
@@ -2784,6 +2798,20 @@
       "set_home_first": "设置您的位置以查看方向",
       "aim": "对准",
       "aiming": "已对准"
+    },
+    "operator": {
+      "title": "运营商对你位置的了解",
+      "description": "来自网络自身对本调制解调器的测量。",
+      "centre": "圆环中心",
+      "ring": "与基站的距离",
+      "ring_value": "{{distance}} ± {{step}} m（TA {{ta}}）",
+      "neighbours": "已测量的邻区数",
+      "no_ta": "调制解调器当前未报告时间提前量，因此圆环距离未知。",
+      "no_tower": "服务基站尚未在地图上，因此圆环没有中心。",
+      "always": "网络始终知道这个圆环：你距离服务基站有多远。",
+      "narrow": "结合调制解调器测量的邻区，网络可以把这个圆环缩小到小得多的范围。",
+      "error": "无法读取位置数据。",
+      "retry": "重试"
     }
   },
   "esim": {
@@ -2942,7 +2970,9 @@
         "spread": "天线分布",
         "busy": "小区繁忙",
         "setting": "设置已关闭",
-        "clear": "一切正常"
+        "clear": "一切正常",
+        "shared": "小区拥挤",
+        "uplink": "上行较弱"
       },
       "text": {
         "signal": "SINR 为 {{sinr}} dB，信号质量是瓶颈：请调整天线方向或位置。",
@@ -2954,7 +2984,9 @@
         "setting_nr_ca": "5G 载波聚合已关闭，5G 载波不会被合并。",
         "setting_nr_4x4": "5G 4×4 MIMO 已关闭，5G 最多只有 2 个下载数据流。",
         "setting_ul_256qam": "上行 256QAM 已关闭，会限制上传速度。",
-        "clear": "没有明显限制速度的因素。"
+        "clear": "没有明显限制速度的因素。",
+        "shared": "负载下你平均只获得小区的 {{pct}} %，说明很多用户在共享：换个时间或频段试试。",
+        "uplink": "调制解调器以 {{dbm}} dBm 发射，接近最大值，上行较弱：请改善天线。"
       }
     },
     "settings": {
@@ -2987,6 +3019,47 @@
         "title": "未连接",
         "description": "调制解调器未连接到网络，暂时没有可检查的内容。"
       }
+    },
+    "share": {
+      "title": "小区份额",
+      "description": "当前小区容量中分配给你的比例。",
+      "lead_nr": "你当前在 5G 小区中的份额。",
+      "lead_lte": "你当前在 LTE 小区中的份额。",
+      "none": "调制解调器尚未报告份额。",
+      "row_aria": "信道 {{arfcn}}：",
+      "load": "负载测试期间",
+      "avg": "平均",
+      "min": "最低",
+      "note": "仅在有数据传输时才有意义，请使用负载测试。"
+    },
+    "beams": {
+      "title": "5G 波束",
+      "description": "为你服务的 5G 波束，以及调制解调器能听到的其他 5G 小区。调整天线时使用。",
+      "serving": "服务波束",
+      "pci": "PCI {{pci}}",
+      "no_serving": "服务 5G 小区未报告波束。",
+      "changes": "打开页面以来的波束切换次数",
+      "reset_changes": "重置波束切换次数",
+      "others": "其他 5G 小区",
+      "no_others": "未听到其他 5G 小区。",
+      "cell": "PCI {{pci}} · 波束 {{beam}}",
+      "note": "波束稳定且 RSRP 更强，说明天线指向良好。"
+    },
+    "radio": {
+      "title": "调制与发射功率",
+      "description": "数据打包的密度，以及调制解调器发送时的吃力程度。",
+      "mcs_title": "调制",
+      "mcs_nr_dl": "5G 下载",
+      "mcs_nr_ul": "5G 上传",
+      "mcs_lte_ul": "LTE 上传",
+      "level_basic": "基础",
+      "level_medium": "中等",
+      "level_high": "高密度",
+      "mcs_note": "数值越高，每次传输承载的数据越多，也需要更干净的信号。",
+      "tx_title": "发射功率",
+      "full_power": "满功率",
+      "tx_note": "越低说明链路越轻松。接近 23 dBm 时调制解调器已满功率发射，上传会受影响。",
+      "not_reported": "未报告。"
     }
   }
 }

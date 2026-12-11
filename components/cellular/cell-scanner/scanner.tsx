@@ -6,6 +6,7 @@ import { useTranslation } from "react-i18next";
 
 import { Button } from "@/components/ui/button";
 import { Card, CardDescription, CardTitle } from "@/components/ui/card";
+import { SegmentedField, SEGMENTED } from "@/components/ui/segmented-field";
 import { formatCellBandwidth } from "@/lib/earfcn";
 import {
   Empty,
@@ -32,6 +33,7 @@ import ScanDiffCard from "./scan-diff";
 import ScanResultView from "./scan-result";
 import { ScanErrorState } from "./scan-states";
 import { ScannerSkeleton } from "./scanner-skeleton";
+import SpectrumView, { useNewCellKeys } from "./spectrum-view";
 import SiblingRouteLink from "./sibling-link";
 import {
   EMPTY_PANEL,
@@ -156,6 +158,8 @@ export function FullScanner() {
   const posture = runPosture(status);
   const isScanning = posture === "scanning";
   const hasResults = posture === "complete" && results.length > 0;
+  const [view, setView] = React.useState<"table" | "spectrum">("table");
+  const newKeys = useNewCellKeys(results, posture === "complete", diff);
 
   const handleLockCell = React.useCallback((cell: CellScanResult) => {
     setLockTarget({
@@ -361,6 +365,23 @@ export function FullScanner() {
                   {t("cell_scanner.results.description")}
                 </CardDescription>
               </div>
+              {hasResults ? (
+                <div className={SECTION_HEAD.META}>
+                  <SegmentedField
+                    value={view}
+                    onValueChange={(v) => setView(v as "table" | "spectrum")}
+                    options={[
+                      { value: "table", label: t("cell_scanner.spectrum.view_table") },
+                      { value: "spectrum", label: t("cell_scanner.spectrum.view_spectrum") },
+                    ]}
+                    ariaLabel={t("cell_scanner.spectrum.view_label")}
+                    breakpoint="never"
+                    glyph={(className) => (
+                      <MaterialSymbol name="check" filled size={SEGMENTED.GLYPH} aria-hidden="true" className={className} />
+                    )}
+                  />
+                </div>
+              ) : null}
             </div>
 
             {isScanning ? (
@@ -373,6 +394,8 @@ export function FullScanner() {
                 retryLabel={t("cell_scanner.results.error_retry")}
                 onRetry={startScan}
               />
+            ) : results.length > 0 && view === "spectrum" ? (
+              <SpectrumView results={results} newKeys={newKeys} />
             ) : results.length > 0 ? (
               <ScanResultView
                 data={results}

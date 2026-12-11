@@ -229,9 +229,24 @@ _in_mem_mb() { awk '/^MemAvailable:/ { printf "%d", $2 / 1024; exit }' /proc/mem
 
 _in_num_or_empty() { case "$1" in ''|null|*[!0-9.]*) ;; *) printf '%s' "$1" ;; esac; }
 
-# One CSV line per minute: ts,net,lband,lpci,lenb,lrsrp,lrsrq,lsinr,nband,npci,nrsrp,nsinr,temp,rx,tx,lat,loss,cpu,mem
+# Cell resource share (%) and download MCS of the carrier that carries the data, read only in a busy
+# minute (one AT call). nr5g_* is only asked when NR is up: nr5g reads outside NR can crash the modem.
+_in_share_mcs() {
+    local out
+    case "${network_type:-}" in
+        5G-NSA|5G-SA) out=$(QCMD_QUIET=1 qcmd 'AT+QNWCFG="rb_ratio";+QNWCFG="nr5g_dlMCS"' 2>/dev/null | tr -d '\r') ;;
+        LTE) out=$(QCMD_QUIET=1 qcmd 'AT+QNWCFG="rb_ratio"' 2>/dev/null | tr -d '\r') ;;
+        *) printf ','; return 0 ;;
+    esac
+    printf '%s\n' "$out" | awk -F, '
+        /"rb_ratio"/ { if ($3 + 0 >= 8) nr = $5 + 0; else if ($3 + 0 == 0) lte = $5 + 0 }
+        /"nr5g_dlMCS"/ { mcs = $3 + 0 }
+        END { s = (nr != "") ? nr : lte; printf "%s,%s", s, mcs }'
+}
+
+# One CSV line per minute: ts,net,lband,lpci,lenb,lrsrp,lrsrq,lsinr,nband,npci,nrsrp,nsinr,temp,rx,tx,lat,loss,cpu,mem,share,mcs
 _in_write_minute() {
-    local now rx tx drx="" dtx="" cpu
+    local now rx tx drx="" dtx="" cpu sm=","
     cpu=$(_in_cpu_pct)
     now=$(date +%s)
     rx="${du_accumulated_rx:-0}"; tx="${du_accumulated_tx:-0}"
@@ -239,15 +254,16 @@ _in_write_minute() {
         drx=$((rx - _in_prev_rx)); dtx=$((tx - _in_prev_tx))
     fi
     _in_prev_rx="$rx"; _in_prev_tx="$tx"
+    [ "$_in_hist_enabled" = "true" ] && [ -n "$drx" ] && [ "$drx" -ge 5000000 ] && sm=$(_in_share_mcs)
     if [ "$_in_hist_enabled" = "true" ] && [ "$now" -ge "$IN_SANE_EPOCH" ] && { [ "$_in_n_l" -gt 0 ] || [ "$_in_n_n" -gt 0 ]; }; then
         local lq=""
         [ "$_in_n_l" -gt 0 ] && lq=$(( _in_s_lrsrq / _in_n_l ))
-        printf '%s,%s,%s,%s,%s,%s,%s,%s,%s,%s,%s,%s,%s,%s,%s,%s,%s,%s,%s\n' \
+        printf '%s,%s,%s,%s,%s,%s,%s,%s,%s,%s,%s,%s,%s,%s,%s,%s,%s,%s,%s,%s\n' \
             "$now" "${network_type:-}" "${lte_band:-}" "${lte_pci:-}" "${lte_enodeb_id:-}" \
             "$(_in_avg "$_in_s_lrsrp" "$_in_n_l")" "$lq" "$(_in_avg "$_in_s_lsinr" "$_in_n_l")" \
             "${nr_band:-}" "${nr_pci:-}" "$(_in_avg "$_in_s_nrsrp" "$_in_n_n")" "$(_in_avg "$_in_s_nsinr" "$_in_n_n")" \
             "${t2_temperature:-}" "$drx" "$dtx" \
-            "$(_in_num_or_empty "${conn_avg_latency:-}")" "$(_in_num_or_empty "${conn_packet_loss:-}")" "$cpu" "$(_in_mem_mb)" \
+            "$(_in_num_or_empty "${conn_avg_latency:-}")" "$(_in_num_or_empty "${conn_packet_loss:-}")" "$cpu" "$(_in_mem_mb)" "$sm" \
             | tr -d ' ' >> "$IN_BUF" 2>/dev/null
     fi
     _in_n_l=0; _in_s_lrsrp=0; _in_s_lrsrq=0; _in_s_lsinr=0

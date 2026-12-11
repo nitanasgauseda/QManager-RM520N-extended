@@ -148,6 +148,9 @@ export interface HistoryHour {
   h: number;
   busy_minutes: number;
   avg_dl_mbps: number;
+  /** Average share of the cell's radio resources in busy minutes; absent on older backends. */
+  avg_share_pct?: number;
+  avg_mcs?: number;
 }
 
 export interface LongHistory {

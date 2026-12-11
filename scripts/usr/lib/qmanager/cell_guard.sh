@@ -588,6 +588,35 @@ _cg_sms_finding() {
     return 0
 }
 
+# A fake base station can send its own network time. Every 30 min the cell's UTC time (AT+QLTS=1) is
+# compared with the Date header of an HTTPS reply; more than 5 min apart is a finding.
+_cg_nitz_next=0; _cg_nitz_said=-100000
+_cg_epoch() {  # "YYYY MM DD hh:mm:ss" -> epoch (BusyBox date parses only this form)
+    date -u -d "$1-$2-$3 $4" +%s 2>/dev/null
+}
+_cg_check_nitz() {
+    local up net web d m y t mon
+    up=$(_cg_up); case "$up" in ''|*[!0-9]*) return 0 ;; esac
+    [ "$up" -ge "$_cg_nitz_next" ] || return 0
+    _cg_nitz_next=$((up + 1800))
+    [ "${conn_internet_available:-}" = "true" ] || return 0
+    net=$(QCMD_QUIET=1 qcmd 'AT+QLTS=1' 2>/dev/null | tr -d '\r' | sed -n 's/^+QLTS: "\([0-9]*\)\/\([0-9]*\)\/\([0-9]*\),\([0-9:]*\).*/\1 \2 \3 \4/p' | head -n1)
+    [ -n "$net" ] || return 0
+    set -- $net; net=$(_cg_epoch "$1" "$2" "$3" "$4")
+    web=$(curl -sI --max-time 8 https://github.com 2>/dev/null | tr -d '\r' | sed -n 's/^[Dd]ate: [A-Za-z]*, \([0-9]*\) \([A-Za-z]*\) \([0-9]*\) \([0-9:]*\) GMT/\1 \2 \3 \4/p' | head -n1)
+    [ -n "$web" ] || return 0
+    set -- $web; d=$1; m=$2; y=$3; t=$4
+    mon=$(echo "JanFebMarAprMayJunJulAugSepOctNovDec" | awk -v m="$m" '{ i = index($0, m); if (i) printf "%02d", (i + 2) / 3 }')
+    [ -n "$mon" ] || return 0
+    web=$(_cg_epoch "$y" "$mon" "$(printf '%02d' "${d#0}")" "$t")
+    case "$net$web" in *[!0-9]*|'') return 0 ;; esac
+    d=$((net - web)); d=${d#-}
+    [ "$d" -gt 300 ] || return 0
+    [ $((up - _cg_nitz_said)) -ge 21600 ] || return 0
+    _cg_nitz_said="$up"
+    _cg_finding "The cell's network time is $((d / 60)) min off the internet time. A fake base station can send a false time."
+}
+
 # Called once per poll cycle, after detect_events.
 cell_guard_check() {
     if [ "$_cg_cfg_loaded" != "1" ] || [ -f "$CG_RELOAD_FLAG" ]; then
@@ -604,6 +633,7 @@ cell_guard_check() {
     _cg_check_jam
     _cg_check_move
     _cg_check_ta
+    _cg_check_nitz
     if [ "$before" != "$_cg_last_sig$_cg_last_rat$_cg_rh_seen" ] || [ ! -f "$CG_STATUS" ] \
         || [ $((${cycle_count:-0} % 150)) -eq 0 ]; then
         _cg_status_write

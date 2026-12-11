@@ -637,6 +637,20 @@
       "pci": "PCI {{pci}}",
       "earfcn": "EARFCN {{earfcn}}",
       "nrarfcn": "NR-ARFCN {{earfcn}}"
+    },
+    "spectrum": {
+      "view_label": "結果檢視",
+      "view_table": "表格",
+      "view_spectrum": "頻譜",
+      "new": "新",
+      "new_count_one": "有 {{count}} 個細胞不在上次掃描中。",
+      "new_count_other": "有 {{count}} 個細胞不在上次掃描中。",
+      "tech_nr": "5G NR",
+      "tech_lte": "LTE",
+      "cells_one": "{{count}} 個細胞",
+      "cells_other": "{{count}} 個細胞",
+      "meta_lte": "PCI {{pci}} · EARFCN {{earfcn}}",
+      "meta_nr": "PCI {{pci}} · NR-ARFCN {{earfcn}}"
     }
   },
   "core_settings": {
@@ -2784,6 +2798,20 @@
       "set_home_first": "設定您的位置以查看方向",
       "aim": "對準",
       "aiming": "已對準"
+    },
+    "operator": {
+      "title": "電信業者對你位置的了解",
+      "description": "來自網路本身對此數據機的量測。",
+      "centre": "圓環中心",
+      "ring": "與基地台的距離",
+      "ring_value": "{{distance}} ± {{step}} m（TA {{ta}}）",
+      "neighbours": "已量測的鄰近細胞數",
+      "no_ta": "數據機目前未回報時間提前量，因此圓環距離未知。",
+      "no_tower": "服務基地台尚未在地圖上，因此圓環沒有中心。",
+      "always": "網路始終知道這個圓環：你距離服務基地台有多遠。",
+      "narrow": "結合數據機量測的鄰近細胞，網路可以把這個圓環縮小到小得多的範圍。",
+      "error": "無法讀取位置資料。",
+      "retry": "重試"
     }
   },
   "esim": {
@@ -2942,7 +2970,9 @@
         "spread": "天線分佈",
         "busy": "基地台繁忙",
         "setting": "設定已關閉",
-        "clear": "一切正常"
+        "clear": "一切正常",
+        "shared": "細胞擁擠",
+        "uplink": "上行較弱"
       },
       "text": {
         "signal": "SINR 為 {{sinr}} dB，訊號品質是瓶頸：請調整天線方向或位置。",
@@ -2954,7 +2984,9 @@
         "setting_nr_ca": "5G 載波聚合已關閉，5G 載波不會被合併。",
         "setting_nr_4x4": "5G 4×4 MIMO 已關閉，5G 最多只有 2 個下載資料流。",
         "setting_ul_256qam": "上行 256QAM 已關閉，會限制上傳速度。",
-        "clear": "沒有明顯限制速度的因素。"
+        "clear": "沒有明顯限制速度的因素。",
+        "shared": "負載下你平均只獲得細胞的 {{pct}} %，表示很多使用者在共用：換個時間或頻段試試。",
+        "uplink": "數據機以 {{dbm}} dBm 發射，接近最大值，上行較弱：請改善天線。"
       }
     },
     "settings": {
@@ -2987,6 +3019,47 @@
         "title": "未連線",
         "description": "數據機未連線到網路，目前沒有可檢查的內容。"
       }
+    },
+    "share": {
+      "title": "細胞份額",
+      "description": "目前細胞容量中分配給你的比例。",
+      "lead_nr": "你目前在 5G 細胞中的份額。",
+      "lead_lte": "你目前在 LTE 細胞中的份額。",
+      "none": "數據機尚未回報份額。",
+      "row_aria": "頻道 {{arfcn}}：",
+      "load": "負載測試期間",
+      "avg": "平均",
+      "min": "最低",
+      "note": "僅在有資料傳輸時才有意義，請使用負載測試。"
+    },
+    "beams": {
+      "title": "5G 波束",
+      "description": "為你服務的 5G 波束，以及數據機能聽到的其他 5G 細胞。調整天線時使用。",
+      "serving": "服務波束",
+      "pci": "PCI {{pci}}",
+      "no_serving": "服務中的 5G 細胞未回報波束。",
+      "changes": "開啟頁面以來的波束切換次數",
+      "reset_changes": "重設波束切換次數",
+      "others": "其他 5G 細胞",
+      "no_others": "未聽到其他 5G 細胞。",
+      "cell": "PCI {{pci}} · 波束 {{beam}}",
+      "note": "波束穩定且 RSRP 更強，表示天線指向良好。"
+    },
+    "radio": {
+      "title": "調變與發射功率",
+      "description": "資料打包的密度，以及數據機傳送時的吃力程度。",
+      "mcs_title": "調變",
+      "mcs_nr_dl": "5G 下載",
+      "mcs_nr_ul": "5G 上傳",
+      "mcs_lte_ul": "LTE 上傳",
+      "level_basic": "基礎",
+      "level_medium": "中等",
+      "level_high": "高密度",
+      "mcs_note": "數值越高，每次傳輸承載的資料越多，也需要更乾淨的訊號。",
+      "tx_title": "發射功率",
+      "full_power": "滿功率",
+      "tx_note": "越低表示連線越輕鬆。接近 23 dBm 時數據機已滿功率發射，上傳會受影響。",
+      "not_reported": "未回報。"
     }
   }
 }

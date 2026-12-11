@@ -23,8 +23,27 @@ elif ! printf '%s\n' "$raw" | grep -q '"PCC",[0-9]*,[0-9]*,"NR5G'; then
     mimo=$(qcmd 'AT+QNWCFG="lte_mimo_info"' 2>/dev/null | tr -d '\r')
 fi
 
+# Radio detail: cell share, MCS, 5G beams, transmit power. nr5g_* only while NR is up (see above).
+has_nr=false; printf '%s\n' "$raw" | grep -q '"NR5G' && has_nr=true
+has_lte=false; printf '%s\n' "$raw" | grep -q '"PCC",[0-9]*,[0-9]*,"LTE' && has_lte=true
+if [ "$full" = true ]; then
+    en=""
+    [ "$has_lte" = true ] && en='+QNWCFG="rb_ratio",1;+QNWCFG="lte_ulMCS",1;+QNWCFG="lte_tx_pwr",1'
+    [ "$has_nr" = true ] && en="$en${en:+;}"'+QNWCFG="rb_ratio",1;+QNWCFG="nr5g_dlMCS",1;+QNWCFG="nr5g_ulMCS",1;+QNWCFG="ssb_beam_id",1;+QNWCFG="nr5g_tx_pwr",1'
+    [ -n "$en" ] && qcmd "AT$en" >/dev/null 2>&1
+fi
+q='+QNWCFG="rb_ratio"'
+[ "$has_lte" = true ] && q="$q"';+QNWCFG="lte_ulMCS";+QNWCFG="lte_tx_pwr"'
+[ "$has_nr" = true ] && q="$q"';+QNWCFG="nr5g_dlMCS";+QNWCFG="nr5g_ulMCS";+QNWCFG="ssb_beam_id";+QNWCFG="nr5g_tx_pwr"'
+detail=""
+{ [ "$has_lte" = true ] || [ "$has_nr" = true ]; } && detail=$(qcmd "AT$q" 2>/dev/null | tr -d '\r')
+mimo="$mimo
+$detail"
+
 settings=""
-[ "$full" = true ] && settings=$(qcmd 'AT+QNWCFG="lte_ambr";+QNWCFG="disable_lte_ca";+QNWCFG="disable_nr_ca";+QNWCFG="nr5g_4mimo_enable";+QNWCFG="nr5g_ul_256qam"' 2>/dev/null | tr -d '\r')
+[ "$full" = true ] && [ "$has_lte" = true ] && settings=$(qcmd 'AT+QNWCFG="lte_time_advance";+QENG="neighbourcell"' 2>/dev/null | tr -d '\r')
+[ "$full" = true ] && settings="$settings
+$(qcmd 'AT+QNWCFG="lte_ambr";+QNWCFG="disable_lte_ca";+QNWCFG="disable_nr_ca";+QNWCFG="nr5g_4mimo_enable";+QNWCFG="nr5g_ul_256qam"' 2>/dev/null | tr -d '\r')"
 
 printf '%s\n%s\n%s\n' "$raw" "$mimo" "$settings" | awk -v full="$full" -v now="$(date +%s)" '
 function num(v) { return v ~ /^-?[0-9]+(\.[0-9]+)?$/ }
@@ -55,6 +74,29 @@ function nrbw(i) { split("5 10 15 20 25 30 40 50 60 70 80 90 100 200 400", bwt, 
     if (!(t in lay) && num(f[3]) && f[3] + 0 > 0) lay[t] = sprintf("{\"dl\":%d,\"ul\":%d}", f[3], f[4])
     next
 }
+/^\+QNWCFG: "rb_ratio"/ {
+    split($0, f, ","); if (num(f[3]) && num(f[4]) && num(f[5])) {
+        tt = (f[3] + 0 >= 8) ? "NR" : "LTE"
+        sep = nsh++ ? "," : ""; item = sprintf("{\"tech\":\"%s\",\"arfcn\":%d,\"share_pct\":%d}", tt, f[4], f[5]); sh = sh sep item }
+    next
+}
+/^\+QNWCFG: "(nr5g_dlMCS|nr5g_ulMCS|lte_ulMCS)"/ {
+    k = ($0 ~ /nr5g_dl/) ? "nr_dl" : ($0 ~ /nr5g_ul/) ? "nr_ul" : "lte_ul"; split($0, f, ",")
+    if (num(f[3])) mc[k] = f[3] + 0
+    next
+}
+/^\+QNWCFG: "ssb_beam_id"/ {
+    split($0, f, ","); if (num(f[4]) && num(f[5]) && num(f[7])) {
+        sep = nbm++ ? "," : ""; item = sprintf("{\"pci\":%d,\"beam\":%d,\"rsrp\":%d,\"rsrq\":%s}", f[7], f[4], f[5], num(f[6]) ? f[6] : "null"); bm = bm sep item }
+    next
+}
+/^\+QNWCFG: "(lte|nr5g)_tx_pwr"/ {
+    k = ($0 ~ /nr5g/) ? "nr" : "lte"; split($0, f, ",")
+    if (num(f[3]) && f[3] + 0 > -100) tx[k] = f[3] + 0
+    next
+}
+/^\+QNWCFG: "lte_time_advance"/ { split($0, f, ","); if (num(f[3]) && f[3] + 0 > 0) ta = f[3] + 0; next }
+/^\+QENG: "neighbourcell/ { split($0, f, ","); if (num(f[4])) { k = f[3] "/" f[4]; if (!(k in nb)) { nb[k] = 1; nnb++ } } next }
 /^\+QNWCFG: "lte_ambr"/ { split($0, f, ","); if (num(f[3])) { adl = f[3]; aul = f[4] } next }
 /^\+QNWCFG: "disable_lte_ca"/ { split($0, f, ","); lca = (f[2] + 0 == 0) ? "true" : "false"; next }
 /^\+QNWCFG: "disable_nr_ca"/ { split($0, f, ","); nca = (f[2] + 0 == 0) ? "true" : "false"; next }
@@ -69,6 +111,11 @@ END {
         ("lte_rsrp" in ant) ? ant["lte_rsrp"] : "null", ("lte_sinr" in ant) ? ant["lte_sinr"] : "null",
         ("nr_rsrp" in ant) ? ant["nr_rsrp"] : "null", ("nr_sinr" in ant) ? ant["nr_sinr"] : "null"
     printf ",\"layers\":{\"lte\":%s,\"nr\":%s}", ("lte" in lay) ? lay["lte"] : "null", ("nr" in lay) ? lay["nr"] : "null"
+    printf ",\"share\":[%s]", sh
+    printf ",\"mcs\":{\"nr_dl\":%s,\"nr_ul\":%s,\"lte_ul\":%s}", ("nr_dl" in mc) ? mc["nr_dl"] : "null", ("nr_ul" in mc) ? mc["nr_ul"] : "null", ("lte_ul" in mc) ? mc["lte_ul"] : "null"
+    printf ",\"beams\":[%s]", bm
+    printf ",\"tx_dbm\":{\"lte\":%s,\"nr\":%s}", ("lte" in tx) ? tx["lte"] : "null", ("nr" in tx) ? tx["nr"] : "null"
+    if (full == "true") printf ",\"location\":{\"lte_ta\":%s,\"neighbours\":%d}", (ta != "") ? ta : "null", nnb + 0
     if (full == "true")
         printf ",\"settings\":{\"ambr_dl_kbps\":%s,\"ambr_ul_kbps\":%s,\"lte_ca\":%s,\"nr_ca\":%s,\"nr_4x4\":%s,\"ul_256qam\":%s}",
             adl != "" ? adl : "null", aul != "" ? aul : "null", lca != "" ? lca : "null", nca != "" ? nca : "null",

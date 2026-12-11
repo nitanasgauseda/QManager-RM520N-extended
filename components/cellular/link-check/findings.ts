@@ -1,5 +1,5 @@
 import { ANTENNA_PORTS } from "@/types/modem-status";
-import type { LinkSettings, LinkSnapshot, StreamTally } from "@/hooks/use-link-check";
+import type { LinkSettings, LinkSnapshot, ShareStats, StreamTally } from "@/hooks/use-link-check";
 
 import type { FindingKind } from "./shapes";
 
@@ -10,6 +10,10 @@ const SINR_CLEAN_DB = 15;
 const RSRQ_BUSY_DB = -15;
 /** Load-test samples needed before the "mostly 2 streams" finding may fire. */
 const SPREAD_MIN_SAMPLES = 5;
+/** Average lead-carrier share under load below this: the cell is shared with many users. */
+export const SHARE_LOW_PCT = 30;
+/** Transmit power at or above this: the modem is near its 23 dBm ceiling. */
+export const TX_HIGH_DBM = 20;
 
 export type PortHealth = "ok" | "weak" | "silent" | "idle";
 
@@ -63,6 +67,7 @@ export function computeFindings(
   s: LinkSnapshot,
   settings: LinkSettings | null,
   loadTally: StreamTally,
+  loadShare: ShareStats,
 ): Finding[] {
   const out: Finding[] = [];
   const sinr = leadSinr(s);
@@ -95,6 +100,17 @@ export function computeFindings(
   const pcc = s.carriers.find((c) => c.role === "PCC");
   if (pcc && isNum(pcc.rsrq) && pcc.rsrq <= RSRQ_BUSY_DB) {
     out.push({ kind: "busy", text: "busy", params: { rsrq: pcc.rsrq } });
+  }
+
+  if (loadShare.n >= SPREAD_MIN_SAMPLES) {
+    const avg = Math.round(loadShare.sum / loadShare.n);
+    if (avg < SHARE_LOW_PCT) out.push({ kind: "shared", text: "shared", params: { pct: avg } });
+  }
+
+  // LTE only: the 5G transmit-power report read a constant 23 on a live NSA modem, so it is not trusted here.
+  const tx = s.tx_dbm?.lte ?? null;
+  if (isNum(tx) && tx >= TX_HIGH_DBM) {
+    out.push({ kind: "uplink", text: "uplink", params: { dbm: tx } });
   }
 
   if (settings) {
