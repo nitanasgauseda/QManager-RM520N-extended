@@ -2415,6 +2415,46 @@
       "run_again": "Ripeti",
       "toast_done": "Test degli header completato.",
       "test_failed": "Il test non ha raggiunto il server. Controlla la connessione a internet e riprova.",
+      "dns_title": "Intercettazione DNS",
+      "dns": {
+        "idle": "Alcuni operatori rispondono alle query DNS destinate ad altri server, ignorando senza avvisare le impostazioni DNS personalizzate. Esegui il test per verificare il tuo.",
+        "clean": "Le query DNS raggiungono il server a cui sono inviate.",
+        "found": "L'operatore risponde alle query DNS destinate ad altri server, quindi le impostazioni DNS personalizzate vengono ignorate senza avviso."
+      },
+      "nx_title": "Reindirizzamento delle pagine di errore",
+      "nx": {
+        "idle": "Alcuni operatori rispondono ai nomi inesistenti con l'indirizzo di una propria pagina di ricerca o pubblicità.",
+        "clean": "I nomi inesistenti ricevono una normale risposta di nome non trovato.",
+        "found": "I nomi inesistenti ricevono un indirizzo, di solito una pagina di ricerca o pubblicità dell'operatore."
+      },
+      "content_title": "Modifica delle pagine",
+      "content": {
+        "idle": "Confronta una pagina non cifrata con la sua copia cifrata per verificare se qualcosa lungo il percorso riscrive le pagine.",
+        "clean": "La pagina non cifrata è arrivata senza modifiche.",
+        "found": "Una pagina non cifrata è arrivata diversa dalla sua copia cifrata: qualcosa lungo il percorso riscrive le pagine."
+      },
+      "ports_title": "Porte bloccate",
+      "ports": {
+        "idle": "Verifica quali connessioni in uscita comuni, come posta, VPN e desktop remoto, blocca il tuo operatore.",
+        "clean": "Nessuna delle porte verificate è bloccata.",
+        "found": "L'operatore blocca le connessioni in uscita su queste porte."
+      },
+      "ports_udp_label": "Informazioni sul test delle porte",
+      "ports_udp": "Vengono verificate solo le connessioni TCP. I servizi UDP, ad esempio WireGuard, non sono inclusi.",
+      "port_names": {
+        "ftp": "Trasferimento file (FTP)",
+        "ssh": "SSH",
+        "mail_send": "Invio posta",
+        "dns": "DNS",
+        "web": "Web",
+        "mail_read": "Lettura posta",
+        "mail_submit": "Invio posta autenticato",
+        "openvpn": "OpenVPN",
+        "pptp": "VPN PPTP",
+        "rdp": "Desktop remoto",
+        "sip": "Chiamate SIP",
+        "alt_web": "Web alternativo"
+      },
       "sim_title": "Scheda SIM",
       "sim_unreadable": "Impossibile leggere la scheda SIM.",
       "id_title": "Numero abbonato su 5G",

@@ -6,6 +6,8 @@ Install: copy `qmanager.tar.gz` to the modem, then `cd /tmp && tar xzf qmanager.
 
 ## ✨ New Features
 
+- **Install as an app.** Open QManager over its trusted address and choose **Add to Home screen** / **Install app**: it opens full screen with its own icon. No offline copy is kept, so an update is never hidden.
+- **More operator tests.** **System Settings → Security Check → Operator and SIM**: DNS interception, error-page redirection, page modification (the same page over HTTP and HTTPS) and blocked outgoing ports (18 common TCP ports).
 - **Link Check.** **Cellular → Link Check** shows how many MIMO streams the modem gets (now, and during a built-in load test), signal and SINR on each antenna with weak ports marked, the combined carriers and total bandwidth, the operator speed cap and speed settings, and a short list of what limits speed. Refreshes every 2 seconds only while open.
 - **Speed by time of day.** **Monitoring → Signal History** shows the average download speed for each hour of the day from the stored history.
 - **Network diagnostics.** **Monitoring → Diagnostics** runs ping, a route trace, a DNS lookup and a largest-packet (MTU) test from the modem, one at a time and only when you press the button.

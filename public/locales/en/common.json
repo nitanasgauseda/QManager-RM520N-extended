@@ -2415,6 +2415,46 @@
       "run_again": "Run again",
       "toast_done": "Header test finished.",
       "test_failed": "The test could not reach its server. Check the internet connection and try again.",
+      "dns_title": "DNS interception",
+      "dns": {
+        "idle": "Some operators answer DNS queries meant for other servers, which silently overrides custom DNS settings. Run the test to see if yours does.",
+        "clean": "DNS queries reach the server they were sent to.",
+        "found": "Your operator answers DNS queries meant for other servers, so custom DNS settings are silently overridden."
+      },
+      "nx_title": "Error-page redirection",
+      "nx": {
+        "idle": "Some operators answer names that do not exist with the address of their own search or ad page.",
+        "clean": "Names that do not exist get a normal not-found answer.",
+        "found": "Names that do not exist are answered with an address, usually an operator search or ad page."
+      },
+      "content_title": "Page modification",
+      "content": {
+        "idle": "Compares an unencrypted page with its encrypted copy to see whether something on the way rewrites pages.",
+        "clean": "The unencrypted page arrived unchanged.",
+        "found": "An unencrypted page arrived different from its encrypted copy, so something on the way rewrites pages."
+      },
+      "ports_title": "Blocked ports",
+      "ports": {
+        "idle": "Checks which common outgoing connections, such as mail, VPN and remote desktop, your operator blocks.",
+        "clean": "None of the tested ports is blocked.",
+        "found": "Your operator blocks outgoing connections on these ports."
+      },
+      "ports_udp_label": "About the ports test",
+      "ports_udp": "Only TCP connections are tested. UDP services, for example WireGuard, are not covered.",
+      "port_names": {
+        "ftp": "File transfer (FTP)",
+        "ssh": "SSH",
+        "mail_send": "Mail sending",
+        "dns": "DNS",
+        "web": "Web",
+        "mail_read": "Mail reading",
+        "mail_submit": "Mail submission",
+        "openvpn": "OpenVPN",
+        "pptp": "PPTP VPN",
+        "rdp": "Remote desktop",
+        "sip": "SIP calls",
+        "alt_web": "Alternative web"
+      },
       "sim_title": "SIM card",
       "sim_unreadable": "The SIM card could not be read.",
       "id_title": "Subscriber number on 5G",

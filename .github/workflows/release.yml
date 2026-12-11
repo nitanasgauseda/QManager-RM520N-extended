@@ -1,0 +1,74 @@
+# Builds qmanager.tar.gz + sha256sum.txt and publishes the GitHub release when a v*-eu.* tag is pushed.
+# Release text: docs/releases/<tag>.md when present. Software Update downloads these two assets by name.
+name: Release
+
+on:
+  push:
+    tags:
+      - "v*-eu.*"
+  workflow_dispatch:
+    inputs:
+      tag:
+        description: "Existing tag to (re)build, e.g. v0.1.19-eu.7"
+        required: true
+
+permissions:
+  contents: write
+
+concurrency:
+  group: release-${{ github.event.inputs.tag || github.ref_name }}
+  cancel-in-progress: false
+
+jobs:
+  release:
+    runs-on: ubuntu-latest
+    env:
+      TAG: ${{ github.event.inputs.tag || github.ref_name }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ env.TAG }}
+
+      - name: Version matches tag
+        run: |
+          v=$(jq -r .version package.json)
+          [ "$v" = "$TAG" ] || { echo "package.json version $v does not match tag $TAG"; exit 1; }
+
+      - uses: actions/setup-go@v5
+        with:
+          go-version: "1.22"
+          cache: false
+
+      - uses: oven-sh/setup-bun@v2
+        with:
+          bun-version: "1.4.4"
+
+      - name: Install
+        run: bun install --frozen-lockfile
+
+      - name: Build frontend
+        run: bun run build
+
+      - name: Package
+        run: |
+          bash build.sh
+          cd qmanager-build
+          sha256sum -c sha256sum.txt
+          ls -l qmanager.tar.gz sha256sum.txt
+
+      - name: Publish release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          notes="docs/releases/$TAG.md"
+          if [ ! -f "$notes" ]; then
+            notes=$(mktemp)
+            printf 'QManager RM520N **extended** %s.\n\nUpdate from **System Settings → Software Update**.\n\nFull list: [CHANGELOG-EU.md](https://github.com/%s/blob/eu-edition/CHANGELOG-EU.md)\n' "$TAG" "$GITHUB_REPOSITORY" > "$notes"
+          fi
+          if gh release view "$TAG" -R "$GITHUB_REPOSITORY" >/dev/null 2>&1; then
+            gh release edit "$TAG" -R "$GITHUB_REPOSITORY" --notes-file "$notes"
+          else
+            gh release create "$TAG" -R "$GITHUB_REPOSITORY" --title "$TAG" --notes-file "$notes" --verify-tag
+          fi
+          gh release upload "$TAG" -R "$GITHUB_REPOSITORY" --clobber \
+            qmanager-build/qmanager.tar.gz qmanager-build/sha256sum.txt

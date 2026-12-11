@@ -2415,6 +2415,46 @@
       "run_again": "再次运行",
       "toast_done": "标头测试已完成。",
       "test_failed": "测试无法连接到服务器。请检查互联网连接后重试。",
+      "dns_title": "DNS 劫持",
+      "dns": {
+        "idle": "部分运营商会应答发往其他服务器的 DNS 查询，使自定义 DNS 设置在不知不觉中失效。运行测试，看看你的运营商是否这样做。",
+        "clean": "DNS 查询到达了目标服务器。",
+        "found": "你的运营商会应答发往其他服务器的 DNS 查询，自定义 DNS 设置会在不知不觉中失效。"
+      },
+      "nx_title": "错误页面重定向",
+      "nx": {
+        "idle": "部分运营商会用自己的搜索页或广告页地址应答不存在的域名。",
+        "clean": "不存在的域名得到正常的“未找到”应答。",
+        "found": "不存在的域名被应答了一个地址，通常是运营商的搜索页或广告页。"
+      },
+      "content_title": "页面篡改",
+      "content": {
+        "idle": "将未加密的页面与其加密副本进行比较，检查传输途中是否有人改写页面。",
+        "clean": "未加密的页面原样送达。",
+        "found": "未加密的页面与其加密副本不同，说明传输途中有人改写页面。"
+      },
+      "ports_title": "被封锁的端口",
+      "ports": {
+        "idle": "检查运营商封锁了哪些常用的出站连接，例如邮件、VPN 和远程桌面。",
+        "clean": "测试的端口均未被封锁。",
+        "found": "你的运营商封锁了以下端口上的出站连接。"
+      },
+      "ports_udp_label": "关于端口测试",
+      "ports_udp": "仅测试 TCP 连接，不包括 UDP 服务，例如 WireGuard。",
+      "port_names": {
+        "ftp": "文件传输（FTP）",
+        "ssh": "SSH",
+        "mail_send": "邮件发送",
+        "dns": "DNS",
+        "web": "网页",
+        "mail_read": "邮件接收",
+        "mail_submit": "邮件提交",
+        "openvpn": "OpenVPN",
+        "pptp": "PPTP VPN",
+        "rdp": "远程桌面",
+        "sip": "SIP 通话",
+        "alt_web": "备用网页端口"
+      },
       "sim_title": "SIM 卡",
       "sim_unreadable": "无法读取 SIM 卡。",
       "id_title": "5G 上的用户号码",

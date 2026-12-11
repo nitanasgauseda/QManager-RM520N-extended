@@ -1,4 +1,4 @@
-import type { Metadata } from "next";
+import type { Metadata, Viewport } from "next";
 import "./globals.css";
 
 import localFont from "next/font/local";
@@ -91,6 +91,20 @@ export const metadata: Metadata = {
   title: "QManager",
   description:
     "QManager is a modern web-based GUI for managing Quectel modems — from APN and band locking to advanced diagnostics and cellular device management.",
+  // Next links app/manifest.ts itself; these cover iOS, which ignores most of the manifest.
+  applicationName: "QManager",
+  appleWebApp: { capable: true, title: "QManager", statusBarStyle: "default" },
+  icons: { apple: [{ url: "/icons/apple-touch-icon.png", sizes: "180x180", type: "image/png" }] },
+  // Next 16 emits only the unprefixed mobile-web-app-capable; older iOS needs the apple- one.
+  other: { "apple-mobile-web-app-capable": "yes" },
+};
+
+// --background of each theme as sRGB hex (globals.css :root and .dark).
+export const viewport: Viewport = {
+  themeColor: [
+    { media: "(prefers-color-scheme: light)", color: "#f9fafc" },
+    { media: "(prefers-color-scheme: dark)", color: "#040608" },
+  ],
 };
 
 export default function RootLayout({

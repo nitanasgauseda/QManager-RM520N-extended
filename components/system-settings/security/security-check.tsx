@@ -26,7 +26,7 @@ import { HintIcon } from "@/components/ui/hint-icon";
 import { Skeleton } from "@/components/ui/skeleton";
 import { Tag } from "@/components/ui/tag";
 import { useSecurityCheck, type SecurityPort, type SecurityReport } from "@/hooks/use-security-check";
-import { useOperatorAudit } from "@/hooks/use-operator-audit";
+import { useOperatorAudit, type PathTestAction } from "@/hooks/use-operator-audit";
 import { SimCardCard } from "@/components/system-settings/security/sim-card";
 import { BlockedCard, ConnectionsCard } from "@/components/system-settings/security/net-snapshot";
 import { useWatch } from "@/hooks/use-watch";
@@ -190,12 +190,14 @@ function DeviceRow({
   ok,
   info,
   title,
+  hint,
   text,
   children,
 }: {
   ok: boolean;
   info?: boolean;
   title: string;
+  hint?: React.ReactNode;
   text: string;
   children?: React.ReactNode;
 }) {
@@ -203,7 +205,10 @@ function DeviceRow({
   return (
     <div className="bg-surface-container flex flex-col gap-2 rounded-card px-4 py-3">
       <div className="flex flex-wrap items-center justify-between gap-2">
-        <span className="text-sm font-semibold">{title}</span>
+        <span className="flex items-center gap-1.5 text-sm font-semibold">
+          {title}
+          {hint}
+        </span>
         {ok ? (
           <Badge variant="success">
             <CheckCircle2Icon className="size-3" aria-hidden />
@@ -298,6 +303,40 @@ function DeviceCard({ r }: { r: SecurityReport }) {
   );
 }
 
+// Plain names for well-known ports; any other port shows its number alone.
+const PORT_NAMES: Record<number, string> = {
+  21: "ftp",
+  22: "ssh",
+  25: "mail_send",
+  53: "dns",
+  80: "web",
+  110: "mail_read",
+  143: "mail_read",
+  443: "web",
+  465: "mail_submit",
+  587: "mail_submit",
+  993: "mail_read",
+  995: "mail_read",
+  1194: "openvpn",
+  1723: "pptp",
+  3389: "rdp",
+  5060: "sip",
+  8080: "alt_web",
+  8443: "alt_web",
+};
+
+function RunTestButton({ busy, done, onRun }: { busy: boolean; done: boolean; onRun: () => void }) {
+  const { t } = useTranslation("common");
+  return (
+    <div>
+      <Button type="button" variant="tonal-neutral" size="sm" disabled={busy} onClick={onRun}>
+        {busy ? <Loader2Icon className="size-3.5 motion-safe:animate-spin" aria-hidden /> : <GlobeIcon className="size-3.5" aria-hidden />}
+        {t(done ? `${K}.operator.run_again` : `${K}.operator.run`)}
+      </Button>
+    </div>
+  );
+}
+
 function OperatorCard() {
   const { t } = useTranslation("common");
   const a = useOperatorAudit();
@@ -310,6 +349,14 @@ function OperatorCard() {
     if (r.ok) toast.success(t(`${O}.toast_done`));
     else toast.error(t(`${O}.test_failed`));
   };
+  // Path test results stay in their rows; only a failure toasts.
+  const onPathTest = async (action: PathTestAction) => {
+    const r = await a.runPathTest(action);
+    if (!r.ok) toast.error(t(`${O}.test_failed`));
+  };
+  const state = (done: boolean, found: boolean) => (!done ? "idle" : found ? "found" : "clean");
+  const dnsBusy = a.running.has("dns_test");
+  const blocked = a.ports?.blocked ?? [];
 
   return (
     <Card className={CARD}>
@@ -333,6 +380,53 @@ function OperatorCard() {
               {t(verdict === null ? `${O}.run` : `${O}.run_again`)}
             </Button>
           </div>
+        </DeviceRow>
+        <DeviceRow
+          ok={a.dns !== null && !a.dns.intercepted}
+          info={a.dns === null}
+          title={t(`${O}.dns_title`)}
+          text={t(`${O}.dns.${state(a.dns !== null, a.dns?.intercepted === true)}`)}
+        >
+          <RunTestButton busy={dnsBusy} done={a.dns !== null} onRun={() => void onPathTest("dns_test")} />
+        </DeviceRow>
+        <DeviceRow
+          ok={a.dns !== null && !a.dns.nx_redirect}
+          info={a.dns === null}
+          title={t(`${O}.nx_title`)}
+          text={t(`${O}.nx.${state(a.dns !== null, a.dns?.nx_redirect === true)}`)}
+        >
+          <RunTestButton busy={dnsBusy} done={a.dns !== null} onRun={() => void onPathTest("dns_test")} />
+        </DeviceRow>
+        <DeviceRow
+          ok={a.content !== null && !a.content.changed}
+          info={a.content === null}
+          title={t(`${O}.content_title`)}
+          text={t(`${O}.content.${state(a.content !== null, a.content?.changed === true)}`)}
+        >
+          <RunTestButton
+            busy={a.running.has("content_test")}
+            done={a.content !== null}
+            onRun={() => void onPathTest("content_test")}
+          />
+        </DeviceRow>
+        <DeviceRow
+          ok={a.ports !== null && blocked.length === 0}
+          info={a.ports === null}
+          title={t(`${O}.ports_title`)}
+          hint={<HintIcon label={t(`${O}.ports_udp_label`)}>{t(`${O}.ports_udp`)}</HintIcon>}
+          text={t(`${O}.ports.${state(a.ports !== null, blocked.length > 0)}`)}
+        >
+          {blocked.length > 0 ? (
+            <ul className="flex flex-wrap gap-x-4 gap-y-1.5">
+              {blocked.map((p) => (
+                <li key={p} className="flex items-center gap-1.5 text-sm">
+                  <Tag className="tabular-nums">TCP {p}</Tag>
+                  {PORT_NAMES[p] ? <span className="text-on-surface-variant">{t(`${O}.port_names.${PORT_NAMES[p]}`)}</span> : null}
+                </li>
+              ))}
+            </ul>
+          ) : null}
+          <RunTestButton busy={a.running.has("ports_test")} done={a.ports !== null} onRun={() => void onPathTest("ports_test")} />
         </DeviceRow>
         {!sim ? (
           a.failed ? (

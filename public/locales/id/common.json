@@ -2415,6 +2415,46 @@
       "run_again": "Jalankan lagi",
       "toast_done": "Tes header selesai.",
       "test_failed": "Tes tidak dapat menjangkau servernya. Periksa koneksi internet dan coba lagi.",
+      "dns_title": "Intersepsi DNS",
+      "dns": {
+        "idle": "Beberapa operator menjawab kueri DNS yang ditujukan ke server lain, sehingga pengaturan DNS kustom diabaikan tanpa pemberitahuan. Jalankan tes untuk memeriksa operator Anda.",
+        "clean": "Kueri DNS sampai ke server tujuannya.",
+        "found": "Operator Anda menjawab kueri DNS yang ditujukan ke server lain, sehingga pengaturan DNS kustom diabaikan tanpa pemberitahuan."
+      },
+      "nx_title": "Pengalihan halaman galat",
+      "nx": {
+        "idle": "Beberapa operator menjawab nama yang tidak ada dengan alamat halaman pencarian atau iklan milik mereka.",
+        "clean": "Nama yang tidak ada mendapat jawaban tidak ditemukan yang normal.",
+        "found": "Nama yang tidak ada dijawab dengan sebuah alamat, biasanya halaman pencarian atau iklan operator."
+      },
+      "content_title": "Modifikasi halaman",
+      "content": {
+        "idle": "Membandingkan halaman tanpa enkripsi dengan salinan terenkripsinya untuk memeriksa apakah ada yang menulis ulang halaman di perjalanan.",
+        "clean": "Halaman tanpa enkripsi tiba tanpa perubahan.",
+        "found": "Halaman tanpa enkripsi tiba berbeda dari salinan terenkripsinya, jadi ada yang menulis ulang halaman di perjalanan."
+      },
+      "ports_title": "Port yang diblokir",
+      "ports": {
+        "idle": "Memeriksa koneksi keluar umum mana, seperti email, VPN, dan desktop jarak jauh, yang diblokir operator Anda.",
+        "clean": "Tidak ada port yang diuji yang diblokir.",
+        "found": "Operator Anda memblokir koneksi keluar pada port berikut."
+      },
+      "ports_udp_label": "Tentang tes port",
+      "ports_udp": "Hanya koneksi TCP yang diuji. Layanan UDP, misalnya WireGuard, tidak termasuk.",
+      "port_names": {
+        "ftp": "Transfer berkas (FTP)",
+        "ssh": "SSH",
+        "mail_send": "Pengiriman email",
+        "dns": "DNS",
+        "web": "Web",
+        "mail_read": "Membaca email",
+        "mail_submit": "Pengajuan email",
+        "openvpn": "OpenVPN",
+        "pptp": "VPN PPTP",
+        "rdp": "Desktop jarak jauh",
+        "sip": "Panggilan SIP",
+        "alt_web": "Web alternatif"
+      },
       "sim_title": "Kartu SIM",
       "sim_unreadable": "Kartu SIM tidak dapat dibaca.",
       "id_title": "Nomor pelanggan di 5G",

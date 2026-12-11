@@ -3,6 +3,9 @@
 # operator_audit.sh — what the SIM allows the operator to do, and whether the operator edits plain HTTP.
 #   GET                     read the SIM service table (read-only AT+CRSM)
 #   POST header_test        one plain-HTTP request to an echo service; reports header names only
+#   POST dns_test           DNS interception (query to an address that runs no DNS) and error-page redirection
+#   POST content_test       the same page over HTTP and HTTPS; a different HTTP body means it was changed on the way
+#   POST ports_test         outbound TCP ports that are blocked (connects to a host that listens on every port)
 # See docs/reference/operator-audit.md.
 
 qlog_init "cgi_operator_audit"
@@ -28,7 +31,42 @@ fetch() {
 if [ "$REQUEST_METHOD" = "POST" ]; then
     cgi_read_post
     action=$(printf '%s' "$POST_DATA" | jq -r '.action // empty' 2>/dev/null)
-    [ "$action" = "header_test" ] || { cgi_error "unknown_action" "Unknown action"; exit 0; }
+    case "$action" in
+        header_test) ;;
+        dns_test)
+            # 203.0.113.1 is a documentation address: any answer from it was produced by something on the path.
+            intercepted=false
+            nslookup example.com 203.0.113.1 2>/dev/null | awk '/^Name:/ { n = 1 } n && /^Address/ { f = 1 } END { exit !f }' && intercepted=true
+            label="qm-nx-$(date +%s)-$$"
+            nx_redirect=false
+            nslookup "$label.com" 2>/dev/null | awk '/^Name:/ { n = 1 } n && /^Address/ { f = 1 } END { exit !f }' && nx_redirect=true
+            printf '{"success":true,"intercepted":%s,"nx_redirect":%s}\n' "$intercepted" "$nx_redirect"
+            exit 0 ;;
+        content_test)
+            url="${QM_CONTENT_URL:-httpbin.org/html}"
+            h1=$(fetch "http://$url" | sha256sum | cut -d' ' -f1)
+            h2=$(curl -s --max-time 12 -A "$UA" "https://$url" 2>/dev/null | sha256sum | cut -d' ' -f1)
+            empty=$(printf '' | sha256sum | cut -d' ' -f1)
+            [ "$h1" != "$empty" ] && [ "$h2" != "$empty" ] || { cgi_error "test_failed" "The test page could not be fetched"; exit 0; }
+            changed=false; [ "$h1" = "$h2" ] || changed=true
+            printf '{"success":true,"changed":%s}\n' "$changed"
+            exit 0 ;;
+        ports_test)
+            host="${QM_PORTS_HOST:-portquiz.net}"
+            dir=$(mktemp -d 2>/dev/null) || { cgi_error "test_failed" "No temp space"; exit 0; }
+            for pt in 21 22 25 53 80 110 143 443 465 587 993 995 1194 1723 3389 5060 8080 8443; do
+                ( curl -s -o /dev/null --connect-timeout 5 --max-time 6 "http://$host:$pt/" 2>/dev/null; rc=$?
+                  case "$rc" in 7|28) echo blocked ;; *) echo open ;; esac > "$dir/$pt" ) &
+            done
+            wait
+            ref=$(cat "$dir/80" 2>/dev/null)
+            [ "$ref" = open ] || { rm -rf "$dir"; cgi_error "test_failed" "The test host could not be reached"; exit 0; }
+            blocked=$(for f in "$dir"/*; do [ "$(cat "$f")" = blocked ] && basename "$f"; done | sort -n | tr '\n' ' ')
+            rm -rf "$dir"
+            printf '%s' "$blocked" | jq -R -c '{success: true, tested: [21,22,25,53,80,110,143,443,465,587,993,995,1194,1723,3389,5060,8080,8443], blocked: (split(" ") | map(select(length > 0) | tonumber))}'
+            exit 0 ;;
+        *) cgi_error "unknown_action" "Unknown action"; exit 0 ;;
+    esac
     body=""
     for u in $ECHO_URLS; do
         body=$(fetch "$u")

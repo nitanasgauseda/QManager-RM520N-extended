@@ -28,11 +28,34 @@ export interface HeaderTest {
 }
 export type HeaderTestResult = { ok: true; test: HeaderTest } | { ok: false; code: string };
 
+export interface DnsTest {
+  /** Queries meant for another DNS server were answered on the way. */
+  intercepted: boolean;
+  /** Names that do not exist resolved to an address. */
+  nx_redirect: boolean;
+}
+export interface ContentTest {
+  /** The unencrypted copy of a page differed from the encrypted one. */
+  changed: boolean;
+}
+export interface PortsTest {
+  tested: number[];
+  blocked: number[];
+}
+export type PathTestAction = "dns_test" | "content_test" | "ports_test";
+export type PathTestResult = { ok: true } | { ok: false; code: string };
+
+const nums = (v: unknown): number[] => (Array.isArray(v) ? v.filter((n): n is number => typeof n === "number") : []);
+
 export function useOperatorAudit() {
   const [sim, setSim] = useState<SimAudit | null>(null);
   const [failed, setFailed] = useState(false);
   const [test, setTest] = useState<HeaderTest | null>(null);
   const [testing, setTesting] = useState(false);
+  const [dns, setDns] = useState<DnsTest | null>(null);
+  const [content, setContent] = useState<ContentTest | null>(null);
+  const [ports, setPorts] = useState<PortsTest | null>(null);
+  const [running, setRunning] = useState<ReadonlySet<PathTestAction>>(new Set());
   const mounted = useRef(true);
 
   const load = useCallback(async () => {
@@ -76,5 +99,33 @@ export function useOperatorAudit() {
     }
   }, []);
 
-  return { sim, failed, test, testing, runHeaderTest };
+  // Each path test runs on its own; several can run at once.
+  const runPathTest = useCallback(async (action: PathTestAction): Promise<PathTestResult> => {
+    setRunning((s) => new Set(s).add(action));
+    try {
+      const res = await authFetch(CGI, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ action }),
+      });
+      const json = await res.json();
+      if (!json?.success) return { ok: false, code: json?.error ?? "failed" };
+      if (!mounted.current) return { ok: true };
+      if (action === "dns_test") setDns({ intercepted: json.intercepted === true, nx_redirect: json.nx_redirect === true });
+      else if (action === "content_test") setContent({ changed: json.changed === true });
+      else setPorts({ tested: nums(json.tested), blocked: nums(json.blocked) });
+      return { ok: true };
+    } catch {
+      return { ok: false, code: "failed" };
+    } finally {
+      if (mounted.current)
+        setRunning((s) => {
+          const n = new Set(s);
+          n.delete(action);
+          return n;
+        });
+    }
+  }, []);
+
+  return { sim, failed, test, testing, runHeaderTest, dns, content, ports, running, runPathTest };
 }
