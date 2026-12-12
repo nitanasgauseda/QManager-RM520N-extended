@@ -16,7 +16,7 @@ import type {
 // Until then list.sh returns manifest:null and the UI shows an empty
 // "no community packs published yet" state gracefully.
 export const DEFAULT_MANIFEST_URL =
-  "https://github.com/dr-dolomite/QManager-RM520N/releases/download/language-packs/manifest.json";
+  "https://github.com/nitanasgauseda/QManager-RM520N-extended/releases/download/language-packs/manifest.json";
 
 export type ManifestParseResult =
   | { ok: true; manifest: RemoteManifest }

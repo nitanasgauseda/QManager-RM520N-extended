@@ -1,0 +1,1332 @@
+{
+  "known_sims": {
+    "section": "SIM suivies",
+    "rows": {
+      "count": {
+        "consequence": "QManager mémorise les SIM déjà vues et ne vous alerte que lorsqu'une SIM réellement nouvelle est insérée. Effacer oublie toutes les SIM sauf celle actuellement insérée.",
+        "label": "SIM mémorisées"
+      }
+    },
+    "states": {
+      "empty_title": "Aucune SIM suivie pour l'instant",
+      "empty_description": "QManager enregistre chaque SIM la première fois qu'elle est insérée. Insérez une SIM pour commencer la liste.",
+      "error_title": "Impossible de lire les SIM suivies",
+      "error_description": "L'appareil n'a pas répondu. Rien n'a été oublié ; il s'agit d'un échec de lecture et le décompte reste sur le modem."
+    },
+    "clear_button": "Effacer",
+    "clear_dialog_title": "Effacer les SIM connues ?",
+    "clear_dialog_description": "Cela oublie toutes les SIM vues par QManager, sauf celle actuellement insérée — votre SIM active ne sera donc pas signalée comme nouvelle. Les SIM utilisées précédemment déclencheront de nouveau une alerte à leur prochaine insertion.",
+    "clear_dialog_confirm": "Effacer",
+    "clear_dialog_clearing": "Effacement…",
+    "toast_cleared": "SIM connues effacées",
+    "toast_clear_failed": "Impossible d'effacer les SIM connues",
+    "toast_cleared_partial": "SIM connues effacées, mais pas complètement",
+    "toast_cleared_partial_detail": "L'appareil a oublié les SIM mais n'a pas pu mettre à jour ses enregistrements par SIM. Rechargez la page pour vérifier."
+  },
+  "page": {
+    "title": "Paramètres système",
+    "description": "Comment cet appareil gère l'heure, quand il redémarre et quelles SIM il mémorise.",
+    "refresh": "Actualiser"
+  },
+  "band": {
+    "head": "En vigueur actuellement",
+    "unreachable": "Injoignable",
+    "clock": {
+      "eyebrow": "Horloge de l'appareil",
+      "caption_applied": "{{zone}}, appliqué",
+      "caption_drifted": "{{zone}} enregistré — l'horloge n'a pas bougé",
+      "caption_unread": "Impossible de lire l'horloge",
+      "caption_unreported": "{{zone}} enregistré, horloge réelle inconnue"
+    },
+    "reboot": {
+      "eyebrow": "Prochain redémarrage",
+      "off": "Désactivé",
+      "day_separator": ", ",
+      "caption_repeats": "Se répète le {{days}}",
+      "caption_off": "Aucun redémarrage automatique",
+      "caption_no_day": "Activé, mais aucun jour n'est sélectionné",
+      "caption_unread": "Impossible de lire la planification",
+      "never": "Jamais"
+    },
+    "sims": {
+      "eyebrow": "SIM suivies",
+      "caption_none": "Rien d'enregistré pour l'instant",
+      "caption_known": "Seule une nouvelle SIM déclenche une alerte",
+      "caption_unread": "Impossible de lire le décompte"
+    },
+    "stale": "Dernière lecture confirmée"
+  },
+  "preferences": {
+    "section": "Heure et unités",
+    "card": {
+      "title": "Appareil et unités",
+      "description": "Comment ce modem gère l'heure, les unités des mesures et les SIM mémorisées.",
+      "save": "Enregistrer les préférences"
+    },
+    "rows": {
+      "unsaved": "Non enregistré",
+      "timezone": {
+        "label": "Fuseau horaire",
+        "consequence": "Le modem n'a pas d'horloge à batterie. C'est la référence de chaque ligne de journal, événement et planification.",
+        "placeholder": "Sélectionner un fuseau horaire",
+        "search": "Rechercher un fuseau horaire…",
+        "empty": "Aucun fuseau horaire ne correspond."
+      },
+      "temperature": {
+        "label": "Température",
+        "consequence": "S'applique à toutes les mesures de température dans QManager.",
+        "celsius": "Celsius (°C)",
+        "fahrenheit": "Fahrenheit (°F)"
+      },
+      "distance": {
+        "label": "Distance",
+        "consequence": "S'applique à la distance des tours dans le scanner de cellules et les pages d'antenne.",
+        "km": "Kilomètres (km)",
+        "miles": "Miles (mi)"
+      }
+    },
+    "states": {
+      "error_title": "Impossible de lire vos préférences",
+      "error_body": "QManager n'a pas pu lire les préférences de cet appareil. Rien n'a été modifié — le fuseau et les unités déjà enregistrés restent en vigueur sur le modem.",
+      "error_body_detail": "QManager n'a pas pu lire les préférences de cet appareil. Rien n'a été modifié — le fuseau et les unités déjà enregistrés restent en vigueur sur le modem. L'appareil a indiqué : {{detail}}",
+      "stale": "Le modem n'a pas répondu à la dernière requête. L'affichage correspond au dernier état confirmé.",
+      "tz_not_applied_chip": "Horloge non mise à jour",
+      "tz_not_applied_body": "Enregistré comme {{zone}}, mais l'horloge de l'appareil tourne encore à {{offset}}. Elle peut se mettre à jour sous peu, ou il manque peut-être les données de ce fuseau dans ce micrologiciel."
+    },
+    "toast": {
+      "saved": "Préférences enregistrées",
+      "failed": "Impossible d'enregistrer les préférences",
+      "tz_not_applied": "Préférences enregistrées, mais le fuseau horaire n'a pas encore atteint l'horloge de l'appareil"
+    }
+  },
+  "reboot": {
+    "card": {
+      "title": "Redémarrage planifié",
+      "description": "Redémarre le modem automatiquement selon une planification hebdomadaire fixe."
+    },
+    "rows": {
+      "enabled": {
+        "label": "Redémarrage automatique",
+        "armed": "Armé",
+        "off": "Désactivé",
+        "consequence": "Le modem redémarre selon cette planification. Votre session est coupée environ quatre-vingt-dix secondes puis revient d'elle-même.",
+        "no_day": "Ne se déclenche jamais"
+      },
+      "time": {
+        "label": "Heure",
+        "consequence": "Heure locale de l'appareil, pas celle de votre navigateur."
+      },
+      "days": {
+        "label": "Répéter le",
+        "consequence": "Sans jour sélectionné, la planification ne se déclenche jamais.",
+        "rail": "Jours de redémarrage de la semaine"
+      },
+      "clock": {
+        "label": "Heure du modem",
+        "consequence": "La date et l'heure sur lesquelles s'exécute la planification, dans le fuseau horaire défini sous Appareil et unités.",
+        "unsynced": "Pas encore défini",
+        "unsynced_consequence": "Le modem n'a pas encore réglé son horloge depuis le réseau ; un redémarrage planifié ne peut donc pas se déclencher avant."
+      }
+    },
+    "days": {
+      "sun": "Dim",
+      "mon": "Lun",
+      "tue": "Mar",
+      "wed": "Mer",
+      "thu": "Jeu",
+      "fri": "Ven",
+      "sat": "Sam"
+    },
+    "states": {
+      "error": {
+        "title": "Impossible de lire la planification du redémarrage",
+        "description": "QManager n'a pas pu charger la planification de redémarrage de cet appareil. Toute planification déjà enregistrée reste armée sur le modem — il s'agit d'un échec de lecture, pas d'un désarmement."
+      },
+      "stale": "QManager a perdu le contact pendant l'actualisation. Ce sont les dernières valeurs lues sur l'appareil.",
+      "autosave": "Enregistrement automatique",
+      "saving": "Enregistrement…"
+    },
+    "toast": {
+      "enabled": "Redémarrage planifié activé",
+      "disabled": "Redémarrage planifié désactivé",
+      "saved": "Planification du redémarrage enregistrée",
+      "save_failed": "Échec de l'enregistrement de la planification du redémarrage",
+      "update_failed": "Échec de la mise à jour de la planification du redémarrage",
+      "unsaved": "La modification de la planification du redémarrage n'a pas été enregistrée — vous avez quitté la page avant la fin de l'enregistrement.",
+      "not_armed": "Planification du redémarrage enregistrée, mais elle n'a pas pu être armée sur cet appareil — {{detail}}",
+      "reason_unknown": "cause inconnue",
+      "reasons": {
+        "unit_absent": "le service de planification n'est pas encore installé sur cet appareil — mettez à jour le micrologiciel pour l'activer",
+        "no_schedule": "aucune planification n'est configurée pour être armée"
+      },
+      "rejected": {
+        "no_days": "Choisissez au moins un jour, ou désactivez la planification.",
+        "invalid_time": "Cette heure n'est pas valide. Utilisez une heure HH:MM sur 24 heures.",
+        "network": "Impossible de joindre l'appareil pour enregistrer. Vérifiez la connexion et réessayez.",
+        "invalid_day": "L'un des jours sélectionnés n'est pas valide. Choisissez des jours du dimanche au samedi.",
+        "missing_enabled": "L'appareil n'a pas reçu le réglage activé/désactivé. Réessayez."
+      }
+    }
+  },
+  "logs": {
+    "page": {
+      "title": "Journaux système",
+      "description": "QManager conserve son journal en mémoire sur le modem : il repart donc vide à chaque redémarrage et n'use jamais la flash. Filtrez-le ici pour voir ce que fait chaque composant.",
+      "refresh": "Actualiser",
+      "clear": "Effacer le journal",
+      "copy": "Copier"
+    },
+    "band": {
+      "head": "État du journal",
+      "severity": {
+        "eyebrow": "Gravité",
+        "errors_one": "{{count}} erreur",
+        "errors_other": "{{count}} erreurs",
+        "warnings_one": "{{count}} avertissement",
+        "warnings_other": "{{count}} avertissements",
+        "clean": "Propre",
+        "caption_unread": "Aucune lecture reçue pour l'instant",
+        "caption_errors_one": "{{count}} avertissement sur {{lines}} lignes lues",
+        "caption_errors_other": "{{count}} avertissements sur {{lines}} lignes lues",
+        "caption_warnings_one": "Aucune erreur sur {{count}} ligne lue",
+        "caption_warnings_other": "Aucune erreur sur {{count}} lignes lues",
+        "caption_clean_one": "Aucun avertissement sur {{count}} ligne lue",
+        "caption_clean_other": "Aucun avertissement sur {{count}} lignes lues"
+      },
+      "feed": {
+        "eyebrow": "Flux",
+        "live": "En direct",
+        "paused": "En pause",
+        "stopped": "Arrêté",
+        "caption_unread": "En attente de la première lecture",
+        "caption_live": "Actualisé {{age}}, toutes les 10 s",
+        "caption_paused": "Actualisation automatique en pause, lu {{age}}",
+        "caption_stopped": "Dernière lecture échouée, {{age}}"
+      },
+      "file": {
+        "eyebrow": "Fichier journal",
+        "size": "{{size}} KB",
+        "caption_one": "{{count}} ligne, {{rotated}} archivés",
+        "caption_other": "{{count}} lignes, {{rotated}} archivés",
+        "caption_unread": "Taille non communiquée"
+      }
+    },
+    "card": {
+      "title": "Transcription",
+      "description": "Affichage de {{shown}} lignes. Le journal en direct en contient {{held}}.",
+      "description_loading": "Lecture du journal...",
+      "description_unreadable": "QManager n'a pas pu lire le journal."
+    },
+    "rail": {
+      "label": "Filtrer par niveau",
+      "all": "Tous",
+      "DEBUG": "Debug",
+      "INFO": "Info",
+      "WARN": "Warn",
+      "ERROR": "Error"
+    },
+    "filters": {
+      "search_label": "Rechercher dans le journal",
+      "search_placeholder": "Rechercher dans les messages",
+      "component_label": "Filtrer par composant",
+      "component_all": "Tous les composants",
+      "lines_label": "Lignes à lire",
+      "lines_option": "{{lines}} lignes",
+      "archived": "Inclure les archives"
+    },
+    "day": {
+      "today": "Aujourd'hui",
+      "yesterday": "Hier",
+      "unknown": "Sans date"
+    },
+    "time": {
+      "now": "à l'instant",
+      "seconds": "il y a {{value}} s",
+      "minutes": "il y a {{value}} min",
+      "hours": "il y a {{value}} h",
+      "days": "il y a {{value}} j"
+    },
+    "severity": {
+      "DEBUG": "Debug",
+      "INFO": "Information",
+      "WARN": "Avertissement",
+      "ERROR": "Erreur"
+    },
+    "notice": {
+      "stale": "QManager a perdu le contact pendant l'actualisation. Ce sont les dernières lignes lues sur l'appareil."
+    },
+    "empty": {
+      "title": "Le journal est vide",
+      "description": "QManager conserve son journal en mémoire et le vide à chaque redémarrage ; rien n'a donc été écrit depuis le dernier démarrage de cet appareil."
+    },
+    "empty_filtered": {
+      "title": "Aucun résultat pour ces filtres",
+      "description": "Le journal contient des lignes, mais aucune ne correspond au niveau, au composant ou à la recherche choisis.",
+      "action": "Effacer les filtres"
+    },
+    "error": {
+      "title": "Impossible de lire le journal",
+      "description": "QManager n'a pas pu joindre le lecteur de journal de cet appareil. Le journal lui-même est intact : il s'agit d'un échec de lecture, pas d'une perte.",
+      "retry": "Réessayer"
+    },
+    "clear_dialog": {
+      "title": "Effacer le journal système ?",
+      "description": "Cela vide le journal en direct et supprime les deux fichiers archivés. Tout ce qui est déjà écrit disparaît définitivement, et de nouvelles lignes arrivent immédiatement.",
+      "cancel": "Annuler",
+      "confirm": "Effacer le journal",
+      "clearing": "Effacement..."
+    },
+    "toast": {
+      "cleared": "Journal système effacé",
+      "clear_failed": "Impossible d'effacer le journal système",
+      "refresh_failed": "Impossible de lire le journal système",
+      "copied": "Journal copié dans le presse-papiers",
+      "copy_failed": "Impossible de copier le journal"
+    }
+  },
+  "languages": {
+    "page": {
+      "title": "Langues",
+      "description": "Choisissez la langue d'affichage de l'interface de QManager et installez les packs de traduction communautaires publiés pour cet appareil."
+    },
+    "actions": {
+      "refresh": "Actualiser",
+      "refreshing": "Actualisation…",
+      "refresh_aria": "Actualiser les langues installées et le catalogue communautaire",
+      "check_again": "Vérifier à nouveau",
+      "install": "Installer",
+      "update": "Mettre à jour",
+      "cancel": "Annuler",
+      "install_aria": "Installer {{language}}",
+      "update_aria": "Mettre à jour {{language}}",
+      "cancel_aria": "Annuler l'installation de {{language}}",
+      "remove_aria": "Supprimer le pack {{language}}",
+      "copy_command": "Copier la commande d'installation manuelle"
+    },
+    "band": {
+      "head": "Sur cet appareil",
+      "display": {
+        "eyebrow": "Langue d'affichage",
+        "caption_built_in": "Intégrée, {{code}}",
+        "caption_downloaded": "Téléchargée, {{code}}",
+        "caption_unknown": "Absente du catalogue de cet appareil"
+      },
+      "ready": {
+        "eyebrow": "Prêtes à l'emploi",
+        "caption_built_in_one": "{{count}} intégrée",
+        "caption_built_in_other": "{{count}} intégrées",
+        "caption_with_downloaded_one": "{{builtIn}} intégrées, {{count}} téléchargée",
+        "caption_with_downloaded_other": "{{builtIn}} intégrées, {{count}} téléchargées",
+        "caption_unknown": "Impossible de lire la liste"
+      },
+      "catalog": {
+        "eyebrow": "Catalogue communautaire",
+        "value_unreachable": "Injoignable",
+        "caption_unreachable": "Impossible de joindre GitHub",
+        "caption_none": "Rien de publié pour l'instant",
+        "caption_available": "Prêt à installer",
+        "caption_updates_one": "Mise à jour disponible",
+        "caption_updates_other": "{{count}} mises à jour disponibles"
+      }
+    },
+    "display": {
+      "title": "Langue d'affichage",
+      "description": "Choisissez la langue dans laquelle l'interface de QManager est rédigée. Le changement est immédiat et ne concerne que cet appareil.",
+      "group_aria": "Langue d'affichage",
+      "built_in": "Intégrée",
+      "version": "v{{version}}"
+    },
+    "remove": {
+      "title": "Supprimer {{language}} ?",
+      "description": "Cela supprime de cet appareil le pack {{language}} téléchargé. Vous pouvez le réinstaller à tout moment.",
+      "description_active": "{{language}} est la langue que vous lisez actuellement. La supprimer remet QManager en anglais.",
+      "cancel": "Le conserver",
+      "confirm": "Supprimer",
+      "removing": "Suppression…"
+    },
+    "community": {
+      "title": "Packs communautaires",
+      "description": "Packs de traduction publiés pour QManager par la communauté. En installer un l'ajoute à la liste ci-dessus.",
+      "list_aria": "Packs de langue communautaires",
+      "completeness": "{{pct}} % traduit",
+      "size": {
+        "kb": "{{value}} KB",
+        "mb": "{{value}} MB"
+      },
+      "contributors_one": "{{count}} traducteur",
+      "contributors_other": "{{count}} traducteurs",
+      "contributors_none": "Communauté",
+      "incompatible": "Nécessite une version plus récente de QManager"
+    },
+    "install": {
+      "percent": "{{pct}} %",
+      "progress_aria": "Installation de {{language}}"
+    },
+    "steps": {
+      "pending": "En file d'attente",
+      "downloading": "Téléchargement",
+      "verifying": "Vérification de la somme de contrôle",
+      "extracting": "Extraction",
+      "validating": "Validation",
+      "installing": "Installation",
+      "cancelling": "Annulation",
+      "working": "En cours"
+    },
+    "failure": {
+      "manual": "Rien n'a été modifié sur l'appareil. Vous pouvez installer ce pack à la main via SSH :"
+    },
+    "states": {
+      "unreachable": {
+        "title": "Impossible de joindre le catalogue de packs",
+        "description": "L'appareil n'a pas pu charger la liste des packs communautaires depuis GitHub. Vos langues installées sont intactes — il s'agit d'une lecture échouée, et rien n'a changé sur le modem."
+      },
+      "none": {
+        "title": "Aucun pack communautaire pour l'instant",
+        "description": "Personne n'a encore publié de pack de traduction téléchargeable pour QManager. Les langues ci-dessus sont intégrées au micrologiciel et toujours disponibles."
+      }
+    },
+    "loading": {
+      "status": "Chargement des langues"
+    },
+    "toast": {
+      "switched": "Passage à {{language}}",
+      "switch_failed": "Impossible de charger le pack {{language}}",
+      "switch_failed_detail": "Il faut peut-être le réinstaller.",
+      "installing": "Installation de {{language}}…",
+      "installed": "{{language}} installé",
+      "install_failed": "Impossible d'installer {{language}}",
+      "install_failed_generic": "L'installation du pack de langue a échoué",
+      "use_now": "Utiliser maintenant",
+      "install_cancelled": "Installation annulée",
+      "removed": "{{language}} supprimé",
+      "removed_active": "{{language}} supprimé, retour à l'anglais",
+      "remove_failed": "Impossible de supprimer {{language}}",
+      "copied": "Commande d'installation copiée",
+      "copy_failed": "Impossible de copier la commande d'installation"
+    },
+    "errors": {
+      "generic": "Le pack de langue n'a pas pu être installé.",
+      "checksum_mismatch": "Le téléchargement a échoué à la vérification d'intégrité et a été écarté.",
+      "sha256_mismatch": "Le téléchargement a échoué à la vérification d'intégrité et a été écarté.",
+      "insufficient_space": "L'appareil n'a pas assez d'espace libre pour installer ce pack.",
+      "download_failed": "L'appareil n'a pas pu télécharger le pack. Vérifiez sa connexion et réessayez.",
+      "manifest_fetch_failed": "L'appareil n'a pas pu joindre le catalogue de packs sur GitHub.",
+      "incompatible": "Ce pack nécessite une version plus récente de QManager.",
+      "bundled_immutable": "Les langues intégrées ne peuvent pas être supprimées.",
+      "extract_failed": "L'archive du pack n'a pas pu être décompressée.",
+      "validate_failed": "Le pack a échoué à la validation et a été écarté.",
+      "pack_not_found": "Ce pack ne figure plus dans le catalogue.",
+      "install_in_progress": "Un autre pack de langue est déjà en cours d'installation."
+    }
+  },
+  "connection_quality": {
+    "page": {
+      "title": "Qualité de la connexion",
+      "description": "Les points de terminaison que le modem interroge par ping et les seuils qui transforment une liaison lente en événement."
+    },
+    "targets": {
+      "title": "Cibles de sonde",
+      "description": "Interrogées dans l'ordre jusqu'à ce que l'une réponde, pour savoir si Internet fonctionne.",
+      "restore": "Rétablir les valeurs par défaut",
+      "unsaved": "Non enregistré",
+      "save": "Enregistrer les cibles de sonde",
+      "save_failed": "Impossible d'enregistrer les cibles de sonde",
+      "cadence_clear_failed": "Impossible de réinitialiser l'intervalle de sonde",
+      "leg": {
+        "host_1": "Nom d'hôte, branche 1",
+        "host_2": "Nom d'hôte, branche 2",
+        "ip_1": "IPv4, branche 1",
+        "ip_2": "IPv4, branche 2"
+      },
+      "error": {
+        "title": "Impossible de lire les cibles de sonde",
+        "body": "Les cibles enregistrées restent en usage.",
+        "retry": "Réessayer"
+      },
+      "empty": {
+        "title": "Aucune chaîne de sonde enregistrée",
+        "body": "Cet appareil n'a encore aucune cible de sonde enregistrée. Rétablissez les valeurs par défaut pour lui donner une chaîne à interroger.",
+        "action": "Rétablir les valeurs par défaut"
+      },
+      "toast": {
+        "saved": "Cibles de sonde enregistrées",
+        "cadence_cleared": "L'intervalle de sonde suit désormais le profil"
+      },
+      "validation": {
+        "empty": "Saisissez une cible.",
+        "too_long": "Utilisez {{max}} caractères ou moins.",
+        "spaces": "Les espaces ne sont pas autorisés.",
+        "disallowed": "Contient des caractères non autorisés.",
+        "host_invalid": "Nom d'hôte invalide.",
+        "ipv4_required": "Cet emplacement nécessite une adresse IPv4. Un nom d'hôte n'est pas accepté ici.",
+        "ipv4_invalid": "Adresse IPv4 invalide."
+      },
+      "verdict": {
+        "answering": "Branche {{n}} répond",
+        "fallback": "DNS ne résout pas",
+        "none": "Aucune réponse",
+        "unknown": "Aucun rapport"
+      },
+      "group": {
+        "hostnames": "Noms d'hôte",
+        "fallback": "Repli IPv4",
+        "sensitivity": "Sensibilité"
+      },
+      "fallback_hint": "Aucun DNS requis : une panne de résolveur n'est donc pas prise pour une panne de connexion.",
+      "fallback_hint_label": "À propos du repli IPv4",
+      "interval": {
+        "label": "Intervalle de sonde",
+        "value": "Toutes les {{seconds}} s",
+        "override": "Toutes les {{seconds}} s (Watchdog)",
+        "use_profile": "Utiliser la cadence du profil"
+      },
+      "failed": "Impossible d'enregistrer",
+      "profile": {
+        "sensitive": "Sensible",
+        "regular": "Régulier",
+        "relaxed": "Détendu",
+        "quiet": "Discret"
+      }
+    },
+    "thresholds": {
+      "title": "Seuils de qualité",
+      "description": "Quand une liaison lente ou avec pertes est consignée comme événement réseau.",
+      "latency": {
+        "title": "Latence"
+      },
+      "loss": {
+        "title": "Perte de paquets"
+      },
+      "preset": {
+        "standard": "Standard",
+        "tolerant": "Tolérant",
+        "very_tolerant": "Très tolérant",
+        "custom": "Personnalisé"
+      },
+      "unsaved": "Non enregistré",
+      "save": "Enregistrer les seuils",
+      "save_failed": "Impossible d'enregistrer les seuils",
+      "error": {
+        "title": "Impossible de lire les seuils de qualité",
+        "body": "Les limites enregistrées restent en usage.",
+        "retry": "Réessayer"
+      },
+      "toast": {
+        "saved": "Seuils de qualité enregistrés"
+      },
+      "row": {
+        "flags": "Signale après",
+        "now": "Actuellement",
+        "limit": "Limite"
+      },
+      "flags": {
+        "latency_one": "{{count}} mesure au-delà de {{ms}} ms",
+        "latency_other": "{{count}} mesures au-delà de {{ms}} ms",
+        "loss_one": "{{count}} mesure à {{pct}} % ou plus",
+        "loss_other": "{{count}} mesures à {{pct}} % ou plus",
+        "pending": "Saisissez une limite"
+      },
+      "now": {
+        "latency": "{{ms}} ms",
+        "loss": "{{pct}} %",
+        "no_reply": "Aucune réponse",
+        "collecting": "Collecte en cours",
+        "over_latency": "Au-dessus de la limite de {{ms}} ms",
+        "over_loss": "Au-dessus de la limite de {{pct}} %"
+      },
+      "default_chip": "Valeurs par défaut intégrées",
+      "failed": "Impossible d'enregistrer",
+      "unit": {
+        "latency": "ms",
+        "loss": "%"
+      },
+      "validation": {
+        "range": "Saisissez un nombre entier de {{min}} à {{max}}."
+      }
+    }
+  },
+  "software_update": {
+    "page": {
+      "title": "Mise à jour du logiciel",
+      "description": "QManager recherche une version plus récente sur GitHub et l'installe sur le modem lui-même. L'installation remplace l'application et redémarre l'appareil : la session dans laquelle vous lisez ceci sera coupée puis reviendra."
+    },
+    "actions": {
+      "check": "Rechercher des mises à jour",
+      "checking": "Recherche...",
+      "check_again": "Vérifier à nouveau",
+      "download": "Télécharger {{version}}",
+      "downloading": "Téléchargement...",
+      "install": "Installer {{version}}",
+      "installing": "Installation...",
+      "try_again": "Réessayer",
+      "retry": "Réessayer",
+      "read_full_notes": "Lire les notes complètes",
+      "rebooting": "Redémarrage...",
+      "verifying": "Vérification...",
+      "retry_download": "Retélécharger",
+      "reboot_now": "Redémarrer maintenant"
+    },
+    "band": {
+      "head": "État de la mise à jour",
+      "chip_offline": "Hors ligne",
+      "chip_in_progress": "En cours",
+      "installed": {
+        "eyebrow": "Installée",
+        "caption_stable": "Canal stable",
+        "caption_prerelease": "Canal préversion",
+        "caption_interrupted": "L'installation est peut-être incomplète"
+      },
+      "latest": {
+        "eyebrow": "Dernière version",
+        "caption_checked": "Vérifié {{ago}}",
+        "caption_downloading": "Téléchargement de {{size}}...",
+        "caption_verified": "Téléchargée et vérifiée",
+        "caption_installing": "Étape {{step}} sur 4 — ne coupez pas l'alimentation",
+        "caption_failed": "Impossible de joindre GitHub",
+        "caption_never": "Jamais vérifié",
+        "value_none_label": "Aucune information de version",
+        "caption_downloading_plain": "Téléchargement du paquet...",
+        "caption_verifying": "Vérification du paquet...",
+        "caption_failed_download": "Le téléchargement ne s'est pas terminé",
+        "caption_failed_install": "L'installation ne s'est pas terminée"
+      },
+      "auto": {
+        "eyebrow": "Mises à jour automatiques",
+        "value_on": "Activées",
+        "value_off": "Désactivées",
+        "caption_on": "Vérification quotidienne à une heure aléatoire",
+        "caption_off": "Mises à jour manuelles uniquement"
+      },
+      "chip_failed": "Échec"
+    },
+    "card": {
+      "loading": {
+        "title": "Recherche de mises à jour",
+        "description": "Lecture de la liste des versions depuis GitHub."
+      },
+      "unreachable": {
+        "title": "Service de mise à jour indisponible",
+        "description": "QManager ne peut pas joindre le point de mise à jour de ce modem ; il ne peut donc pas dire ce qui est installé ni ce qui est disponible."
+      },
+      "check_failed": {
+        "title": "La recherche de mise à jour a échoué",
+        "description": "La version de ce modem est intacte. QManager n'a simplement pas pu lire la liste des versions cette fois."
+      },
+      "download_failed": {
+        "title": "Le téléchargement ne s'est pas terminé",
+        "description": "Rien n'a été remplacé. La version déjà présente sur ce modem est intacte ; vous pouvez donc réessayer le téléchargement sans risque."
+      },
+      "install_failed": {
+        "title": "L'installation ne s'est pas terminée",
+        "description": "Le modem exécute peut-être un ensemble de fichiers mixte. Réinstaller le remet sur une version connue."
+      },
+      "up_to_date": {
+        "title": "Vous avez la dernière version",
+        "description": "Rien à installer. Les quatre étapes ci-dessous sont ce que fait une mise à jour lorsqu'il y en a une."
+      },
+      "available": {
+        "title": "Mise à jour disponible",
+        "description": "Le téléchargement et l'installation prennent quelques minutes et se terminent par un redémarrage. Voici exactement ce qui se passe."
+      },
+      "downloading": {
+        "title": "Téléchargement de la mise à jour",
+        "description": "Le paquet est récupéré depuis GitHub. Rien n'a encore été remplacé et le modem continue de fonctionner."
+      },
+      "verifying": {
+        "title": "Vérification du téléchargement",
+        "description": "QManager vérifie le paquet par rapport à son SHA-256 avant de remplacer quoi que ce soit."
+      },
+      "staged": {
+        "title": "Prête à installer",
+        "description": "Le paquet est téléchargé et vérifié. L'installation remplace QManager et redémarre le modem."
+      },
+      "installing": {
+        "title": "Installation de la mise à jour",
+        "description": "L'application, ses services et les scripts CGI sont en cours de remplacement. Ne coupez pas l'alimentation du modem."
+      },
+      "rebooting": {
+        "title": "Redémarrage du modem",
+        "description": "L'installation est terminée. Le modem redémarre et cette session est coupée jusqu'à son retour."
+      },
+      "chip": {
+        "loading": "Vérification",
+        "unreachable": "Injoignable",
+        "check_failed": "Échec de la vérification",
+        "download_failed": "Échec du téléchargement",
+        "install_failed": "Échec de l'installation",
+        "up_to_date": "À jour",
+        "available": "Disponible",
+        "downloading": "Téléchargement",
+        "verifying": "Vérification",
+        "staged": "Prête",
+        "installing": "Installation",
+        "rebooting": "Redémarrage"
+      }
+    },
+    "delta": {
+      "installed": "Installée",
+      "available": "Disponible",
+      "channel_stable": "Stable",
+      "channel_prerelease": "Préversion"
+    },
+    "steps": {
+      "aria_label": "Étapes de la mise à jour",
+      "download": {
+        "label": "Téléchargement",
+        "detail": "Récupère qmanager.tar.gz depuis GitHub"
+      },
+      "verify": {
+        "label": "Vérification",
+        "detail": "Vérifie le paquet par rapport à son SHA-256"
+      },
+      "install": {
+        "label": "Installation",
+        "detail": "Remplace l'application, les services et les scripts CGI"
+      },
+      "reboot": {
+        "label": "Redémarrage",
+        "detail": "Le modem redémarre. Votre session sera coupée."
+      },
+      "state": {
+        "done": "Terminé",
+        "active": "En cours"
+      }
+    },
+    "notice": {
+      "rest": "L'installation redémarre le modem, ce qui coupe cette session et toutes les connexions qui passent par lui pendant environ une minute.",
+      "staged": "L'installation remplace QManager et redémarre le modem. Cette session est coupée puis revient d'elle-même.",
+      "running": "Ne coupez pas l'alimentation du modem.",
+      "failed_check": "QManager n'a pas pu lire la liste des versions. La version de ce modem est intacte : il s'agit d'un échec de lecture, pas d'une perte.",
+      "failed_download": "Le téléchargement ne s'est pas terminé ; rien n'a donc été installé. La version déjà présente sur le modem est intacte.",
+      "versions": "Chaque option ici redémarre le modem, et une version plus ancienne peut annuler des paramètres introduits par une plus récente.",
+      "failed_install": "L'installation ne s'est pas terminée ; le modem exécute donc peut-être un ensemble de fichiers mixte. Réinstaller le remet sur une version connue.",
+      "stalled": "Le programme d'installation est silencieux depuis deux minutes. S'il ne reprend pas, redémarrez le modem pour terminer ou annuler l'installation."
+    },
+    "notes": {
+      "title": "Ce qui a changé",
+      "description": "Les notes de version publiées avec {{version}}.",
+      "empty_title": "Aucune note de version",
+      "empty_description": "GitHub n'a renvoyé aucun journal des modifications pour cette version ; il n'y a donc rien à afficher ici.",
+      "dialog_title": "Notes de version de {{version}}",
+      "region_label": "Notes de version"
+    },
+    "preferences": {
+      "title": "Préférences de mise à jour",
+      "description": "Comment ce modem décide quand se mettre à jour.",
+      "auto": {
+        "label": "Mises à jour automatiques",
+        "description": "Vérifie une fois par jour à une heure aléatoire et installe ce qu'il trouve. Le modem redémarre pour terminer.",
+        "error": "Impossible d'enregistrer le réglage des mises à jour automatiques"
+      },
+      "prerelease": {
+        "label": "Inclure les préversions",
+        "description": "Propose les versions marquées préversion sur GitHub. Elles arrivent plus tôt et ont été moins testées.",
+        "error": "Impossible d'enregistrer le réglage des préversions"
+      }
+    },
+    "versions": {
+      "title": "Gestion des versions",
+      "description": "Installez, réinstallez ou revenez à n'importe quelle version publiée.",
+      "select_label": "Sélectionner une version à installer",
+      "select_placeholder": "Choisir une version",
+      "install": "Installer",
+      "current": "Actuelle",
+      "no_binary": "Aucun binaire",
+      "dialog": {
+        "title_install": "Installer {{version}} ?",
+        "title_reinstall": "Réinstaller {{version}} ?",
+        "description_install": "Cela installe {{version}} à la place de {{current}}. Le modem redémarre à la fin.",
+        "description_reinstall": "Cela réinstalle {{version}} par-dessus la copie déjà présente sur le modem, pour la réparer. Le modem redémarre à la fin.",
+        "size": "Taille du téléchargement : {{size}}.",
+        "warning": "Ne coupez pas l'alimentation du modem pendant l'installation.",
+        "cancel": "Annuler",
+        "confirm_install": "Installer maintenant",
+        "confirm_reinstall": "Réinstaller maintenant"
+      },
+      "empty_title": "Aucune version à choisir",
+      "empty_description": "GitHub n'a renvoyé aucune version contenant un paquet installable ; il n'y a donc rien à installer ni vers quoi revenir ici."
+    },
+    "banner": {
+      "title": "La dernière mise à jour ne s'est pas terminée",
+      "description": "Un marqueur en attente pour {{pending}} a survécu à un redémarrage alors que {{version}} s'exécute ; les fichiers installés sont donc peut-être mixtes. Réinstaller {{pending}} remet ce modem sur une version connue.",
+      "action": "Terminer l'installation",
+      "description_unknown": "Une installation ne s'est pas terminée alors que {{version}} s'exécute ; les fichiers installés sont donc peut-être mixtes. Réinstaller remet ce modem sur une version connue."
+    },
+    "states": {
+      "loading": {
+        "status": "Recherche de mises à jour",
+        "notes": "Chargement des notes de version"
+      },
+      "unreachable": {
+        "title": "Service de mise à jour injoignable",
+        "description": "QManager n'a pas pu joindre le point de mise à jour de ce modem. La version installée est intacte : il s'agit d'un échec de lecture, pas d'une perte."
+      }
+    },
+    "time": {
+      "just_now": "à l'instant",
+      "minutes": "il y a {{value}} minutes",
+      "minutes_one": "il y a une minute",
+      "hours": "il y a {{value}} heures",
+      "hours_one": "il y a une heure",
+      "days": "il y a {{value}} jours",
+      "days_one": "il y a un jour"
+    },
+    "toast": {
+      "prerelease_on": "Mises à jour des préversions activées",
+      "prerelease_off": "Mises à jour des préversions désactivées",
+      "auto_on": "Mises à jour automatiques activées",
+      "auto_off": "Mises à jour automatiques désactivées",
+      "save_failed": "Impossible d'enregistrer cette préférence"
+    },
+    "stall_dialog": {
+      "title": "Redémarrer le modem maintenant ?",
+      "description": "L'installation semble bloquée. Redémarrer l'interrompt et coupe cette session ; le modem revient de lui-même.",
+      "cancel": "Continuer d'attendre",
+      "confirm": "Redémarrer maintenant"
+    }
+  },
+  "at_terminal": {
+    "page": {
+      "title": "Terminal AT",
+      "description": "Envoyez des commandes AT directement au modem et lisez ses réponses telles quelles. Les commandes qui couperaient la radio sont d'abord soumises à confirmation, et quelques-unes sont purement refusées."
+    },
+    "card": {
+      "title": "Console",
+      "description": "Les réponses sont affichées brutes, dans les mots du modem. Les 100 dernières commandes restent dans ce navigateur jusqu'à ce que vous les effaciez."
+    },
+    "actions": {
+      "clear": "Effacer",
+      "export": "Exporter"
+    },
+    "game": {
+      "playing": "Partie de Signal Storm en cours"
+    },
+    "empty": {
+      "title": "Rien d'envoyé pour l'instant",
+      "description": "Saisissez une commande AT dans l'invite ci-dessous, ou ouvrez Commandes pour en choisir une toute faite."
+    },
+    "transcript": {
+      "label": "Transcription des commandes",
+      "copy": "Copier cette commande et sa réponse",
+      "copied": "Copié",
+      "status": {
+        "success": "Réussie",
+        "error": "Échec",
+        "blocked": "Bloquée"
+      }
+    },
+    "hint": {
+      "key": "Tab",
+      "label": "Appuyez sur Tab pour compléter cette commande depuis votre historique, ou sur Maj+Tab pour quitter le champ."
+    },
+    "gate": {
+      "title": "Cette commande peut couper votre connexion",
+      "confirm": "Envoyer quand même",
+      "cancel": "Annuler"
+    },
+    "rules": {
+      "not_at": "Seules les commandes AT peuvent être envoyées ici. Commencez la ligne par AT, par exemple AT+CSQ.",
+      "qscanfreq": "Les scans de fréquences sont refusés ici. Ils maintiennent la radio hors ligne pendant plusieurs minutes sans rien afficher pendant leur exécution — utilisez la page Scanner de cellules, qui indique la progression et peut être arrêtée.",
+      "qscan": "Les scans réseau sont refusés ici. Ils maintiennent la radio hors ligne pendant plusieurs minutes sans rien afficher pendant leur exécution — utilisez la page Scanner de cellules, qui indique la progression et peut être arrêtée.",
+      "resetfactory": "Une réinitialisation d'usine est refusée ici. Elle efface d'un coup tous les paramètres du modem, y compris ceux dont QManager a besoin pour l'atteindre, et rien sur cette page ne peut l'annuler.",
+      "reboot": "Cela redémarre le modem. Toutes les connexions qui passent par lui sont coupées, cette page comprise, et tout ce qui est en cours est perdu — il met environ une minute à revenir, avec son horloge à janvier 1970 jusqu'à ce que le réseau la règle à nouveau.",
+      "radio_off": "Cela coupe la radio du modem. Si vous avez atteint cette page par la connexion du modem lui-même, Tailscale compris, vous perdez cette page jusqu'à ce que la radio soit réactivée depuis l'appareil."
+    },
+    "input": {
+      "label": "Commande AT",
+      "placeholder": "AT+COPS?",
+      "send": "Envoyer"
+    },
+    "responses": {
+      "failed": "La commande a échoué et le modem n'a donné aucune raison.",
+      "unexpected": "Cette commande n'a pas pu être envoyée. Consultez les journaux système pour voir ce que le backend a signalé.",
+      "unreachable": "Impossible de joindre le backend de QManager sur le modem. Vérifiez que l'appareil est toujours joignable, puis renvoyez-la.",
+      "game": "Démarrage de Signal Storm..."
+    },
+    "commands": {
+      "trigger": "Commandes",
+      "search_placeholder": "Rechercher des commandes",
+      "empty": "Aucune commande ne correspond à cette recherche.",
+      "count_one": "{{count}} commande",
+      "count_other": "{{count}} commandes",
+      "manage": "Gérer les commandes",
+      "groups": {
+        "modem": "Modem",
+        "network": "Mode réseau",
+        "sim": "Emplacements SIM",
+        "apn": "APN",
+        "bands": "Bandes",
+        "passthrough": "IP passthrough",
+        "custom": "Personnalisées"
+      },
+      "presets": {
+        "reboot": "Redémarrer le modem",
+        "disconnect": "Couper la radio",
+        "connect": "Activer la radio",
+        "signal_info": "Infos signal (cellule serveuse)",
+        "ca_info": "Infos d'agrégation de porteuses",
+        "imei_show": "Afficher l'IMEI",
+        "mode_show": "Afficher le mode réseau",
+        "mode_auto": "Passer le mode réseau en auto",
+        "mode_nr_lte": "Passer le mode réseau en 5G NR et LTE",
+        "mode_nr": "Passer le mode réseau en 5G NR uniquement",
+        "mode_lte": "Passer le mode réseau en LTE uniquement",
+        "nr5g_disable_status": "Afficher lesquels de SA et NSA sont activés",
+        "nr5g_enable_both": "Activer SA et NSA",
+        "nr5g_disable_sa": "Désactiver SA uniquement",
+        "nr5g_disable_nsa": "Désactiver NSA uniquement",
+        "sim_slot_get": "Afficher l'emplacement SIM actif",
+        "sim_slot_1": "Passer sur l'emplacement SIM 1",
+        "sim_slot_2": "Passer sur l'emplacement SIM 2",
+        "apn_list": "Afficher la liste des APN",
+        "apn_nrbroadband": "Définir l'APN sur NRBROADBAND",
+        "bands_nr_sa": "Afficher les bandes 5G NR SA activées",
+        "bands_nr_nsa": "Afficher les bandes 5G NR NSA activées",
+        "bands_lte": "Afficher les bandes LTE activées",
+        "ippt_addresses": "Afficher les adresses IP attribuées",
+        "ippt_enable": "Activer IP passthrough",
+        "ippt_disable": "Désactiver IP passthrough"
+      },
+      "errors": {
+        "required": "Un nom et une commande sont tous deux requis.",
+        "must_start_at": "La commande doit commencer par AT.",
+        "duplicate_command": "Cette commande figure déjà dans la liste.",
+        "duplicate_label": "Une autre commande utilise déjà ce nom."
+      },
+      "manage_dialog": {
+        "title": "Gérer les commandes personnalisées",
+        "description": "Les commandes que vous ajoutez ici sont enregistrées dans ce navigateur et apparaissent sous Personnalisées dans la liste.",
+        "empty": "Vous n'avez encore ajouté aucune commande personnalisée.",
+        "label_field": "Nom de la commande",
+        "label_placeholder": "Nom de la commande",
+        "command_field": "Commande AT",
+        "command_placeholder": "AT+...",
+        "add": "Ajouter",
+        "delete": "Supprimer {{label}}"
+      }
+    }
+  },
+  "web_console": {
+    "page": {
+      "title": "Console web",
+      "description": "Un shell root sur le modem, ouvert dans votre navigateur. Tout ce que vous saisissez ici s'exécute en root sur l'appareil qui sert cette page — rien ne demande de confirmation et rien ne peut être annulé."
+    },
+    "card": {
+      "title": "Terminal",
+      "description": "La session démarre au chargement de cette page et se termine quand vous tapez exit ou quittez la page."
+    },
+    "chip": {
+      "connecting": "Connexion",
+      "reconnecting": "Reconnexion",
+      "connected": "Connecté",
+      "unreachable": "Hors service",
+      "refused": "Refusée",
+      "dropped": "Liaison perdue",
+      "ended": "Session terminée"
+    },
+    "hints": {
+      "copy": "Copier",
+      "paste": "Coller",
+      "leave": "Quitter le plein écran"
+    },
+    "keys": {
+      "ctrl": "Ctrl",
+      "shift": "Maj",
+      "esc": "Échap"
+    },
+    "actions": {
+      "clear": "Effacer",
+      "fullscreen": "Plein écran",
+      "exit_fullscreen": "Quitter le plein écran",
+      "reconnect": "Se reconnecter",
+      "retry": "Réessayer",
+      "start_session": "Démarrer une nouvelle session"
+    },
+    "terminal": {
+      "label": "Shell root sur le modem"
+    },
+    "states": {
+      "close": {
+        "code": "Code de fermeture {{code}}",
+        "reason": "Code de fermeture {{code}} — {{reason}}",
+        "none": "La connexion s'est fermée sans signaler de code."
+      },
+      "unreachable": {
+        "title": "Le service de console ne fonctionne pas",
+        "description": "QManager n'a pas pu joindre ttyd, le petit programme qui sert ce terminal depuis le modem. C'est un élément facultatif de l'installation : il n'a peut-être jamais été téléchargé, ou son service s'est arrêté. Réinstaller ou mettre à jour QManager le rétablit."
+      },
+      "refused": {
+        "title": "Le modem a refusé cette session",
+        "description": "ttyd a répondu puis fermé la connexion avec un statut qui lui est propre. Il sert généralement déjà un autre terminal, ou il s'est arrêté en cours de négociation. Fermez toute autre console ouverte, puis réessayez."
+      },
+      "dropped": {
+        "title": "La connexion au modem a été coupée",
+        "description": "La console fonctionnait puis la liaison a disparu. Un changement de Wi-Fi, un VPN ou un redémarrage du modem peuvent en être la cause. Vérifiez que vous pouvez toujours joindre l'appareil, puis reconnectez-vous."
+      },
+      "ended": {
+        "title": "Session terminée",
+        "description": "Le shell du modem s'est arrêté ; ce terminal est donc fermé. Rien n'a été perdu — démarrez une nouvelle session quand vous en avez besoin."
+      }
+    }
+  },
+  "passwords": {
+    "card": {
+      "title": "Mots de passe",
+      "description": "Modifiez le mot de passe de connexion à QManager, ou le mot de passe root pour SSH. Chacun demande d'abord son mot de passe actuel."
+    },
+    "tabs": {
+      "aria": "Mot de passe à modifier",
+      "web": "Mot de passe web",
+      "ssh": "Mot de passe SSH"
+    },
+    "web": {
+      "label": "Mot de passe web actuel",
+      "consequence": "Le mot de passe avec lequel vous vous connectez à QManager.",
+      "dialog_title": "Modifier le mot de passe web",
+      "dialog_description": "Vous serez déconnecté après la modification."
+    },
+    "ssh": {
+      "label": "Mot de passe SSH actuel",
+      "consequence": "Le mot de passe root des sessions SSH vers ce modem.",
+      "dialog_title": "Modifier le mot de passe SSH",
+      "dialog_description": "Prend effet immédiatement ; les sessions SSH existantes restent ouvertes.",
+      "toast_saved": "Mot de passe SSH mis à jour."
+    },
+    "continue": "Continuer",
+    "toggle": {
+      "show": "Afficher le mot de passe",
+      "hide": "Masquer le mot de passe"
+    },
+    "dialog": {
+      "new_label": "Nouveau mot de passe",
+      "confirm_label": "Confirmer le nouveau mot de passe",
+      "match": "Les mots de passe correspondent",
+      "mismatch": "Les mots de passe ne correspondent pas",
+      "cancel": "Annuler",
+      "save": "Enregistrer le mot de passe"
+    },
+    "errors": {
+      "too_short": "Le mot de passe doit comporter au moins {{min}} caractères.",
+      "weak": "Le mot de passe doit comporter au moins {{min}} caractères, dont une majuscule, une minuscule et un chiffre.",
+      "verify_failed": "Impossible de vérifier le mot de passe. Réessayez.",
+      "change_failed": "Impossible de modifier le mot de passe. Réessayez.",
+      "invalid_password_one": "Mot de passe incorrect. Il reste {{count}} essai avant le verrouillage temporaire de la connexion.",
+      "invalid_password_other": "Mot de passe incorrect. Il reste {{count}} essais avant le verrouillage temporaire de la connexion.",
+      "rate_limited_one": "Trop d'essais incorrects. Réessayez dans {{count}} seconde.",
+      "rate_limited_other": "Trop d'essais incorrects. Réessayez dans {{count}} secondes."
+    }
+  },
+  "device_access": {
+    "page": {
+      "title": "Accès à l'appareil",
+      "description": "Le mot de passe et les ports utilisés pour accéder à ce modem."
+    }
+  },
+  "config_backup": {
+    "page_title": "Sauvegarde de la configuration",
+    "page_description": "Enregistrez les paramètres de QManager dans un fichier chiffré, ou restaurez-les depuis un fichier.",
+    "excluded": "Les mots de passe, jetons, le port web, l'historique des SIM, les journaux et les compteurs d'utilisation ne sont jamais inclus.",
+    "not_supported_here": "Non pris en charge ici",
+    "mutex_parent_on": "Défini par {{parent}}, qui est sélectionné.",
+    "mutex_member_on": "Décochez {{members}} pour l'inclure.",
+    "group_count": "{{on}} sur {{total}}",
+    "reboot_failed_toast": "Impossible de lancer le redémarrage. Il reste en attente dans la bannière.",
+    "reboot_now_button": "Redémarrer maintenant",
+    "groups": {
+      "connection": "Connexion",
+      "local_network": "Réseau local",
+      "monitoring": "Surveillance et alertes",
+      "system": "Système"
+    },
+    "sections": {
+      "network_mode": "Mode réseau",
+      "bands": "Bandes LTE/5G",
+      "apn": "APN",
+      "tower_lock": "Verrouillage de tour",
+      "ttl_mtu": "TTL et MTU",
+      "imei": "IMEI",
+      "profiles": "Profils SIM personnalisés",
+      "scenarios": "Scénarios de connexion",
+      "ip_passthrough": "IP Passthrough",
+      "sms": "Paramètres SMS",
+      "lan": "LAN et DHCP",
+      "custom_dns": "DNS personnalisé",
+      "ethernet": "Ethernet",
+      "traffic_engine": "Traffic Engine",
+      "watchdog": "Watchdog",
+      "quality": "Qualité de la connexion",
+      "sites": "Sites du moniteur de latence",
+      "alerts": "Alertes",
+      "adaptive_polling": "Interrogation adaptative",
+      "system": "Paramètres système"
+    },
+    "create": {
+      "card_title": "Créer une sauvegarde",
+      "card_description": "Choisissez ce qu'il faut enregistrer. Le fichier est chiffré dans votre navigateur.",
+      "group_encryption": "Chiffrement",
+      "passphrase_label": "Phrase secrète",
+      "warning": "Au moins {{min}} caractères. Sans elle, la sauvegarde ne peut pas être restaurée.",
+      "passphrase_too_short": "Utilisez au moins {{min}} caractères.",
+      "confirm_label": "Confirmer la phrase secrète",
+      "confirm_match": "Les phrases secrètes correspondent",
+      "confirm_mismatch": "Les phrases secrètes ne correspondent pas",
+      "passphrase_show_aria": "Afficher la phrase secrète",
+      "passphrase_hide_aria": "Masquer la phrase secrète",
+      "selected_count_one": "{{count}} section sélectionnée",
+      "selected_count_other": "{{count}} sections sélectionnées",
+      "stage_collecting": "Lecture des paramètres…",
+      "stage_encrypting": "Chiffrement…",
+      "stage_downloading": "Enregistrement du fichier…",
+      "button_default": "Télécharger la sauvegarde",
+      "toast_success": "Sauvegarde téléchargée.",
+      "toast_unavailable_one": "Sauvegarde téléchargée, mais {{count}} section n'a pas pu être lue.",
+      "toast_unavailable_other": "Sauvegarde téléchargée, mais {{count}} sections n'ont pas pu être lues.",
+      "toast_failed": "Impossible de créer la sauvegarde.",
+      "load_failed_title": "Impossible de charger les options de sauvegarde",
+      "load_failed_description": "Le modem n'a pas indiqué quels paramètres il peut sauvegarder.",
+      "empty_title": "Rien à sauvegarder",
+      "empty_description": "Cette version de QManager n'a aucun paramètre à sauvegarder."
+    },
+    "restore": {
+      "card_title": "Restaurer depuis un fichier",
+      "card_description": "Ouvrez un fichier de sauvegarde et choisissez ce qu'il faut restaurer.",
+      "idle_title": "Aucune sauvegarde ouverte",
+      "reading_title": "Lecture du fichier…",
+      "idle_description": "Choisissez un fichier .qmbackup. Vous aurez besoin de la phrase secrète avec laquelle il a été enregistré.",
+      "upload_button": "Choisir un fichier",
+      "button_choose_another": "Choisir un autre fichier",
+      "read_failed": "Impossible de lire ce fichier.",
+      "receipt_model": "Réalisée sur",
+      "receipt_created": "Créée le",
+      "passphrase_label": "Phrase secrète",
+      "passphrase_consequence": "La phrase secrète définie lors de la création de cette sauvegarde.",
+      "password_incorrect": "Phrase secrète incorrecte, ou le fichier a été modifié.",
+      "button_unlock": "Déverrouiller",
+      "model_warning": "Cette sauvegarde provient de {{from}} et ce modem est un {{to}}. Les paramètres qu'il ne peut pas utiliser sont ignorés.",
+      "backup_first": "La restauration remplace vos paramètres actuels. Téléchargez d'abord une sauvegarde de ceux-ci.",
+      "backup_first_action": "Sauvegarder d'abord",
+      "overwrite_label": "Remplace vos paramètres actuels",
+      "note_reboot": "Nécessite un redémarrage.",
+      "note_lan": "Peut modifier l'adresse utilisée pour accéder à QManager. Nécessite un redémarrage.",
+      "note_profiles_imei": "Nécessite un redémarrage. Les profils dont l'IMEI diffère de celui de ce modem perdent cet IMEI, sauf si vous le conservez ci-dessous.",
+      "profiles_imei_confirm_one": "{{count}} profil définit un autre IMEI à l'activation. Le conserver.",
+      "profiles_imei_confirm_other": "{{count}} profils définissent un autre IMEI à l'activation. Les conserver.",
+      "imei_confirm": "Écrire l'IMEI {{backup}} à la place de {{current}} sur ce modem.",
+      "selected_count_one": "{{count}} section à restaurer",
+      "selected_count_other": "{{count}} sections à restaurer",
+      "button_apply": "Restaurer",
+      "toast_success": "Paramètres restaurés.",
+      "toast_partial_one": "Restauration terminée, mais {{count}} section a échoué.",
+      "toast_partial_other": "Restauration terminée, mais {{count}} sections ont échoué.",
+      "toast_cancelled_one": "Restauration arrêtée après {{count}} section.",
+      "toast_cancelled_other": "Restauration arrêtée après {{count}} sections.",
+      "toast_crashed": "La restauration s'est arrêtée de façon inattendue.",
+      "toast_failed": "Impossible de lancer la restauration.",
+      "toast_stop_failed": "Impossible d'arrêter la restauration.",
+      "reboot_dialog_title": "Redémarrer pour terminer la restauration ?",
+      "reboot_dialog_description": "Certains paramètres restaurés prennent effet après un redémarrage. La connexion est coupée pendant environ une minute.",
+      "reboot_later_button": "Plus tard"
+    },
+    "pipeline": {
+      "title": "Restauration des paramètres",
+      "description": "À partir de la sauvegarde créée sur {{model}}.",
+      "preparing": "Préparation…",
+      "stopping": "Arrêt après cette section…",
+      "step_progress": "Section {{current}} sur {{total}}",
+      "done_headline": "Restauration terminée",
+      "done_sub_one": "{{count}} section restaurée.",
+      "done_sub_other": "{{count}} sections restaurées.",
+      "partial_headline": "Restauration terminée avec des problèmes",
+      "partial_sub": "{{restored}} sections sur {{total}} restaurées.",
+      "cancelled_sub": "Arrêtée avant la restauration de toutes les sections.",
+      "failed_headline": "Échec de la restauration",
+      "failed_sub": "Rien n'a été restauré.",
+      "crashed_sub": "La restauration s'est arrêtée de façon inattendue.",
+      "detail_incompatible": "Non compatible",
+      "detail_not_supported": "Non pris en charge ici",
+      "detail_sim_mismatch": "SIM différente",
+      "detail_unchanged": "Ignorée",
+      "detail_retrying": "Nouvel essai {{n}}",
+      "detail_failed": "Échec",
+      "note_ignored_one": "{{count}} paramètre non pris en charge ici",
+      "note_ignored_other": "{{count}} paramètres non pris en charge ici",
+      "note_dropped_one": "{{count}} entrée ignorée (invalide)",
+      "note_dropped_other": "{{count}} entrées ignorées (invalides)",
+      "state_done": "Terminé",
+      "state_running": "En cours",
+      "state_retrying": "Nouvel essai",
+      "state_failed": "Échec",
+      "state_skipped": "Ignorée",
+      "state_pending": "En attente",
+      "progress_aria": "Progression de la restauration",
+      "ledger_aria": "Sections",
+      "reboot_notice": "Un redémarrage est nécessaire pour terminer. Vous pourrez choisir quand après avoir fermé ceci.",
+      "failed_hint": "Les sections en échec ont conservé leurs paramètres actuels. Vous pouvez relancer la restauration.",
+      "close": "Fermer",
+      "stop": "Arrêter"
+    }
+  },
+  "adaptive_polling": {
+    "page_title": "Interrogation adaptative",
+    "page_description": "Interroge moins souvent le modem tant que personne n'a QManager ouvert.",
+    "card_title": "Interrogation adaptative",
+    "card_description": "L'état s'actualise à plein régime tant qu'une page est ouverte, puis ralentit.",
+    "tier": {
+      "active": "Plein régime",
+      "idle": "Inactif (ralenti)",
+      "deep": "Inactif profond (minimal)"
+    },
+    "tier_aria": "Interrogation actuelle : {{tier}}",
+    "enabled": {
+      "label": "Ralentir en cas d'inactivité",
+      "on": "L'interrogation ralentit après le délai de grâce ci-dessous.",
+      "off": "L'état s'actualise à plein régime en permanence.",
+      "hint_label": "Ce qui continue de fonctionner",
+      "hint": "Les alertes et le watchdog de connexion continuent de fonctionner à tous les régimes. Seule l'actualisation de l'état ralentit."
+    },
+    "fields": {
+      "active_grace": {
+        "label": "Délai de grâce",
+        "consequence": "Le plein régime se poursuit pendant ce délai après la fermeture de la dernière page ({{min}} à {{max}} s)."
+      },
+      "idle_interval": {
+        "label": "Intervalle d'inactivité",
+        "consequence": "Délai entre les actualisations en inactivité ({{min}} à {{max}} s)."
+      },
+      "idle_threshold": {
+        "label": "Inactivité profonde après",
+        "consequence": "Durée d'inactivité avant un nouveau ralentissement des actualisations ({{min}} à {{max}} s)."
+      },
+      "deep_idle_interval": {
+        "label": "Intervalle d'inactivité profonde",
+        "consequence": "Délai entre les actualisations en inactivité profonde ({{min}} à {{max}} s)."
+      }
+    },
+    "unit_seconds": "s",
+    "error_title": "Impossible de charger l'interrogation adaptative",
+    "error_description": "Les paramètres ne se sont pas chargés. Réessayez dans un instant.",
+    "save_failed_status": "Non enregistré",
+    "default_status": "Délais par défaut",
+    "toast_saved": "Interrogation adaptative enregistrée.",
+    "toast_failed": "Impossible d'enregistrer l'interrogation adaptative."
+  },
+  "web_port": {
+    "card_title": "Port web",
+    "card_description": "Les ports sur lesquels cette interface écoute.",
+    "http_label": "Port HTTP",
+    "http_consequence": "Le HTTP simple ne fait que rediriger vers le port HTTPS.",
+    "https_label": "Port HTTPS",
+    "https_consequence": "Le port chiffré sur lequel cette interface est servie.",
+    "pending": "S'ouvre sur {{origin}} après application.",
+    "moving": "Passage à {{origin}}… Si votre navigateur le demande, acceptez le certificat du nouveau port.",
+    "invalid": "Utilisez un nombre entier de 1 à 65535.",
+    "same": "HTTP et HTTPS nécessitent des ports différents.",
+    "confirm_title": "Changer le port web ?",
+    "confirm_description": "QManager redémarre sur le nouveau port et cette page passe à {{origin}}. Si le nouveau port ne peut pas démarrer, l'ancien revient de lui-même.",
+    "confirm_action": "Changer le port",
+    "toast_failed": "Impossible de changer le port web.",
+    "toast_unchanged": "Port web enregistré.",
+    "toast_unreachable": "Le nouveau port n'a pas répondu ; QManager est resté sur l'ancien.",
+    "toast_back_on": "Le nouveau port n'a pas démarré ; QManager est revenu à {{origin}}.",
+    "toast_timeout": "Le changement de port n'est pas encore terminé ; rechargez cette page dans un instant.",
+    "open_origin": "Ouvrir",
+    "error_title": "Impossible de lire le port web",
+    "error_description": "Les ports ne se sont pas chargés. Réessayez dans un instant."
+  },
+  "remote_access": {
+    "page": {
+      "title": "Accès à distance",
+      "description": "Accédez au modem par son nom et utilisez un certificat HTTPS de confiance."
+    },
+    "load_failed": "Impossible de charger les paramètres d'accès à distance.",
+    "retry": "Réessayer",
+    "ddns": {
+      "title": "DNS dynamique",
+      "description": "Maintient un nom pointé vers l'adresse du modem.",
+      "enable_label": "DNS dynamique",
+      "enable_consequence": "Met à jour le nom à chaque changement d'adresse.",
+      "on": "Activé",
+      "off": "Désactivé",
+      "provider_label": "Fournisseur",
+      "provider_custom": "URL personnalisée",
+      "address_label": "Pointe vers",
+      "address_lan": "Modem sur mon réseau",
+      "address_public": "Adresse publique",
+      "address_consequence": {
+        "lan": "Certains routeurs bloquent les noms qui pointent vers une adresse locale et nécessitent une exception pour ce nom.",
+        "public": "Joint le modem via l'adresse attribuée par l'opérateur."
+      },
+      "domain_label": {
+        "duckdns": "Sous-domaine",
+        "dynu": "Nom d'hôte",
+        "custom": "URL de mise à jour"
+      },
+      "custom_hint": "Écrivez {ip} à l'endroit où l'adresse doit figurer.",
+      "domain_error": {
+        "required": "Saisissez un nom.",
+        "subdomain": "Utilisez uniquement des lettres, des chiffres et des tirets.",
+        "hostname": "Saisissez un nom d'hôte complet, comme myhome.dynu.net.",
+        "url": "Saisissez une adresse https:// complète."
+      },
+      "token_label": {
+        "duckdns": "Jeton",
+        "dynu": "Mot de passe"
+      },
+      "token_saved": "Enregistré",
+      "token_required": {
+        "duckdns": "Saisissez le jeton DuckDNS.",
+        "dynu": "Saisissez le mot de passe Dynu."
+      },
+      "blocked_clean": "Aucune modification à enregistrer.",
+      "cgnat_chip": "Adresse publique partagée",
+      "cgnat_text": "L'opérateur partage une seule adresse publique (CGNAT) ; le nom n'atteindra donc pas le modem depuis Internet. Il peut quand même servir pour un certificat.",
+      "last_update": "Dernière mise à jour",
+      "last_ip": "Dernière adresse",
+      "last_result": "Dernier résultat",
+      "never": "Jamais",
+      "result_ok": "Mis à jour",
+      "result_error": "Échec",
+      "unsaved": "Modifications non enregistrées",
+      "update_now": "Mettre à jour maintenant",
+      "save": "Enregistrer"
+    },
+    "cert": {
+      "title": "Certificat HTTPS",
+      "description": "Le certificat utilisé par la page web du modem.",
+      "kind": "Certificat",
+      "kind_acme": "De confiance",
+      "kind_self": "Auto-signé",
+      "domain": "Nom",
+      "expires": "Expire le",
+      "issuing": "Obtention du certificat…",
+      "needs_duckdns": "Nécessite DuckDNS avec un nom et un jeton enregistrés.",
+      "last_failed": "La dernière tentative a échoué.",
+      "reach": "Après une modification, https://{{host}} n'ouvre le modem que si ce nom pointe vers lui ; l'adresse IP continue de fonctionner avec un avertissement du navigateur.",
+      "reach_generic": "Après une modification, le nouveau nom n'ouvre le modem que s'il pointe vers lui ; l'adresse IP continue de fonctionner avec un avertissement du navigateur.",
+      "issue": "Obtenir un certificat de confiance",
+      "revert": "Revenir à l'auto-signé",
+      "revert_title": "Revenir au certificat auto-signé ?",
+      "revert_description": "Le navigateur affichera de nouveau un avertissement à l'ouverture du modem. Vous pourrez obtenir un certificat de confiance plus tard.",
+      "switched": "Le certificat est installé et le serveur web a redémarré avec lui. Cette adresse affiche maintenant un avertissement du navigateur : ouvrez plutôt https://{{host}} depuis chez vous."
+    },
+    "toast": {
+      "ddns_saved": "DNS dynamique enregistré.",
+      "ddns_save_failed": "Le DNS dynamique n'a pas été enregistré.",
+      "updated": "Adresse mise à jour.",
+      "update_failed": "La mise à jour de l'adresse a échoué.",
+      "cert_issued": "Certificat de confiance installé.",
+      "cert_failed": "Impossible d'obtenir un certificat.",
+      "reverted": "Retour au certificat auto-signé.",
+      "revert_failed": "Impossible de changer le certificat."
+    },
+    "errors": {
+      "invalid_domain": "Le nom n'est pas valide.",
+      "invalid_token": "Le jeton ou le mot de passe a été rejeté.",
+      "invalid_provider": "Ce fournisseur n'est pas pris en charge.",
+      "failed": "Le modem n'a pas pu terminer la requête.",
+      "needs_duckdns": "Un certificat nécessite DuckDNS avec un nom et un jeton enregistrés.",
+      "busy": "Une autre demande de certificat est en cours.",
+      "network": "Le modem n'a pas pu être joint."
+    }
+  }
+}

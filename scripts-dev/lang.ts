@@ -336,6 +336,7 @@ function cmdFmt(args: string[]): void {
 
 const PUBLISH_FLOOR = 0.4;
 const RELEASE_TAG = "language-packs";
+const PACK_REPO = process.env.GITHUB_REPOSITORY ?? "nitanasgauseda/QManager-RM520N-extended";
 const MANIFEST_PATH = join(process.cwd(), "language-packs", "manifest.json");
 const DIST_DIR = join(process.cwd(), "dist", "lang");
 
@@ -507,12 +508,12 @@ function cmdPublish(args: string[]): void {
   }
 
   const extraContributors = (flagValue(args, "contributors") ?? "").split(",").map((s) => s.trim()).filter(Boolean);
-  const assetUrl = `https://github.com/dr-dolomite/QManager-RM520N/releases/download/${RELEASE_TAG}/qmanager-lang-${built.code}-${built.version}.tar.gz`;
+  const assetUrl = `https://github.com/${PACK_REPO}/releases/download/${RELEASE_TAG}/qmanager-lang-${built.code}-${built.version}.tar.gz`;
 
   // Patch the manifest (idempotent by code).
   const manifest = existsSync(MANIFEST_PATH)
     ? (JSON.parse(readFileSync(MANIFEST_PATH, "utf8")) as { manifest_version: number; app_repo?: string; packs: Record<string, unknown>[] })
-    : { manifest_version: 1, app_repo: "https://github.com/dr-dolomite/QManager-RM520N", packs: [] };
+    : { manifest_version: 1, app_repo: `https://github.com/${PACK_REPO}`, packs: [] };
 
   const packStub = JSON.parse(readFileSync(join(localeDir(built.code), "_pack.json"), "utf8")) as Record<string, unknown>;
   const contributors = Array.from(new Set([...(Array.isArray(packStub.contributors) ? (packStub.contributors as string[]) : []), ...extraContributors]));
@@ -543,11 +544,11 @@ function cmdPublish(args: string[]): void {
 
   // Ensure the persistent release exists (out of the OTA feed: --latest=false).
   ensureRelease();
-  run("gh", ["release", "upload", RELEASE_TAG, built.tarball, `${built.tarball}.sha256`, "--clobber"]);
+  run("gh", ["release", "upload", "--repo", PACK_REPO, RELEASE_TAG, built.tarball, `${built.tarball}.sha256`, "--clobber"]);
 
   // Manifest is also a release asset so the device can fetch a single index.
   writeJson(MANIFEST_PATH, manifest);
-  run("gh", ["release", "upload", RELEASE_TAG, MANIFEST_PATH, "--clobber"]);
+  run("gh", ["release", "upload", "--repo", PACK_REPO, RELEASE_TAG, MANIFEST_PATH, "--clobber"]);
 
   console.log(c.green(`\n✓ Published ${built.code} ${built.version} to release "${RELEASE_TAG}" and patched the manifest.`));
   console.log(c.dim(`  Commit language-packs/manifest.json to record the new pack in the repo.`));
@@ -555,10 +556,10 @@ function cmdPublish(args: string[]): void {
 
 function ensureRelease(): void {
   try {
-    execFileSync("gh", ["release", "view", RELEASE_TAG], { stdio: "pipe" });
+    execFileSync("gh", ["release", "view", "--repo", PACK_REPO, RELEASE_TAG], { stdio: "pipe" });
   } catch {
     console.log(c.dim(`  creating persistent release "${RELEASE_TAG}" (--latest=false)…`));
-    run("gh", ["release", "create", RELEASE_TAG, "--latest=false", "--title", "Language Packs", "--notes", "Community language packs. Not a firmware release."]);
+    run("gh", ["release", "create", "--repo", PACK_REPO, RELEASE_TAG, "--latest=false", "--title", "Language Packs", "--notes", "Community language packs. Not a firmware release."]);
   }
 }
 

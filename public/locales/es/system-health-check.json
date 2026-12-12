@@ -1,0 +1,188 @@
+{
+  "page": {
+    "title": "Comprobación de estado del sistema",
+    "description": "Sondea cada subsistema de QManager en este dispositivo (binarios, permisos, transporte AT, servicios y configuración) y descarga un paquete con datos ocultos para compartir con soporte."
+  },
+  "actions": {
+    "run": "Ejecutar diagnóstico",
+    "running": "Ejecutando…",
+    "download": "Descargar paquete",
+    "downloading": "Descargando…",
+    "clear": "Borrar",
+    "clearing": "Borrando…",
+    "retry": "Reintentar"
+  },
+  "clear_dialog": {
+    "title": "¿Borrar los resultados del diagnóstico?",
+    "description": "Se elimina del dispositivo la última ejecución, cada archivo de salida de las pruebas y el paquete descargable. La página vuelve a su estado vacío.",
+    "cancel": "Cancelar",
+    "confirm": "Borrar resultados"
+  },
+  "band": {
+    "head": "Último diagnóstico",
+    "unreachable": "El dispositivo no respondió",
+    "stale": "Se muestra la última lectura",
+    "result": {
+      "eyebrow": "Resultado",
+      "unreachable": "Inaccesible",
+      "none": "No ejecutado",
+      "running": "{{done}} / {{total}}",
+      "failed_one": "{{count}} fallida",
+      "failed_other": "{{count}} fallidas",
+      "warned_one": "{{count}} advertencia",
+      "warned_other": "{{count}} advertencias",
+      "passed": "Todo superado",
+      "errored": "La ejecución falló",
+      "caption_errored": "El ejecutor se detuvo antes de tiempo",
+      "caption_unreachable": "El dispositivo no respondió",
+      "caption_none": "Aún sin comprobar",
+      "caption_running": "Iniciado {{when}}",
+      "caption_finished": "Finalizado {{when}}",
+      "caption_warnings_one": "{{count}} advertencia · finalizado {{when}}",
+      "caption_warnings_other": "{{count}} advertencias · finalizado {{when}}"
+    },
+    "checks": {
+      "eyebrow": "Comprobaciones",
+      "value": "{{passed}} / {{total}} superadas",
+      "caption_one": "{{count}} subsistema",
+      "caption_other": "{{count}} subsistemas",
+      "caption_skipped_one": "{{count}} omitida · {{subsystems}}",
+      "caption_skipped_other": "{{count}} omitidas · {{subsystems}}",
+      "caption_none": "Aún no se ha medido nada"
+    },
+    "bundle": {
+      "eyebrow": "Paquete de soporte",
+      "value_ready": "Listo",
+      "value_building": "Generando…",
+      "caption_ready": "Listo para descargar",
+      "caption_building": "Se genera al terminar la ejecución",
+      "caption_absent": "Se genera tras una ejecución",
+      "caption_unavailable": "Sin paquete de esta ejecución"
+    }
+  },
+  "status": {
+    "pass": "Superada",
+    "fail": "Fallida",
+    "warn": "Advertencia",
+    "skip": "Omitida",
+    "running": "En curso",
+    "pending": "Pendiente"
+  },
+  "attention": {
+    "title": "Requiere atención",
+    "description": "Cada comprobación que falló o generó una advertencia en la última ejecución. Empieza por aquí."
+  },
+  "all_checks": {
+    "title": "Todas las comprobaciones",
+    "description": "Cada sondeo que ejecutó el diagnóstico, agrupado por el subsistema al que pertenece."
+  },
+  "tally": {
+    "failed_one": "{{count}} fallida",
+    "failed_other": "{{count}} fallidas",
+    "warnings_one": "{{count}} advertencia",
+    "warnings_other": "{{count}} advertencias",
+    "passed_one": "{{count}} superada",
+    "passed_other": "{{count}} superadas"
+  },
+  "states": {
+    "empty": {
+      "title": "No se ha ejecutado ningún diagnóstico",
+      "description": "QManager sondea cada subsistema de este dispositivo y empaqueta los resultados en un paquete con datos ocultos que puedes enviar a soporte.",
+      "checks_one": "{{count}} comprobación",
+      "checks_other": "{{count}} comprobaciones"
+    },
+    "running": {
+      "title": "Aún no ha fallado nada",
+      "description": "El diagnóstico sigue procesando sus comprobaciones. Todo lo que falle o genere una advertencia aparecerá aquí."
+    },
+    "incomplete": {
+      "title": "Este diagnóstico no terminó",
+      "description": "El ejecutor se detuvo antes de que todas las comprobaciones informaran, así que las que no llegó a ejecutar no tienen ningún resultado. Nada aquí indica que este dispositivo esté en buen estado: ejecuta el diagnóstico de nuevo."
+    },
+    "all_clear": {
+      "title_one": "La {{count}} comprobación se superó",
+      "title_other": "Las {{count}} comprobaciones se superaron",
+      "description": "Nada falló y nada generó una advertencia. Todos los subsistemas respondieron como debían."
+    },
+    "all_clear_skipped": {
+      "title_one": "La {{count}} comprobación que se ejecutó se superó",
+      "title_other": "Las {{count}} comprobaciones que se ejecutaron se superaron",
+      "description_one": "Nada falló y nada generó una advertencia. Se omitió {{count}} comprobación, así que esta ejecución no dice nada sobre ella.",
+      "description_other": "Nada falló y nada generó una advertencia. Se omitieron {{count}} comprobaciones, así que esta ejecución no dice nada sobre ellas."
+    },
+    "error": {
+      "title": "No se pudo leer el diagnóstico",
+      "description": "QManager pidió al dispositivo la última ejecución de la comprobación de estado y no obtuvo respuesta."
+    }
+  },
+  "notice": {
+    "run_error": "El ejecutor informó de un problema mientras se ejecutaba este diagnóstico."
+  },
+  "loading": {
+    "status": "Cargando los resultados del diagnóstico",
+    "output": "Cargando…"
+  },
+  "output": {
+    "show": "Mostrar la salida capturada de {{label}}",
+    "hide": "Ocultar la salida capturada de {{label}}",
+    "truncated": "Se muestran los últimos 4 KB de la salida capturada.",
+    "empty": "(no se capturó salida)",
+    "failed": "No se pudo cargar la salida: {{error}}"
+  },
+  "time": {
+    "just_now": "justo ahora",
+    "seconds": "hace {{count}} s",
+    "minutes": "hace {{count}} min",
+    "hours": "hace {{count}} h",
+    "days": "hace {{count}} d"
+  },
+  "toast": {
+    "run_failed": "No se pudo iniciar el diagnóstico",
+    "cleared": "Resultados del diagnóstico borrados",
+    "clear_failed": "No se pudieron borrar los resultados",
+    "download_failed": "No se pudo descargar el paquete"
+  },
+  "category": {
+    "binaries": {
+      "label": "Binarios y versiones",
+      "description": "Binarios necesarios y comprobaciones de versión"
+    },
+    "permissions": {
+      "label": "Sistema de archivos y permisos",
+      "description": "Propiedad, modos y pertenencia a grupos del sistema de archivos"
+    },
+    "at_transport": {
+      "label": "Transporte AT",
+      "description": "Comprobaciones de ida y vuelta de qcmd con el módem"
+    },
+    "sms": {
+      "label": "Subsistema de SMS",
+      "description": "Disponibilidad del servicio de SMS y presencia de la SIM"
+    },
+    "sudoers": {
+      "label": "Sudoers",
+      "description": "Visibilidad del ayudante sudoers de www-data"
+    },
+    "services": {
+      "label": "Servicios de Systemd",
+      "description": "Presencia, habilitación y estado activo de las unidades de Systemd"
+    },
+    "network": {
+      "label": "Red",
+      "description": "DNS, IPv4, ruta de datos del módem, lighttpd, cortafuegos"
+    },
+    "configuration": {
+      "label": "Configuración",
+      "description": "Archivos de configuración de QManager y vigencia de la caché del sondeador"
+    }
+  },
+  "diagnostics": {
+    "card_title": "Informe de depuración",
+    "card_description": "Una instantánea de este módem para compartir al solucionar problemas.",
+    "body": "Genera una instantánea en texto plano del estado actual del módem (estado de la radio, configuración de red y registros recientes) y la descarga en tu dispositivo. Ningún dato sale del módem hasta que decidas compartir el archivo.",
+    "button_capture": "Descargar informe de depuración",
+    "button_capturing": "Capturando…",
+    "toast_success": "Informe de depuración descargado",
+    "toast_failed": "No se pudo capturar el diagnóstico. Inténtalo de nuevo."
+  }
+}

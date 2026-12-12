@@ -393,7 +393,22 @@
       "profile_applied": "Профиль применён",
       "profile_failed": "Ошибка профиля",
       "profile_deactivated": "Профиль деактивирован",
-      "tower_failover": "Переключение привязки к вышке"
+      "tower_failover": "Переключение привязки к вышке",
+      "suspicious_cell": "Подозрительная сота",
+      "new_cell": "Новая сота",
+      "data_limit": "Тарифный план",
+      "temperature_high": "Высокая температура",
+      "temperature_normal": "Температура в норме",
+      "suspicious_sms": "Подозрительное SMS",
+      "dns_privacy": "Конфиденциальность DNS",
+      "login": "Вход",
+      "sim_change": "Смена SIM",
+      "roaming": "Роуминг",
+      "public_ip_changed": "Изменение публичного IP",
+      "monthly_report": "Ежемесячный отчёт",
+      "telegram_command": "Команда Telegram",
+      "router_down": "Роутер не отвечает",
+      "router_up": "Роутер снова на связи"
     }
   },
   "connection_quality": {

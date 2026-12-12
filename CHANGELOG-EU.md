@@ -6,6 +6,8 @@ Install: copy `qmanager.tar.gz` to the modem, then `cd /tmp && tar xzf qmanager.
 
 ## ✨ New Features
 
+- **Spanish and French, complete Russian.** **System Settings → Languages** offers Spanish, French and a fully translated Russian pack, built and published from this edition.
+- **Chain AT commands.** In **System Settings → AT Terminal**, picking a ready-made command while the line already holds one appends it as `AT+A;+B`.
 - **Cell share, 5G beams and transmit power.** **Cellular → Link Check** shows how much of the cell's capacity you get per carrier, the modulation level, the 5G beam serving you (with a change counter for aiming antennas) and the modem's transmit power.
 - **Busiest cell hour.** **Monitoring → Signal History** adds your average cell share per hour of the day.
 - **What the operator knows about your location.** **Cellular → Tower Map** shows the distance ring the network always knows and how many neighbour cells the modem measures.

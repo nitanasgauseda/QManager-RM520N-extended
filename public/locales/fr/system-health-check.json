@@ -1,0 +1,188 @@
+{
+  "page": {
+    "title": "Contrôle de santé du système",
+    "description": "Analysez chaque sous-système de QManager sur cet appareil (binaires, permissions, transport AT, services et configuration), puis téléchargez un lot expurgé à transmettre à l'assistance."
+  },
+  "actions": {
+    "run": "Lancer le diagnostic",
+    "running": "Exécution…",
+    "download": "Télécharger le lot",
+    "downloading": "Téléchargement…",
+    "clear": "Effacer",
+    "clearing": "Effacement…",
+    "retry": "Réessayer"
+  },
+  "clear_dialog": {
+    "title": "Effacer les résultats du diagnostic ?",
+    "description": "Cela supprime de l'appareil la dernière exécution, chaque fichier de sortie de test et le lot téléchargeable. La page revient à son état vide.",
+    "cancel": "Annuler",
+    "confirm": "Effacer les résultats"
+  },
+  "band": {
+    "head": "Dernier diagnostic",
+    "unreachable": "L'appareil n'a pas répondu",
+    "stale": "Dernière lecture affichée",
+    "result": {
+      "eyebrow": "Résultat",
+      "unreachable": "Injoignable",
+      "none": "Non exécuté",
+      "running": "{{done}} / {{total}}",
+      "failed_one": "{{count}} échec",
+      "failed_other": "{{count}} échecs",
+      "warned_one": "{{count}} avertissement",
+      "warned_other": "{{count}} avertissements",
+      "passed": "Tout est réussi",
+      "errored": "Exécution échouée",
+      "caption_errored": "Exécuteur arrêté prématurément",
+      "caption_unreachable": "L'appareil n'a pas répondu",
+      "caption_none": "Pas encore vérifié",
+      "caption_running": "Démarré {{when}}",
+      "caption_finished": "Terminé {{when}}",
+      "caption_warnings_one": "{{count}} avertissement · terminé {{when}}",
+      "caption_warnings_other": "{{count}} avertissements · terminé {{when}}"
+    },
+    "checks": {
+      "eyebrow": "Vérifications",
+      "value": "{{passed}} / {{total}} réussies",
+      "caption_one": "{{count}} sous-système",
+      "caption_other": "{{count}} sous-systèmes",
+      "caption_skipped_one": "{{count}} ignorée · {{subsystems}}",
+      "caption_skipped_other": "{{count}} ignorées · {{subsystems}}",
+      "caption_none": "Rien n'a encore été mesuré"
+    },
+    "bundle": {
+      "eyebrow": "Lot d'assistance",
+      "value_ready": "Prêt",
+      "value_building": "Création…",
+      "caption_ready": "Prêt à télécharger",
+      "caption_building": "Créé à la fin de l'exécution",
+      "caption_absent": "Créé après une exécution",
+      "caption_unavailable": "Aucun lot pour cette exécution"
+    }
+  },
+  "status": {
+    "pass": "Réussi",
+    "fail": "Échec",
+    "warn": "Avertissement",
+    "skip": "Ignoré",
+    "running": "En cours",
+    "pending": "En attente"
+  },
+  "attention": {
+    "title": "À examiner",
+    "description": "Toutes les vérifications en échec ou avec avertissement lors de la dernière exécution. Commencez ici."
+  },
+  "all_checks": {
+    "title": "Toutes les vérifications",
+    "description": "Toutes les sondes exécutées par le diagnostic, regroupées par sous-système."
+  },
+  "tally": {
+    "failed_one": "{{count}} échec",
+    "failed_other": "{{count}} échecs",
+    "warnings_one": "{{count}} avertissement",
+    "warnings_other": "{{count}} avertissements",
+    "passed_one": "{{count}} réussie",
+    "passed_other": "{{count}} réussies"
+  },
+  "states": {
+    "empty": {
+      "title": "Aucun diagnostic n'a été exécuté",
+      "description": "QManager analyse chaque sous-système de cet appareil et regroupe les résultats dans un lot expurgé que vous pouvez envoyer à l'assistance.",
+      "checks_one": "{{count}} vérification",
+      "checks_other": "{{count}} vérifications"
+    },
+    "running": {
+      "title": "Aucun échec pour l'instant",
+      "description": "Le diagnostic poursuit ses vérifications. Tout échec ou avertissement apparaîtra ici."
+    },
+    "incomplete": {
+      "title": "Ce diagnostic ne s'est pas terminé",
+      "description": "L'exécuteur s'est arrêté avant que toutes les vérifications aient rendu leur résultat ; celles qu'il n'a pas atteintes n'ont donc aucun résultat. Rien ici n'indique que cet appareil est en bonne santé : relancez le diagnostic."
+    },
+    "all_clear": {
+      "title_one": "La vérification {{count}} est réussie",
+      "title_other": "Les {{count}} vérifications sont réussies",
+      "description": "Aucun échec ni avertissement. Chaque sous-système a répondu comme il le devait."
+    },
+    "all_clear_skipped": {
+      "title_one": "La {{count}} vérification exécutée est réussie",
+      "title_other": "Les {{count}} vérifications exécutées sont réussies",
+      "description_one": "Aucun échec ni avertissement. {{count}} vérification a été ignorée ; cette exécution ne dit donc rien à son sujet.",
+      "description_other": "Aucun échec ni avertissement. {{count}} vérifications ont été ignorées ; cette exécution ne dit donc rien à leur sujet."
+    },
+    "error": {
+      "title": "Impossible de lire le diagnostic",
+      "description": "QManager a demandé à l'appareil la dernière exécution du contrôle de santé et n'a reçu aucune réponse."
+    }
+  },
+  "notice": {
+    "run_error": "L'exécuteur a signalé un problème pendant ce diagnostic."
+  },
+  "loading": {
+    "status": "Chargement des résultats du diagnostic",
+    "output": "Chargement…"
+  },
+  "output": {
+    "show": "Afficher la sortie capturée pour {{label}}",
+    "hide": "Masquer la sortie capturée pour {{label}}",
+    "truncated": "Affichage des 4 derniers KB de la sortie capturée.",
+    "empty": "(aucune sortie capturée)",
+    "failed": "Échec du chargement de la sortie : {{error}}"
+  },
+  "time": {
+    "just_now": "à l'instant",
+    "seconds": "il y a {{count}} s",
+    "minutes": "il y a {{count}} min",
+    "hours": "il y a {{count}} h",
+    "days": "il y a {{count}} j"
+  },
+  "toast": {
+    "run_failed": "Impossible de lancer le diagnostic",
+    "cleared": "Résultats du diagnostic effacés",
+    "clear_failed": "Impossible d'effacer les résultats",
+    "download_failed": "Impossible de télécharger le lot"
+  },
+  "category": {
+    "binaries": {
+      "label": "Binaires et versions",
+      "description": "Binaires requis et vérifications de version"
+    },
+    "permissions": {
+      "label": "Système de fichiers et permissions",
+      "description": "Propriétaires, modes et appartenance aux groupes du système de fichiers"
+    },
+    "at_transport": {
+      "label": "Transport AT",
+      "description": "Vérifications aller-retour qcmd auprès du modem"
+    },
+    "sms": {
+      "label": "Sous-système SMS",
+      "description": "Disponibilité du service SMS et présence de la SIM"
+    },
+    "sudoers": {
+      "label": "Sudoers",
+      "description": "Visibilité de l'assistant sudoers de www-data"
+    },
+    "services": {
+      "label": "Services systemd",
+      "description": "Présence, activation et état actif des unités systemd"
+    },
+    "network": {
+      "label": "Réseau",
+      "description": "DNS, IPv4, chemin de données du modem, lighttpd, pare-feu"
+    },
+    "configuration": {
+      "label": "Configuration",
+      "description": "Fichiers de configuration de QManager et fraîcheur du cache du poller"
+    }
+  },
+  "diagnostics": {
+    "card_title": "Rapport de débogage",
+    "card_description": "Un instantané de ce modem à partager pour le dépannage.",
+    "body": "Génère un instantané en texte brut de l'état actuel du modem (état radio, configuration réseau et journaux récents) et le télécharge sur votre appareil. Aucune donnée ne quitte le modem tant que vous ne choisissez pas de partager le fichier.",
+    "button_capture": "Télécharger le rapport de débogage",
+    "button_capturing": "Capture…",
+    "toast_success": "Rapport de débogage téléchargé",
+    "toast_failed": "Impossible de capturer les diagnostics. Veuillez réessayer."
+  }
+}

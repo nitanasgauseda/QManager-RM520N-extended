@@ -1,0 +1,43 @@
+# Publishes every downloadable language pack (a public/locales/<code>/ folder with _pack.json)
+# to the `language-packs` release, which System Settings → Languages reads. Not an OTA release.
+name: Language packs
+
+on:
+  push:
+    branches:
+      - eu-edition
+    paths:
+      - "public/locales/**"
+      - "scripts-dev/lang.ts"
+      - ".github/workflows/language-packs.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: language-packs
+  cancel-in-progress: false
+
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: oven-sh/setup-bun@v2
+        with:
+          bun-version: "1.4.4"
+
+      - name: Publish packs
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -e
+          for meta in public/locales/*/_pack.json; do
+            code=$(basename "$(dirname "$meta")")
+            echo "::group::$code"
+            bun run lang publish "$code"
+            echo "::endgroup::"
+          done
+          cat language-packs/manifest.json

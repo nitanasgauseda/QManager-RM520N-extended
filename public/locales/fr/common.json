@@ -1,0 +1,2762 @@
+{
+  "actions": {
+    "save": "Enregistrer",
+    "save_settings": "Enregistrer les paramètres",
+    "save_and_apply": "Enregistrer et appliquer",
+    "save_profile": "Enregistrer le profil",
+    "update": "Mettre à jour",
+    "saving": "Enregistrement…",
+    "saved": "Enregistré !",
+    "cancel": "Annuler",
+    "confirm": "Confirmer",
+    "apply": "Appliquer",
+    "close": "Fermer",
+    "retry": "Réessayer",
+    "dismiss": "Ignorer",
+    "reboot": "Redémarrer",
+    "log_out": "Se déconnecter",
+    "reboot_device": "Redémarrer l'appareil",
+    "reconnect_modem": "Reconnecter le modem",
+    "change_display_name": "Changer le nom d'affichage",
+    "change_password": "Changer le mot de passe",
+    "toggle_theme": "Changer de thème",
+    "discard": "Abandonner"
+  },
+  "motion": {
+    "label": "Animations",
+    "system": "Système",
+    "full": "Complètes",
+    "reduced": "Réduites"
+  },
+  "state": {
+    "loading": "Chargement…",
+    "saving": "Enregistrement…",
+    "applying": "Application…",
+    "disconnecting": "Déconnexion…",
+    "reconnecting": "Reconnexion…",
+    "installing": "Installation…",
+    "removing": "Suppression…",
+    "enabled": "Activé",
+    "disabled": "Désactivé",
+    "on": "Activé",
+    "off": "Désactivé"
+  },
+  "connection": {
+    "reconnecting": "Contact perdu avec l'appareil. Reconnexion…"
+  },
+  "ethernet": {
+    "page": {
+      "title": "État Ethernet",
+      "description": "Surveillez la liaison Ethernet de l'hôte et configurez sa vitesse négociée."
+    },
+    "header": {
+      "refresh": "Actualiser"
+    },
+    "strip": {
+      "label": "État de la liaison",
+      "unresponsive": "Ne répond pas",
+      "unavailable_title": "Impossible de lire le port Ethernet",
+      "unavailable_body": "Nouvelle tentative toutes les 10 secondes. Rien n'a été modifié.",
+      "absent_title": "Aucun contrôleur Ethernet",
+      "absent_body": "Cet appareil n'a pas de port eth0, il n'y a donc rien à afficher ni à configurer."
+    },
+    "tiles": {
+      "link": {
+        "label": "État de la liaison",
+        "value_up": "Connecté",
+        "value_down": "Déconnecté",
+        "value_unknown": "Inconnu",
+        "caption_up": "Câble branché sur le port hôte",
+        "caption_down": "Aucun câble détecté sur le port hôte",
+        "caption_unknown": "En attente de l'état de la liaison"
+      },
+      "speed": {
+        "label": "Débit négocié",
+        "caption": "Négocié avec l'équipement distant",
+        "caption_ceiling": "Sur {{ceiling}} pris en charge par le port",
+        "caption_down": "Nécessite une liaison active"
+      },
+      "duplex": {
+        "label": "Duplex",
+        "caption": "Émission et réception simultanées",
+        "caption_down": "Nécessite une liaison active",
+        "caption_half": "Émission et réception à tour de rôle",
+        "value_full": "Intégral",
+        "value_half": "Semi-duplex"
+      },
+      "negotiation": {
+        "label": "Négociation",
+        "value_auto": "Automatique",
+        "value_forced": "Forcée",
+        "value_unknown": "Inconnue",
+        "caption_auto": "Aucune limite de vitesse définie",
+        "caption_limited": "Limité à {{speed}}"
+      }
+    },
+    "settings": {
+      "title": "Limite de vitesse de la liaison",
+      "description": "Forcez le port hôte à une vitesse fixe au lieu de le laisser en négocier une.",
+      "row_label": "Limite de vitesse",
+      "placeholder": "Choisir la vitesse",
+      "applying": "Application…",
+      "group_label": "Limite de vitesse",
+      "option_auto": "Auto (max)",
+      "option_10": "10 Mbps",
+      "option_100": "100 Mbps",
+      "option_1000": "1 Gbps",
+      "option_2500": "2.5 Gbps",
+      "consequence": "L'application coupe la liaison pendant environ 8 secondes, le temps que le PHY renégocie. Vous utilisez cette liaison.",
+      "consequence_applying": "La liaison est coupée pendant que le PHY renégocie. Cette page confirmera elle-même le nouveau débit.",
+      "consequence_unresponsive": "Le modem ne répond plus, ce contrôle est donc bloqué jusqu'à la prochaine lecture réussie.",
+      "consequence_unread": "Le modem n'a pas encore répondu, il n'y a donc rien à modifier avant la première lecture.",
+      "consequence_absent": "Cet appareil n'a aucun port Ethernet à configurer.",
+      "toast_success": "Vitesse de la liaison mise à jour",
+      "toast_error": "Échec du réglage de la vitesse de la liaison",
+      "toast_confirm_error": "Impossible de confirmer la nouvelle vitesse. Vérifiez la liaison.",
+      "apply": "Appliquer",
+      "discard": "Abandonner"
+    },
+    "lan_config": {
+      "card_title": "Adresse LAN",
+      "card_description": "Définissez l'adresse IP LAN du routeur (la passerelle utilisée par vos appareils) et la taille du réseau local.",
+      "label_gateway": "Adresse IP de la passerelle",
+      "help_gateway": "L'adresse du routeur lui-même sur le LAN. Les appareils l'utilisent comme passerelle par défaut.",
+      "label_subnet": "Masque de sous-réseau",
+      "help_subnet": "Choisissez la taille du réseau LAN sous forme de préfixe CIDR.",
+      "action_apply": "Appliquer les modifications",
+      "confirm_title": "Changer l'adresse LAN ?",
+      "confirm_body": "Le LAN passera à {{address}} (masque {{netmask}}). Le modem redémarre pour appliquer le changement, votre connexion actuelle sera donc coupée.",
+      "confirm_reconnect": "Le modem est injoignable pendant environ 1 à 2 minutes pendant le redémarrage. Un routeur ou un appareil en DHCP se reconnecte tout seul ; un appareil en IP statique doit être déplacé manuellement vers le nouveau sous-réseau. Cette page ouvre la nouvelle adresse dès que le modem est de retour.",
+      "confirm_action": "Appliquer et redémarrer",
+      "applied_title": "L'adresse LAN change",
+      "applied_body": "Le modem redémarre sur {{address}} et n'a pas encore répondu à cette adresse. Un redémarrage prend environ {{seconds}} secondes. Reconnectez votre LAN ou votre câble Ethernet si nécessaire, puis ouvrez la nouvelle adresse :",
+      "applied_body_auto": "Le modem redémarre sur {{address}} et n'a pas encore répondu à cette adresse. Un routeur en DHCP devrait se reconnecter tout seul en {{seconds}} secondes environ et récupérer la nouvelle passerelle. Sinon, rebranchez votre câble, puis ouvrez la nouvelle adresse :",
+      "reconnecting_title": "Redémarrage sur la nouvelle adresse…",
+      "reconnecting_auto_note": "Le modem redémarre, ce qui prend environ 1 à 2 minutes. Cette page ouvre la nouvelle adresse dès son retour.",
+      "reconnecting_opening": "Ouverture de la nouvelle adresse…",
+      "toast_error_save": "Échec de l'application des paramètres LAN",
+      "error_invalid_ipaddr": "Saisissez une adresse IPv4 unicast valide (par ex. 192.168.1.1).",
+      "error_invalid_host_in_subnet": "Il s'agit de l'adresse réseau ou de diffusion du sous-réseau choisi. Choisissez une adresse d'hôte utilisable.",
+      "error_invalid_prefix": "Choisissez un préfixe de sous-réseau entre /16 et /30.",
+      "errors": {
+        "fetch_failed": "Échec du chargement des paramètres LAN",
+        "save_failed": "Échec de l'enregistrement des paramètres LAN",
+        "parse_failed": "Échec de la lecture de la réponse d'enregistrement"
+      },
+      "action_discard": "Abandonner",
+      "toast_no_change": "L'adresse LAN est déjà définie sur cette valeur",
+      "error_invalid_private": "Utilisez une adresse privée : 10.x.x.x, 172.16–31.x.x ou 192.168.x.x.",
+      "server_errors": {
+        "no_body": "La requête est arrivée vide au modem. Réessayez",
+        "invalid_ipaddr": "L'adresse IP n'est pas valide",
+        "invalid_prefix": "Le préfixe de sous-réseau est hors limites",
+        "invalid_host_in_subnet": "Cette adresse ne peut pas servir d'hôte dans le sous-réseau choisi",
+        "lan_read_failed": "Impossible de lire les paramètres LAN actuels",
+        "lan_save_failed": "Impossible d'enregistrer les paramètres LAN",
+        "invalid_private_address": "L'adresse doit appartenir à une plage privée (10.x, 172.16–31.x ou 192.168.x)",
+        "update_in_progress": "Une mise à jour logicielle est en cours. Réessayez à la fin",
+        "lan_busy": "Une autre modification du LAN est déjà en cours d'application"
+      }
+    },
+    "router": {
+      "title": "Routeur derrière le modem",
+      "description": "Vérifie chaque minute que votre routeur répond et vous alerte lorsqu'il s'arrête.",
+      "router": "Routeur",
+      "since": "depuis {{time}}",
+      "state": {
+        "up": "Répond",
+        "down": "Ne répond pas",
+        "unknown": "Vérification",
+        "off": "Désactivé"
+      },
+      "not_found": "Aucun routeur trouvé pour l'instant. Si plusieurs appareils sont connectés au modem, saisissez l'adresse du routeur ci-dessous.",
+      "alert": "Alerter lorsqu'il cesse de répondre",
+      "alert_hint": "Après 3 minutes sans réponse, via les canaux définis pour « Routeur sans réponse » sur la page Alertes.",
+      "address": "Adresse du routeur",
+      "address_hint": "Laissez vide pour la trouver automatiquement : l'IP de l'opérateur en IP Passthrough, sinon le seul appareil du réseau du modem.",
+      "address_auto": "Automatique",
+      "address_invalid": "Saisissez une adresse IPv4 telle que 192.168.225.20, ou laissez vide.",
+      "discard": "Abandonner",
+      "save": "Enregistrer",
+      "toast_saved": "Vérification du routeur enregistrée.",
+      "save_failed": "Impossible d'enregistrer la vérification du routeur."
+    }
+  },
+  "profile_override": {
+    "banner": "{{controls}} est géré par le profil SIM personnalisé <strong>{{profile_name}}</strong>."
+  },
+  "time": {
+    "just_now": "À l'instant",
+    "now": "Maintenant",
+    "unknown": "Inconnu",
+    "minutes_ago_one": "il y a {{count}} min",
+    "minutes_ago_other": "il y a {{count}} min",
+    "hours_ago_one": "il y a {{count}} h",
+    "hours_ago_other": "il y a {{count}} h",
+    "days_ago_one": "il y a {{count}} j",
+    "days_ago_other": "il y a {{count}} j"
+  },
+  "language": {
+    "label": "Langue",
+    "switch_aria": "Changer de langue"
+  },
+  "login": {
+    "ssh_sync_failed": "Votre mot de passe QManager est défini, mais le mot de passe root SSH n'a pas pu être mis à jour. Définissez-le dans Paramètres système → Accès à l'appareil.",
+    "brand_label": "QManager · Gestion de modem Quectel",
+    "welcome": "Bienvenue sur QManager",
+    "password_label": "Mot de passe",
+    "submit": "Se connecter",
+    "signing_in": "Connexion…",
+    "locked": "Verrouillé ({{seconds}})",
+    "lockout_seconds": "{{seconds}} s",
+    "show_password": "Afficher le mot de passe",
+    "hide_password": "Masquer le mot de passe",
+    "session_expired": "L'appareil est resté injoignable trop longtemps. Reconnectez-vous pour continuer.",
+    "signing_in_to": "Connexion à {{hostname}}",
+    "sign_in_to_label": "Se connecter à",
+    "signing_in_as": "Se connecter à {{hostname}}",
+    "recovery": {
+      "toggle": "Connexion impossible ?",
+      "intro": "Si vous avez perdu le mot de passe administrateur, vous disposez de deux moyens de récupération :",
+      "option_reset": "Ouvrez une session SSH sur l'appareil et exécutez {{command}} pour définir un nouveau mot de passe administrateur. (Nécessite que l'accès SSH soit activé.)",
+      "option_backup": "Si vous avez enregistré un fichier .qmbackup, reflashez le firmware de l'appareil et restaurez-le depuis ce fichier.",
+      "option_reset_command": "Ouvrez une session SSH sur l'appareil et exécutez {{command}} pour définir un nouveau mot de passe administrateur. (Nécessite que l'accès SSH soit activé.)"
+    },
+    "session_expired_title": "Session terminée",
+    "locked_title": "Trop de tentatives",
+    "locked_body": "Verrouillé pendant {{seconds}} pour protéger l'appareil.",
+    "invalid_password": "Mot de passe incorrect.",
+    "attempts_left_one": "Mot de passe incorrect. {{count}} tentative restante.",
+    "attempts_left_other": "Mot de passe incorrect. {{count}} tentatives restantes.",
+    "password_to_manage": "Saisissez votre mot de passe pour gérer {{hostname}}.",
+    "password_to_manage_bare": "Saisissez votre mot de passe.",
+    "locked_countdown": "Verrouillé ({{seconds}})"
+  },
+  "overview": {
+    "title": "Aperçu du modem",
+    "tagline": "État du modem en direct",
+    "login_button": "Se connecter",
+    "header": {
+      "carrier": "Opérateur",
+      "network": "Réseau",
+      "bands": "Bande passante"
+    },
+    "status": {
+      "overall": "Global",
+      "connectivity": "Internet",
+      "temperature": "Température"
+    },
+    "actions": {
+      "login": "Se connecter pour gérer",
+      "theme_toggle_aria": "Changer de thème",
+      "theme_light": "Clair",
+      "theme_dark": "Sombre",
+      "theme_system": "Système"
+    },
+    "field": {
+      "carrier": "Opérateur",
+      "aggregation": "Bandes",
+      "uptime": "Disponibilité",
+      "temperature": "Temp.",
+      "temp_warn": "Chauffe",
+      "temp_danger": "Surchauffe",
+      "empty": "—"
+    },
+    "aggregation": {
+      "band_with_bw": "{{band}} ({{bandwidth}} MHz)",
+      "band_only": "{{band}}",
+      "pci_label": "PCI"
+    },
+    "bands": {
+      "toggle_multi_band": "Bandes actives",
+      "toggle_single_band": "Porteuse unique",
+      "section": "Bandes",
+      "count_one": "{{count}} active",
+      "count_other": "{{count}} actives",
+      "bandwidth": "{{bandwidth}} MHz",
+      "rsrp_unit": "{{rsrp}} dBm",
+      "section_count_one": "Porteuse",
+      "section_count_other": "Porteuses"
+    },
+    "metrics": {
+      "rsrp": "RSRP",
+      "rsrq": "RSRQ",
+      "sinr": "SINR",
+      "rsrp_value": "{{rsrp}} dBm",
+      "rsrq_value": "{{rsrq}} dB",
+      "sinr_value": "{{sinr}} dB",
+      "toggle_aria": "Changer la mesure de signal des bandes"
+    },
+    "signal": {
+      "dual": "{{rsrp}} dBm · {{sinr}} dB SINR",
+      "rsrp_only": "{{rsrp}} dBm",
+      "sinr_only": "{{sinr}} dB SINR",
+      "none": "—"
+    },
+    "quality": {
+      "overall_label": "Global",
+      "excellent": "Excellent",
+      "good": "Bon",
+      "fair": "Moyen",
+      "poor": "Faible",
+      "bad": "Très faible",
+      "none": "Aucun signal"
+    },
+    "connection": {
+      "connected": "Connecté",
+      "searching": "Recherche",
+      "limited": "Limité",
+      "inactive": "Inactif",
+      "error": "Erreur",
+      "disconnected": "Déconnecté",
+      "unknown": "Inconnu",
+      "modem_unreachable": "Hors ligne"
+    },
+    "stale_indicator": "Les données peuvent être obsolètes",
+    "redirecting_setup": "Redirection vers la configuration initiale…",
+    "loading_status": "Chargement de l'état du modem…",
+    "empty": {
+      "title": "État du modem indisponible",
+      "subtitle": "Le modem ne s'est pas signalé depuis une minute. Il est peut-être en train de redémarrer — la lecture reprend toute seule.",
+      "fetch_error": "Impossible de joindre l'appareil.",
+      "retry": "Réessayer"
+    },
+    "uptime": {
+      "days": "{{days}} j {{hours}} h",
+      "hours": "{{hours}} h {{minutes}} min",
+      "minutes": "{{minutes}} min"
+    },
+    "copyright": "© {{year}} QManager",
+    "stale": {
+      "banner": "Les mesures datent de <age>{{age}}</age>. L'appareil est peut-être occupé."
+    },
+    "footer": {
+      "updated_ago": "mis à jour il y a {{age}}",
+      "retrying": "nouvelle tentative toutes les {{seconds}} s",
+      "signin_works": "la connexion fonctionne toujours"
+    },
+    "loading_chip": "Lecture",
+    "unreachable": {
+      "banner": "Le modem ne répond pas pour le moment. Il est peut-être occupé ou en cours de redémarrage."
+    }
+  },
+  "sim_swap": {
+    "title": "Nouvelle carte SIM détectée",
+    "carrier_unknown": "Opérateur inconnu",
+    "no_phone_number": "Aucun numéro attribué",
+    "description_match": "Le profil <strong>{{profile_name}}</strong> correspond à cette SIM.",
+    "description_no_match": "Aucun profil enregistré ne correspond à cette SIM.",
+    "apply_profile": "Appliquer le profil",
+    "create_profile": "Créer un profil",
+    "dismiss_aria": "Ne plus alerter pour cette SIM",
+    "toast_dismissed": "Alerte désactivée pour cette SIM",
+    "toast_dismissed_detail": "Les autres SIM déclenchent toujours l'alerte de nouvelle SIM. Réactivez celle-ci dans Paramètres système → SIM suivies.",
+    "toast_dismiss_failed": "Impossible de désactiver l'alerte pour cette SIM",
+    "dismiss_dialog": {
+      "title": "Ne plus alerter pour cette SIM ?",
+      "description": "QManager cessera d'afficher l'alerte de nouvelle SIM pour cette SIM {{carrier}} uniquement. Toutes les autres SIM déclenchent toujours l'alerte, et vous pouvez réactiver celle-ci à tout moment depuis Paramètres système → SIM suivies.",
+      "sim_label": "Cette SIM (ICCID)",
+      "confirm": "Ne plus alerter",
+      "dismissing": "Désactivation…"
+    }
+  },
+  "ttlMtu": {
+    "page": {
+      "title": "TTL et MTU",
+      "description": "Réécrivez le nombre de sauts et la taille des paquets que le modem place sur l'interface cellulaire."
+    },
+    "header": {
+      "refresh": "Actualiser"
+    },
+    "strip": {
+      "label": "En vigueur actuellement",
+      "chip_custom": "Personnalisé",
+      "chip_default": "Valeurs de l'opérateur",
+      "retry": "Réessayer",
+      "unavailable_title": "Impossible de lire le TTL ou le MTU",
+      "unavailable_body": "Le modem n'a pas répondu. Rien n'a été modifié.",
+      "idle_title": "Aucune substitution en vigueur",
+      "idle_body": "Le modem utilise le TTL et le MTU de l'opérateur tels que négociés. Activez-en un ci-dessous pour changer cela."
+    },
+    "tiles": {
+      "shared": {
+        "caption_pending": "Lecture en cours",
+        "caption_unread": "Le modem n'a pas répondu"
+      },
+      "ttl": {
+        "label": "TTL (IPv4)",
+        "caption_active": "Réécrit sur chaque paquet",
+        "caption_idle": "Non réécrit"
+      },
+      "hl": {
+        "label": "Hop limit (IPv6)",
+        "caption_active": "Réécrit sur chaque paquet",
+        "caption_idle": "Non réécrit"
+      },
+      "mtu": {
+        "label": "MTU",
+        "unit": "octets",
+        "caption_active": "La valeur par défaut de l'opérateur est {{carrier}}",
+        "caption_idle": "Négocié par l'opérateur"
+      }
+    },
+    "banner": {
+      "title": "Le TTL et la hop limit proviennent du profil {{profile}}",
+      "body": "L'activation de ce profil écrit les deux valeurs, cette carte est donc bloquée pour éviter un conflit entre les deux. Modifiez-les dans le profil, ou activez un profil qui ne définit pas de TTL."
+    },
+    "cards": {
+      "ttl": {
+        "title": "TTL et hop limit",
+        "description": "Appliqués aux paquets sortants sur l'interface cellulaire."
+      },
+      "mtu": {
+        "title": "Unité de transmission maximale",
+        "description": "Le plus grand paquet que l'interface cellulaire enverra sans fragmentation."
+      }
+    },
+    "rows": {
+      "shared": {
+        "consequence_off": "Activez la réécriture pour définir une valeur.",
+        "consequence_unread": "Le modem n'a pas répondu, il n'y a donc encore rien à modifier."
+      },
+      "rewrite": {
+        "label": "Réécrire le nombre de sauts",
+        "consequence": "Désactivé, le modem transmet tel quel le nombre de sauts envoyé par le client. Certains opérateurs comptent les sauts pour détecter le partage de connexion."
+      },
+      "ttl_value": {
+        "label": "Valeur du TTL",
+        "tag": "IPv4",
+        "placeholder": "64",
+        "consequence": "{{min}}–{{max}}. Un appareil à un saut derrière le modem demande généralement 64."
+      },
+      "hl_value": {
+        "label": "Valeur de la hop limit",
+        "tag": "IPv6",
+        "placeholder": "64",
+        "consequence": "L'équivalent IPv6. Définissez les deux, sauf si vous savez que le client est en simple pile."
+      },
+      "mtu_toggle": {
+        "label": "Remplacer le MTU",
+        "consequence": "Désactivé, l'interface cellulaire revient à la valeur par défaut de 1500."
+      },
+      "mtu_value": {
+        "label": "Valeur du MTU",
+        "placeholder": "1500",
+        "consequence": "{{min}}–{{max}}. En dessous d'environ 1400, la découverte du MTU du chemin peut échouer sur les sites qui bloquent l'ICMP.",
+        "consequence_off": "Activez la substitution pour définir une valeur."
+      }
+    },
+    "values": {
+      "on": "Activé",
+      "off": "Désactivé"
+    },
+    "footer": {
+      "discard": "Abandonner",
+      "unsaved": "{{count}} modification(s) non enregistrée(s)"
+    },
+    "errors": {
+      "value_range": "Le TTL et la hop limit doivent chacun être compris entre {{min}} et {{max}}.",
+      "no_value": "Saisissez un TTL ou une hop limit avant d'appliquer.",
+      "mtu_range": "Le MTU doit être compris entre {{min}} et {{max}}."
+    },
+    "toast_ttl_applied": "Appliqué (TTL {{ttl}}, hop limit {{hl}}).",
+    "toast_ttl_cleared": "Le modem utilise de nouveau le nombre de sauts de l'opérateur.",
+    "toast_ttl_error": "Impossible d'appliquer le TTL et la hop limit.",
+    "toast_mtu_applied": "MTU défini à {{mtu}}.",
+    "toast_mtu_cleared": "Le MTU est revenu à la valeur par défaut de 1500.",
+    "toast_mtu_error": "Impossible d'appliquer le MTU.",
+    "toast_mtu_disable_error": "Impossible de désactiver le MTU personnalisé.",
+    "mtu_load_error": "Impossible de lire les paramètres du MTU.",
+    "ttl_load_error": "Impossible de lire les paramètres du TTL."
+  },
+  "ipPassthrough": {
+    "page": {
+      "title": "IP Passthrough",
+      "description": "Transmettez l'IP publique du modem directement à un appareil connecté au lieu de router pour tout le LAN."
+    },
+    "header": {
+      "refresh": "Actualiser"
+    },
+    "status": {
+      "label": "Dernière application",
+      "mode_title": {
+        "disabled": "Mode routeur",
+        "eth": "Passthrough Ethernet",
+        "usb": "Passthrough USB"
+      },
+      "blurb": {
+        "disabled": "Le modem route pour le LAN",
+        "eth": "Configuré pour transmettre l'IP WAN à l'appareil Ethernet",
+        "usb": "Configuré pour transmettre l'IP WAN à l'appareil USB"
+      },
+      "no_target": "Aucun appareil sélectionné",
+      "gateway": "Passerelle LAN",
+      "gateway_served": "Active",
+      "gateway_not_served": "Inactive"
+    },
+    "card": {
+      "title": "Configuration du passthrough",
+      "description": "L'application écrit tous les paramètres et redémarre le modem.",
+      "apply": "Appliquer et redémarrer",
+      "discard": "Abandonner les modifications",
+      "unsaved_one": "{{count}} modification non enregistrée",
+      "unsaved_other": "{{count}} modifications non enregistrées",
+      "mac_label": "Adresse MAC cible",
+      "mac_placeholder": "XX:XX:XX:XX:XX:XX"
+    },
+    "groups": {
+      "passthrough": "Passthrough",
+      "network": "Réseau"
+    },
+    "rows": {
+      "mode": {
+        "label": "Mode"
+      },
+      "target": {
+        "label": "Appareil cible",
+        "pick_mode": "Choisissez d'abord un mode."
+      },
+      "nat": {
+        "label": "NAT",
+        "hint": "Avec NAT convient à presque toutes les configurations.",
+        "hint_label": "À propos du NAT"
+      },
+      "usb": {
+        "label": "Connexion USB"
+      },
+      "dns": {
+        "label": "Proxy DNS",
+        "hint": "Activé, le modem répond aux requêtes DNS DHCP de l'appareil cible.",
+        "hint_label": "À propos du proxy DNS"
+      }
+    },
+    "options": {
+      "mode_disabled": "Routeur",
+      "mode_eth": "Ethernet",
+      "mode_usb": "USB",
+      "target_automatic": "Automatique",
+      "target_device": "Depuis le LAN",
+      "target_manual": "Par MAC",
+      "nat_on": "Avec NAT",
+      "nat_off": "Sans NAT",
+      "dns_off": "Désactivé",
+      "dns_on": "Activé"
+    },
+    "mode_note": {
+      "rest": "Ethernet ou USB transmet l'IP WAN à un seul appareil, et le modem cesse de répondre sur sa passerelle LAN. Gardez Tailscale ou un autre moyen d'accès.",
+      "to_passthrough": "L'application redémarre le modem et cet onglet en perd l'accès. Ensuite, la passerelle LAN ne répond plus, gardez donc Tailscale ou un autre moyen d'accès.",
+      "to_router": "L'application redémarre le modem et cet onglet en perd l'accès. La passerelle LAN répond de nouveau après le redémarrage."
+    },
+    "dialog": {
+      "title": "Appliquer et redémarrer maintenant ?",
+      "body": "Les paramètres sont écrits et le modem redémarre immédiatement. Cette page passe au compte à rebours du redémarrage et vous déconnecte.",
+      "body_gateway": "Une fois le passthrough actif, le modem cesse de répondre à l'adresse de sa passerelle LAN. Assurez-vous d'avoir Tailscale, l'appareil en passthrough lui-même ou une console série pour y revenir.",
+      "body_persist": "Le réglage persiste aux redémarrages suivants.",
+      "cancel": "Annuler",
+      "confirm": "Appliquer et redémarrer"
+    },
+    "toast_apply_error": "Impossible d'appliquer les paramètres d'IP Passthrough",
+    "errors": {
+      "read_title": "Impossible de lire la configuration du passthrough",
+      "read_body": "Rien n'a été modifié. Réessayez, ou vérifiez que le modem répond.",
+      "retry": "Réessayer",
+      "card_unread": "Le modem n'a pas encore répondu, il n'y a donc rien à modifier avant la première lecture.",
+      "mac_invalid": "Saisissez une adresse MAC complète, six paires de chiffres hexadécimaux.",
+      "no_changes": "Rien n'a encore changé.",
+      "device_unpicked": "Choisissez d'abord un appareil connecté."
+    },
+    "device": {
+      "label": "Appareil cible parmi la liste des connectés",
+      "placeholder": "Sélectionner un appareil",
+      "scanning": "Recherche des appareils connectés…",
+      "error": "Impossible de charger les appareils connectés.",
+      "empty": "Aucun appareil connecté trouvé. Connectez l'appareil au modem, puis relancez la recherche.",
+      "retry": "Réessayer",
+      "rescan": "Relancer la recherche",
+      "rescan_label": "Relancer la recherche des appareils connectés",
+      "enter_manually": "Saisir manuellement",
+      "unknown": "Appareil inconnu"
+    }
+  },
+  "networkEvents": {
+    "page": {
+      "title": "Événements réseau",
+      "description": "Changements de la radio et de la connexion, les plus récents en premier."
+    },
+    "actions": {
+      "refresh": "Actualiser",
+      "updates_aria": "Mises à jour",
+      "live": "En direct",
+      "paused": "En pause"
+    },
+    "now": {
+      "title": "En ce moment",
+      "description": "Ce qui persiste, et ce qui se répète.",
+      "ongoing_one": "{{count}} problème en cours",
+      "ongoing_other": "{{count}} problèmes en cours",
+      "oldest_started": "Le plus ancien a commencé {{age}}",
+      "clear": "Rien en cours",
+      "last_problem": "Dernier problème {{age}}",
+      "no_problems": "Aucun problème enregistré",
+      "no_events": "Aucun événement enregistré pour l'instant",
+      "repeating": "Répétition",
+      "repeat_meta_one": "{{count}} changement en {{span}}",
+      "repeat_meta_other": "{{count}} changements en {{span}}",
+      "nothing_repeating": "Rien ne se répète."
+    },
+    "activity": {
+      "title": "Activité",
+      "window_last_one": "Dernier événement ({{count}}), sur {{span}}.",
+      "window_last_other": "{{count}} derniers événements, sur {{span}}.",
+      "window_all_one": "{{count}} événement depuis le démarrage du modem.",
+      "window_all_other": "Les {{count}} événements depuis le démarrage du modem.",
+      "window_empty": "Aucun événement depuis le démarrage du modem.",
+      "chart_aria": "Événements dans le temps",
+      "column_one": "{{from}} à {{to}} : {{count}} événement",
+      "column_other": "{{from}} à {{to}} : {{count}} événements",
+      "now": "Maintenant",
+      "problems": "Problèmes",
+      "recoveries": "Rétablissements",
+      "routine": "Courants"
+    },
+    "span": {
+      "minutes_one": "{{count}} min",
+      "minutes_other": "{{count}} min",
+      "hours_one": "{{count}} heure",
+      "hours_other": "{{count}} heures"
+    },
+    "log": {
+      "title": "Journal des événements",
+      "description_loading": "Chargement des événements.",
+      "description_unreadable": "Aucun total à afficher tant que le journal est illisible.",
+      "description": "Les répétitions sont regroupées ; ouvrez-en une pour voir chaque événement.",
+      "scroll_aria": "Événements"
+    },
+    "run": {
+      "title": "{{label}} n'a cessé de changer",
+      "meta_one": "{{count}} événement en {{span}}",
+      "meta_other": "{{count}} événements en {{span}}",
+      "show": "Afficher {{count}}",
+      "hide": "Masquer"
+    },
+    "filters": {
+      "all": "Tous",
+      "radio": "Radio",
+      "connectivity": "Connectivité",
+      "mode": "Mode"
+    },
+    "sort": {
+      "label": "Trier par",
+      "newest": "Plus récents d'abord",
+      "oldest": "Plus anciens d'abord"
+    },
+    "row": {
+      "ongoing": "En cours"
+    },
+    "day": {
+      "today": "Aujourd'hui",
+      "yesterday": "Hier"
+    },
+    "empty": {
+      "title": "Aucun événement pour l'instant",
+      "description": "Le journal repart de zéro au redémarrage du modem. Les événements apparaissent ici au fur et à mesure.",
+      "filtered_title": "Rien dans cette vue",
+      "filtered_description": "Aucun événement de ce type n'est dans le journal pour l'instant."
+    },
+    "error": {
+      "title": "Impossible de charger les événements",
+      "description": "{{message}}",
+      "retry": "Réessayer"
+    },
+    "notice": {
+      "stale": "Affichage des derniers événements lus. {{message}}"
+    }
+  },
+  "alerts": {
+    "coverage": {
+      "title": "Couverture",
+      "description": "Ce qui vous parvient, tel qu'enregistré.",
+      "loading": "Chargement de la couverture",
+      "event": {
+        "connection_lost": {
+          "name": "Connexion perdue"
+        },
+        "connection_restored": {
+          "name": "Connexion rétablie"
+        },
+        "reboot": {
+          "name": "Modem redémarré"
+        },
+        "suspicious_cell": {
+          "name": "Cellule suspecte"
+        },
+        "data_limit": {
+          "name": "Limite du forfait de données"
+        },
+        "temperature": {
+          "name": "Température élevée"
+        },
+        "login": {
+          "name": "Connexions à QManager"
+        },
+        "sim_change": {
+          "name": "Carte SIM changée ou retirée"
+        },
+        "roaming": {
+          "name": "Itinérance"
+        },
+        "ip_change": {
+          "name": "IP publique modifiée"
+        },
+        "monthly_report": {
+          "name": "Rapport mensuel"
+        },
+        "router": {
+          "name": "Routeur sans réponse"
+        }
+      },
+      "reason": {
+        "email_needs_internet": "Nécessite Internet",
+        "discord_needs_internet": "Nécessite Internet",
+        "not_supported": "Ce canal ne peut pas envoyer cet événement",
+        "telegram_needs_internet": "Nécessite Internet"
+      },
+      "staleNotice": "Affichage des derniers paramètres lus sur l'appareil.",
+      "errorTitle": "Impossible de charger la couverture",
+      "errorDesc": "L'appareil n'a pas répondu, nous ne pouvons donc pas afficher ce qui sera déclenché.",
+      "errorRetry": "Réessayer",
+      "emptyTitle": "Rien ne peut être acheminé",
+      "emptyDesc": "L'appareil n'a signalé aucune capacité d'alerte, il n'y a donc rien à activer ici.",
+      "verdict": {
+        "all": "Tout est couvert",
+        "outage": "Panne non couverte",
+        "partial": "{{covered}} sur {{total}} couverts",
+        "none": "Rien ne sera envoyé"
+      },
+      "needsSetup": "{{channel}} nécessite une configuration",
+      "notSent": "Non envoyé"
+    },
+    "channels": {
+      "title": "Canaux",
+      "description": "Configurez la manière dont chacun vous joint.",
+      "rail_label": "Canal d'alerte",
+      "loading": "Chargement des canaux d'alerte",
+      "secret_saved": "Enregistré",
+      "name": {
+        "sms": "SMS",
+        "email": "E-mail",
+        "discord": "Discord",
+        "telegram": "Telegram"
+      },
+      "status": {
+        "ready": "Prêt",
+        "incomplete": "À configurer",
+        "unused": "Aucun événement acheminé",
+        "off": "Désactivé",
+        "needs_fixing": "Erreurs non enregistrées"
+      },
+      "sms": {
+        "phone_label": "Téléphone du destinataire",
+        "phone_hint": "Indiquez l'indicatif du pays précédé d'un plus.",
+        "phone_error": "Saisissez un numéro avec son indicatif de pays, par exemple +14155551234.",
+        "phone_missing": "Un numéro de téléphone destinataire est requis.",
+        "test": "Envoyer un SMS de test",
+        "title": "Alertes SMS",
+        "sub": "Arrive même pendant une panne."
+      },
+      "email": {
+        "sender_label": "E-mail de l'expéditeur",
+        "sender_hint": "Le compte Gmail qui envoie l'alerte.",
+        "sender_missing": "Une adresse d'expéditeur est requise.",
+        "recipient_label": "E-mail du destinataire",
+        "recipient_hint": "L'adresse où les alertes sont livrées.",
+        "recipient_missing": "Une adresse de destinataire est requise.",
+        "address_error": "Saisissez une adresse e-mail valide.",
+        "password_label": "Mot de passe d'application Gmail",
+        "password_hint": "Générez un mot de passe d'application pour cet appareil dans votre compte Google.",
+        "password_link": "Ouvrir les mots de passe d'application Google",
+        "password_placeholder": "xxxx xxxx xxxx xxxx",
+        "password_keep": "Laissez vide pour conserver le mot de passe enregistré",
+        "password_missing": "Un mot de passe d'application est requis pour envoyer des e-mails.",
+        "password_show": "Afficher le mot de passe d'application",
+        "password_hide": "Masquer le mot de passe d'application",
+        "mailer_missing": "Le client de messagerie msmtp n'est pas installé, les e-mails ne peuvent donc pas encore être envoyés. SMS et Discord s'enregistrent quand même.",
+        "mailer_install": "Installer msmtp",
+        "mailer_installing": "Installation",
+        "mailer_recheck": "Vérifier à nouveau",
+        "test": "Envoyer un e-mail de test",
+        "title": "Alertes par e-mail",
+        "sub": "Envoyé via Gmail dès que la liaison est rétablie."
+      },
+      "discord": {
+        "id_label": "ID Discord du propriétaire",
+        "id_hint": "Activez le mode développeur, faites un clic droit sur votre nom, puis choisissez Copier l'identifiant utilisateur.",
+        "id_error": "Saisissez un ID utilisateur Discord numérique de 15 à 25 chiffres.",
+        "id_missing": "Un ID Discord du propriétaire est requis.",
+        "token_label": "Jeton du bot",
+        "token_hint": "Créez un bot et copiez son jeton dans le Discord Developer Portal.",
+        "token_link": "Ouvrir le Discord Developer Portal",
+        "token_placeholder": "Collez le jeton de votre bot",
+        "token_keep": "Laissez vide pour conserver le jeton enregistré",
+        "token_missing": "Un jeton de bot est requis pour envoyer des alertes Discord.",
+        "token_show": "Afficher le jeton du bot",
+        "token_hide": "Masquer le jeton du bot",
+        "test": "Envoyer un message de test",
+        "title": "Alertes Discord",
+        "sub": "Un message privé de votre bot.",
+        "id_hint_label": "Comment trouver votre ID Discord"
+      },
+      "threshold_label": "Attendre avant d'alerter",
+      "threshold_hint": "Les pannes plus courtes sont consignées, pas envoyées.",
+      "threshold_error": "Saisissez un nombre entier de minutes de 1 à 1440.",
+      "threshold_unit": "min",
+      "test": {
+        "sending": "Envoi",
+        "succeeded": "Test {{channel}} envoyé",
+        "failed": "Le test n'a pas pu être envoyé.",
+        "blocked_off": "Activez ce canal, puis enregistrez, pour envoyer un test.",
+        "blocked_incomplete": "Terminez la configuration de ce canal, puis enregistrez, pour envoyer un test.",
+        "blocked_mailer": "Installez le client de messagerie msmtp pour envoyer un e-mail de test.",
+        "blocked_offline": "Le bot Discord n'est pas encore connecté.",
+        "blocked_dirty": "Enregistrez d'abord vos modifications. Un test s'exécute avec les paramètres enregistrés.",
+        "blocked_busy": "Un autre test est encore en cours.",
+        "errors": {
+          "library_missing": "Ce canal ne peut pas envoyer d'alertes sur cet appareil.",
+          "not_configured": "Activez ce canal et terminez sa configuration avant d'envoyer un test.",
+          "bot_not_running": "Le bot Discord est hors ligne, le test n'a donc pas été envoyé.",
+          "msmtp_missing": "Le client de messagerie n'est pas installé, l'e-mail de test n'a donc pas été envoyé.",
+          "send_failed_sms": "Le SMS de test n'a pas été envoyé, vérifiez le signal, le crédit de la SIM et le numéro.",
+          "send_failed_email": "L'e-mail de test n'a pas été envoyé, vérifiez les adresses, le mot de passe d'application et la connexion.",
+          "send_failed_discord": "Le message de test n'a pas atteint le bot Discord, réessayez.",
+          "curl_missing": "curl n'est pas installé sur le modem, Telegram est donc inaccessible.",
+          "send_failed_telegram": "Telegram n'a pas accepté le message. Vérifiez le jeton et l'ID du chat, et appuyez sur Start dans le chat du bot."
+        },
+        "blocked_curl": "curl n'est pas encore installé sur le modem."
+      },
+      "save": {
+        "clean": "Toutes les modifications sont enregistrées",
+        "dirty": "Modifications non enregistrées",
+        "blocked": "Corrigez les champs en surbrillance",
+        "blocked_in": "Corrigez les erreurs dans {{channels}}",
+        "discard": "Abandonner",
+        "action": "Enregistrer les paramètres",
+        "succeeded": "Paramètres d'alerte enregistrés",
+        "failed": "Les paramètres n'ont pas pu être enregistrés.",
+        "errors": {
+          "invalid_threshold": "Saisissez une attente de 1 à 1440 minutes.",
+          "invalid_phone": "Saisissez un numéro de téléphone de 7 à 15 chiffres commençant par l'indicatif du pays.",
+          "invalid_email": "Saisissez une adresse e-mail d'expéditeur et de destinataire valide.",
+          "missing_app_password": "Saisissez le mot de passe d'application de la messagerie.",
+          "invalid_discord_id": "Saisissez un ID utilisateur Discord de 15 à 25 chiffres.",
+          "missing_bot_token": "Saisissez le jeton du bot Discord.",
+          "invalid_secret": "Le mot de passe d'application ou le jeton du bot contient des caractères non autorisés.",
+          "partial": "Le mot de passe ou le jeton a été enregistré, mais la mise à jour des paramètres n'est pas terminée, enregistrez donc à nouveau.",
+          "service_restart_failed": "Paramètres enregistrés, mais le bot Discord n'a pas pu être redémarré.",
+          "service_enable_failed": "Paramètres enregistrés, mais le bot Discord n'a pas pu être configuré pour démarrer au boot.",
+          "invalid_telegram_chat": "Saisissez un ID de chat Telegram numérique ou un nom @canal.",
+          "missing_telegram_token": "Saisissez le jeton du bot Telegram."
+        }
+      },
+      "empty": {
+        "title": "Aucun canal signalé",
+        "description": "Cet appareil n'a renvoyé aucun canal d'alerte, il n'y a donc encore rien à configurer."
+      },
+      "sends_for": "Envoie pour",
+      "error": {
+        "title": "Impossible de charger les canaux",
+        "description": "L'appareil n'a pas répondu. Réessayez dans un instant.",
+        "retry": "Réessayer"
+      },
+      "telegram": {
+        "title": "Alertes Telegram",
+        "sub": "Un message de votre propre bot Telegram.",
+        "token_label": "Jeton du bot",
+        "token_hint": "Créez un bot avec @BotFather et collez le jeton qu'il vous donne.",
+        "token_link": "Ouvrir @BotFather",
+        "token_placeholder": "123456789:AA...",
+        "token_keep": "Laissez vide pour conserver le jeton enregistré",
+        "token_missing": "Un jeton de bot est requis pour envoyer des alertes Telegram.",
+        "token_error": "Un jeton de bot ressemble à 123456789:AA… sans espaces.",
+        "token_show": "Afficher le jeton du bot",
+        "token_hide": "Masquer le jeton du bot",
+        "chat_label": "ID du chat",
+        "chat_hint_label": "Comment trouver votre ID de chat",
+        "chat_hint": "Appuyez sur Start dans le chat de votre bot, puis demandez votre ID à @userinfobot. Les ID de groupe commencent par -100 ; un canal public peut utiliser son @nom.",
+        "chat_missing": "Un ID de chat est requis.",
+        "chat_error": "Saisissez un ID de chat numérique ou un nom @canal.",
+        "test": "Envoyer un message de test",
+        "commands_label": "Commandes",
+        "commands_hint": "Répondre à /status, /signal, /ip, /data et /reboot envoyées depuis ce chat.",
+        "redact_label": "Masquer les données personnelles",
+        "redact_hint": "Les adresses IP, ID de cellule et numéros de téléphone sont remplacés par [hidden] avant l'envoi d'un message."
+      }
+    },
+    "activity": {
+      "title": "Activité",
+      "description": "Alertes envoyées et redémarrages, les plus récents en premier.",
+      "event": {
+        "reboot": "Modem redémarré"
+      },
+      "cause": {
+        "unexpected": "Inattendu",
+        "watchdog": "Watchdog",
+        "planned": "Planifié",
+        "scheduled": "Programmé"
+      },
+      "channel": {
+        "sms": "SMS",
+        "email": "E-mail",
+        "discord": "Discord",
+        "telegram": "Telegram"
+      },
+      "sr": {
+        "sent": "Alerte envoyée",
+        "failed": "Échec de l'alerte",
+        "reboot": "Redémarrage enregistré"
+      },
+      "day": {
+        "today": "Aujourd'hui",
+        "yesterday": "Hier",
+        "undated": "Heure non enregistrée"
+      },
+      "time": {
+        "just_now": "À l'instant",
+        "unknown": "Inconnu",
+        "minutes_one": "il y a {{count}} min",
+        "minutes_other": "il y a {{count}} min",
+        "hours_one": "il y a {{count}} h",
+        "hours_other": "il y a {{count}} h",
+        "days_one": "il y a {{count}} j",
+        "days_other": "il y a {{count}} j"
+      },
+      "empty": {
+        "title": "Rien ne s'est encore produit",
+        "description": "Les alertes apparaissent ici dès qu'un canal en envoie une, et les redémarrages sont enregistrés automatiquement avec leur cause."
+      },
+      "error": {
+        "title": "Impossible de charger l'activité",
+        "description": "L'appareil n'a pas répondu. Réessayez dans un instant.",
+        "retry": "Réessayer"
+      },
+      "notice": {
+        "stale": "Affichage de la dernière activité lue."
+      },
+      "transcript_label": "Historique des alertes et des redémarrages",
+      "trigger": {
+        "test": "Alerte de test",
+        "alert": "Alerte"
+      }
+    },
+    "page": {
+      "title": "Alertes",
+      "description": "Qui est prévenu quand la connexion tombe, revient ou que le modem redémarre.",
+      "refresh": "Actualiser",
+      "unreadable": "L'appareil n'a pas répondu."
+    }
+  },
+  "tailscale": {
+    "variant": {
+      "label": "Version",
+      "compactSize": "Compacte (environ 15 MB)",
+      "fullSize": "Complète (environ 50 MB)",
+      "compact": "Compacte",
+      "full": "Complète"
+    },
+    "actions": {
+      "cancel": "Annuler",
+      "retry": "Réessayer"
+    },
+    "page": {
+      "title": "Tailscale VPN",
+      "description": "Votre VPN maillé : ce que fait ce modem sur le tailnet, et qui d'autre s'y trouve.",
+      "refresh": "Actualiser",
+      "stale": "Affichage du dernier état lu. {{message}}",
+      "unreadableTitle": "Impossible de lire l'état de Tailscale",
+      "unreadable": "L'appareil n'a pas répondu."
+    },
+    "status": {
+      "aria": "État de Tailscale",
+      "running": "Connecté",
+      "needsLogin": "Connexion requise",
+      "disconnected": "Déconnecté",
+      "serviceStopped": "Service arrêté",
+      "notInstalled": "Non installé",
+      "unknown": "Inconnu"
+    },
+    "band": {
+      "dash": "—",
+      "connectionEyebrow": "Connexion",
+      "version": "Version {{version}}",
+      "versionUnknown": "Version inconnue",
+      "deviceEyebrow": "Cet appareil",
+      "deviceUnknown": "Pas encore d'adresse tailnet",
+      "tailnetEyebrow": "Tailnet",
+      "magicDnsOn": "MagicDNS activé",
+      "magicDnsOff": "MagicDNS désactivé",
+      "peersEyebrow": "Pairs en ligne",
+      "exitNodes_one": "{{count}} nœud de sortie",
+      "exitNodes_other": "{{count}} nœuds de sortie",
+      "noExitNode": "Aucun nœud de sortie"
+    },
+    "connection": {
+      "title": "Connexion",
+      "description": "Si ce modem rejoint le tailnet, et son comportement une fois connecté.",
+      "connect": "Connecter",
+      "connecting": "Connexion…",
+      "disconnect": "Déconnecter",
+      "disconnecting": "Déconnexion…",
+      "startService": "Démarrer le service",
+      "starting": "Démarrage…",
+      "stopService": "Arrêter le service",
+      "stopping": "Arrêt…",
+      "logout": "Se déconnecter",
+      "logoutDialogTitle": "Se déconnecter de Tailscale ?",
+      "logoutDialogDescription": "Cela retire le modem de votre tailnet. Vous devrez vous reconnecter avant qu'il puisse se reconnecter.",
+      "authTitle": "Connectez-vous pour terminer la connexion",
+      "authDescription": "Ouvrez la page de connexion et authentifiez-vous avec votre compte Tailscale. Le modem rejoint le tailnet dès que vous l'approuvez.",
+      "openLogin": "Ouvrir la page de connexion",
+      "authWaiting": "En attente de votre connexion",
+      "bootTitle": "Démarrer au boot",
+      "bootDescription": "Lancer Tailscale automatiquement après le redémarrage du modem.",
+      "sshTitle": "Tailscale SSH",
+      "sshDescription": "Permet aux membres du tailnet d'ouvrir une session SSH sur ce modem, selon les ACL de votre console d'administration.",
+      "sshPending": "En attente — appliqué à la prochaine connexion du modem.",
+      "sshLocked": "Connectez-vous à Tailscale pour modifier ceci.",
+      "sshDialogTitle": "Activer Tailscale SSH ?",
+      "sshDialogDescription": "Les membres du tailnet pourront se connecter en SSH à ce modem selon les ACL de votre console d'administration Tailscale. Vérifiez d'abord cette politique, afin que seules les personnes prévues puissent accéder à l'appareil.",
+      "sshConfirm": "Activer SSH",
+      "on": "Activé",
+      "off": "Désactivé",
+      "updating": "Mise à jour…",
+      "updateAvailable": "Mise à jour disponible ({{version}})",
+      "updateDialogTitle": "Mettre à jour Tailscale vers {{version}} ?",
+      "updateDialogDescription": "Le tunnel se reconnecte pendant quelques secondes, le temps que la nouvelle version démarre.",
+      "update": "Mettre à jour",
+      "updateLogTitle": "Journal de mise à jour",
+      "version": "v{{version}}",
+      "sshCompact": "La version compacte n'inclut pas Tailscale SSH. Le SSH normal vers le modem via Tailscale fonctionne toujours."
+    },
+    "device": {
+      "title": "Cet appareil",
+      "description": "Comment le modem s'identifie sur le tailnet.",
+      "hostname": "Nom d'hôte",
+      "ipv4": "IPv4",
+      "ipv6": "IPv6",
+      "dnsName": "Nom DNS",
+      "tailnet": "Tailnet",
+      "magicDns": "MagicDNS",
+      "relay": "Relais DERP",
+      "emptyTitle": "Pas sur le tailnet",
+      "emptyDescription": "Connectez Tailscale et l'adresse, le nom DNS et le relais de ce modem apparaissent ici.",
+      "version": "Version"
+    },
+    "peers": {
+      "title": "Pairs du réseau",
+      "description": "Les autres appareils de votre tailnet, et s'ils sont joignables.",
+      "dash": "—",
+      "unnamed": "Appareil sans nom",
+      "exitNode": "Nœud de sortie",
+      "colDevice": "Appareil",
+      "colAddress": "Adresse",
+      "colOs": "Système",
+      "colStatus": "État",
+      "colLastSeen": "Dernière activité",
+      "online": "En ligne",
+      "offline": "Hors ligne",
+      "seenNow": "Maintenant",
+      "seenUnknown": "Inconnue",
+      "seenJustNow": "À l'instant",
+      "seenMinutes": "il y a {{n}} min",
+      "seenHours": "il y a {{n}} h",
+      "seenDays": "il y a {{n}} j",
+      "countOnline": "{{online}} sur {{total}} en ligne",
+      "countExitNodes_one": "{{count}} nœud de sortie",
+      "countExitNodes_other": "{{count}} nœuds de sortie",
+      "errorTitle": "Impossible de charger les pairs",
+      "emptyTitle": "Aucun autre appareil",
+      "emptyDescription": "Rien d'autre n'a encore rejoint ce tailnet. Ajoutez un appareil depuis la console d'administration Tailscale et il apparaîtra ici.",
+      "offlineTitle": "Non connecté",
+      "offlineDescription": "Connectez Tailscale pour voir les autres appareils de votre tailnet."
+    },
+    "install": {
+      "title": "Tailscale",
+      "description": "Un VPN maillé pour joindre ce modem de n'importe où, sans ouvrir de port.",
+      "conditionTitle": "Tailscale n'est pas installé",
+      "conditionDescription": "L'installation télécharge les paquets Tailscale via la même liaison cellulaire que cette session, elle consomme donc votre forfait de données et la connexion sera plus lente pendant l'opération.",
+      "install": "Installer Tailscale",
+      "installing": "Installation…",
+      "checkAgain": "Vérifier à nouveau",
+      "done": "Tailscale installé.",
+      "failed": "L'installation n'a pas abouti.",
+      "manualLabel": "Ou installer depuis un shell",
+      "copyCommand": "Copier la commande d'installation",
+      "logTitle": "Journal d'installation",
+      "logWaiting": "En attente de sortie…"
+    },
+    "danger": {
+      "title": "Supprimer Tailscale",
+      "description": "Désinstalle les paquets Tailscale et les règles de pare-feu de ce modem.",
+      "uninstall": "Désinstaller",
+      "removing": "Suppression…",
+      "dialogTitle": "Désinstaller Tailscale ?",
+      "dialogDescription": "Cela supprime de ce modem les paquets Tailscale, ses règles de pare-feu et tout l'état de connexion. Un redémarrage ensuite élimine tout résidu.",
+      "rebootTitle": "Redémarrage recommandé",
+      "rebootDescription": "Tailscale a été supprimé. Un redémarrage efface les règles de pare-feu résiduelles et autres artefacts. Redémarrer maintenant ?",
+      "rebootLater": "Redémarrer plus tard",
+      "rebootNow": "Redémarrer maintenant",
+      "rebooting": "Redémarrage…"
+    },
+    "toast": {
+      "bootEnabled": "Tailscale démarrera au boot",
+      "bootDisabled": "Tailscale ne démarrera pas au boot",
+      "bootFailed": "Impossible de modifier le réglage de démarrage",
+      "sshEnabled": "Tailscale SSH est activé",
+      "sshEnableFailed": "Impossible d'activer Tailscale SSH",
+      "sshDisabled": "Tailscale SSH est désactivé",
+      "sshDisableFailed": "Impossible de désactiver Tailscale SSH",
+      "connected": "Connexion à Tailscale",
+      "connectFailed": "Impossible de démarrer la connexion",
+      "disconnected": "Tailscale déconnecté",
+      "disconnectFailed": "Impossible de se déconnecter",
+      "loggedOut": "Déconnecté de Tailscale",
+      "logoutFailed": "Impossible de se déconnecter",
+      "serviceStarted": "Service Tailscale démarré",
+      "serviceStartFailed": "Impossible de démarrer le service Tailscale",
+      "serviceStopped": "Service Tailscale arrêté",
+      "serviceStopFailed": "Impossible d'arrêter le service Tailscale",
+      "uninstalled": "Tailscale désinstallé",
+      "uninstallFailed": "Impossible de désinstaller Tailscale",
+      "copied": "Commande copiée",
+      "copyFailed": "Impossible de copier la commande",
+      "installed": "Tailscale installé",
+      "installFailed": "L'installation de Tailscale n'a pas abouti",
+      "updated": "Tailscale mis à jour vers {{version}}",
+      "updateFailed": "Tailscale n'a pas pu être mis à jour"
+    }
+  },
+  "watchdog": {
+    "page": {
+      "title": "Watchdog",
+      "description": "Surveille la liaison Internet et gravit une échelle de récupération quand elle tombe.",
+      "refresh": "Actualiser",
+      "unreadableTitle": "Impossible de lire les paramètres du watchdog",
+      "unreadable": "Le modem n'a pas répondu.",
+      "retry": "Réessayer"
+    },
+    "band": {
+      "checks": "Vérifications échouées",
+      "recoveries": "Récupérations",
+      "reboots": "Redémarrages",
+      "absent": "Non communiqué",
+      "checksCaption": "Avant le début de la récupération",
+      "cooldownCaption": "Nouvelle vérification dans {{seconds}} s",
+      "recoveriesLast": "Étape {{tier}}, {{ago}}",
+      "recoveriesNone": "Aucune pour l'instant",
+      "rebootsCaption": "Durant la dernière heure",
+      "rebootsOff": "L'étape de redémarrage est désactivée",
+      "aria": "État du watchdog",
+      "cooldownStep": "L'étape {{tier}} a été exécutée. Nouvelle vérification dans {{seconds}} s."
+    },
+    "phase": {
+      "off": {
+        "label": "Désactivé",
+        "blurb": "Le watchdog ne surveille pas la connexion."
+      },
+      "unknown": {
+        "label": "Inconnu",
+        "blurb": "Le modem ne répond pas, nous ne pouvons donc pas dire ce que fait le watchdog."
+      },
+      "starting": {
+        "label": "Démarrage",
+        "blurb": "Le service vient d'être activé et ne s'est pas encore signalé."
+      },
+      "not_running": {
+        "label": "Ne communique pas",
+        "blurb": "Activé, mais le service ne s'est pas signalé depuis le démarrage."
+      },
+      "auto_disabled": {
+        "label": "S'est désactivé",
+        "blurb": "Il a atteint la limite de redémarrages. Réactivez-le quand la liaison sera stable."
+      },
+      "monitor": {
+        "label": "Surveillance",
+        "blurb": "La connexion est saine. Surveillance des pannes."
+      },
+      "suspect": {
+        "label": "Vérification",
+        "blurb": "Une vérification de connectivité vient d'échouer. Confirmation avant d'agir."
+      },
+      "recovery": {
+        "label": "Récupération",
+        "blurb": "Progression dans l'échelle de récupération pour rétablir la connexion."
+      },
+      "cooldown": {
+        "label": "Temporisation",
+        "blurb": "Attente de la stabilisation de la dernière étape de récupération avant de revérifier."
+      },
+      "locked": {
+        "label": "En pause",
+        "blurb": "Une maintenance est en cours, le watchdog attend donc."
+      },
+      "disabled": {
+        "label": "Désactivé",
+        "blurb": "Le service fonctionne mais est désactivé."
+      },
+      "ssr_hold": {
+        "label": "En attente",
+        "blurb": "La bande de base redémarre d'elle-même. La récupération attend son retour."
+      }
+    },
+    "master": {
+      "aria": "Activer le watchdog de connexion"
+    },
+    "ladder": {
+      "title": "Échelle de récupération",
+      "description": "Essayées dans l'ordre, de la plus douce à la plus forte.",
+      "aria": "Échelle de récupération",
+      "status": {
+        "blocked": "Nécessite un emplacement",
+        "done": "Essayée",
+        "running": "En cours"
+      },
+      "tier1": {
+        "name": "Se réenregistrer sur le réseau",
+        "consequence": "La liaison tombe pendant quelques secondes."
+      },
+      "tier2": {
+        "name": "Redémarrer la radio",
+        "consequence": "Ignorée tant qu'un verrouillage de tour est actif."
+      },
+      "tier3": {
+        "name": "Basculer sur la SIM de secours",
+        "consequence": "Reste sur la SIM de secours jusqu'à ce que vous reveniez.",
+        "slotLabel": "Emplacement de la SIM de secours",
+        "slot": "Emplacement {{slot}}"
+      },
+      "tier4": {
+        "name": "Redémarrer l'appareil",
+        "consequence": "Hors ligne pendant environ une minute.",
+        "capLabel": "Nombre maximal de redémarrages par heure",
+        "capLead": "Jusqu'à",
+        "capUnit": "par heure"
+      },
+      "tierAria": "Armer cette étape de récupération : {{name}}",
+      "failback": {
+        "name": "Rebasculer sur la SIM principale",
+        "consequence": "Réessaie la SIM principale ; la liaison tombe brièvement à chaque essai.",
+        "lead": "Toutes les",
+        "unit": "min",
+        "intervalLabel": "Intervalle de revérification de la SIM principale"
+      }
+    },
+    "detection": {
+      "title": "Détection",
+      "description": "La rapidité avec laquelle une liaison silencieuse est considérée comme une panne.",
+      "probe": {
+        "label": "Sonde toutes les",
+        "short": "{{seconds}} s"
+      },
+      "threshold": {
+        "label": "Panne après",
+        "unit": "sondes échouées"
+      },
+      "cooldown": {
+        "label": "Attente entre les étapes",
+        "unit": "s"
+      },
+      "timeline": {
+        "eyebrow": "Si la liaison tombe",
+        "declaredStep": "Panne déclarée, étape {{tier}}",
+        "declaredReboot": "Panne déclarée, étape 4, redémarrage",
+        "step": "Étape {{tier}}",
+        "reboot": "Étape 4, redémarrage",
+        "about": "environ {{time}}",
+        "seconds": "{{s}} s",
+        "minutes": "{{m}} min",
+        "minutesSeconds": "{{m}} min {{s}} s",
+        "off": "Le watchdog est désactivé, rien ne s'exécute.",
+        "none": "Aucune étape n'est armée, rien ne s'exécute.",
+        "invalid": "Saisissez des valeurs de détection valides pour prévisualiser la chronologie.",
+        "stopped": "L'étape 3 n'a pas d'emplacement, l'échelle s'arrête donc là."
+      },
+      "ssr": {
+        "label": "Attente du redémarrage de la bande de base",
+        "unit": "s",
+        "caption": "Laisse d'abord se terminer un redémarrage autonome du modem"
+      },
+      "quality": {
+        "label": "Déclencheur de qualité",
+        "unit": "vérifications",
+        "caption": "Au-delà de {{ms}} ms ou {{pct}} % de perte",
+        "link": "Seuils"
+      }
+    },
+    "activity": {
+      "title": "Activité de récupération",
+      "description": "Ce que le watchdog a fait, le plus récent en premier.",
+      "tier4Reboot": "Le watchdog a redémarré le modem",
+      "type": {
+        "recovery": "Récupération",
+        "failover": "Bascule de SIM"
+      },
+      "day": {
+        "today": "Aujourd'hui",
+        "yesterday": "Hier"
+      },
+      "time": {
+        "just_now": "À l'instant",
+        "minutes_one": "il y a {{count}} min",
+        "minutes_other": "il y a {{count}} min",
+        "hours_one": "il y a {{count}} h",
+        "hours_other": "il y a {{count}} h",
+        "days_one": "il y a {{count}} j",
+        "days_other": "il y a {{count}} j"
+      },
+      "empty": {
+        "title": "Aucune activité de récupération pour l'instant",
+        "description": "Les étapes de récupération et les bascules de SIM apparaissent ici quand le watchdog agit sur une panne. Les activités plus anciennes sortent du journal d'événements du modem."
+      },
+      "error": {
+        "title": "Impossible de charger l'activité de récupération",
+        "retry": "Réessayer"
+      },
+      "allEvents": "Tous les événements"
+    },
+    "save": {
+      "discard": "Abandonner",
+      "action": "Enregistrer",
+      "clean": "Toutes les modifications sont enregistrées",
+      "dirty": "Modifications non enregistrées",
+      "blockedIn": "Vérifiez {{fields}} avant d'enregistrer",
+      "toastOk": "Paramètres du watchdog enregistrés",
+      "toastFail": "Impossible d'enregistrer les paramètres du watchdog",
+      "confirmReboot": {
+        "title": "Autoriser le watchdog à redémarrer le modem ?",
+        "body": "L'enregistrement permet au watchdog de redémarrer le modem de lui-même quand toutes les étapes plus douces ont échoué. Cette page devient indisponible pendant environ une minute, le temps du retour du modem.",
+        "cap": "Les redémarrages sont plafonnés à {{cap}} par heure. Au plafond, le watchdog se désactive jusqu'à ce que vous le réactiviez.",
+        "cancel": "Annuler",
+        "action": "Autoriser les redémarrages"
+      }
+    },
+    "errors": {
+      "failThreshold": "Doit être compris entre 1 et 20",
+      "probeInterval": "Doit être compris entre 1 et 60 secondes",
+      "cooldown": "Doit être compris entre 10 et 300 secondes",
+      "maxReboots": "Doit être compris entre 1 et 10",
+      "backupSim": "Choisissez un emplacement de SIM de secours pour activer la bascule",
+      "ssrGrace": "Doit être compris entre 10 et 120 secondes",
+      "qualityConsecutive": "Doit être compris entre 1 et 60",
+      "recheckInterval": "Doit être compris entre 5 et 1440 minutes"
+    },
+    "failover": {
+      "title": "Fonctionnement sur la SIM de secours",
+      "body": "Bascule vers l'emplacement {{current}} {{since}}. La SIM d'origine est dans l'emplacement {{original}}.",
+      "recently": "récemment",
+      "revert": "Revenir à la SIM d'origine",
+      "reverting": "Retour en cours…",
+      "confirmTitle": "Revenir à la SIM d'origine ?",
+      "confirmBody": "Cela rebascule sur l'emplacement SIM {{original}}. Votre connexion Internet sera brièvement coupée pendant la reconnexion du modem.",
+      "cancel": "Annuler",
+      "confirm": "Revenir à la SIM",
+      "requested": "Retour à la SIM demandé. Le watchdog le traitera sous peu.",
+      "failed": "Impossible de demander le retour à la SIM"
+    },
+    "strip": {
+      "title": "Sondes",
+      "noReply": "{{n}} sans réponse",
+      "average": "{{ms}} ms en moyenne",
+      "ago": "il y a {{minutes}} min",
+      "now": "Maintenant",
+      "empty": "Aucune donnée de sonde du modem",
+      "aria": "{{total}} sondes, {{missed}} sans réponse"
+    }
+  },
+  "aboutDevice": {
+    "page": {
+      "title": "À propos de l'appareil",
+      "description": "Identité de l'appareil, adresses et logiciels qui y tournent."
+    },
+    "actions": {
+      "refresh": "Actualiser",
+      "refreshing": "Actualisation…",
+      "retry": "Réessayer"
+    },
+    "band": {
+      "label": "Identité",
+      "not_responding": "Ne répond pas",
+      "unreachable": {
+        "title": "L'appareil n'a pas répondu",
+        "detail": "{{reason}} de {{endpoint}}. Rien ci-dessous n'a été lu.",
+        "no_reason": "Aucune réponse"
+      }
+    },
+    "tiles": {
+      "model": {
+        "eyebrow": "Modèle"
+      },
+      "firmware": {
+        "eyebrow": "Firmware du modem",
+        "caption": "Compilé le {{date}}"
+      },
+      "host": {
+        "eyebrow": "Système hôte",
+        "caption": "Linux {{kernel}}"
+      },
+      "internet": {
+        "eyebrow": "Internet",
+        "reachable": "Joignable",
+        "not_reachable": "Injoignable",
+        "caption_reachable": "Publique {{address}}",
+        "caption_unreachable": "Aucune réponse de {{probe}}"
+      }
+    },
+    "modem": {
+      "title": "Modem",
+      "description": "Identité matérielle et version 3GPP implémentée par chaque radio."
+    },
+    "addresses": {
+      "title": "Adresses",
+      "description": "Où se situe cet appareil sur le LAN et sur le réseau de l'opérateur.",
+      "provenance": "Les adresses publiques sont résolues via {{probe}}. Un tiret cadratin signifie que l'appareil n'en signale aucune."
+    },
+    "groups": {
+      "three_gpp": "Version 3GPP",
+      "local": "Local",
+      "wwan": "WWAN",
+      "public": "Public"
+    },
+    "rows": {
+      "manufacturer": "Fabricant",
+      "model": "Modèle",
+      "firmware": "Firmware",
+      "firmware_revision": "Révision du firmware",
+      "build_date": "Date de compilation",
+      "imei": "IMEI",
+      "lte": "LTE",
+      "nr5g": "NR5G",
+      "device_ip": "IP de l'appareil",
+      "lan_gateway": "Passerelle LAN",
+      "ipv4": "IPv4",
+      "ipv6": "IPv6"
+    },
+    "empty": {
+      "title": "Rien de lu",
+      "modem": "Ces valeurs viennent de l'appareil, et l'appareil n'a pas répondu.",
+      "addresses": "Les adresses sont lues dans la même requête."
+    },
+    "credits": {
+      "title": "Crédits",
+      "description": "QManager s'appuie sur quelques services externes et données ouvertes. Merci à toutes les personnes qui les font vivre.",
+      "roles": {
+        "apn": "Préréglages APN des opérateurs",
+        "logos": "Logos de marque pour les expéditeurs de SMS et les sites surveillés",
+        "icons": "Icônes de sites web lorsqu'aucun logo n'est trouvé"
+      }
+    },
+    "qmanager": {
+      "title": "À propos de QManager",
+      "note": "Bonjour ! Ici Rus. QManager est la dernière itération de QuecManager, conçue avec une approche plus récente et plus fiable que son prédécesseur — tout en combinant des réglages techniques pour les utilisateurs avancés et une interface simplifiée pour les débutants. Un merci tout particulier à iamromulan, clndwhr et Wutang Clan !",
+      "copyright": "© {{year}} QManager. Tous droits réservés.",
+      "repository": "Dépôt GitHub",
+      "release_notes": "Notes de version",
+      "support": "Soutenir le projet",
+      "credits": "Crédits"
+    },
+    "firmware": {
+      "title": "Mise à jour du firmware",
+      "description": "Vérifiez un paquet de firmware avant de le flasher depuis un ordinateur.",
+      "installed": "Firmware installé",
+      "variant": "Variante",
+      "check_label": "Paquet à vérifier",
+      "check_hint": "Collez le nom du paquet ou du dossier, par exemple le .zip que vous avez téléchargé.",
+      "verdict": {
+        "newer": {
+          "chip": "Version plus récente",
+          "text": "Ce paquet correspond à votre modem {{installed}} et est plus récent que le firmware installé."
+        },
+        "same": {
+          "chip": "Même version",
+          "text": "C'est le firmware déjà installé. Le flasher à nouveau ne change rien."
+        },
+        "older": {
+          "chip": "Version plus ancienne",
+          "text": "Ce paquet correspond à votre modem mais est plus ancien que le firmware installé."
+        },
+        "wrong_variant": {
+          "chip": "Mauvaise variante",
+          "text": "Il s'agit d'un paquet {{pkg}} et votre modem est {{installed}}. Ne le flashez pas."
+        },
+        "wrong_model": {
+          "chip": "Module différent",
+          "text": "Ce paquet est destiné à un autre module Quectel. Ne le flashez pas."
+        },
+        "unrecognized": {
+          "chip": "Non reconnu",
+          "text": "Le nom ne ressemble pas à celui d'un paquet de firmware Quectel."
+        },
+        "unknown_installed": {
+          "chip": "Comparaison impossible",
+          "text": "La version du firmware installé n'a pas pu être lue, vérifiez donc la variante vous-même."
+        }
+      },
+      "steps_label": "Comment flasher",
+      "steps": {
+        "download": "Téléchargez un paquet de firmware {{variant}} et décompressez-le sur un ordinateur Linux équipé de QFirehose.",
+        "connect": "Connectez le modem à cet ordinateur avec un câble USB. Cette page passe hors ligne pendant le flash.",
+        "run": "Dans le dossier parent du dossier décompressé, exécutez :",
+        "after": "Une fois terminé, le modem redémarre tout seul. Si QManager ne s'ouvre pas ensuite, relancez son installateur."
+      },
+      "warning": "Ne coupez jamais l'alimentation pendant un flash, et ne flashez jamais un paquet d'une autre variante.",
+      "copy": "Copier la commande",
+      "copied": "Commande copiée.",
+      "copy_failed": "Impossible de copier la commande."
+    }
+  },
+  "support": {
+    "page": {
+      "title": "Assistance",
+      "description": "Signalez un bug, interrogez la communauté ou contactez le mainteneur."
+    },
+    "help": {
+      "title": "Obtenir de l'aide",
+      "description": "Quatre voies, dans l'ordre où la plupart des gens en ont besoin.",
+      "bug": {
+        "label": "Signaler un bug"
+      },
+      "community": {
+        "label": "Demander à la communauté"
+      },
+      "email": {
+        "label": "Écrire au mainteneur"
+      },
+      "release_notes": {
+        "label": "Lire les notes de version",
+        "dest": "Dernière : {{version}}"
+      }
+    },
+    "community": {
+      "title": "Communauté",
+      "description": "Cellular Modem Talk/Development sur Discord.",
+      "body": "Les utilisateurs partagent leurs configurations, dépannent ensemble et parlent de réseaux cellulaires. Scannez ou ouvrez l'invitation.",
+      "open_invite": "Ouvrir l'invitation",
+      "qr_alt": "QR code de l'invitation au serveur Discord de QManager"
+    },
+    "opens_new_tab": "s'ouvre dans un nouvel onglet"
+  },
+  "donate": {
+    "dialog": {
+      "title": "Soutenir le projet",
+      "description": "Aidez QManager à continuer.",
+      "body": "Bonjour, je suis Rus. QManager est un projet personnel que je maintiens gratuitement. Si vous l'avez trouvé utile, un petit pourboire compte beaucoup et me motive à continuer.",
+      "thanks": "Merci d'être génial. 💙"
+    },
+    "links": {
+      "group_label": "Canaux de don",
+      "opens_new_tab": "s'ouvre dans un nouvel onglet"
+    },
+    "band": {
+      "title": "Soutenir le projet",
+      "body": "QManager est un projet personnel, maintenu gratuitement. S'il vous a été utile, un pourboire le fait vivre — et aucun accès payant n'est prévu, quoi qu'il arrive."
+    }
+  },
+  "not_found": {
+    "scene_label": "Un feu de camp qui crépite sous un ciel étoilé",
+    "title": "Vous semblez perdu, aventurier",
+    "description": "Envie de retourner améliorer vos connexions ?",
+    "home": "Retour au tableau de bord",
+    "footer": "QManager"
+  },
+  "account": {
+    "photo_invalid": "Veuillez sélectionner un fichier image.",
+    "photo_updated": "Photo de profil mise à jour.",
+    "change_photo_aria": "Changer la photo de profil",
+    "name_placeholder": "Votre nom",
+    "name_saved": "Nom d'affichage mis à jour.",
+    "name_save_failed": "Échec de la mise à jour du nom d'affichage.",
+    "reconnect_description": "Cela déconnectera le modem pendant quelques secondes, puis le reconnectera automatiquement.",
+    "disconnecting_description": "Déconnexion du modem du réseau…",
+    "reconnecting_description": "Reconnexion du modem au réseau…",
+    "reconnect_action": "Reconnecter",
+    "reconnect_complete": "Reconnexion du modem terminée.",
+    "reconnect_failed": "Échec de la reconnexion du modem.",
+    "reboot_description": "L'appareil va redémarrer et toutes les connexions réseau seront coupées jusqu'à son retour en ligne.",
+    "reboot_sent": "Commande de redémarrage envoyée. Vous serez bientôt déconnecté…",
+    "reboot_now": "Redémarrer maintenant"
+  },
+  "pending_reboot": {
+    "title": "Redémarrez pour terminer vos modifications",
+    "reboot_now": "Redémarrer maintenant",
+    "rebooting": "Redémarrage…",
+    "dismiss": "Ignorer",
+    "reboot_failed_toast": "Impossible de lancer le redémarrage. Réessayez.",
+    "description": {
+      "config_restore": "Un changement d'IMEI ou un profil SIM issu de la restauration prend effet après le prochain redémarrage.",
+      "imei": "Le nouvel IMEI prend effet après le prochain redémarrage.",
+      "mbn": "Le nouveau profil d'opérateur prend effet après le redémarrage du modem.",
+      "default": "Certaines modifications prennent effet après le prochain redémarrage."
+    },
+    "dismiss_dialog": {
+      "title": "Ignorer le rappel de redémarrage ?",
+      "description": "Les modifications nécessitant un redémarrage restent inactives jusqu'au redémarrage du modem. Ignorez uniquement si vous avez déjà redémarré.",
+      "keep": "Garder le rappel",
+      "confirm": "Ignorer"
+    }
+  },
+  "reboot_page": {
+    "phase": {
+      "shutting_down": "Arrêt en cours…",
+      "restarting": "Redémarrage des services…",
+      "almost_ready": "Presque prêt…",
+      "overtime": "Plus long que d'habitude…"
+    },
+    "subtitle": {
+      "normal": "Votre appareil sera bientôt de retour en ligne",
+      "overtime": "L'appareil redémarre encore"
+    },
+    "timer_aria_one": "{{count}} seconde restante",
+    "timer_aria_other": "{{count}} secondes restantes",
+    "timer_overtime_aria": "Reconnexion, plus long que d'habitude",
+    "seconds_unit": "s",
+    "escape": "L'appareil nécessite peut-être une intervention manuelle. Aller à la connexion"
+  },
+  "change_password": {
+    "title": "Changer le mot de passe",
+    "description": "Vous serez déconnecté après le changement de mot de passe.",
+    "current_label": "Mot de passe actuel",
+    "new_label": "Nouveau mot de passe",
+    "confirm_label": "Confirmer le nouveau mot de passe",
+    "match": "Les mots de passe correspondent",
+    "mismatch": "Les mots de passe ne correspondent pas",
+    "error_weak": "Le nouveau mot de passe doit comporter au moins 6 caractères.",
+    "error_weak_strong": "Le nouveau mot de passe doit comporter au moins 6 caractères, avec une majuscule, une minuscule et un chiffre.",
+    "error_mismatch": "Les nouveaux mots de passe ne correspondent pas.",
+    "failed_toast": "Impossible de changer le mot de passe. Réessayez.",
+    "cancel": "Annuler",
+    "submit": "Changer le mot de passe",
+    "submitting": "Changement…"
+  },
+  "password_rules": {
+    "requirements_label": "Exigences du mot de passe",
+    "rule": {
+      "length": "Au moins 6 caractères",
+      "uppercase": "Lettre majuscule",
+      "lowercase": "Lettre minuscule",
+      "number": "Chiffre"
+    },
+    "met": "(respecté)",
+    "not_met": "(non respecté)",
+    "strong_label": "Exiger un mot de passe fort",
+    "strong_hint_label": "À propos des mots de passe forts",
+    "strong_hint": "Exige des majuscules, des minuscules et des chiffres."
+  },
+  "customDns": {
+    "page": {
+      "title": "DNS personnalisé",
+      "description": "Choisissez vers quel résolveur le modem transmet les requêtes du LAN. Les clients continuent d'interroger le modem ; seul l'amont change."
+    },
+    "header": {
+      "refresh": "Actualiser"
+    },
+    "strip": {
+      "label": "Transmission actuelle",
+      "state_custom": "Vos résolveurs",
+      "state_carrier": "Attribué par l'opérateur",
+      "state_corrupt": "Configuration endommagée",
+      "state_unavailable": "Non utilisé",
+      "unavailable_title": "dnsmasq n'est pas dans le chemin",
+      "unavailable_body": "Le mode DNS est {{mode}}, les clients du LAN résolvent donc directement auprès de l'opérateur et rien sur cette page ne peut y changer quoi que ce soit.",
+      "read_failed_title": "Impossible de lire la configuration DNS",
+      "read_failed_body": "Le modem n'a pas répondu à la dernière lecture. Rien n'a changé sur l'appareil — utilisez Actualiser pour réessayer."
+    },
+    "tiles": {
+      "upstream": {
+        "label_one": "Amont 1",
+        "label_two": "Amont 2",
+        "caption_attach": "Depuis le dernier rattachement",
+        "caption_yours": "Défini par vous",
+        "caption_absent_carrier": "L'opérateur a envoyé un résolveur",
+        "caption_absent_custom": "Vous avez défini un résolveur",
+        "caption_none": "Rien n'est configuré",
+        "caption_untrusted": "Peut différer de ce que dnsmasq utilise"
+      },
+      "source": {
+        "label": "Source",
+        "value_custom": "Personnalisée",
+        "value_carrier": "Opérateur",
+        "value_unknown": "Inconnue",
+        "caption": "dnsmasq, mode {{mode}}",
+        "caption_implicit": "dnsmasq, mode proxy"
+      },
+      "fallback": {
+        "label": "Repli sur l'opérateur",
+        "value_on": "Activé",
+        "value_off": "Désactivé",
+        "caption_on": "Comportement par défaut",
+        "caption_off": "Aucun repli si les vôtres échouent"
+      }
+    },
+    "corrupt": {
+      "title": "Le bloc de QManager dans dnsmasq.conf semble mal formé",
+      "body": "Un marqueur de début sans sa fin, ou l'inverse. La liste des amonts ci-dessous peut ne pas refléter ce que dnsmasq utilise réellement. Vérifiez /etc/data/dnsmasq.conf via SSH avant d'enregistrer."
+    },
+    "unavailable": {
+      "title": "Le mode DNS est {{mode}}, pas PROXY",
+      "body": "Le mode se trouve dans /etc/data/mobileap_cfg.xml et doit être changé en dehors de QManager. Tant qu'il n'indique pas PROXY, enregistrer ici n'aurait aucun effet."
+    },
+    "card": {
+      "title": "Résolveurs en amont",
+      "description": "Jusqu'à quatre. dnsmasq est rechargé à chaud — sans redémarrage ni coupure de la liaison.",
+      "save": "Enregistrer et appliquer",
+      "add": "Ajouter un résolveur",
+      "blocked_unavailable": "dnsmasq n'est pas dans le chemin, cela n'aurait donc aucun effet."
+    },
+    "rows": {
+      "enabled": {
+        "label": "Utiliser mes propres résolveurs",
+        "consequence": "Désactivé, dnsmasq revient à ce que l'opérateur a fourni lors du dernier rattachement."
+      },
+      "resolver": {
+        "label": "Résolveur {{n}}",
+        "consequence": "IPv4 ou IPv6. Collez une liste séparée par des virgules pour remplir plusieurs lignes à la fois.",
+        "consequence_off": "Activez les résolveurs personnalisés pour en ajouter un.",
+        "placeholder": "1.1.1.1",
+        "remove": "Supprimer le résolveur {{n}}"
+      },
+      "ignore_carrier": {
+        "label": "Ne jamais se replier sur le DNS de l'opérateur",
+        "consequence": "Activé, une résolution échoue franchement quand vos résolveurs sont injoignables, au lieu de fuiter vers l'opérateur."
+      }
+    },
+    "delta": {
+      "unsaved": "Non enregistré"
+    },
+    "errors": {
+      "invalid_address": "Adresse IPv4 ou IPv6 non valide.",
+      "fix_rows": "Corrigez les résolveurs en surbrillance avant d'enregistrer.",
+      "empty_when_enabled": "Ajoutez un résolveur, ou désactivez les résolveurs personnalisés."
+    },
+    "toast_saved": "DNS personnalisé appliqué. Les clients du LAN peuvent observer une brève pause le temps du rafraîchissement des caches.",
+    "toast_error": "Impossible d'appliquer le changement de DNS."
+  },
+  "trafficEngine": {
+    "page": {
+      "title": "Traffic Engine",
+      "description": "Contournez la limitation DPI de votre FAI sur le streaming vidéo et d'autres flux grâce au moteur de contournement intégré."
+    },
+    "binary_op_failed": "L'opération sur le binaire du moteur a échoué",
+    "status": {
+      "running": "En cours",
+      "stopped": "Arrêté",
+      "restarting": "Redémarrage",
+      "error": "Erreur"
+    },
+    "strip": {
+      "label": "État en direct",
+      "stale_title": "Ne répond pas",
+      "stale_body": "La dernière interrogation est restée sans réponse. Les valeurs ci-dessous proviennent de la lecture précédente, et le moteur continue ce qu'il faisait.",
+      "unavailable_title": "Impossible de lire l'état du moteur",
+      "unavailable_body": "Le modem n'a pas répondu. Le moteur continue ce qu'il faisait. Il s'agit d'un échec de rapport, pas d'une panne."
+    },
+    "tiles": {
+      "engine": {
+        "label": "Moteur",
+        "caption_uptime": "Actif depuis {{uptime}}",
+        "caption_stopped": "Aucun trafic redirigé",
+        "caption_restarting": "Application du changement de mode",
+        "caption_error": "Le moteur n'a pas pu démarrer"
+      },
+      "packets": {
+        "label": "Traités",
+        "caption_rate": "{{n}} pkt/s",
+        "caption_idle": "Moteur à l'arrêt"
+      },
+      "scope": {
+        "label": "Portée",
+        "value_domains": "{{count}} domaines",
+        "value_all": "Tout",
+        "value_none": "Rien",
+        "caption_list": "Depuis la liste cible",
+        "caption_all": "Tout le TCP 80/443",
+        "caption_saved": "{{count}} domaines enregistrés"
+      },
+      "rule": {
+        "label": "Règle de redirection",
+        "value_active": "Active",
+        "value_removed": "Supprimée",
+        "caption": "tcp 80,443 → port 989"
+      }
+    },
+    "mode": {
+      "title": "Mode de contournement",
+      "description": "Un seul mode à la fois pilote le moteur. Changer de mode le redémarre.",
+      "aria": "Mode de contournement",
+      "off": "Désactivé",
+      "off_hint": "Aucun trafic n'est redirigé. Le moteur s'arrête et la règle est supprimée.",
+      "video_optimizer": "Video Optimizer",
+      "video_optimizer_hint": "Uniquement les connexions correspondant à votre liste cible. Les sous-domaines correspondent aussi.",
+      "full_bypass": "Full Bypass",
+      "full_bypass_hint": "Toutes les connexions TCP 80/443. Pas de liste cible, donc rien à configurer.",
+      "toast_off": "Moteur de contournement arrêté",
+      "toast_video_optimizer": "Video Optimizer traite le trafic",
+      "toast_full_bypass": "Full Bypass traite le trafic",
+      "toast_error": "Impossible de changer le mode de contournement"
+    },
+    "takeover": {
+      "title": "Passer à {{mode}} ?",
+      "description": "Changer de mode redémarre le moteur, ce qui coupe brièvement toutes les connexions qui le traversent.",
+      "confirm": "Changer",
+      "cancel": "Annuler"
+    },
+    "targets": {
+      "title": "Cibles de l'optimiseur",
+      "description": "Domaines que le moteur désynchronise. Les modifications enregistrées s'appliquent immédiatement, sans redémarrage.",
+      "count": "{{count}} sur {{max}}",
+      "count_saved": "{{count}} enregistrés",
+      "idle_title": "Inutilisée tant que Full Bypass est activé",
+      "idle_body": "Full Bypass désynchronise toutes les connexions, il n'y a donc aucune liste à comparer. Vos {{count}} domaines enregistrés sont conservés et s'appliquent de nouveau dès que vous revenez à Video Optimizer.",
+      "idle_body_empty": "Full Bypass désynchronise toutes les connexions, il n'y a donc aucune liste à comparer. Tout ce que vous ajoutez ici s'applique de nouveau dès que vous revenez à Video Optimizer."
+    },
+    "hostlist": {
+      "empty": "Aucun domaine pour l'instant. Ajoutez-en un pour commencer.",
+      "invalid": "Saisissez un domaine valide (lettres, chiffres, points, tirets).",
+      "duplicate": "Ce domaine est déjà dans la liste.",
+      "limit": "La liste peut contenir 300 domaines au maximum.",
+      "add": "Ajouter le domaine",
+      "remove": "Supprimer {{domain}}",
+      "saved": "Liste d'hôtes enregistrée",
+      "save_failed": "Impossible d'enregistrer la liste d'hôtes",
+      "too_long": "Un domaine peut comporter {{max}} caractères au maximum.",
+      "import_action": "Importer les cibles depuis un fichier .txt",
+      "export_action": "Exporter les cibles vers un fichier .txt",
+      "import_too_large": "Ce fichier est trop volumineux. Choisissez une liste cible de moins de {{limit}} KB.",
+      "import_unreadable": "Ce fichier n'a pas pu être lu.",
+      "import_empty": "Aucun domaine dans ce fichier",
+      "import_none": "Aucun domaine n'a été importé",
+      "import_added_one": "1 domaine importé",
+      "import_added_other": "{{count}} domaines importés",
+      "import_invalid_one": "1 ligne n'était pas un domaine valide.",
+      "import_invalid_other": "{{count}} lignes n'étaient pas des domaines valides.",
+      "import_duplicate_one": "1 figurait déjà dans la liste.",
+      "import_duplicate_other": "{{count}} figuraient déjà dans la liste.",
+      "import_dropped_one": "1 n'a pas tenu dans la limite de {{max}} domaines.",
+      "import_dropped_other": "{{count}} n'ont pas tenu dans la limite de {{max}} domaines.",
+      "restore_action": "Restaurer la liste cible d'usine",
+      "restore_title": "Restaurer la liste cible d'usine ?",
+      "restore_body_one": "Cela remplace le domaine que vous avez enregistré. Exportez d'abord la liste si vous voulez la conserver.",
+      "restore_body_other": "Cela remplace les {{count}} domaines que vous avez enregistrés. Exportez d'abord la liste si vous voulez les conserver.",
+      "restore_body_empty": "La liste cible est vide, rien de ce qui vous appartient n'est donc remplacé.",
+      "restore_body_defaults_one": "La liste d'usine contient 1 domaine.",
+      "restore_body_defaults_other": "La liste d'usine contient {{count}} domaines.",
+      "restore_confirm": "Restaurer les valeurs par défaut",
+      "restore_cancel": "Annuler",
+      "restore_done": "Liste cible d'usine restaurée",
+      "restore_failed": "Impossible de restaurer la liste d'usine"
+    },
+    "verify": {
+      "title": "Test de bénéfice du contournement",
+      "description": "Mesure si le contournement du DPI accélérerait un CDN vidéo bridé sur cette connexion, par rapport à une référence non bridée. Il utilise son propre proxy temporaire, il ne vérifie donc pas le moteur que vous avez en cours d'exécution.",
+      "run": "Lancer le test",
+      "run_again": "Relancer le test",
+      "idle_heading": "Aucun test lancé pour l'instant",
+      "needs_binary_heading": "Moteur non installé",
+      "running": "Test en cours…",
+      "progress": "Téléchargement du même fichier deux fois — une fois en direct, une fois via un proxy temporaire — plus un échantillon de référence. Cela prend quelques minutes.",
+      "timeout": "Le test ne s'est pas terminé à temps.",
+      "error": "Le test n'a pas pu être lancé",
+      "needs_binary": "Installez d'abord le binaire du moteur.",
+      "headline_sub": "plus rapide avec le contournement dans ce test",
+      "without": "Sans contournement",
+      "with": "Avec contournement",
+      "line_speed": "Débit de la ligne",
+      "unit": "Mbps",
+      "source_speedtest": "speedtest.net",
+      "source_cloudflare": "Cloudflare",
+      "throttled": "bridé",
+      "unthrottled": "non bridé",
+      "scope": "Ceci mesure votre connexion, pas le moteur en cours d'exécution. Consultez l'état en direct ci-dessus pour cela.",
+      "footnote": "Le débit de la ligne sert de référence : un résultat lent sur les trois indique une connexion lente, pas une limitation."
+    },
+    "forceTcp": {
+      "title": "QUIC → Forcer TCP",
+      "description": "Bloque QUIC (UDP 443) pour que des applications comme YouTube et Discord se replient sur HTTPS via TCP, où le contournement du moteur peut s'appliquer.",
+      "independent": "Indépendant du Traffic Engine",
+      "label": "Forcer QUIC sur TCP",
+      "hint": "S'applique immédiatement. Fonctionne avec l'un ou l'autre mode, et sans aucun.",
+      "switch_aria": "Activer ou désactiver QUIC Force-TCP",
+      "caveat_title": "Peut ralentir le streaming",
+      "caveat": "Peut ralentir le streaming : si votre réseau fournit déjà QUIC à pleine vitesse, le forcer sur TCP ajoute de la latence (plus le saut du contournement). Activez-le quand la vidéo QUIC est bridée ou peu fiable.",
+      "read_error": "Impossible de lire la règle QUIC",
+      "toast_enabled": "QUIC Force-TCP activé",
+      "toast_disabled": "QUIC Force-TCP désactivé"
+    },
+    "uninstall": {
+      "button": "Désinstaller le binaire du moteur",
+      "title": "Désinstaller le binaire du moteur ?",
+      "description": "Cette action arrête le Traffic Engine (s'il est en cours) et supprime le binaire du moteur. Voulez-vous vraiment continuer ? Il pourra être réinstallé plus tard si vous changez d'avis.",
+      "confirm": "Désinstaller",
+      "cancel": "Annuler"
+    },
+    "onboarding": {
+      "heading": "Le moteur de contournement n'est pas encore installé",
+      "body": "QManager télécharge un petit binaire de moteur et le vérifie par rapport à une somme de contrôle épinglée avant de l'installer. Il démarre tout seul une fois installé.",
+      "installing_heading": "Installation du moteur de contournement",
+      "installing_body": "Vérification du téléchargement par rapport au manifeste de la version et à la somme de contrôle épinglée. Cela prend environ une minute sur une connexion normale.",
+      "failed_heading": "L'installation n'a pas abouti",
+      "install": "Télécharger et installer"
+    }
+  },
+  "cellGuard": {
+    "page": {
+      "title": "Cell Guard",
+      "description": "Avertit quand le modem se connecte à une cellule qui se comporte comme une fausse station de base (IMSI catcher).",
+      "refresh": "Actualiser",
+      "retry": "Réessayer"
+    },
+    "detection": {
+      "title": "Détection",
+      "description": "Compare chaque nouvelle cellule serveuse à ce que cet endroit a déjà vu et à la base de données des tours.",
+      "enabled": "Détection",
+      "learn": "Période d'apprentissage",
+      "learn_0": "Aucune",
+      "learn_24": "24 h",
+      "learn_72": "72 h",
+      "state": "État",
+      "state_off": "Désactivée",
+      "state_learning": "Apprentissage de vos cellules",
+      "state_learning_until": "Apprentissage jusqu'à {{time}}",
+      "state_watching": "Surveillance",
+      "known": "Cellules connues",
+      "protect_tip": "La plupart des IMSI catchers fonctionnent en poussant le modem vers la 2G ou la 3G. Régler le mode réseau sur LTE et 5G uniquement l'empêche.",
+      "protect_link": "Ouvrir les paramètres cellulaires",
+      "unsaved": "Modifications non enregistrées",
+      "reset": "Oublier les cellules connues",
+      "save": "Enregistrer",
+      "sms": "Vérifier les SMS entrants",
+      "jam": "Détecter le brouillage"
+    },
+    "findings": {
+      "title": "Constats",
+      "description": "Les plus récents en premier. Un constat est une raison de regarder de plus près, pas une preuve d'attaque.",
+      "none": "Rien de suspect jusqu'ici",
+      "warning": "Avertissement",
+      "info": "Information"
+    },
+    "rayhunter": {
+      "title": "Rayhunter (EFF)",
+      "description": "Vérification approfondie facultative : Rayhunter de l'EFF lit la signalisation propre du modem et signale les requêtes qu'une fausse station effectue, comme demander votre IMSI ou forcer un retour en 2G.",
+      "installed": "Installé",
+      "yes": "Oui",
+      "not_installed": "Non installé",
+      "diag": "Interface de diagnostic",
+      "diag_yes": "Disponible",
+      "diag_no": "Introuvable",
+      "diag_note": "Rayhunter a besoin de l'interface de diagnostic Qualcomm du modem. Ce modem ne l'expose pas, Rayhunter ne pourra donc pas enregistrer ici. Les autres vérifications fonctionnent toujours.",
+      "service": "Service",
+      "running": "En cours",
+      "stopped": "Arrêté",
+      "recording": "Enregistrement",
+      "no_recording": "Pas d'enregistrement",
+      "warnings": "Avertissements de Rayhunter",
+      "no_warnings": "Aucun avertissement dans l'enregistrement en cours.",
+      "not_running_hint": "Activez Rayhunter pour voir ses avertissements ici.",
+      "log": "Afficher le journal de Rayhunter",
+      "foot": "Environ 21 MB à télécharger, vérifiés avant exécution. Les avertissements arrivent aussi sous forme d'alertes Cell Guard.",
+      "install": "Télécharger et installer",
+      "installing": "Installation…",
+      "uninstall": "Supprimer",
+      "enable": "Activer",
+      "disable": "Désactiver",
+      "errors": {
+        "failed": "Cela n'a pas fonctionné. Réessayez.",
+        "already_running": "Une installation est déjà en cours.",
+        "not_installed": "Rayhunter n'est pas installé.",
+        "start_failed": "Rayhunter n'a pas pu être démarré.",
+        "unit_missing": "Le service Rayhunter est absent. Réinstallez QManager.",
+        "no_diag": "Rayhunter ne peut pas fonctionner ici : le modem n'a pas d'interface de diagnostic."
+      }
+    },
+    "toast": {
+      "saved": "Paramètres de Cell Guard enregistrés.",
+      "baseline_reset": "Cellules connues oubliées. L'apprentissage recommence.",
+      "install_started": "Téléchargement de Rayhunter lancé.",
+      "uninstalled": "Rayhunter supprimé.",
+      "enabled": "Rayhunter activé.",
+      "disabled": "Rayhunter désactivé."
+    },
+    "errors": {
+      "load_failed": "Cell Guard n'a pas pu se charger.",
+      "save_failed": "Impossible d'enregistrer. Réessayez."
+    }
+  },
+  "longHistory": {
+    "quality": {
+      "title": "Latence et perte de paquets",
+      "description": "Temps aller-retour et pings perdus sur la période.",
+      "latency": "Latence",
+      "loss": "Perte de paquets",
+      "latency_aria": "Latence dans le temps",
+      "loss_aria": "Perte de paquets dans le temps",
+      "empty_title": "Aucune mesure pour l'instant",
+      "empty": "Aucune mesure de latence sur cette période pour l'instant."
+    },
+    "load": {
+      "title": "Charge du modem",
+      "description": "Utilisation du processeur et mémoire libre sur la période.",
+      "cpu": "CPU",
+      "mem_free": "Mémoire libre",
+      "cpu_aria": "Utilisation du CPU dans le temps",
+      "mem_aria": "Mémoire libre dans le temps",
+      "empty_title": "Aucune mesure pour l'instant",
+      "empty": "Aucune mesure de charge sur cette période pour l'instant."
+    },
+    "page": {
+      "title": "Historique du signal",
+      "description": "Signal, trafic et température enregistrés chaque minute, conservés sur le modem pendant des semaines.",
+      "refresh": "Actualiser",
+      "retry": "Réessayer"
+    },
+    "range": {
+      "label": "Période",
+      "24h": "24 h",
+      "7d": "7 jours",
+      "30d": "30 jours"
+    },
+    "errors": {
+      "load_failed": "Impossible de charger l'historique"
+    },
+    "empty": {
+      "title": "Aucun historique pour l'instant",
+      "description": "Le modem écrit un point par minute. Les premiers points apparaissent ici dans les 15 minutes."
+    },
+    "signal": {
+      "title": "Signal",
+      "description": "Puissance et qualité moyennes du signal par plage horaire.",
+      "rsrp_aria": "Puissance du signal dans le temps",
+      "sinr_aria": "Qualité du signal dans le temps"
+    },
+    "traffic": {
+      "title": "Trafic et température",
+      "description": "Quantité de données échangées, et température du modem.",
+      "downloaded": "Téléchargé",
+      "uploaded": "Envoyé",
+      "aria": "Débit moyen dans le temps",
+      "download": "Descendant",
+      "upload": "Montant",
+      "temp_aria": "Température du modem dans le temps",
+      "temp_avg": "Moyenne",
+      "temp_max": "Maximum"
+    },
+    "advisor": {
+      "title": "Meilleures cellules ici",
+      "description": "Chaque cellule utilisée par le modem, classée selon sa qualité moyenne sur cette période.",
+      "empty": "Pas encore assez de données. Une cellule apparaît ici après 30 minutes d'utilisation par le modem.",
+      "suggest_title": "Une meilleure cellule est disponible",
+      "suggest_body": "{{cell}} a eu en moyenne une qualité de signal supérieure de {{gain}} dB à celle de la cellule actuelle. Un verrouillage dessus peut donner une liaison plus stable et plus rapide.",
+      "lock_band": "Verrouillage de bande",
+      "lock_tower": "Verrouillage de tour",
+      "on_best": "Vous êtes sur la meilleure cellule",
+      "time_on": "{{time}} sur cette cellule",
+      "current": "Actuelle"
+    },
+    "storage": "{{days}} jours stockés, {{size}}.",
+    "storage_hint_label": "À propos du stockage de l'historique",
+    "storage_hint": "Les points sont écrits en flash une fois toutes les 15 minutes pour la ménager. Les jours plus anciens sont supprimés automatiquement.",
+    "storage_link": "Modifier",
+    "hours": {
+      "title": "Débit par heure de la journée",
+      "description": "Débit descendant moyen pour chaque heure de la journée pendant l'utilisation de la connexion, pour voir quand elle est la plus rapide et la plus lente.",
+      "avg": "Débit descendant moyen",
+      "fastest": "Le plus rapide",
+      "slowest": "Le plus lent",
+      "at": "{{time}} : {{speed}} Mbps",
+      "aria": "Diagramme en barres du débit descendant moyen pour chaque heure de la journée",
+      "busy": "Utilisée pendant {{time}}",
+      "no_traffic": "Aucun trafic enregistré",
+      "legend": "Débit descendant moyen pendant l'utilisation, en Mbps. Les plages vides sont des heures sans trafic.",
+      "empty_title": "Aucune heure d'activité pour l'instant",
+      "empty": "Les débits apparaissent ici une fois que la connexion a transporté du trafic sur cette période.",
+      "share": "Part de la cellule",
+      "busiest": "Heure la plus chargée de la cellule",
+      "share_at": "{{time}} : part de {{pct}} %",
+      "share_tip": "Part de la cellule {{pct}} %",
+      "share_aria": "Diagramme en barres de votre part moyenne de la cellule pour chaque heure de la journée",
+      "share_legend": "Barres basses : votre part moyenne de la capacité de la cellule. Une part plus faible signifie une cellule plus chargée."
+    }
+  },
+  "usage": {
+    "page": {
+      "title": "Forfait de données et température",
+      "description": "Avertissements avant l'épuisement de votre forfait de données ou la surchauffe du modem."
+    },
+    "errors": {
+      "load_failed": "Impossible de charger les paramètres",
+      "save_failed": "Impossible d'enregistrer les paramètres",
+      "invalid_limit": "Saisissez une taille de forfait supérieure à 0 GB",
+      "invalid_billing_day": "Le jour de facturation doit être compris entre 1 et 28",
+      "invalid_used": "Saisissez la quantité utilisée sous forme de nombre, par exemple 12.5",
+      "invalid_temperature": "Choisissez une température entre 50 et 100 °C"
+    },
+    "retry": "Réessayer",
+    "unsaved": "Modifications non enregistrées",
+    "discard": "Abandonner",
+    "save": "Enregistrer",
+    "alerts_link": "Choisir où vont les alertes",
+    "toast": {
+      "plan_saved": "Forfait de données enregistré",
+      "temp_saved": "Alerte de température enregistrée",
+      "history_saved": "Paramètres de l'historique enregistrés",
+      "roaming_saved": "Paramètres d'itinérance enregistrés."
+    },
+    "plan": {
+      "title": "Forfait de données",
+      "description": "Compte le trafic de la période de facturation en cours et vous avertit avant l'épuisement du forfait.",
+      "used_up": "Forfait épuisé",
+      "percent": "{{pct}} % utilisé",
+      "resets": "Réinitialisation le {{date}}, dans {{days}} jours",
+      "enabled": "Suivre mon forfait",
+      "size": "Taille du forfait",
+      "billing_day": "Jour de facturation du mois",
+      "warn_at": "Avertir à",
+      "used_so_far": "Utilisé jusqu'ici sur la période",
+      "used_hint": "Saisissez une fois ce que votre opérateur indique comme consommé, pour aligner le décompte sur le sien. Vous recevez un avertissement au niveau choisi, puis à 100 %."
+    },
+    "temp": {
+      "title": "Température",
+      "description": "Vous avertit quand le modem chauffe plus qu'un court instant.",
+      "current": "Maintenant",
+      "enabled": "Alerte de température",
+      "alert_at": "Alerter à",
+      "hint": "L'alerte se lève quand le modem refroidit de 5 °C sous la limite. Une chaleur prolongée ralentit le modem et réduit sa durée de vie."
+    },
+    "history": {
+      "title": "Historique du signal",
+      "description": "Conserve un enregistrement minute par minute sur le modem.",
+      "enabled": "Enregistrer l'historique",
+      "keep": "Jours à conserver",
+      "hint": "Trente jours occupent environ 3 MB.",
+      "open": "Ouvrir l'historique du signal",
+      "recording": "Enregistrement",
+      "off": "Désactivé"
+    },
+    "roaming": {
+      "title": "Itinérance",
+      "description": "Avertit quand le modem s'enregistre sur un réseau étranger, où les données peuvent coûter plus cher.",
+      "now": "En ce moment",
+      "state_home": "Réseau nominal",
+      "state_roaming": "Itinérance",
+      "state_blocked": "Itinérance · données bloquées",
+      "alert": "Alerter en itinérance",
+      "block": "Bloquer les données en itinérance",
+      "hint": "Le blocage empêche les nouvelles connexions de vos appareils jusqu'au retour du modem sur le réseau nominal ; les appels et les SMS continuent de fonctionner. Les alertes sont acheminées dans Alertes."
+    }
+  },
+  "backup": {
+    "page": {
+      "title": "Sauvegarde et restauration",
+      "description": "Enregistrez tous les paramètres de QManager dans un fichier, et rechargez-les après une réinitialisation ou sur un autre modem."
+    },
+    "errors": {
+      "download_failed": "Impossible de créer la sauvegarde",
+      "too_large": "Ce fichier est trop volumineux pour être une sauvegarde de paramètres",
+      "not_a_backup": "Ceci n'est pas une sauvegarde de paramètres QManager",
+      "bad_member": "La sauvegarde contient un élément inattendu et n'a pas été utilisée",
+      "write_failed": "Certains paramètres n'ont pas pu être écrits",
+      "failed": "Le modem n'a pas répondu"
+    },
+    "toast": {
+      "downloaded": "Sauvegarde téléchargée",
+      "restored": "{{n}} fichiers de paramètres restaurés"
+    },
+    "save": {
+      "title": "Sauvegarder",
+      "description": "Télécharge un petit fichier contenant vos paramètres.",
+      "included_title": "Inclus",
+      "included": "Profils, scénarios, APN, verrouillages de bande et de tour, alertes, Watchdog, Cell Guard, carte des tours, forfait de données, paramètres réseau et TTL.",
+      "excluded": "Les mots de passe et jetons de bot ne sont jamais placés dans le fichier. Saisissez-les à nouveau après une restauration.",
+      "download": "Télécharger la sauvegarde"
+    },
+    "restore": {
+      "title": "Restaurer",
+      "description": "Chargez un fichier de sauvegarde. Vous voyez son contenu avant que quoi que ce soit change.",
+      "created": "Créée",
+      "version": "Version de QManager",
+      "model": "Modem",
+      "files": "Fichiers de paramètres",
+      "show_files": "Afficher les fichiers",
+      "overwrite_note": "La restauration remplace ces paramètres sur ce modem. Un redémarrage les applique.",
+      "done": "{{n}} fichiers de paramètres restaurés",
+      "secrets_title": "Saisissez-les à nouveau",
+      "reboot_note": "Redémarrez le modem pour que tous les paramètres prennent effet.",
+      "pick_hint": "Choisissez un fichier de sauvegarde créé avec Télécharger la sauvegarde.",
+      "cancel": "Annuler",
+      "restore": "Restaurer",
+      "choose": "Choisir un fichier"
+    },
+    "secret": {
+      "telegram_bot_token": "Jeton du bot Telegram",
+      "email_app_password": "Mot de passe d'application e-mail",
+      "discord_bot_token": "Jeton du bot Discord"
+    },
+    "confirm": {
+      "title": "Restaurer ces paramètres ?",
+      "description": "Les paramètres du fichier remplacent les paramètres actuels. Cette action est irréversible, téléchargez donc d'abord une sauvegarde des paramètres actuels si vous pourriez en avoir besoin."
+    },
+    "reboot": {
+      "title": "Redémarrer maintenant ?",
+      "description": "Les paramètres sont restaurés. Un redémarrage fait en sorte que chaque service les utilise.",
+      "later": "Plus tard",
+      "rebooting": "Redémarrage…",
+      "now": "Redémarrer maintenant"
+    }
+  },
+  "dnsPrivacy": {
+    "page": {
+      "title": "Confidentialité DNS",
+      "description": "Chiffrez les requêtes DNS de tous les appareils de votre réseau afin que votre opérateur ne puisse pas lire les sites que vous visitez.",
+      "refresh": "Actualiser",
+      "retry": "Réessayer"
+    },
+    "errors": {
+      "load_failed": "Impossible de charger la confidentialité DNS",
+      "failed": "Le modem n'a pas répondu",
+      "custom_dns_active": "Désactivez d'abord le DNS personnalisé",
+      "not_installed": "Le programme de confidentialité DNS n'est pas installé. Mettez à jour QManager pour l'obtenir.",
+      "unavailable": "Le modem n'utilise pas son propre proxy DNS, cela n'aurait donc aucun effet",
+      "daemon_failed": "La confidentialité DNS n'a pas démarré. Votre DNS est resté tel quel.",
+      "apply_failed": "Enregistré, mais le proxy DNS du modem n'a pas pu être basculé",
+      "invalid_nextdns_id": "Un ID NextDNS comporte de 4 à 16 lettres ou chiffres",
+      "invalid_custom_host": "Saisissez le nom d'hôte TLS du résolveur",
+      "invalid_custom_ip": "Saisissez l'adresse IPv4 du résolveur",
+      "redirect_failed": "Les requêtes de votre réseau n'ont pas atteint la confidentialité DNS, elle a donc été désactivée de nouveau. Votre accès Internet n'a pas été affecté."
+    },
+    "toast": {
+      "saved": "Confidentialité DNS enregistrée"
+    },
+    "unsaved": "Modifications non enregistrées",
+    "save": "Enregistrer",
+    "encrypt": {
+      "title": "DNS chiffré",
+      "description": "Envoie chaque requête via une connexion chiffrée (DNS over TLS), afin que votre opérateur ne puisse pas lire les sites que vous visitez.",
+      "enabled": "Chiffrer le DNS",
+      "provider": "Fournisseur",
+      "custom": "Personnalisé",
+      "about": {
+        "quad9": "Organisation suisse à but non lucratif. Bloque les domaines malveillants connus et ne conserve aucun journal d'IP.",
+        "cloudflare": "Rapide, avec une politique publique de non-conservation des journaux.",
+        "google": "Google Public DNS. Rapide ; conserve des journaux temporaires.",
+        "adguard": "Bloque aussi les publicités et les traqueurs côté fournisseur.",
+        "mullvad": "De l'équipe Mullvad VPN. Aucune journalisation."
+      },
+      "nextdns_id": "ID NextDNS",
+      "custom_host": "Nom d'hôte TLS",
+      "custom_ip": "Adresse IPv4",
+      "if_fails": "En cas d'échec",
+      "fallback_carrier": "Utiliser le DNS de l'opérateur",
+      "fallback_stop": "Arrêter les requêtes",
+      "fallback_hint_carrier": "Si le fournisseur est injoignable, les requêtes vont à votre opérateur sans chiffrement pour que l'accès Internet continue de fonctionner.",
+      "fallback_hint_stop": "Si le fournisseur est injoignable, les requêtes échouent. Rien ne fuit, mais l'accès Internet s'arrête jusqu'à son retour.",
+      "state_clock": "En attente du réglage de l'horloge",
+      "state_fallback": "Utilise actuellement le DNS de l'opérateur",
+      "state_on": "Chiffré via {{provider}}"
+    },
+    "activity": {
+      "title": "Activité",
+      "description": "Comptée depuis le dernier démarrage de la confidentialité DNS.",
+      "queries": "Requêtes",
+      "encrypted": "Chiffrées",
+      "fallback": "Envoyées à l'opérateur",
+      "latency": "Temps de réponse moyen",
+      "memory": "Mémoire utilisée",
+      "memory_hint": "La part de la mémoire du modem que le programme de confidentialité DNS utilise en ce moment."
+    },
+    "notice": {
+      "not_installed": "Le programme de confidentialité DNS est absent. Installez la dernière mise à jour de QManager.",
+      "unavailable": "Le proxy DNS du modem est désactivé, les appareils interrogent donc directement l'opérateur et cette page n'a aucun effet.",
+      "custom_dns": "Le DNS personnalisé est activé. Désactivez-le pour utiliser la confidentialité DNS.",
+      "stopped": "La confidentialité DNS ne fonctionne pas. Les appareils utilisent le DNS de l'opérateur jusqu'à son redémarrage.",
+      "paused": "La confidentialité DNS démarre. Les appareils basculent en quelques minutes.",
+      "title_warning": "Attention",
+      "title_info": "Remarque",
+      "title_destructive": "Arrêtée",
+      "open_custom_dns": "Ouvrir le DNS personnalisé",
+      "redirect_failed": "Les requêtes de votre réseau n'ont pas atteint la confidentialité DNS, le modem l'a donc désactivée pour que l'accès Internet continue de fonctionner. Les appareils utilisent le DNS de l'opérateur. Enregistrez à nouveau pour réessayer."
+    }
+  },
+  "securityCheck": {
+    "page": {
+      "title": "Contrôle de sécurité",
+      "description": "Ce qu'Internet peut atteindre sur votre modem, et les paramètres qui méritent un coup d'œil.",
+      "run": "Vérifier à nouveau",
+      "retry": "Réessayer",
+      "checked": "Vérifié à {{time}}",
+      "toast_checked": "Contrôle de sécurité terminé.",
+      "toast_check_failed": "Le contrôle n'a pas pu être exécuté. Réessayez."
+    },
+    "errors": {
+      "load_failed": "Le contrôle n'a pas pu s'exécuter",
+      "save_failed": "Le pare-feu n'a pas pu être modifié",
+      "copy_failed": "Impossible de copier"
+    },
+    "toast": {
+      "blocked": "{{name}} est désormais fermé à Internet",
+      "unblocked": "{{name}} est de nouveau ouvert",
+      "copied": "Commande copiée"
+    },
+    "summary": {
+      "fail_one": "{{count}} ouvert à Internet",
+      "fail_other": "{{count}} ouverts à Internet",
+      "warn_one": "{{count}} point à examiner",
+      "warn_other": "{{count}} points à examiner",
+      "ok": "Aucun problème trouvé",
+      "fail_text": "N'importe qui sur Internet peut tenter de s'y connecter. Fermez ceux que vous n'utilisez pas depuis l'extérieur.",
+      "warn_text": "Rien n'est ouvert à tout Internet, mais certains points méritent un coup d'œil.",
+      "ok_text": "Rien sur le modem n'est joignable depuis Internet."
+    },
+    "service": {
+      "ssh": "SSH",
+      "telnet": "Telnet",
+      "web": "Page web de QManager",
+      "web_https": "Page web de QManager (HTTPS)",
+      "dns": "DNS",
+      "console": "Console web",
+      "rayhunter": "Rayhunter",
+      "bridge_monitor": "Moniteur de trafic",
+      "adb": "ADB via le réseau",
+      "ftp": "FTP",
+      "dns_privacy": "Confidentialité DNS",
+      "upnp": "UPnP",
+      "other": "Service sur le port {{port}}"
+    },
+    "ports": {
+      "title": "Joignable depuis Internet",
+      "description": "Services proposés par le modem, vérifiés par rapport à son pare-feu sur la connexion cellulaire.",
+      "public": "public",
+      "cgnat": "NAT opérateur",
+      "no_firewall": "Les règles du pare-feu n'ont pas pu être lues, cette liste peut donc être incomplète.",
+      "offline": "Aucune connexion cellulaire en ce moment, rien n'est donc joignable.",
+      "none": "Rien n'est ouvert côté cellulaire",
+      "open": "ouvert",
+      "closed": "fermé",
+      "uncertain_label": "À propos de ce résultat",
+      "uncertain": "Une règle du pare-feu utilise ici une condition que ce contrôle ne peut pas évaluer, le résultat peut donc être erroné.",
+      "closed_by_us": "Fermé par QManager",
+      "reachable": "Ouvert à Internet",
+      "reachable_carrier": "Ouvert à l'intérieur du réseau de l'opérateur",
+      "block": "Fermer",
+      "unblock": "Rouvrir",
+      "note": "Fermer un port n'affecte que le côté cellulaire. Les appareils de votre réseau et Tailscale conservent l'accès."
+    },
+    "device": {
+      "title": "Paramètres de l'appareil",
+      "description": "D'autres éléments qui déterminent qui peut contrôler le modem.",
+      "good": "Bon",
+      "note": "Remarque",
+      "attention": "À examiner",
+      "adb_title": "Débogage USB (ADB)",
+      "adb_on": "Toute personne pouvant brancher le port USB du modem en prend le contrôle total. Désactivez-le avec cette commande AT, puis redémarrez le modem :",
+      "adb_off": "Le débogage USB est désactivé.",
+      "adb_unknown": "Le modem n'a pas communiqué ses paramètres USB.",
+      "copy": "Copier",
+      "open_terminal": "Ouvrir le terminal AT",
+      "login_title": "Protection de la connexion",
+      "login_text": "Cinq mots de passe erronés verrouillent la connexion pour une durée croissante. Chaque connexion est enregistrée.",
+      "open_activity": "Ouvrir le journal d'activité",
+      "cell_guard_title": "Cell Guard",
+      "cell_guard_on": "Surveille les fausses stations de base et les SMS suspects.",
+      "cell_guard_off": "Cell Guard est désactivé, les fausses stations de base passent donc inaperçues.",
+      "open_cell_guard": "Ouvrir Cell Guard",
+      "dns_title": "DNS chiffré",
+      "dns_on": "Les requêtes DNS sont chiffrées.",
+      "dns_off": "Votre opérateur peut voir les sites que vos appareils consultent.",
+      "open_dns": "Ouvrir la confidentialité DNS",
+      "console_title": "Console web",
+      "console_on": "Un terminal root est disponible dans le navigateur. Supprimez-le si vous ne l'utilisez pas.",
+      "https_title": "HTTPS",
+      "https_off": "La page de QManager est servie sans chiffrement sur votre réseau."
+    },
+    "pubip": {
+      "title": "Adresse IP publique",
+      "description": "L'adresse que voit Internet, et si l'opérateur la partage entre ses clients.",
+      "public": "Adresse publique",
+      "modem": "Adresse du modem",
+      "cgnat": "Derrière le NAT de l'opérateur",
+      "cgnat_text": "Internet ne peut pas ouvrir de connexions vers le modem en IPv4, les ports IPv4 ouverts ne sont donc pas joignables depuis l'extérieur.",
+      "direct": "Joignable directement",
+      "direct_text": "Le modem a sa propre adresse IPv4 publique : chaque port ouvert de la liste est joignable depuis Internet.",
+      "failed": "La dernière recherche n'a pas obtenu de réponse.",
+      "checked": "Vérifié {{time}}",
+      "enabled": "Vérifier toutes les 30 minutes",
+      "hint": "Interroge api.ipify.org pour obtenir l'adresse ; un changement peut être envoyé comme alerte depuis Alertes.",
+      "check_now": "Vérifier maintenant",
+      "save": "Enregistrer",
+      "save_failed": "Impossible d'enregistrer. Réessayez.",
+      "toast_saved": "Vérification de l'IP publique enregistrée.",
+      "toast_checking": "Vérification de l'IP publique dans quelques secondes."
+    },
+    "privacy": {
+      "title": "Confidentialité côté cellulaire",
+      "description": "Rendez le modem plus difficile à repérer et choisissez si votre réseau reçoit l'IPv6.",
+      "stealth": "Masquer face aux scans Internet",
+      "stealth_hint": "Le modem cesse de répondre au ping et aux ports fermés côté cellulaire. Votre routeur, son trafic et les VPN comme NetBird ne sont pas affectés.",
+      "lan_ipv6": "IPv6 pour votre réseau",
+      "lan_ipv6_hint": "Désactivé : le routeur et les appareils derrière le modem n'ont pas d'IPv6 et utilisent uniquement l'IPv4. Le modem lui-même conserve l'IPv6.",
+      "not_applied": "Non appliqué pour le moment",
+      "discard": "Abandonner",
+      "save": "Enregistrer",
+      "toast_saved": "Paramètres de confidentialité enregistrés."
+    },
+    "operator": {
+      "title": "Opérateur et SIM",
+      "description": "Ce que votre opérateur fait de votre trafic et ce que votre carte SIM autorise.",
+      "headers_title": "En-têtes de suivi ajoutés",
+      "headers": {
+        "idle": "Certains opérateurs ajoutent votre numéro de téléphone ou un identifiant d'abonné aux requêtes web non chiffrées. Lancez le test pour voir si c'est le cas du vôtre.",
+        "clean": "Votre opérateur n'a rien ajouté à une requête web non chiffrée.",
+        "identity": "Votre opérateur ajoute des en-têtes pouvant vous identifier auprès des sites que vous ouvrez sans chiffrement.",
+        "proxy": "Votre trafic web non chiffré passe par un proxy de l'opérateur.",
+        "modified": "Un élément entre le modem et Internet a réécrit la requête.",
+        "unexpected": "La requête est arrivée avec des en-têtes supplémentaires qui ne sont pas des en-têtes de suivi connus."
+      },
+      "run": "Lancer le test",
+      "run_again": "Relancer",
+      "toast_done": "Test des en-têtes terminé.",
+      "test_failed": "Le test n'a pas pu joindre son serveur. Vérifiez la connexion Internet et réessayez.",
+      "dns_title": "Interception DNS",
+      "dns": {
+        "idle": "Certains opérateurs répondent aux requêtes DNS destinées à d'autres serveurs, ce qui remplace silencieusement les paramètres DNS personnalisés. Lancez le test pour savoir si c'est le cas du vôtre.",
+        "clean": "Les requêtes DNS atteignent le serveur auquel elles ont été envoyées.",
+        "found": "Votre opérateur répond aux requêtes DNS destinées à d'autres serveurs : les paramètres DNS personnalisés sont donc silencieusement remplacés."
+      },
+      "nx_title": "Redirection des pages d'erreur",
+      "nx": {
+        "idle": "Certains opérateurs répondent aux noms inexistants avec l'adresse de leur propre page de recherche ou de publicité.",
+        "clean": "Les noms inexistants reçoivent une réponse normale de type introuvable.",
+        "found": "Les noms inexistants reçoivent une adresse en réponse, généralement une page de recherche ou de publicité de l'opérateur."
+      },
+      "content_title": "Modification des pages",
+      "content": {
+        "idle": "Compare une page non chiffrée à sa copie chiffrée pour savoir si un élément intermédiaire réécrit les pages.",
+        "clean": "La page non chiffrée est arrivée inchangée.",
+        "found": "Une page non chiffrée est arrivée différente de sa copie chiffrée : un élément intermédiaire réécrit donc les pages."
+      },
+      "ports_title": "Ports bloqués",
+      "ports": {
+        "idle": "Vérifie quelles connexions sortantes courantes, comme la messagerie, le VPN et le bureau à distance, votre opérateur bloque.",
+        "clean": "Aucun des ports testés n'est bloqué.",
+        "found": "Votre opérateur bloque les connexions sortantes sur ces ports."
+      },
+      "ports_udp_label": "À propos du test des ports",
+      "ports_udp": "Seules les connexions TCP sont testées. Les services UDP, par exemple WireGuard, ne sont pas couverts.",
+      "port_names": {
+        "ftp": "Transfert de fichiers (FTP)",
+        "ssh": "SSH",
+        "mail_send": "Envoi de courrier",
+        "dns": "DNS",
+        "web": "Web",
+        "mail_read": "Lecture de courrier",
+        "mail_submit": "Soumission de courrier",
+        "openvpn": "OpenVPN",
+        "pptp": "VPN PPTP",
+        "rdp": "Bureau à distance",
+        "sip": "Appels SIP",
+        "alt_web": "Web alternatif"
+      },
+      "sim_title": "Carte SIM",
+      "sim_unreadable": "La carte SIM n'a pas pu être lue.",
+      "id_title": "Numéro d'abonné en 5G",
+      "id_on": "Cette SIM chiffre votre numéro d'abonné sur les réseaux 5G autonomes.",
+      "id_off": "Cette SIM envoie votre numéro d'abonné sans chiffrement, même en 5G autonome. Seul l'opérateur peut le modifier, avec une SIM plus récente.",
+      "id_no_sa": "Cette SIM n'est pas préparée pour la 5G autonome. En 4G, le numéro d'abonné peut toujours être demandé sans chiffrement.",
+      "remote_title": "Commandes envoyées à la SIM",
+      "remote_on": "Cette SIM accepte les commandes envoyées par SMS. Les opérateurs s'en servent pour les mises à jour, et c'est aussi ainsi que les attaques de SIM arrivent. Cell Guard signale ces messages.",
+      "remote_off": "Cette SIM n'accepte pas les commandes envoyées par SMS."
+    },
+    "sim": {
+      "title": "Carte SIM",
+      "description": "Ce que la SIM indique, et son verrouillage par code PIN.",
+      "operator": "Opérateur de la SIM",
+      "smsc": "Centre SMS",
+      "pin": "Verrouillage PIN",
+      "pin_on": "Activé",
+      "pin_off": "Désactivé",
+      "state_locked": "En attente du PIN",
+      "state_puk": "Bloquée (PUK)",
+      "attempts": "Essais restants",
+      "attempts_value": "{{pin}} PIN · {{puk}} PUK",
+      "auto_unlock": "Déverrouillage après redémarrage",
+      "auto_on": "PIN enregistré sur le modem",
+      "auto_off": "Saisie manuelle",
+      "auto_stopped": "Arrêté : PIN enregistré refusé",
+      "puk_hint": "La SIM est bloquée. Débloquez-la avec son code PUK dans un téléphone, puis remettez-la.",
+      "last_try_hint": "Il ne reste qu'un essai de PIN. Saisissez le PIN dans un téléphone pour qu'une erreur ne bloque pas la SIM.",
+      "unknown_hint": "Le modem n'a pas indiqué combien d'essais de PIN restent ; les changements de PIN sont donc désactivés ici.",
+      "unlock_hint": "La SIM attend son PIN ; Internet est coupé tant qu'il n'est pas saisi.",
+      "on_hint": "Saisissez le PIN actuel pour le désactiver, ou choisissez Changer le PIN.",
+      "off_hint": "Sans PIN, toute personne qui prend la SIM peut l'utiliser. Saisissez le PIN de la SIM pour activer le verrouillage.",
+      "current_pin": "PIN actuel",
+      "pin_placeholder": "PIN de la SIM",
+      "new_pin": "Nouveau PIN",
+      "remember": "Déverrouiller automatiquement après un redémarrage",
+      "unlock": "Déverrouiller",
+      "cancel": "Annuler",
+      "change": "Changer le PIN",
+      "turn_off": "Désactiver le PIN",
+      "turn_on": "Activer le PIN",
+      "forget": "Oublier le PIN enregistré",
+      "toast": {
+        "enable": "PIN de la SIM activé.",
+        "disable": "PIN de la SIM désactivé.",
+        "change": "PIN de la SIM modifié.",
+        "unlock": "SIM déverrouillée.",
+        "forget": "PIN enregistré supprimé du modem."
+      },
+      "errors": {
+        "load_failed": "Impossible de lire la SIM",
+        "failed": "Impossible de modifier le PIN de la SIM.",
+        "wrong_pin": "PIN incorrect. Essais restants : {{n}}.",
+        "invalid_pin": "Le PIN doit comporter de 4 à 8 chiffres.",
+        "retries_unknown": "Le modem n'a pas indiqué combien d'essais restent.",
+        "last_attempt": "Il ne reste qu'un essai ; saisissez le PIN dans un téléphone.",
+        "sim_puk": "La SIM est bloquée et nécessite son PUK.",
+        "already_enabled": "Le PIN de la SIM est déjà activé.",
+        "already_disabled": "Le PIN de la SIM est déjà désactivé.",
+        "pin_off": "Activez d'abord le PIN de la SIM.",
+        "not_locked": "La SIM n'attend pas son PIN."
+      }
+    },
+    "snapshot": {
+      "refresh": "Actualiser",
+      "failed": "Impossible de lire ceci pour le moment"
+    },
+    "blocked": {
+      "title": "Bloqué depuis Internet",
+      "description": "Paquets provenant d'Internet que le modem a rejetés depuis la dernière application de ses règles de pare-feu.",
+      "none": "Rien de bloqué jusqu'ici",
+      "total": "Total des paquets",
+      "port": "Port {{port}} {{proto}}",
+      "ping": "Pings (mode furtif)",
+      "lan6": "IPv6 non sollicité vers vos appareils"
+    },
+    "conns": {
+      "title": "Qui parle à qui",
+      "description": "Connexions ouvertes via le modem en ce moment, selon l'adresse qui les a ouvertes.",
+      "none": "Aucune connexion ouverte",
+      "unavailable": "La liste des connexions n'est pas disponible sur ce modem",
+      "count": "Connexions : {{n}}"
+    }
+  },
+  "activityLog": {
+    "page": {
+      "title": "Journal d'activité",
+      "description": "Qui s'est connecté et ce qui a été modifié, depuis quelle adresse.",
+      "refresh": "Actualiser",
+      "retry": "Réessayer"
+    },
+    "filter": {
+      "all": "Tout",
+      "logins": "Connexions",
+      "changes": "Modifications",
+      "label": "Afficher"
+    },
+    "card": {
+      "title": "Activité récente",
+      "description": "Les {{max}} entrées les plus récentes sont conservées. Une modification répétée en moins de 5 minutes n'est listée qu'une fois."
+    },
+    "errors": {
+      "load_failed": "Impossible de charger le journal",
+      "clear_failed": "Impossible d'effacer le journal"
+    },
+    "toast": {
+      "cleared": "Journal d'activité effacé"
+    },
+    "empty": "Rien d'enregistré pour l'instant.",
+    "login": {
+      "ok": "Connecté",
+      "failed": "Mot de passe incorrect",
+      "locked": "Connexion bloquée après trop de mots de passe incorrects"
+    },
+    "logout": "Déconnecté",
+    "area": {
+      "cellular": "Cellulaire",
+      "network": "Réseau local",
+      "monitoring": "Surveillance",
+      "system": "Système",
+      "at_cmd": "Commande AT",
+      "auth": "Compte",
+      "profiles": "Profils",
+      "scenarios": "Scénarios",
+      "bands": "Verrouillage de bandes",
+      "tower": "Verrouillage de tour",
+      "frequency": "Verrouillage de fréquence",
+      "settings": "Paramètres",
+      "vpn": "VPN",
+      "other": "Autre"
+    },
+    "failed_count": "{{n}} échecs de connexion dans le journal",
+    "alert_hint": "Recevoir un message à chaque connexion :",
+    "alert_link": "Alertes",
+    "clear": "Effacer le journal",
+    "confirm": {
+      "title": "Effacer le journal d'activité ?",
+      "description": "Toutes les entrées sont supprimées. L'effacement lui-même est enregistré.",
+      "cancel": "Annuler"
+    }
+  },
+  "resources": {
+    "page": {
+      "title": "Ressources",
+      "description": "Charge du processeur, de la mémoire et de la flash du modem, et programmes qui les utilisent.",
+      "refresh": "Actualiser",
+      "retry": "Réessayer"
+    },
+    "errors": {
+      "load_failed": "Impossible de lire les ressources du modem"
+    },
+    "now": {
+      "title": "À l'instant",
+      "description": "Mis à jour toutes les 5 secondes tant que cette page est ouverte.",
+      "cpu": "Processeur",
+      "busy": "Occupé · {{pct}} %",
+      "memory": "Mémoire",
+      "available": "Disponible",
+      "load": "Charge (1 · 5 · 15 min)",
+      "processes": "Processus",
+      "uptime": "En fonctionnement depuis"
+    },
+    "uptime_dh": "{{d}} j {{h}} h",
+    "uptime_hm": "{{h}} h {{m}} min",
+    "flash": {
+      "title": "Stockage",
+      "description": "Espace utilisé sur la flash du modem, où sont conservés les paramètres et l'historique.",
+      "none": "Le stockage n'a pas pu être lu."
+    },
+    "procs": {
+      "title": "Programmes",
+      "description": "Les 15 programmes utilisant le plus de temps processeur, puis de mémoire.",
+      "name": "Programme",
+      "cpu": "CPU",
+      "memory": "Mémoire",
+      "first_read": "L'utilisation du processeur apparaît après la prochaine mise à jour."
+    }
+  },
+  "outages": {
+    "page": {
+      "title": "Pannes",
+      "description": "Fréquence des coupures d'Internet, leur durée, à quelles heures et sur quelles cellules.",
+      "refresh": "Actualiser",
+      "retry": "Réessayer"
+    },
+    "errors": {
+      "load_failed": "Impossible de charger le journal des pannes"
+    },
+    "range": {
+      "7": "7 jours",
+      "30": "30 jours",
+      "90": "90 jours",
+      "label": "Période"
+    },
+    "none": "Aucune panne sur cette période.",
+    "dur_s": "{{n}} s",
+    "dur_m": "{{n}} min",
+    "dur_hm": "{{h}} h {{m}} min",
+    "summary": {
+      "title": "Disponibilité",
+      "description": "Part des {{days}} derniers jours pendant lesquels Internet était joignable. Le comptage a commencé avec cette version.",
+      "available": "Internet actif",
+      "ongoing": "Hors service depuis {{time}}",
+      "count": "Pannes",
+      "downtime": "Durée totale d'indisponibilité",
+      "longest": "Panne la plus longue"
+    },
+    "hours": {
+      "title": "Par heure de la journée",
+      "description": "Indisponibilité selon l'heure de début de chaque panne, en heure locale.",
+      "bar": "{{h}}:00 · {{n}} pannes · {{dur}}",
+      "worst": "La plupart des indisponibilités commencent entre {{from}}:00 et {{to}}:00."
+    },
+    "cells": {
+      "title": "Par cellule",
+      "description": "Les cellules sur lesquelles se trouvait le modem lorsqu'Internet s'est coupé.",
+      "unknown": "Cellule inconnue",
+      "value": "{{n}} × · {{dur}}"
+    },
+    "recent": {
+      "title": "Dernières pannes",
+      "description": "Les 20 plus récentes, de la plus récente à la plus ancienne."
+    },
+    "cause": {
+      "modem": "Modem ne répond pas",
+      "sim": "Aucune carte SIM",
+      "no_network": "Aucun réseau trouvé",
+      "not_registered": "Enregistrement refusé par le réseau",
+      "weak_signal": "Signal faible",
+      "interference": "Interférences",
+      "data_session": "Signal correct, session de données perdue"
+    }
+  },
+  "netDiagnostics": {
+    "page": {
+      "title": "Diagnostics réseau",
+      "description": "Testez la joignabilité, le routage, la résolution de noms et la taille des paquets depuis le modem."
+    },
+    "empty": "Aucun test exécuté pour l'instant.",
+    "other_running": "Un autre test est en cours.",
+    "running": "Exécution…",
+    "host": "Hôte",
+    "ping": {
+      "title": "Ping",
+      "description": "Vérifie si un hôte répond, et à quelle vitesse.",
+      "run": "Lancer le ping",
+      "count": "Nombre",
+      "no_reply": "Aucune réponse",
+      "some_lost": "Certains paquets perdus",
+      "all_replied": "Toutes les réponses reçues",
+      "replies": "Réponses",
+      "replies_value": "{{received}} sur {{sent}}",
+      "loss": "Perte de paquets",
+      "min": "Le plus rapide",
+      "avg": "Moyenne",
+      "max": "Le plus lent"
+    },
+    "trace": {
+      "title": "Route",
+      "description": "Affiche chaque saut sur le chemin vers un hôte.",
+      "run": "Tracer la route",
+      "max_hops": "Sauts max.",
+      "reached": "Destination atteinte",
+      "not_reached": "Destination non atteinte",
+      "no_hops": "Aucun saut n'a répondu.",
+      "hops_label": "Sauts",
+      "no_reply": "aucune réponse"
+    },
+    "dns": {
+      "title": "Résolution DNS",
+      "description": "Résout un nom en adresses.",
+      "run": "Résoudre",
+      "name": "Nom",
+      "server": "Serveur",
+      "server_default": "Par défaut",
+      "resolved": "Résolu",
+      "no_addresses": "Aucune adresse trouvée"
+    },
+    "mtu": {
+      "title": "Plus grand paquet (MTU)",
+      "description": "Trouve le plus grand paquet qui passe sans être fragmenté.",
+      "run": "Mesurer",
+      "largest": "Plus grand paquet",
+      "bytes": "{{n}} octets",
+      "measured": "Mesuré",
+      "unknown": "Mesure impossible"
+    },
+    "toast": {
+      "failed": "Le test ne s'est pas terminé."
+    },
+    "errors": {
+      "invalid_host": "Ce nom ou cette adresse n'est pas valide.",
+      "failed": "Le test n'a pas pu s'exécuter.",
+      "unsupported": "Ce test n'est pas disponible sur ce modem.",
+      "busy": "Un autre test est déjà en cours.",
+      "network": "Le modem n'a pas pu être joint."
+    }
+  }
+}

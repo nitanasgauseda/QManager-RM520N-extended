@@ -1,0 +1,3065 @@
+{
+  "antenna_alignment": {
+    "page": {
+      "title": "Alignement d'antenne",
+      "description": "Orientez ou repositionnez l'antenne en suivant le score en direct, puis enregistrez jusqu'à trois positions pour les comparer."
+    },
+    "mode": {
+      "lte": "4G LTE",
+      "nr": "5G NR",
+      "lte_short": "LTE",
+      "nr_short": "NR"
+    },
+    "aim": {
+      "title": "Pointage en direct",
+      "description": "La chaîne de réception principale, notée sur la même échelle que vos positions enregistrées.",
+      "score_label": "Score de pointage",
+      "score_sr": "Score de pointage : {{score}} sur 100",
+      "no_reading": "Aucun score de pointage — la chaîne principale ne remonte aucune mesure",
+      "peak": "Pic",
+      "updated": "Mis à jour",
+      "delta_up": "amélioré depuis la dernière mesure",
+      "delta_down": "en baisse depuis la dernière mesure",
+      "partial": "{{leg}} uniquement",
+      "not_reported": "Non signalé",
+      "primary_chain": "Main / PRX est la chaîne sur laquelle le score est calculé"
+    },
+    "quality": {
+      "excellent": "Excellent",
+      "good": "Bon",
+      "fair": "Moyen",
+      "poor": "Faible",
+      "bad": "Très faible",
+      "none": "Aucune mesure"
+    },
+    "recorder": {
+      "title": "Positions",
+      "description_directional": "Enregistrez jusqu'à trois angles et comparez-les. Chaque enregistrement fait la moyenne de {{samples}} mesures du modem, ce qui prend quelques secondes.",
+      "description_omni": "Enregistrez jusqu'à trois emplacements et comparez-les. Chaque enregistrement fait la moyenne de {{samples}} mesures du modem, ce qui prend quelques secondes.",
+      "type_directional": "Directionnelle",
+      "type_omni": "Omnidirectionnelle",
+      "reset": "Réinitialiser",
+      "position": "Position {{letter}}",
+      "placeholder_angle": "Angle",
+      "placeholder_position": "Emplacement",
+      "record_angle": "Enregistrer l'angle",
+      "record_position": "Enregistrer la position",
+      "not_recorded": "Non enregistré",
+      "recorded_at": "Enregistré {{time}}",
+      "sample_progress": "Mesure {{current}} sur {{total}}",
+      "waiting": "En attente du modem",
+      "cancel": "Annuler",
+      "clear": "Effacer {{label}}",
+      "label_sr": "Libellé de l'emplacement {{index}}",
+      "slot_sr": "Emplacement {{index}} : {{label}} — {{status}}",
+      "status": {
+        "recording": "enregistrement en cours",
+        "recorded": "enregistré",
+        "recorded_best": "enregistré, meilleur résultat",
+        "empty": "vide"
+      },
+      "best": "Meilleur",
+      "best_margin": "Meilleur de {{margin}}",
+      "not_comparable": "Aucune mesure classable : cette position ne peut pas être comparée.",
+      "partial": "Noté sur une seule mesure.",
+      "confirm_cancel": "Conserver",
+      "reset_confirm_title": "Effacer toutes les positions enregistrées ?",
+      "reset_confirm_body": "Toutes les positions que vous avez enregistrées seront supprimées. Cette action est irréversible.",
+      "reset_confirm_action": "Tout effacer",
+      "clear_confirm_title": "Effacer cet enregistrement ?",
+      "clear_confirm_body": "La mesure enregistrée pour {{label}} sera supprimée. Cette action est irréversible.",
+      "clear_confirm_action": "Effacer",
+      "all_recorded_hint": "Les trois positions sont enregistrées. Effacez-en une pour enregistrer à nouveau.",
+      "recording_hint": "Terminez ou annulez d'abord l'enregistrement en cours.",
+      "record_slot": "Enregistrer {{label}}",
+      "cancel_slot": "Annuler l'enregistrement de {{label}}"
+    },
+    "recommendation": {
+      "title": "Meilleur jusqu'ici : {{label}}",
+      "body_directional": "Cet angle a produit le signal composite le plus fort parmi les positions enregistrées.",
+      "body_omni": "Cet emplacement a produit le signal composite le plus fort parmi les positions enregistrées.",
+      "mixed_radios": "Vos enregistrements couvrent les deux radios, la comparaison est donc moins précise que d'habitude.",
+      "remaining": "Enregistrez les emplacements restants pour une comparaison plus complète."
+    },
+    "ports": {
+      "title": "Chaînes de réception",
+      "description": "Les antennes qui contribuent au score.",
+      "reporting": "{{live}} sur {{total}} signalent une mesure",
+      "not_reporting": "Aucune mesure",
+      "twin_hint": "Pour le détail par mesure de chaque chaîne, consultez",
+      "twin_link": "Statistiques d'antenne"
+    },
+    "states": {
+      "loading_sr": "Chargement de l'alignement d'antenne",
+      "retry": "Réessayer",
+      "error_banner": "Impossible de joindre le modem. Ces mesures peuvent être obsolètes.",
+      "stale_banner": "Les données de signal sont obsolètes. Le modem ne répond peut-être plus.",
+      "unreachable": {
+        "title": "Impossible de joindre le modem",
+        "description": "Les mesures d'antenne n'ont pas pu être chargées. Vérifiez que le service de collecte est en cours d'exécution, puis réessayez."
+      },
+      "no_readings": {
+        "title": "Aucune mesure d'antenne",
+        "description": "Le modem a répondu, mais aucune chaîne de réception n'a remonté de mesure. Il recherche peut-être un réseau, ou une antenne est déconnectée — les mesures reviennent d'elles-mêmes dès qu'une chaîne en remonte."
+      }
+    }
+  },
+  "antenna_statistics": {
+    "page": {
+      "title": "Statistiques d'antenne",
+      "description": "Signal par antenne pour chaque chaîne de réception. Comparez les ports Main, Diversity et MIMO pour repérer une antenne faible ou inactive."
+    },
+    "context": {
+      "mimo": {
+        "label": "MIMO actif",
+        "caption": "Couches signalées par le modem",
+        "unavailable": "Non signalé"
+      },
+      "mode": {
+        "label": "Mode de service",
+        "caption": "Radios qui remontent actuellement une mesure",
+        "lte": "4G LTE",
+        "nr": "5G NR",
+        "endc": "5G NSA (EN-DC)",
+        "none": "Aucun service"
+      },
+      "chains": {
+        "label": "Chaînes actives",
+        "caption": "Ports d'antenne avec une mesure",
+        "value": "{{live}} sur {{total}}"
+      }
+    },
+    "card": {
+      "lte": {
+        "title": "Signal LTE",
+        "description": "Mesures par antenne pour la 4G LTE",
+        "identity": "LTE"
+      },
+      "nr": {
+        "title": "Signal NR5G",
+        "description": "Mesures par antenne pour la 5G NR",
+        "identity": "5G NR"
+      }
+    },
+    "empty": {
+      "lte": {
+        "title": "Aucun signal LTE",
+        "description": "Les mesures par antenne apparaissent dès que la 4G LTE est active."
+      },
+      "nr": {
+        "title": "Aucun signal 5G NR",
+        "description": "Les mesures par antenne apparaissent dès que la 5G NR est active."
+      }
+    },
+    "port": {
+      "not_reporting": "Aucune mesure",
+      "not_reported": "Non signalé"
+    },
+    "quality": {
+      "excellent": "Excellent",
+      "good": "Bon",
+      "fair": "Moyen",
+      "poor": "Faible",
+      "bad": "Très faible",
+      "none": "Aucune mesure"
+    },
+    "states": {
+      "loading_sr": "Chargement des statistiques d'antenne",
+      "retry": "Réessayer",
+      "error_banner": "Impossible de joindre le modem. Ces mesures peuvent être obsolètes.",
+      "stale_banner": "Les données de signal sont obsolètes. Le modem ne répond peut-être plus.",
+      "unreachable": {
+        "title": "Impossible de joindre le modem",
+        "description": "Les mesures d'antenne n'ont pas pu être chargées. Vérifiez que le service de collecte est en cours d'exécution, puis réessayez."
+      }
+    }
+  },
+  "band_locking": {
+    "controls_label": "Verrouillage de bandes",
+    "page": {
+      "title": "Verrouillage de bandes",
+      "description": "Restreignez les bandes LTE et 5G que ce modem est autorisé à utiliser."
+    },
+    "gate": {
+      "scenario_title": "Les bandes sont gérées par le scénario {{scenario}}.",
+      "scenario_note": "Passez au scénario Équilibré pour reprendre la main.",
+      "profile_note": "Le scénario actif doit changer à {{time}}."
+    },
+    "card": {
+      "status_scenario": "Géré par un scénario",
+      "status_unrestricted": "Toutes les bandes",
+      "status_locked": "{{count}} sur {{total}} verrouillées",
+      "status_unavailable": "Illisible",
+      "unavailable_note": "Le verrouillage de bandes actuel n'a pas pu être lu, ces commandes sont donc inactives. Appliquer une sélection maintenant écraserait un verrouillage que cette carte ne peut pas afficher. Utilisez Actualiser ci-dessus dès que le modem répond.",
+      "pending_one": "{{count}} modification en attente",
+      "pending_other": "{{count}} modifications en attente",
+      "legend_selected": "Sélectionnée",
+      "legend_live": "Actuellement verrouillée",
+      "empty_title": "Rien à verrouiller ici",
+      "empty_body": "Le modem ne signale aucune bande prise en charge dans cette catégorie."
+    },
+    "actions": {
+      "lock_selected": "Verrouiller les bandes sélectionnées",
+      "restore_all": "Tout restaurer",
+      "select_all": "Tout sélectionner",
+      "select_none": "Effacer la sélection",
+      "refresh": "Actualiser"
+    },
+    "toast": {
+      "locked": "Bandes {{category}} verrouillées",
+      "unlocked": "Bandes {{category}} restaurées",
+      "lock_error": "Impossible d'appliquer le verrouillage des bandes {{category}}",
+      "unlock_error": "Impossible de restaurer les bandes {{category}}",
+      "refresh_error": "Impossible d'actualiser la configuration des bandes",
+      "none_selected": "Sélectionnez au moins une bande à verrouiller",
+      "locked_success": "Bandes {{category_label}} verrouillées avec succès",
+      "unlocked_success": "Bandes {{category_label}} déverrouillées"
+    },
+    "a11y": {
+      "applying": "Application du verrouillage des bandes {{category}}…",
+      "refreshing": "Actualisation de la configuration des bandes…",
+      "refresh_blocked_watcher": "L'actualisation est suspendue pendant que le superviseur de basculement vérifie la radio.",
+      "band_selected": "{{band}}, sélectionnée",
+      "band_unselected": "{{band}}, non sélectionnée",
+      "band_live": "{{band}}, sélectionnée et active sur le modem"
+    },
+    "settings_card": {
+      "band_failover_label": "Basculement de bandes",
+      "band_failover_tooltip": "Si les bandes verrouillées ne trouvent aucun signal en 30 secondes environ, le modem revient à toutes les bandes prises en charge.",
+      "band_failover_info_aria": "Informations sur le basculement de bandes",
+      "status": {
+        "disabled": "Désactivé",
+        "ready": "Prêt",
+        "fallback": "Repli actif",
+        "monitoring": "Vérification"
+      },
+      "toast": {
+        "failover_enabled": "Basculement de bandes activé",
+        "failover_disabled": "Basculement de bandes désactivé"
+      }
+    },
+    "cards": {
+      "lte": {
+        "title": "Verrouillage de bandes LTE",
+        "description": "Sélectionnez les bandes LTE à verrouiller pour votre appareil."
+      },
+      "nsa_nr5g": {
+        "title": "Verrouillage de bandes NSA",
+        "description": "Sélectionnez les bandes 5G NSA à verrouiller (5G via ancrage LTE)."
+      },
+      "sa_nr5g": {
+        "title": "Verrouillage de bandes SA",
+        "description": "Sélectionnez les bandes 5G SA à verrouiller (5G autonome)."
+      }
+    },
+    "card_badges": {
+      "bands_locked": "{{locked}} / {{total}} bandes",
+      "scenario": "Géré par un scénario",
+      "unrestricted": "Toutes les bandes",
+      "unavailable": "Illisible",
+      "unknown": "Non signalé",
+      "profile": "Géré par un profil"
+    },
+    "card_empty": "Aucune bande prise en charge n'est signalée par le modem pour cette catégorie.",
+    "card_buttons": {
+      "lock_selected": "Verrouiller les bandes sélectionnées",
+      "select_all": "Tout sélectionner",
+      "deselect_all": "Tout désélectionner",
+      "unlock_all": "Tout déverrouiller"
+    },
+    "card_live_region": "Application du verrouillage des bandes {{category_label}}…",
+    "card_category_label": {
+      "lte": "LTE",
+      "nsa_nr5g": "NSA",
+      "sa_nr5g": "SA"
+    },
+    "scenario_gate_title": "Le scénario {{scenario}} gère vos bandes",
+    "scenario_gate_action": "Ouvrir les scénarios",
+    "scenario_gate_note": "Passez au scénario Équilibré pour verrouiller les bandes manuellement.",
+    "read_error_title": "Impossible de lire la configuration des bandes",
+    "refresh_blocked_watcher": "Attendez la fin de la vérification de basculement",
+    "refreshing": "Lecture de la configuration des bandes…",
+    "legend": {
+      "selected": "Sélectionnée",
+      "live": "Actuellement verrouillée"
+    },
+    "errors": {
+      "read_failed": "Le modem n'a pas renvoyé sa configuration de bandes. Réessayez dans un instant.",
+      "no_bands": "Sélectionnez au moins une bande à verrouiller.",
+      "no_supported": "Le modem n'a pas encore signalé ses bandes prises en charge.",
+      "lock_failed": "Impossible d'appliquer le verrouillage de bandes.",
+      "failover_failed": "Impossible de mettre à jour le basculement de bandes."
+    },
+    "status": {
+      "title": "État des bandes",
+      "on_air": "En émission",
+      "on_air_summary_one": "{{count}} porteuse ({{mhz}} MHz)",
+      "on_air_summary_other": "{{count}} porteuses ({{mhz}} MHz)",
+      "on_air_empty_title": "Aucune porteuse active",
+      "on_air_empty_body": "Le modem n'est connecté à aucune cellule pour le moment.",
+      "tile_aria": "Porteuse {{tech}}, {{role}}",
+      "tech_lte": "LTE",
+      "tech_nr": "5G NR",
+      "mhz": "{{value}} MHz",
+      "earfcn": "EARFCN {{value}}",
+      "pci": "PCI {{value}}",
+      "dbm": "{{value}} dBm",
+      "rsrp": "RSRP",
+      "no_value": "–",
+      "quality": {
+        "excellent": "Signal excellent",
+        "good": "Bon signal",
+        "fair": "Signal moyen",
+        "poor": "Signal faible",
+        "none": "Aucune mesure"
+      },
+      "posture": "Niveau de verrouillage",
+      "subtitle_locked": "{{count}} catégories sur {{total}} verrouillées",
+      "subtitle_unrestricted": "Toutes les catégories utilisent toutes les bandes",
+      "subtitle_unknown": "Le modem n'a pas signalé ses bandes",
+      "subtitle_unavailable": "Configuration des bandes illisible",
+      "ratio": "{{count}} bandes sur {{total}}",
+      "ratio_unavailable": "Illisible",
+      "rail_locked": "Verrouillé",
+      "rail_unrestricted": "Toutes les bandes",
+      "rail_unknown": "Non signalé",
+      "rail_unavailable": "Inconnu",
+      "rail_aria": "{{category}} : {{ratio}} ({{status}})"
+    }
+  },
+  "cell_scanner": {
+    "page": {
+      "title": "Scanner de cellules",
+      "description": "Balayez toutes les bandes prises en charge pour trouver les antennes-relais à portée. Meilleurs résultats avec la SIM retirée."
+    },
+    "run": {
+      "title": "Balayage complet du réseau",
+      "link_neighbour_short": "Voisines",
+      "progress_label": "Progression estimée du balayage",
+      "ledger": {
+        "col_carrier": "Opérateur",
+        "col_cells": "Cellules",
+        "col_bands": "Bandes",
+        "col_best": "Meilleur signal",
+        "your_sim": "Votre SIM",
+        "cells_unit_one": "cellule",
+        "cells_unit_other": "cellules",
+        "dbm_unit": "dBm"
+      },
+      "description": "Un passage sur toutes les bandes prises en charge par ce modem.",
+      "start": "Balayer toutes les bandes",
+      "rerun": "Balayer à nouveau",
+      "scanning_action": "Balayage…",
+      "download": "Télécharger le CSV",
+      "link_neighbour": "Cellules voisines",
+      "link_blocked": "Disponible une fois le balayage terminé.",
+      "summary_empty": "Le balayage s'est terminé sans lister aucune cellule, il n'y a donc rien à détailler.",
+      "summary_provider_unknown": "Opérateur sans nom",
+      "summary_others_one": "1 autre opérateur",
+      "summary_others_other": "{{count}} autres opérateurs",
+      "verdict_all_good_one": "La seule cellule ayant signalé un niveau est bonne. Un balayage mesure sans l'aide de la cellule de service, donc une mesure à ce niveau est un candidat réellement solide.",
+      "verdict_all_good_other": "Les {{count}} cellules ayant signalé un niveau sont bonnes. Un balayage mesure sans l'aide de la cellule de service, donc des mesures à ce niveau sont des candidats réellement solides.",
+      "verdict_all_fair_one": "La seule cellule ayant signalé un niveau est moyenne. Un balayage mesure sans l'aide de la cellule de service, et un passage en intérieur affiche en général 10 à 15 dB de moins que le tableau de bord.",
+      "verdict_all_fair_other": "Les {{count}} cellules ayant signalé un niveau sont moyennes. Un balayage mesure sans l'aide de la cellule de service, et un passage en intérieur affiche en général 10 à 15 dB de moins que le tableau de bord.",
+      "verdict_all_poor_one": "La seule cellule ayant signalé un niveau est faible. Un balayage mesure sans l'aide de la cellule de service, et un passage en intérieur affiche en général 10 à 15 dB de moins que le tableau de bord — ce n'est donc pas le même constat qu'une connexion faible chez vous.",
+      "verdict_all_poor_other": "Les {{count}} cellules ayant signalé un niveau sont faibles : tout le tableau se situe en bas de l'échelle. Un balayage mesure sans l'aide de la cellule de service, et un passage en intérieur affiche en général 10 à 15 dB de moins que le tableau de bord — ce n'est donc pas le même constat qu'une connexion faible chez vous.",
+      "verdict_no_readings": "Le modem a listé ces cellules mais n'a signalé aucun niveau de signal pour elles, aucune ne peut donc être évaluée.",
+      "idle_title": "Aucun balayage",
+      "idle_body": "Rien n'a été scanné depuis le chargement de cette page. Un balayage liste toutes les antennes-relais à portée, sur toutes les bandes.",
+      "scanning_title": "Accord sur chaque bande",
+      "scanning_body": "Gardez cet onglet ouvert — les résultats s'affichent ici quand le modem a terminé.",
+      "complete_title": "Balayage terminé",
+      "failed_title": "Échec du balayage",
+      "failed_body": "Le modem est peut-être occupé ou injoignable. Vérifiez la connexion et relancez le balayage."
+    },
+    "results": {
+      "title": "Cellules trouvées",
+      "description": "Triez par signal, filtrez par opérateur, verrouillez n'importe quelle ligne.",
+      "filter_placeholder": "Filtrer par opérateur",
+      "columns": "Colonnes",
+      "previous": "Précédent",
+      "next": "Suivant",
+      "count_one": "{{count}} cellule",
+      "count_other": "{{count}} cellules",
+      "filtered_one": "{{count}} cellule sur {{total}}",
+      "filtered_other": "{{count}} cellules sur {{total}}",
+      "no_match_title": "Aucune cellule ne correspond à ce filtre",
+      "no_match_body": "Effacez le filtre d'opérateur pour voir toutes les cellules de ce balayage.",
+      "empty_title": "Aucune cellule pour l'instant",
+      "empty_body": "Lancez un balayage pour lister toutes les antennes-relais à portée, avec leur bande, leur canal et leur signal.",
+      "error_title": "Échec du balayage",
+      "error_body": "Le modem est peut-être occupé ou injoignable. Vérifiez la connexion et relancez le balayage.",
+      "error_retry": "Relancer le balayage",
+      "note_lock": "Verrouiller une ligne verrouille immédiatement le modem sur cette cellule, et il y reste jusqu'à ce que vous retiriez le verrouillage dans Verrouillage de tour.",
+      "tally_rows_one": "1 ligne",
+      "tally_rows_other": "{{count}} lignes",
+      "tally_good_one": "1 bonne",
+      "tally_good_other": "{{count}} bonnes",
+      "tally_fair_one": "1 moyenne",
+      "tally_fair_other": "{{count}} moyennes",
+      "tally_poor_one": "1 faible",
+      "tally_poor_other": "{{count}} faibles",
+      "tally_none_one": "1 non évaluée",
+      "tally_none_other": "{{count}} non évaluées"
+    },
+    "columns": {
+      "network": "Réseau",
+      "provider": "Opérateur",
+      "band": "Bande",
+      "earfcn": "EARFCN",
+      "pci": "PCI",
+      "cell_id": "ID de cellule",
+      "tac": "TAC",
+      "bandwidth": "Largeur de bande",
+      "signal": "Signal"
+    },
+    "cells": {
+      "bandwidth": "{{value}} MHz",
+      "bandwidth_prb": "{{value}} PRB",
+      "signal": "{{value}} dBm"
+    },
+    "signal": {
+      "good": "Bon",
+      "fair": "Moyen",
+      "poor": "Faible",
+      "none": "Aucune donnée"
+    },
+    "actions": {
+      "lock_cell": "Verrouiller sur cette cellule",
+      "lock_other_network": "Pas le réseau de votre SIM"
+    },
+    "a11y": {
+      "network_codes": "Codes réseau",
+      "row_menu": "Actions sur la cellule"
+    },
+    "lock": {
+      "title": "Verrouiller sur la cellule {{pci}} ?",
+      "description": "Le modem se connectera uniquement à cette cellule et ne passera pas sur une cellule plus puissante tant que vous n'aurez pas retiré le verrouillage.",
+      "target": "{{network}} · PCI {{pci}} · canal {{earfcn}}",
+      "target_with_provider": "{{network}} · PCI {{pci}} · canal {{earfcn}} · {{provider}}",
+      "confirm": "Verrouiller la cellule",
+      "cancel": "Annuler",
+      "locking": "Verrouillage…"
+    },
+    "toast": {
+      "scan_complete_title": "Balayage terminé",
+      "scan_complete_desc_one": "{{count}} cellule trouvée",
+      "scan_complete_desc_other": "{{count}} cellules trouvées",
+      "poll_failed_title": "Contact perdu avec le modem",
+      "poll_failed_desc": "Le balayage est peut-être toujours en cours. Rechargez la page pour le reprendre.",
+      "locked_title": "Cellule verrouillée",
+      "locked_desc": "Connecté à {{network}} PCI {{pci}}, canal {{earfcn}}.",
+      "lock_failed_title": "Échec du verrouillage",
+      "lock_failed_unknown": "Le modem a rejeté le verrouillage.",
+      "lock_failed_network": "Impossible de joindre le modem."
+    },
+    "error": {
+      "scan_failed": "Échec du balayage",
+      "poll_lost": "Contact perdu avec le modem pendant le balayage.",
+      "start_failed": "Le modem n'a pas démarré le balayage.",
+      "start_unreachable": "Impossible de joindre le scanner. Vérifiez que le modem répond.",
+      "other_scan_running": "Une lecture des cellules voisines utilise le modem en ce moment. Elle se termine dans quelques secondes — relancez alors le balayage.",
+      "scan_vanished": "Le balayage s'est terminé sans renvoyer de résultat. Relancez-le pour réessayer."
+    },
+    "neighbour": {
+      "page": {
+        "title": "Cellules voisines",
+        "description": "Lisez les antennes-relais déjà suivies par la cellule de service, sans balayer aucune bande."
+      },
+      "run": {
+        "title": "Scan des cellules voisines",
+        "ledger": {
+          "figure_unit_one": "voisine",
+          "figure_unit_other": "voisines"
+        },
+        "description": "Demande les cellules voisines déjà suivies par l'antenne-relais de service, sans balayer de bandes supplémentaires.",
+        "start": "Lire les voisines",
+        "rerun": "Relire",
+        "scanning_action": "Lecture…",
+        "link_sweep": "Scanner de cellules",
+        "link_blocked": "Disponible une fois cette lecture terminée.",
+        "summary_empty": "La lecture s'est terminée sans nommer aucune cellule voisine, il n'y a donc rien à détailler.",
+        "idle_title": "Aucune lecture",
+        "idle_body": "Rien n'a été lu depuis le chargement de cette page. Une lecture liste les cellules voisines que la cellule de service mesure déjà.",
+        "scanning_title": "Interrogation de la cellule de service",
+        "scanning_body": "Cela se termine dans quelques secondes.",
+        "complete_title": "Lecture terminée",
+        "failed_title": "Échec de la lecture",
+        "failed_body": "Le modem est peut-être occupé ou injoignable. Vérifiez la connexion et relancez la lecture."
+      },
+      "results": {
+        "title": "Rapports des cellules voisines",
+        "description": "Triez par signal, filtrez par canal, verrouillez n'importe quelle ligne LTE.",
+        "filter_placeholder": "Filtrer par canal",
+        "empty_title": "Aucune cellule voisine pour l'instant",
+        "empty_body": "Lancez une lecture pour lister les cellules que l'antenne-relais de service mesure déjà, avec leur canal et leur signal.",
+        "error_title": "Échec de la lecture",
+        "error_retry": "Relancer la lecture",
+        "note_channel_only": "Une cellule voisine signalée uniquement par son canal n'a aucune mesure derrière elle : elle n'a donc pas de qualité et son action de verrouillage reste désactivée. Verrouiller une ligne LTE mesurée verrouille immédiatement le modem dessus, jusqu'à ce que vous retiriez le verrouillage dans Verrouillage de tour.",
+        "tally_measured_one": "1 mesurée",
+        "tally_measured_other": "{{count}} mesurées",
+        "tally_channel_only_one": "1 canal seul",
+        "tally_channel_only_other": "{{count}} canal seul"
+      },
+      "columns": {
+        "cell_type": "Relation",
+        "frequency": "Canal",
+        "rsrq": "RSRQ",
+        "rssi": "RSSI",
+        "sinr": "SINR"
+      },
+      "cell_type": {
+        "intra": "Même fréquence",
+        "inter": "Autre fréquence",
+        "nr5g": "5G NR"
+      },
+      "cells": {
+        "unreported": "Non signalé",
+        "decibel": "{{value}} dB"
+      },
+      "actions": {
+        "lock_lte_only": "Verrouiller — cellules LTE uniquement"
+      },
+      "toast": {
+        "complete_title": "Lecture terminée",
+        "complete_desc_one": "{{count}} cellule voisine signalée",
+        "complete_desc_other": "{{count}} cellules voisines signalées",
+        "poll_failed_title": "Contact perdu avec le modem",
+        "poll_failed_desc": "La lecture est peut-être toujours en cours. Rechargez la page pour la reprendre."
+      },
+      "error": {
+        "failed": "Échec de la lecture",
+        "poll_lost": "Contact perdu avec le modem pendant la lecture.",
+        "start_failed": "Le modem n'a pas démarré la lecture.",
+        "start_unreachable": "Impossible de joindre le scanner. Vérifiez que le modem répond.",
+        "other_scan_running": "Un balayage complet des bandes utilise le modem en ce moment. Il peut durer jusqu'à trois minutes — relancez la lecture des cellules voisines une fois terminé.",
+        "scan_vanished": "La lecture s'est terminée sans renvoyer de résultat. Relancez-la pour réessayer."
+      }
+    },
+    "calculator": {
+      "page": {
+        "title": "Calculateur de fréquence",
+        "description": "Convertissez un EARFCN ou un NR-ARFCN en fréquence et en bande de fonctionnement, pour la LTE et la 5G NR.",
+        "sibling": "Scanner de cellules"
+      },
+      "form": {
+        "title": "Calculateur E/ARFCN",
+        "description": "Saisissez un numéro de canal pour obtenir sa fréquence et sa bande.",
+        "mode_auto": "Auto",
+        "mode_lte": "LTE",
+        "mode_nr": "NR",
+        "label_auto": "Valeur E/ARFCN",
+        "label_lte": "E-ARFCN",
+        "label_nr": "NR-ARFCN",
+        "placeholder": "p. ex. 1350 ou 627264",
+        "submit": "Calculer"
+      },
+      "error": {
+        "empty": "Saisissez d'abord un numéro de canal — le champ est vide.",
+        "not_a_number": "Ce n'est pas un nombre. Saisissez un numéro de canal entier, par exemple 1850.",
+        "no_band": "Aucune bande ne correspond à {{value}}. Vérifiez le nombre, ou choisissez LTE ou NR au lieu de Auto.",
+        "unexpected": "Le calcul a échoué : {{message}}. Vérifiez la valeur et réessayez.",
+        "negative": "Les numéros de canal commencent à 0. Saisissez une valeur positive.",
+        "auto_gap": "Auto ne peut pas placer {{value}} — rien n'est défini entre {{low}} et {{high}}. Choisissez LTE ou NR pour le calculer quand même."
+      },
+      "result": {
+        "title": "Résultat",
+        "network_type": "Type de réseau",
+        "earfcn": "EARFCN",
+        "nrarfcn": "NR-ARFCN",
+        "frequency": "Fréquence",
+        "bands_title": "Bandes de fonctionnement possibles",
+        "band_lte": "Bande {{band}}",
+        "band_nr": "n{{band}}",
+        "downlink": "Descendant",
+        "uplink": "Montant",
+        "range_mhz_label": "Plage",
+        "in_band": "Dans la bande",
+        "of_range": "sur {{low}} – {{high}}",
+        "tdd_uplink": "Le montant partage la porteuse du descendant (TDD).",
+        "sdl_uplink": "Descendant uniquement. Cette bande n'a pas de montant.",
+        "position_aria": "{{pct}} % de la hauteur de la bande",
+        "method": "Calculé selon {{spec}}.",
+        "bands_description": "Toutes les bandes dont la plage de canaux contient ce numéro.",
+        "bands_empty_title": "Aucune bande pour l'instant",
+        "bands_empty_body": "Calculez un numéro de canal et les bandes qui peuvent le porter s'affichent ici.",
+        "bands_agree_one": "{{count}} bande correspond à ce canal.",
+        "bands_agree_other": "{{count}} bandes partagent ce numéro de canal et s'accordent sur le mode duplex, le montant indiqué ci-dessus vaut donc pour toutes.",
+        "bands_conflict_one": "{{count}} bande correspond à ce canal.",
+        "bands_conflict_other": "{{count}} bandes partagent ce numéro de canal mais ne s'accordent pas sur le mode duplex — le montant diffère selon celle que votre réseau utilise réellement."
+      },
+      "units": {
+        "mhz": "{{value}} MHz",
+        "range_mhz": "{{low}} – {{high}} MHz",
+        "range": "{{low}} – {{high}}",
+        "mhz_short": "MHz"
+      },
+      "history": {
+        "title": "Historique des calculs",
+        "description": "Vos dix derniers calculs, enregistrés dans ce navigateur.",
+        "clear": "Effacer",
+        "empty_title": "Aucun calcul pour l'instant",
+        "empty_body": "Calculez un numéro de canal et il apparaît ici, pour en comparer plusieurs sans les ressaisir.",
+        "band_lte": "B{{band}}",
+        "band_nr": "n{{band}}",
+        "no_timestamp": "Aucun horodatage",
+        "time_now": "À l'instant",
+        "time_minutes_one": "il y a {{count}} min",
+        "time_minutes_other": "il y a {{count}} min",
+        "time_hours_one": "il y a {{count}} h",
+        "time_hours_other": "il y a {{count}} h",
+        "time_yesterday": "Hier",
+        "time_days_one": "il y a {{count}} jour",
+        "time_days_other": "il y a {{count}} jours"
+      },
+      "a11y": {
+        "delete_entry": "Supprimer cette entrée de l'historique",
+        "recall_entry": "Rappeler {{value}}"
+      },
+      "readout": {
+        "idle_title": "Aucun canal pour l'instant",
+        "idle_body": "Sa fréquence et sa bande s'affichent ici.",
+        "failed_title": "Rien à afficher",
+        "failed_body": "Corrigez le numéro de canal et recalculez.",
+        "channel_lte": "EARFCN {{value}} · descendant",
+        "channel_nr": "NR-ARFCN {{value}} · descendant",
+        "several_bands_one": "{{count}} bande peut porter ce canal.",
+        "several_bands_other": "{{count}} bandes peuvent porter ce canal."
+      }
+    },
+    "diff": {
+      "title": "Changements depuis le dernier scan",
+      "description": "Cellules captées maintenant mais pas la dernière fois, et cellules qui ne sont plus captées.",
+      "description_at": "Comparé au scan du {{when}}.",
+      "same": "Mêmes cellules que la dernière fois",
+      "new_chip": "Nouvelle",
+      "gone_chip": "Disparue",
+      "pci": "PCI {{pci}}",
+      "earfcn": "EARFCN {{earfcn}}",
+      "nrarfcn": "NR-ARFCN {{earfcn}}"
+    },
+    "spectrum": {
+      "view_label": "Affichage des résultats",
+      "view_table": "Tableau",
+      "view_spectrum": "Spectre",
+      "new": "Nouvelle",
+      "new_count_one": "{{count}} cellule n'était pas dans le balayage précédent.",
+      "new_count_other": "{{count}} cellules n'étaient pas dans le balayage précédent.",
+      "tech_nr": "5G NR",
+      "tech_lte": "LTE",
+      "cells_one": "{{count}} cellule",
+      "cells_other": "{{count}} cellules",
+      "meta_lte": "PCI {{pci}} · EARFCN {{earfcn}}",
+      "meta_nr": "PCI {{pci}} · NR-ARFCN {{earfcn}}"
+    }
+  },
+  "core_settings": {
+    "apn": {
+      "page": {
+        "title": "Paramètres APN",
+        "description": "Définissez l'APN, le protocole IP et le contexte de données que votre SIM utilise pour se connecter.",
+        "error_load_title": "Échec du chargement des paramètres APN",
+        "error_load_description": "Les valeurs affichées peuvent être obsolètes."
+      },
+      "card": {
+        "title": "Configuration APN",
+        "description": "Le nom du point d'accès (APN) que le modem utilise pour établir une connexion de données."
+      },
+      "cards": {
+        "unread": "Rien n'a encore été lu depuis le modem, cette carte n'a donc aucune valeur à afficher."
+      },
+      "save_connection_notice": "L'enregistrement détache puis rattache le modem. Les données mobiles sont coupées environ quatre secondes — et si vous êtes connecté par le port Ethernet du modem, cette page sera coupée aussi et se reconnectera d'elle-même.",
+      "carrier_default": {
+        "button": "Utiliser la valeur de l'opérateur",
+        "dialog": {
+          "title": "Utiliser l'APN par défaut de l'opérateur ?",
+          "description": "Votre opérateur choisira l'APN automatiquement. La connexion mobile sera brièvement coupée pendant la reconnexion du modem.",
+          "confirm": "Utiliser la valeur de l'opérateur",
+          "cancel": "Annuler"
+        }
+      },
+      "toast": {
+        "saved": "Paramètres APN enregistrés",
+        "save_error": "Échec de l'enregistrement des paramètres APN",
+        "deactivated": "APN par défaut de l'opérateur rétabli",
+        "deactivate_error": "Échec du retour à la valeur par défaut de l'opérateur",
+        "reconciling": "Vérification du retour de la connexion…",
+        "saved_not_persisted": "APN appliqué, mais il n'a pas pu être enregistré et peut ne pas survivre à un redémarrage.",
+        "deactivated_not_persisted": "APN par défaut de l'opérateur rétabli, mais la modification n'a pas pu être enregistrée."
+      },
+      "controls_label": "Configuration APN",
+      "managed_by_profile_fallback": "profil SIM personnalisé actif",
+      "edit": {
+        "fields": {
+          "apn": {
+            "label": "APN *",
+            "placeholder": "fast.t-mobile.com",
+            "error_required": "L'APN est obligatoire",
+            "presets": {
+              "trigger": "Afficher les APN suggérés",
+              "group_network": "Suggérés pour cette SIM",
+              "group_mvno": "Autres marques sur ce réseau"
+            }
+          },
+          "pdp_type": {
+            "label": "Type PDP",
+            "placeholder": "Sélectionner le type PDP",
+            "aria": "Type PDP",
+            "options": {
+              "ipv4": "IPv4",
+              "ipv6": "IPv6",
+              "ipv4v6": "IPv4v6"
+            }
+          },
+          "modem_profile": {
+            "label": "CID",
+            "placeholder": "Sélectionner le CID",
+            "aria": "Contexte PDP (CID)",
+            "option_template": "CID {{cid}}",
+            "for_internet": "Internet",
+            "ims_badge": "IMS",
+            "sos_badge": "SOS"
+          }
+        },
+        "cid_confirm": {
+          "title": "Utiliser un contexte réservé ?",
+          "description_ims": "Le CID {{cid}} est réservé par votre opérateur à l'IMS (VoLTE / appels Wi-Fi). Y écrire un APN de données peut perturber les appels vocaux. Continuer quand même ?",
+          "description_sos": "Le CID {{cid}} est réservé aux appels d'urgence (SOS). Y écrire un APN de données peut perturber les appels d'urgence. Continuer quand même ?",
+          "confirm": "Utiliser quand même",
+          "cancel": "Annuler"
+        },
+        "reserved_dialog": {
+          "unverified_body": "Ce contexte est généralement réservé à la VoLTE ou aux appels d'urgence, mais le modem n'a pas signalé son type. Y écrire un APN de données peut perturber ces services."
+        }
+      },
+      "rows": {
+        "apn": {
+          "label": "Nom de l'APN",
+          "consequence": "Cette valeur est fixée par votre opérateur. Laissez-la à l'opérateur en cas de doute."
+        },
+        "pdp_type": {
+          "label": "Protocole IP",
+          "consequence": "IPv4v6 convient presque partout. Ne fixez une seule famille que si votre opérateur le demande."
+        },
+        "cid": {
+          "label": "Contexte de données",
+          "consequence": "Le contexte PDP dans lequel l'APN est écrit. Les contextes réservés demandent une confirmation."
+        }
+      },
+      "save_apn": "Enregistrer l'APN",
+      "cid_in_use": "CID {{cid}} utilisé pour Internet",
+      "cid_unknown": "Contexte Internet non signalé",
+      "readout": {
+        "title": "Ce que le réseau a accordé",
+        "description": "Lu en direct depuis le modem, et non d'après ce qui a été enregistré.",
+        "granted_ip": "IP accordée",
+        "bearer_state": "État du bearer",
+        "ipv4": "Adresse IPv4",
+        "ipv6": "Adresse IPv6",
+        "attached": "Attaché",
+        "not_attached": "Non attaché",
+        "ip_v4_only": "IPv4 uniquement",
+        "ip_v6_only": "IPv6 uniquement",
+        "ip_both": "IPv4 et IPv6",
+        "ip_none": "Non attribuée",
+        "error_title": "État en direct indisponible",
+        "error_body": "Le flux d'état du modem n'a pas répondu. Des valeurs ci-dessous peuvent manquer.",
+        "configured_label": "Vous avez configuré",
+        "granted_label": "Le réseau a accordé",
+        "source_stored": "D'après les paramètres enregistrés",
+        "source_negotiated": "Négocié avec le réseau",
+        "stale": "Mesures figées",
+        "stale_body": "Le flux d'état du modem n'a rien signalé récemment. Les valeurs ci-dessus ne sont peut-être plus exactes.",
+        "reread": "Relire depuis le modem",
+        "mode_label": "Mode",
+        "custom": "APN personnalisé",
+        "context_label": "Contexte de données",
+        "not_connected": "Non connecté",
+        "matches": "Correspond à l'APN enregistré",
+        "not_live_note": "Le réseau utilise un APN différent de celui qui est enregistré."
+      },
+      "mbn": {
+        "title": "Profil d'opérateur (MBN)",
+        "description": "Ensembles de micrologiciel qui définissent les valeurs par défaut d'APN, d'IMS et de bandes selon l'opérateur.",
+        "auto": {
+          "label": "Sélection automatique",
+          "consequence": "Le modem choisit un ensemble d'après la SIM. Désactivez pour en fixer un vous-même."
+        },
+        "list_label": "Ensembles disponibles",
+        "selected_caption": "Sélectionné, actif depuis le dernier démarrage",
+        "pending_note": "Les modifications prennent effet après un redémarrage.",
+        "save": "Appliquer le profil",
+        "empty": {
+          "title": "Aucun ensemble signalé",
+          "body": "Ce micrologiciel n'a pas renvoyé de liste de profils d'opérateur. La sélection automatique est la seule option disponible."
+        },
+        "error_title": "Échec du chargement des profils d'opérateur",
+        "toast": {
+          "error": "Échec de l'application du profil d'opérateur",
+          "auto_enabled": "Sélection automatique activée — redémarrage requis",
+          "auto_disabled": "Sélection automatique désactivée — redémarrage requis",
+          "profile_applied": "Profil d'opérateur appliqué — redémarrage requis",
+          "reboot_error": "Échec du redémarrage — redémarrez l'appareil manuellement"
+        },
+        "reboot": {
+          "title": "Redémarrage requis",
+          "description": "Les modifications du profil d'opérateur prennent effet après un redémarrage. Redémarrer maintenant ?",
+          "later": "Redémarrer plus tard",
+          "now": "Redémarrer maintenant",
+          "rebooting": "Redémarrage…"
+        },
+        "errors": {
+          "load_failed": "Le modem n'a pas renvoyé ses profils d'opérateur. Réessayez dans un instant.",
+          "save_failed": "Impossible d'appliquer le réglage du profil d'opérateur.",
+          "autosel_failed": "Le modem n'a pas accepté le changement de sélection automatique.",
+          "deactivate_failed": "Le modem n'a pas pu libérer le profil d'opérateur actuel.",
+          "select_failed": "Le modem n'a pas accepté ce profil d'opérateur."
+        }
+      },
+      "status": {
+        "carrier_default": "Valeur de l'opérateur",
+        "network_using_label": "Le réseau utilise",
+        "not_live": "Non actif"
+      },
+      "errors": {
+        "load_failed": "Le modem n'a pas renvoyé ses paramètres APN. Réessayez dans un instant.",
+        "save_failed": "Impossible d'enregistrer l'APN.",
+        "deactivate_failed": "Impossible de passer à l'APN par défaut de l'opérateur."
+      }
+    },
+    "basic": {
+      "page": {
+        "title": "Paramètres cellulaires de base",
+        "description": "Modifiez la façon dont le modem utilise ses SIM, sa radio et les réseaux auxquels il se rattache.",
+        "error_title": "Impossible de lire le modem",
+        "error_body": "Les valeurs affichées peuvent être obsolètes.",
+        "retry": "Réessayer"
+      },
+      "sim_card": {
+        "title": "SIM et alimentation radio",
+        "description": "La SIM utilisée par le modem, et si la radio est alimentée."
+      },
+      "network_card": {
+        "title": "Mode réseau et itinérance",
+        "description": "La façon dont le modem choisit un réseau auquel se rattacher."
+      },
+      "cards": {
+        "unread": "Rien n'a été lu depuis le modem, il n'y a donc encore rien à modifier ici."
+      },
+      "rows": {
+        "sim_slot": {
+          "label": "Emplacement SIM",
+          "consequence": "Changer d'emplacement coupe la connexion environ 15 secondes.",
+          "options": {
+            "slot_1": "SIM 1",
+            "slot_2": "SIM 2"
+          }
+        },
+        "cfun": {
+          "label": "Alimentation radio",
+          "consequence": "Radio désactivée coupe aussi l'alimentation de la SIM, Avion la laisse alimentée, et la console reste accessible par Ethernet dans les deux cas.",
+          "options": {
+            "normal": "Normal",
+            "radio_off": "Radio désactivée",
+            "airplane": "Avion"
+          }
+        },
+        "mode_pref": {
+          "label": "Type de réseau préféré",
+          "consequence": "Ne fixez une technologie que pour le dépannage.",
+          "options": {
+            "auto": "Automatique",
+            "lte_nr": "LTE + 5G",
+            "nr_only": "5G uniquement",
+            "lte_only": "LTE uniquement"
+          }
+        },
+        "nr5g_mode": {
+          "label": "Architecture 5G",
+          "consequence": "Laissez sur Auto sauf si votre opérateur exige le mode autonome (5G seule) ou non autonome (5G ancrée sur la LTE).",
+          "options": {
+            "auto": "Auto",
+            "nsa": "NSA uniquement",
+            "sa": "SA uniquement"
+          }
+        },
+        "roam_pref": {
+          "label": "Préférence d'itinérance",
+          "consequence": "Les réseaux partenaires peuvent être facturés séparément.",
+          "options": {
+            "any": "Tout réseau",
+            "home": "Réseau d'origine uniquement",
+            "partner": "Réseaux partenaires"
+          }
+        },
+        "sim_detect": {
+          "label": "Détection du changement de SIM à chaud",
+          "consequence": "Sans elle, un changement de SIM passe inaperçu jusqu'au prochain redémarrage.",
+          "on": "Activée",
+          "off": "Désactivée"
+        }
+      },
+      "save_bar": {
+        "count_one": "{{count}} modification en attente",
+        "count_other": "{{count}} modifications en attente",
+        "note": "L'application interrompt brièvement la connexion. Le modem ne redémarre pas.",
+        "discard": "Abandonner",
+        "save": "Enregistrer les paramètres",
+        "failed": "Impossible d'appliquer {{fields}}. Vos autres modifications ont été enregistrées."
+      },
+      "toast": {
+        "saved": "Paramètres appliqués.",
+        "save_failed": "Impossible d'appliquer vos paramètres."
+      },
+      "apply": {
+        "writing": "Écriture sur le modem",
+        "recovering": "Attente de la stabilisation de la radio",
+        "verifying": "Vérification de ce que le modem a appliqué"
+      },
+      "footer": {
+        "refresh": "Actualiser"
+      },
+      "strip": {
+        "label": "État en direct",
+        "stale": "Obsolète",
+        "network": "Réseau",
+        "sim": "SIM",
+        "aggregation": "Agrégation",
+        "data_path": "Chemin de données",
+        "carrier_none": "Aucun opérateur signalé",
+        "bands_none": "Aucune bande signalée",
+        "ip_dual": "IPv4 et IPv6 attribuées",
+        "ip_v4": "IPv4 uniquement",
+        "ip_v6": "IPv6 uniquement",
+        "ip_none": "Aucune adresse attribuée",
+        "unavailable_title": "Impossible de lire le modem",
+        "unavailable_retrying": "La dernière lecture a échoué. QManager réessaie toujours."
+      },
+      "rate_ceiling": {
+        "eyebrow": "Plafond de débit accordé par le réseau",
+        "in_force": "AMBR {{radio}} en vigueur",
+        "no_ceiling": "Aucun plafond lu",
+        "sr_rate_block": "{{radio}} : {{state}}",
+        "provenance": "Les limites de débit sont des plafonds accordés par le réseau, pas une vitesse mesurée. Elles sont lues à l'ouverture de la page puis après chaque enregistrement.",
+        "unavailable": "La dernière lecture a échoué. Utilisez « Relire depuis le modem » ci-dessous pour réessayer."
+      },
+      "readout": {
+        "slot_n": "SIM {{slot}}",
+        "unknown": "Inconnu",
+        "no_apn": "Aucun signalé",
+        "ca_none": "Inactive",
+        "ca_breakdown": "LTE {{lte}} + NR {{nr}}",
+        "ca_lte_only": "LTE {{lte}}",
+        "ca_nr_only": "NR {{nr}}"
+      },
+      "sim_status": {
+        "ready": "Prête",
+        "pin_required": "PIN requis",
+        "puk_required": "PUK requis",
+        "not_inserted": "Aucune SIM",
+        "error": "Erreur",
+        "unknown": "Inconnu"
+      },
+      "sim_slots": {
+        "empty": "Vide",
+        "sr_active": "SIM {{slot}}, active, carte se terminant par {{last4}}",
+        "sr_standby": "SIM {{slot}}, en veille, carte se terminant par {{last4}}",
+        "sr_empty": "SIM {{slot}}, aucune carte détectée"
+      },
+      "ambr": {
+        "lte_heading": "Limites de débit LTE",
+        "nr_heading": "Limites de débit 5G",
+        "governing": "Utilisée",
+        "not_governing": "Non utilisée",
+        "nsa_note": "La 5G non autonome passe par la session de données LTE : cette limite s'applique donc.",
+        "lte_empty_reason": "Le modem ne publie une limite LTE que lorsqu'une session de données LTE est active.",
+        "nr_empty_reason": "Le modem ne publie une limite 5G que lorsqu'une session de données 5G est active.",
+        "download": "Téléchargement",
+        "upload": "Envoi",
+        "governing_unread": "Votre connexion utilise cette radio. Aucune limite n'a été lue pour elle à l'ouverture de la page.",
+        "lte_short": "LTE",
+        "nr_short": "5G NR"
+      }
+    },
+    "fplmn": {
+      "page": {
+        "title": "Réseaux bloqués",
+        "description": "Votre SIM mémorise une liste de réseaux qui ont déjà rejeté cet appareil. La vider peut rétablir la connectivité et améliorer l'itinérance.",
+        "note": "L'effacement s'écrit sur la SIM, pas sur le modem, et rien ne redémarre. La liste se reconstitue si un réseau rejette à nouveau l'appareil."
+      },
+      "card": {
+        "title": "Liste des réseaux interdits",
+        "description": "QManager lit cette liste directement sur la SIM à chaque ouverture de cette page.",
+        "learn_more": "En savoir plus"
+      },
+      "states": {
+        "loading": {
+          "title": "Vérification de la SIM",
+          "description": "Lecture de la liste des réseaux interdits stockée sur la carte."
+        },
+        "clean": {
+          "title": "Aucun réseau bloqué",
+          "description": "La SIM n'a rien dans sa liste des réseaux interdits. Aucune action nécessaire."
+        },
+        "entries": {
+          "title": "Réseaux bloqués trouvés",
+          "description": "La SIM refuse un ou plusieurs réseaux, ce qui peut empêcher le modem de se rattacher. Il est recommandé de vider la liste."
+        },
+        "error": {
+          "title": "Impossible de vérifier la SIM"
+        },
+        "unknown": {
+          "title": "État inconnu",
+          "description": "QManager n'a pas pu déterminer si cette SIM a des réseaux bloqués. Rien n'a été modifié — essayez de la relire."
+        }
+      },
+      "actions": {
+        "refresh": "Actualiser l'état",
+        "clear": "Effacer les réseaux bloqués",
+        "clearing": "Effacement…"
+      },
+      "confirm": {
+        "title": "Vider la liste des réseaux bloqués ?",
+        "description": "Cela efface la liste des réseaux interdits stockée sur la carte SIM et ne peut pas être annulé. Rien ne redémarre et le modem reste connecté. La liste se reconstitue si un réseau rejette à nouveau cet appareil.",
+        "confirm": "Vider la liste"
+      },
+      "toast": {
+        "cleared": "Réseaux bloqués effacés",
+        "clear_failed": "Impossible d'effacer les réseaux bloqués"
+      },
+      "errors": {
+        "read_failed": "L'appareil n'a pas pu lire la liste des réseaux interdits de la SIM.",
+        "unreachable": "Impossible de joindre l'appareil."
+      }
+    },
+    "imei": {
+      "page": {
+        "title": "Paramètres IMEI",
+        "description": "Lisez, écrivez et vérifiez l'identifiant que le modem présente au réseau.",
+        "error_title": "Impossible de lire les paramètres IMEI",
+        "error_body": "Le modem n'a pas répondu : {{detail}}"
+      },
+      "legal": {
+        "title": "La modification de l'IMEI est réglementée dans la plupart des pays",
+        "body": "Écrire un identifiant qui ne vous appartient pas est une infraction dans de nombreuses juridictions. Vérifiez la législation locale avant de modifier quoi que ce soit sur cette page."
+      },
+      "reboot": {
+        "banner": {
+          "title": "Un redémarrage est nécessaire pour appliquer le nouvel IMEI",
+          "description": "L'identifiant est écrit. Le modem présente toujours l'ancien jusqu'à son redémarrage.",
+          "review": "Vérifier",
+          "reboot": "Redémarrer"
+        },
+        "dialog": {
+          "title": "Redémarrer pour appliquer le nouvel IMEI",
+          "description": "L'IMEI est enregistré, mais le modem continue de présenter l'ancien jusqu'à son redémarrage. Le redémarrage coupe la connexion pendant environ une minute.",
+          "now": "Redémarrer maintenant",
+          "later": "Redémarrer plus tard"
+        },
+        "toast_failed": "Impossible de lancer le redémarrage. Il est toujours en attente, vous pouvez réessayer depuis la bannière."
+      },
+      "device": {
+        "title": "IMEI de l'appareil",
+        "description": "Ce que le modem signale maintenant, et ce qu'il signalera après le prochain démarrage.",
+        "rows": {
+          "write": {
+            "label": "Écrire un nouvel IMEI",
+            "consequence": "15 chiffres. Ne prend effet qu'après un redémarrage.",
+            "placeholder": "15 chiffres"
+          }
+        },
+        "errors": {
+          "length": "Un IMEI compte exactement 15 chiffres. Vous en avez saisi {{entered}}.",
+          "luhn": "Ces 15 chiffres échouent au test du chiffre de contrôle, le réseau les rejettera donc. Changez le dernier chiffre, ou générez un numéro valide dans Outils IMEI."
+        },
+        "status": {
+          "empty": "Rien à écrire. Le champ est vide.",
+          "unchanged": "C'est déjà l'IMEI du modem.",
+          "ready": "Prêt à écrire. Le modem garde son identité actuelle jusqu'à son redémarrage.",
+          "unchanged_tip_label": "À propos de la coche"
+        },
+        "actions": {
+          "write": "Écrire l'IMEI",
+          "reset": "Rétablir l'IMEI du modem",
+          "reset_short": "Réinitialiser"
+        },
+        "toasts": {
+          "saved": "IMEI écrit. Il s'applique au prochain redémarrage.",
+          "failed": "Le modem n'a pas accepté cet IMEI.",
+          "copied": "IMEI copié.",
+          "copy_failed": "Impossible de copier l'IMEI."
+        }
+      },
+      "backup": {
+        "title": "IMEI de secours",
+        "description": "Un second identifiant que l'appareil rétablit si le principal est perdu après un événement de micrologiciel.",
+        "rows": {
+          "keep": {
+            "label": "Conserver une sauvegarde",
+            "consequence_off": "Désactivé. Aucun identifiant de secours n'est stocké.",
+            "consequence_on": "Activé. L'appareil rétablit {{imei}} si le principal est rejeté."
+          },
+          "value": {
+            "label": "Identifiant de secours",
+            "consequence": "15 chiffres. Utilisé uniquement si le principal est rejeté.",
+            "placeholder": "15 chiffres"
+          }
+        },
+        "errors": {
+          "length": "Un IMEI compte exactement 15 chiffres. Vous en avez saisi {{entered}}.",
+          "luhn": "Ces 15 chiffres échouent au test du chiffre de contrôle, le réseau rejetterait donc aussi la sauvegarde. Changez le dernier chiffre, ou générez un numéro valide dans Outils IMEI."
+        },
+        "actions": {
+          "save": "Enregistrer la sauvegarde",
+          "reset": "Rétablir la sauvegarde enregistrée"
+        },
+        "toasts": {
+          "saved": "Paramètres de sauvegarde enregistrés.",
+          "failed": "Impossible d'enregistrer les paramètres de sauvegarde."
+        },
+        "dialog": {
+          "title": "À propos de la récupération par sauvegarde",
+          "description": "Avec une sauvegarde stockée, l'appareil vérifie après chaque redémarrage si le réseau a rejeté son IMEI. Si c'est le cas, il passe à l'identifiant de secours et redémarre de lui-même.",
+          "confirm": "Conserver une sauvegarde"
+        }
+      },
+      "tools": {
+        "title": "Outils IMEI",
+        "description": "Générez un numéro valide selon Luhn à partir d'un code d'allocation de type, ou vérifiez-en un que vous avez déjà.",
+        "generate": {
+          "tac_label": "Code d'allocation de type",
+          "tac_consequence": "Les huit premiers chiffres, qui désignent le modèle que le numéro prétend être.",
+          "tac_placeholder": "Choisir un modèle",
+          "custom": "Code personnalisé",
+          "prefix_label": "Préfixe",
+          "prefix_consequence": "8 à 12 chiffres. Tout le reste est complété pour vous.",
+          "prefix_placeholder": "8 à 12 chiffres",
+          "prefix_error": "Un préfixe compte 8 à 12 chiffres. Vous en avez saisi {{entered}}.",
+          "action": "Générer"
+        },
+        "check": {
+          "label": "Vérifier un numéro",
+          "placeholder": "Collez ou générez 15 chiffres",
+          "valid": "Valide selon Luhn",
+          "invalid": "Invalide selon Luhn",
+          "empty": "Saisissez 15 chiffres pour voir comment le numéro est construit.",
+          "lookup": "Rechercher en ligne"
+        },
+        "actions": {
+          "copy": "Copier ce numéro"
+        },
+        "toasts": {
+          "copied": "Numéro copié.",
+          "copy_failed": "Impossible de copier le numéro."
+        },
+        "breakdown": {
+          "tac": "TAC",
+          "serial": "Série",
+          "check": "Contrôle"
+        },
+        "footnote": "Une structure valide ne signifie pas que le numéro est à vous. Rien ici n'est écrit sur le modem."
+      }
+    },
+    "network_priority": {
+      "page": {
+        "title": "Priorité réseau",
+        "description": "L'ordre dans lequel le modem essaie les technologies radio lors de l'enregistrement."
+      },
+      "card": {
+        "title": "Ordre d'acquisition",
+        "description": "Faites glisser pour réorganiser. Le modem se réenregistre à l'enregistrement, ce qui coupe la connexion quelques secondes."
+      },
+      "rats": {
+        "NR5G": "5G NR",
+        "LTE": "LTE",
+        "WCDMA": "WCDMA"
+      },
+      "hints": {
+        "WCDMA": "Les débits chutent fortement ici."
+      },
+      "position": {
+        "first": "Essayée en premier. Repli automatique si aucune cellule ne répond ici.",
+        "middle": "Essayée ensuite si rien au-dessus ne s'enregistre.",
+        "last": "Dernier recours. Utilisée uniquement si rien au-dessus ne s'enregistre.",
+        "only": "La seule technologie que le modem essaiera."
+      },
+      "serving_now": "En service",
+      "handle_aria": "Réorganiser {{name}}, position {{rank}} sur {{total}}",
+      "save_bar": {
+        "count_one": "{{count}} modification en attente",
+        "count_other": "{{count}} modifications en attente",
+        "note": "Le modem se réenregistre à l'enregistrement. Comptez environ 3 secondes sans données.",
+        "discard": "Abandonner",
+        "save": "Enregistrer la priorité"
+      },
+      "apply": {
+        "writing": "Écriture du nouvel ordre",
+        "recovering": "Réenregistrement sur le réseau",
+        "verifying": "Relecture de l'ordre"
+      },
+      "states": {
+        "error": {
+          "title": "Impossible de lire l'ordre de priorité",
+          "description": "Le modem n'a pas répondu à la requête d'ordre d'acquisition. Il est peut-être occupé — réessayez dans un instant."
+        },
+        "empty": {
+          "title": "Aucune technologie signalée",
+          "description": "Le modem a renvoyé un ordre d'acquisition vide, il n'y a donc rien à classer. Relisez-le, ou vérifiez que la radio est activée."
+        }
+      },
+      "toast": {
+        "saved": "Priorité réseau mise à jour",
+        "save_error": "Impossible de définir la priorité réseau"
+      }
+    }
+  },
+  "custom_profiles": {
+    "suggestions": {
+      "badge": "Suggéré",
+      "create": "Créer",
+      "creating": "Création",
+      "create_aria": "Créer le profil {{name}}",
+      "rationale_bands": "Le verrouillage de bandes maintient le modem sur les principales bandes 5G de l'opérateur, ce qui améliore généralement la stabilité. Il peut aussi réduire la couverture là où seules d'autres bandes vous atteignent. Les bandes que le modem ne signale pas comme prises en charge sont exclues, et la désactivation du profil supprime le verrouillage.",
+      "rationale_ttl": "Le TTL et la limite de sauts sont fixés à 64 pour que le trafic des appareils derrière le modem sorte avec la même valeur que celui du modem lui-même. La désactivation du profil rétablit les valeurs précédentes."
+    },
+    "page": {
+      "title": "Profil SIM personnalisé",
+      "description": "Un profil porte l'identité : APN, TTL et limite de sauts, et un IMEI facultatif. Il est lié à un scénario de connexion, qui gère la radio. L'activer reconfigure un modem en service.",
+      "new_profile": "Nouveau profil",
+      "new_scenario": "Nouveau scénario"
+    },
+    "hero": {
+      "eyebrow": "EN VIGUEUR",
+      "iccid": "ICCID {{value}}",
+      "edit": "Modifier",
+      "deactivate": "Désactiver",
+      "reapply": "Réappliquer le profil",
+      "notice": {
+        "unknown_step": "inconnue",
+        "applying_title": "Application de {{name}}",
+        "applying_body": "Étape {{step}} sur {{total}}. La connexion peut être brièvement coupée pendant le rattachement de la radio.",
+        "partial_title": "Appliqué en partie seulement",
+        "partial_body": "L'étape {{step}} n'a pas abouti et a été laissée inchangée. Le modem a signalé :",
+        "mismatch_title": "Une autre SIM est insérée",
+        "mismatch_body": "Ce n'est pas la SIM pour laquelle le profil a été enregistré. Son APN et son TTL sont tout de même appliqués — mettez le profil à jour, ou activez celui qui correspond."
+      },
+      "tiles": {
+        "identity": "Identité",
+        "imei_override": "IMEI forcé",
+        "scenario": "Scénario en vigueur",
+        "scheduled": "Planifié",
+        "not_scheduled": "Non planifié",
+        "radio": "Configuration radio",
+        "band_locking": "Verrouillage de bandes",
+        "network_mode": "Mode réseau",
+        "lte_bands": "Bandes LTE",
+        "nr_bands": "Bandes NR",
+        "bands_auto": "Toutes les bandes"
+      },
+      "scenario": {
+        "unknown": "Scénario inconnu",
+        "next_change": "{{name}} prend le relais à {{time}}"
+      },
+      "ribbon": {
+        "title": "Planning du jour",
+        "edit": "Modifier le planning",
+        "unknown_scenario": "Scénario inconnu",
+        "aria_label": "Planning des scénarios du jour : {{schedule}}",
+        "aria_segment": "{{name}} jusqu'à {{end}}",
+        "aria_join": ", puis ",
+        "aria_empty": "Aucun planning de scénario pour aujourd'hui"
+      },
+      "badge": {
+        "live": "Actif",
+        "applying": "Application",
+        "partial": "Appliqué en partie",
+        "mismatch": "SIM différente"
+      }
+    },
+    "hero_empty": {
+      "title": "Aucun profil actif",
+      "description": "Le modem utilise son APN d'origine et le scénario de connexion par défaut. Enregistrez un profil pour associer un APN, un TTL et un planning de scénarios à cette SIM.",
+      "description_saved": "Rien n'est en vigueur pour le moment. Activez l'un de vos profils enregistrés ci-dessous pour rétablir une identité et un comportement radio connus.",
+      "activate_action": "Activer un profil"
+    },
+    "hero_error": {
+      "title": "Détails du profil indisponibles",
+      "description": "Un profil est actif sur votre modem, mais ses détails n'ont pas pu être chargés. Rien n'a changé sur l'appareil — il s'agit d'un problème d'affichage uniquement.",
+      "retry": "Réessayer"
+    },
+    "view": {
+      "title": "Profils enregistrés",
+      "description": "Gérez vos profils SIM personnalisés.",
+      "count_one": "{{count}} profil enregistré",
+      "count_other": "{{count}} profils enregistrés",
+      "subtitle": "Activez, modifiez ou supprimez les profils cellulaires de cet appareil.",
+      "none_saved_yet": "Aucun profil enregistré pour l'instant. Partez d'une recommandation ci-dessous, ou créez le vôtre.",
+      "activating": "Activation",
+      "scenario_always_on": "{{scenario}}, toujours actif",
+      "delete_description": "Cela supprime le profil de l'appareil. Tout planning qui lui est lié est effacé. Cette action est irréversible.",
+      "delete_keep": "Conserver le profil",
+      "mismatch_note": "La SIM du modem ne correspond pas à l'ICCID de ce profil. L'appareil garde ses paramètres actuels jusqu'à l'insertion d'une SIM correspondante.",
+      "toast": {
+        "deactivated": "{{name}} désactivé",
+        "deactivate_error": "Échec de la désactivation du profil",
+        "deleted": "{{name}} supprimé",
+        "delete_error": "Échec de la suppression du profil",
+        "activated": "{{name}} est actif",
+        "activated_partial": "{{name}} est actif, certaines étapes ont été ignorées",
+        "activate_error": "Impossible d'activer le profil."
+      },
+      "delete_title": "Supprimer « {{name}} » ?",
+      "row_menu_aria": "Actions pour {{name}}",
+      "reapply": "Réappliquer le profil",
+      "mismatch_confirm": {
+        "title": "Appliquer « {{name}} » à cette SIM ?",
+        "description": "Ce profil est lié à une autre SIM. Ses paramètres s'appliquent à la SIM actuellement dans le modem et se désactivent au prochain redémarrage ou changement de SIM.",
+        "confirm": "Appliquer à cette SIM"
+      },
+      "scenario_scheduled": "{{scenario}} selon un planning quotidien"
+    },
+    "table": {
+      "headers": {
+        "profile": "Profil",
+        "status": "Statut",
+        "actions": ""
+      },
+      "status_badge": {
+        "active": "Actif",
+        "inactive": "Inactif",
+        "sim_mismatch": "SIM différente"
+      },
+      "pagination": {
+        "total_one": "{{count}} profil au total",
+        "total_other": "{{count}} profils au total",
+        "previous": "Précédent",
+        "next": "Suivant"
+      },
+      "empty_row": "Aucun profil pour l'instant. Créez-en un pour commencer.",
+      "actions_menu": {
+        "open_menu": "Ouvrir le menu",
+        "edit": "Modifier",
+        "activate": "Activer",
+        "deactivate": "Désactiver",
+        "delete": "Supprimer"
+      },
+      "delete_confirm": {
+        "title": "Supprimer le profil",
+        "description": "Voulez-vous vraiment supprimer « {{name}} » ? Cette action est irréversible. La suppression de ce profil ne modifiera pas la configuration actuelle de votre modem.",
+        "confirm_button": "Supprimer",
+        "deleting": "Suppression…"
+      }
+    },
+    "form": {
+      "create_title": "Créer un profil SIM personnalisé",
+      "create_description": "Créez un profil SIM personnalisé avec des paramètres APN, TTL et IMEI spécifiques.",
+      "edit_title": "Modifier le profil",
+      "edit_description": "Modification de « {{name}} ». Mettez à jour les champs ci-dessous.",
+      "load_current_button": "Charger la SIM actuelle",
+      "fields": {
+        "profile_name_label": "Nom du profil",
+        "profile_name_placeholder": "Mon profil LTE",
+        "profile_name_required": "Le nom du profil est obligatoire.",
+        "sim_iccid_required": "L'ICCID de la SIM est obligatoire.",
+        "sim_iccid_duplicate": "Un profil avec cet ICCID de SIM existe déjà.",
+        "apn_name_required": "Le nom de l'APN est obligatoire.",
+        "sim_iccid_label": "ICCID de la SIM",
+        "sim_iccid_placeholder": "Renseigné automatiquement depuis la SIM actuelle",
+        "mno_label": "Opérateur de réseau mobile",
+        "mno_placeholder": "Sélectionner un opérateur…",
+        "mno_custom": "Personnalisé",
+        "reuse_apn_label": "Profils APN",
+        "reuse_apn_placeholder": "Choisir un APN enregistré…",
+        "reuse_apn_custom": "Personnalisé",
+        "use_saved_apn": "Utiliser mon APN enregistré ({{apn}})",
+        "apn_name_label": "Nom de l'APN",
+        "apn_name_placeholder": "internet",
+        "ip_protocol_label": "Protocole IP",
+        "ip_protocol_ipv4": "IPv4 uniquement",
+        "ip_protocol_ipv6": "IPv6 uniquement",
+        "ip_protocol_dual": "IPv4 + IPv6 (double pile)",
+        "cid_label": "Emplacement de profil (CID)",
+        "cid_error": "Le CID doit être compris entre 1 et 15.",
+        "imei_label": "IMEI préféré",
+        "imei_placeholder": "Laisser vide pour conserver l'IMEI actuel",
+        "imei_error": "L'IMEI doit compter exactement 15 chiffres.",
+        "ttl_label": "Valeur TTL",
+        "ttl_error": "Le TTL doit être compris entre 0 et 255.",
+        "hl_label": "Limite de sauts",
+        "hl_error": "La limite de sauts doit être comprise entre 0 et 255.",
+        "sim_iccid_hint": "Laisser vide pour appliquer ce profil à n'importe quelle SIM.",
+        "imei_danger": "Modifier l'IMEI réécrit l'identité du modem et le redémarre à l'activation. Laissez vide pour conserver l'IMEI actuel."
+      },
+      "buttons": {
+        "create_submit": "Créer le profil",
+        "update_submit": "Mettre à jour le profil",
+        "reset": "Réinitialiser",
+        "back": "Retour",
+        "next": "Suivant"
+      },
+      "toast": {
+        "create_success": "Profil créé avec succès.",
+        "create_error": "Échec de la création du profil.",
+        "update_success": "Profil mis à jour avec succès.",
+        "update_error": "Échec de la mise à jour du profil."
+      },
+      "scenario": {
+        "section_title": "Scénario",
+        "section_description": "Liez ce profil à un scénario de connexion, appliqué automatiquement à l'activation du profil. Vous pouvez aussi planifier différents scénarios selon l'heure de la journée.",
+        "default_label": "Scénario par défaut",
+        "default_hint": "Appliqué à l'activation de ce profil, et utilisé par défaut pour toute période non couverte par le planning ci-dessous.",
+        "schedule_toggle_label": "Planifier selon l'heure de la journée",
+        "schedule_toggle_hint": "Change de scénario automatiquement selon un horaire quotidien.",
+        "add_block": "Ajouter une plage",
+        "remove_block_aria": "Supprimer la plage",
+        "block_label": "Plage {{index}}",
+        "start_label": "Début",
+        "end_label": "Fin",
+        "block_scenario_label": "Scénario",
+        "otherwise_label": "Sinon",
+        "entries_cap_hint": "Jusqu'à {{max}} plages horaires. Supprimez-en une pour en ajouter une autre.",
+        "empty_schedule_hint": "Aucune plage pour l'instant — cela revient à utiliser simplement {{name}}.",
+        "overlap_warning": "Cette plage en chevauche une autre. Quand des plages se chevauchent, la plus haute l'emporte.",
+        "schedule_invalid": "Corrigez les entrées du planning en surbrillance avant d'enregistrer.",
+        "deleted_scenario": "(scénario supprimé)",
+        "block_errors": {
+          "invalid_start": "Saisissez une heure de début valide (HH:MM).",
+          "invalid_end": "Saisissez une heure de fin valide (HH:MM).",
+          "zero_length": "Les heures de début et de fin doivent différer.",
+          "no_days": "Sélectionnez au moins un jour."
+        },
+        "time_range": "{{start}}–{{end}}",
+        "move_up_aria": "Monter la plage",
+        "move_down_aria": "Descendre la plage",
+        "expand_rule_aria": "Modifier la plage",
+        "overnight_hint": "Se termine le lendemain",
+        "create_new": "Créer un nouveau scénario"
+      },
+      "loading_current": "Lecture de la SIM…",
+      "advanced": {
+        "title": "Avancé",
+        "summary_imei": "IMEI forcé",
+        "summary_ttl": "TTL {{value}}",
+        "summary_hl": "HL {{value}}"
+      },
+      "back_to_list": "Retour aux profils",
+      "edit_loading": "Chargement du profil…",
+      "steps": {
+        "nav_aria": "Étapes du profil",
+        "identity_label": "Identité et opérateur",
+        "identity_short": "Identité",
+        "apn_short": "APN",
+        "apn_label": "APN et connexion",
+        "advanced_label": "Avancé",
+        "advanced_short": "Avancé",
+        "advanced_desc": "Rarement nécessaire. Ne touchez à ces réglages que si vous devez vraiment les modifier.",
+        "scenario_label": "Scénario de connexion",
+        "scenario_short": "Scénario",
+        "review_short": "Vérification",
+        "review_label": "Vérification",
+        "scenario_desc": "Choisissez le scénario appliqué à l'activation de ce profil, et planifiez éventuellement des changements au fil de la journée.",
+        "optional": "Facultatif",
+        "step_of": "Étape {{current}} sur {{total}}",
+        "state_current": "étape en cours",
+        "state_complete": "terminée",
+        "state_error": "contient des erreurs",
+        "state_upcoming": "à venir"
+      },
+      "sections": {
+        "identity_title": "Identité",
+        "identity_desc": "Nommez ce profil et choisissez l'opérateur auquel il est destiné.",
+        "apn_title": "APN et connexion",
+        "apn_desc": "La façon dont le modem se connecte au réseau de données de l'opérateur.",
+        "advanced_title": "Avancé",
+        "advanced_desc": "Rarement nécessaire. Ne les modifiez que si vous savez que vous le devez."
+      },
+      "summary": {
+        "title": "Aperçu",
+        "desc": "Comment ce profil apparaît dans votre registre, et ce qu'il modifie à l'activation.",
+        "untitled": "Profil sans titre",
+        "reboot_note": "L'activation redémarre le modem pour appliquer le changement d'IMEI."
+      },
+      "discard_dialog": {
+        "title": "Abandonner les modifications ?",
+        "description": "Vous avez des modifications non enregistrées. Quitter maintenant les abandonnera.",
+        "confirm": "Abandonner",
+        "keep": "Continuer la modification"
+      },
+      "add_title": "Ajouter un profil",
+      "add_description": "Ajoutez un nouveau profil cellulaire à votre appareil.",
+      "edit_description_simple": "Mettez à jour ce profil cellulaire, puis enregistrez vos modifications.",
+      "load_from_sim": "Charger depuis la SIM",
+      "loaded_from_sim": "Paramètres actuels chargés depuis la SIM",
+      "save_failed": "Échec de l'enregistrement du profil",
+      "profile_added": "Profil ajouté",
+      "profile_updated": "Profil mis à jour",
+      "submit_add": "Envoyer",
+      "submit_edit": "Enregistrer les modifications",
+      "cancel": "Annuler",
+      "next": "Suivant",
+      "tab_network": "Réseau",
+      "network_desc": "La façon dont le modem se connecte au réseau de données de l'opérateur.",
+      "identity_load_hint": "Nommez ce profil et choisissez l'opérateur auquel il est destiné.",
+      "sim_iccid_placeholder_inline": "Détecter automatiquement ou saisir l'ICCID",
+      "sim_iccid_hint_inline": "Identifie la SIM à laquelle ce profil est destiné.",
+      "mno_hint": "Vous pouvez sélectionner ici des opérateurs de réseau mobile préconfigurés.",
+      "cid_default_option": "CID 1 (par défaut)",
+      "scenario_desc_inline": "Choisissez le scénario exécuté par ce profil, et changez éventuellement de scénario à des heures précises de la journée.",
+      "default_scenario_label": "Scénario par défaut",
+      "default_scenario_hint": "S'exécute chaque fois qu'aucune plage horaire n'est active.",
+      "create_scenario_option": "Créer un nouveau scénario",
+      "schedule_inline_label": "Planning horaire",
+      "schedule_inline_hint": "Change de scénario dans la limite de deux plages quotidiennes.",
+      "windows_empty": "Aucune plage pour l'instant. Ajoutez-en une pour changer de scénario à une heure précise.",
+      "window_label": "Plage {{index}}",
+      "window_remove_aria": "Supprimer la plage {{index}}",
+      "window_from": "De",
+      "window_to": "À",
+      "windows_count": "{{count}} plages sur {{max}}",
+      "add_window": "Ajouter une plage",
+      "review_desc_add": "Vérifiez votre profil, puis ajoutez-le à l'appareil.",
+      "review_desc_edit": "Vérifiez votre profil, puis enregistrez vos modifications.",
+      "review_edit_aria": "Modifier",
+      "review": {
+        "section_identity": "Identité",
+        "section_network": "Réseau",
+        "section_scenario": "Scénario",
+        "profile_name": "Nom du profil",
+        "sim_iccid": "ICCID de la SIM",
+        "all_sims": "Toutes les SIM",
+        "operator": "Opérateur",
+        "apn": "APN",
+        "ip_protocol": "Protocole IP",
+        "profile_slot": "Emplacement de profil",
+        "cid_value": "CID {{cid}}",
+        "cid_value_default": "CID {{cid}} (par défaut)",
+        "preferred_imei": "IMEI préféré",
+        "ttl_hl": "TTL / limite de sauts",
+        "default": "Par défaut",
+        "schedule": "Planning",
+        "schedule_on_no_windows": "Activé, sans plage",
+        "schedule_off": "Désactivé",
+        "not_set": "Non défini"
+      },
+      "pdp_inline": {
+        "ipv4": "IPv4",
+        "ipv6": "IPv6",
+        "dual": "IPv4 et IPv6"
+      }
+    },
+    "deactivate_dialog": {
+      "title": "Désactiver le profil",
+      "working_title": "Désactivation du profil",
+      "verifying_title": "Confirmation de la désactivation",
+      "description": "Désactiver ce profil ? L'APN revient à la valeur par défaut de l'opérateur, ce qui coupe brièvement la connexion mobile. Les réglages IMEI et TTL restent inchangés.",
+      "confirm": "Désactiver",
+      "unknown_profile": "Aucun nom de profil",
+      "confirm_headline": "Revenir à l'APN par défaut de l'opérateur ?",
+      "working_headline": "Rétablissement de l'APN et rattachement",
+      "verifying_headline": "Reconnexion au modem",
+      "working_sub": "Le modem se détache, écrit l'APN par défaut de l'opérateur et se rattache au réseau. Cela prend généralement environ 10 secondes, et la connexion mobile est coupée pendant ce temps. Ne quittez pas la page.",
+      "verifying_sub": "Le modem coupe son lien Ethernet quelques secondes lors du rattachement au réseau, la réponse à cette requête s'est donc perdue au retour. Rien n'a été renvoyé — QManager lit le modem pour savoir ce qui s'est réellement passé.",
+      "toast": {
+        "success": "{{name}} désactivé",
+        "busy_title": "Modem occupé — rien n'a été modifié",
+        "busy_body": "Une autre opération APN détenait le verrou, aucune commande n'a donc été envoyée. Réessayez dans un instant.",
+        "link_lost_title": "Impossible de confirmer la désactivation",
+        "link_lost_body": "La connexion au modem a été coupée pendant le cycle de rattachement et le profil est toujours marqué actif. Rechargez la page pour voir l'état actuel ; s'il apparaît toujours actif, le retour de l'APN n'a pas abouti.",
+        "deregistered_title": "Le modem est peut-être hors réseau",
+        "deregistered_body": "L'APN a été rétabli mais le modem n'a pas réussi à se rattacher après trois tentatives. Le profil est toujours actif. Vérifiez la connexion, puis redémarrez le modem s'il ne se rétablit pas.",
+        "unconfirmed_title": "Rattaché, mais non confirmé",
+        "unconfirmed_body": "Le modem s'est rattaché mais n'a jamais signalé de connexion de données active. Le profil est toujours actif — vérifiez la connexion avant de réessayer.",
+        "failed_title": "Impossible de désactiver le profil",
+        "failed_body": "Le retour de l'APN a échoué. Le modem est inchangé et toujours enregistré, et le profil est toujours actif."
+      }
+    },
+    "apply_dialog": {
+      "title": "Application du profil",
+      "description": "Écriture des paramètres de ce profil sur le modem.",
+      "status_badge": {
+        "applying": "Application…",
+        "complete": "Terminé",
+        "partial": "Partiel",
+        "failed": "Échec"
+      },
+      "step_labels": {
+        "apn": "Configuration APN",
+        "ttl_hl": "TTL / limite de sauts",
+        "imei": "IMEI",
+        "scenario": "Scénario de connexion"
+      },
+      "preparing": "Préparation…",
+      "step_progress": "Étape {{current}} sur {{total}}",
+      "complete_headline": "Profil actif",
+      "complete_sub": "Tous les paramètres applicables sont maintenant sur le modem.",
+      "partial_hero_headline_one": "Appliqué, avec une étape restante",
+      "partial_hero_headline_other": "Appliqué, avec {{count}} étapes restantes",
+      "partial_hero_sub_one": "Le profil est actif. Un paramètre n'a pas été pris en compte.",
+      "partial_hero_sub_other": "Le profil est actif. {{count}} paramètres n'ont pas été pris en compte.",
+      "failed_headline": "Échec de l'activation",
+      "failed_sub": "Le modem n'a pas été entièrement reconfiguré.",
+      "details_label": "Étapes",
+      "partial_notice_title": "Une partie de ce profil n'a pas été prise en compte",
+      "failed_notice_title": "Le profil n'a pas été appliqué",
+      "reapply_notice": "Réappliquer relance toute la séquence depuis le début — le modem ne permet pas de réessayer une seule étape.",
+      "reapply_action": "Réappliquer le profil",
+      "reboot_notice_deferred": "Ce profil écrit un IMEI, le modem redémarre donc pour l'appliquer. La connexion est coupée un instant.",
+      "step_state_unchanged": "Inchangé",
+      "errors": {
+        "start_failed": "Impossible de lancer l'application du profil.",
+        "not_started": "L'application du profil n'a pas démarré. Veuillez réessayer."
+      }
+    },
+    "empty_state": {
+      "refresh": "Actualiser",
+      "card_title": "Profils SIM personnalisés",
+      "card_description": "Ensembles enregistrés de paramètres APN, IMEI et TTL appliqués au modem en une seule étape.",
+      "teaching_headline": "Aucun profil pour l'instant",
+      "teaching_body": "Un profil SIM personnalisé regroupe le nom de l'APN, le protocole IP, les valeurs TTL/HL forcées et un IMEI facultatif en un seul préréglage enregistré. L'activer applique tous les paramètres d'un coup : changer d'opérateur ou d'emplacement SIM prend quelques secondes au lieu d'une saisie manuelle.",
+      "cta_new": "Nouveau profil"
+    },
+    "pills": {
+      "ip_v4": "IPv4",
+      "ip_v6": "IPv6",
+      "ip_dual": "IPv4v6",
+      "apn": "APN {{name}}",
+      "apn_default": "APN par défaut",
+      "cid": "CID {{cid}}",
+      "ttl": "TTL {{value}}",
+      "hl": "HL {{value}}",
+      "imei_override": "IMEI forcé",
+      "apn_prefix": "APN ",
+      "other_sim": "Autre SIM"
+    },
+    "card": {
+      "label_updated": "Mis à jour"
+    },
+    "registry": {
+      "error_title": "Impossible de charger vos profils"
+    }
+  },
+  "frequency_locking": {
+    "page": {
+      "title": "Verrouillage de fréquence",
+      "description": "Restreignez la radio à des canaux précis. Canaux uniquement, sans PCI : le modem choisit toujours la cellule.",
+      "experimental": "Expérimental"
+    },
+    "live": {
+      "title": "Maintenant",
+      "refresh": "Actualiser",
+      "camped_title": "Connecté actuellement à",
+      "camped_meta": "{{count}} porteuses · {{bandwidth}} MHz",
+      "camped_empty_title": "Aucune porteuse signalée",
+      "camped_empty_body": "Le modem ne signale aucune cellule de service. Les canaux peuvent toujours être saisis à la main.",
+      "add_hint": "Ajouter copie le canal dans la liste ci-dessous. Un verrouillage de fréquence n'impose pas de PCI, le modem choisit donc toujours la cellule.",
+      "compare_hint": "Un verrouillage de tour fixe déjà un canal et une cellule. Le verrouillage de fréquence est l'option plus souple : même canal, n'importe quelle cellule.",
+      "compare_hint_unknown": "L'état du verrouillage de tour n'a pas pu être lu. Un verrouillage de fréquence est refusé tant qu'un verrouillage de tour est actif, rien ne peut donc être appliqué ici tant que cette lecture n'a pas réussi.",
+      "add_blocked": "L'ajout est désactivé tant que le verrouillage de tour n'est pas levé.",
+      "add_blocked_unknown": "L'ajout est désactivé tant que l'état du verrouillage de tour ne peut pas être lu.",
+      "outside_list": "Les porteuses cerclées émettent en dehors de votre liste de canaux."
+    },
+    "verdict": {
+      "unlocked_title": "Tous les canaux sont autorisés",
+      "unlocked_body": "Le modem peut utiliser n'importe quel canal offert par ses bandes activées, et se resélectionne librement. Autorisez un canal pour restreindre cela.",
+      "locked_title": "Verrouillé sur votre liste de canaux",
+      "locked_body": "Le modem ne peut utiliser que les canaux ci-dessous. Il choisit toujours la cellule, le PCI peut donc changer.",
+      "blocked_title": "Un verrouillage de tour retient la radio",
+      "blocked_body": "QManager n'écrira pas de verrouillage de fréquence tant qu'un verrouillage de tour est actif. Levez le verrouillage de tour pour utiliser cette page.",
+      "blocked_unknown_title": "État du verrouillage de tour non confirmé",
+      "blocked_unknown_body": "QManager n'a pas pu lire si un verrouillage de tour est actif. Les modifications du verrouillage de fréquence restent bloquées tant que cette lecture n'a pas réussi, car en appliquer une par-dessus un verrouillage de tour actif peut faire planter le modem. Actualisez pour réessayer.",
+      "unknown_title": "État du verrouillage non signalé",
+      "unknown_body": "Le modem n'a pas répondu à la dernière lecture d'état. Actualisez pour réessayer.",
+      "serving_in_list": "Le canal de service figure dans la liste",
+      "serving_out_of_list": "Le canal de service est hors de la liste",
+      "tower_lock_off": "Verrouillage de tour désactivé, c'est donc disponible",
+      "no_recovery": "Aucune récupération automatique",
+      "open_tower_locking": "Ouvrir Verrouillage de tour"
+    },
+    "legs": {
+      "lte": {
+        "title": "Canaux LTE",
+        "description": "Jusqu'à 2 EARFCN. Le modem ne peut utiliser que ceux-ci."
+      },
+      "nr": {
+        "title": "Canaux 5G NR",
+        "description": "Jusqu'à 32 ARFCN, chacun avec son espacement des sous-porteuses."
+      }
+    },
+    "short": {
+      "lte": "LTE",
+      "nr": "5G NR"
+    },
+    "card": {
+      "status_locked": "Verrouillé",
+      "status_unlocked": "Déverrouillé",
+      "status_blocked": "Bloqué",
+      "status_unknown": "Non signalé",
+      "status_applying": "Application",
+      "empty_title": "Aucun canal dans la liste",
+      "empty_body_lte": "Ajoutez une porteuse depuis le haut, ou saisissez un EARFCN.",
+      "empty_body_nr": "Ajoutez la porteuse NR ci-dessus, ou saisissez un ARFCN et choisissez son espacement.",
+      "blocked_body": "Levez le verrouillage de tour pour modifier cette liste.",
+      "scs_warning": "Un mauvais espacement ressemble à une entrée valide, mais le modem ne l'utilise jamais. La valeur est copiée depuis la porteuse quand vous l'ajoutez depuis le haut.",
+      "no_pci_note": "Un verrouillage de fréquence ne fixe jamais la cellule. Le modem continue de resélectionner parmi les canaux que vous autorisez.",
+      "count": "{{used}} sur {{max}}",
+      "unused": "Les canaux cerclés sont verrouillés, mais la radio n'est pas dessus."
+    },
+    "blocked": {
+      "tower_lock_active": "Un verrouillage de tour retient cette radio. Levez-le avant de verrouiller une fréquence.",
+      "tower_lock_unknown": "L'état du verrouillage de tour n'a pas pu être lu, ce verrouillage est donc refusé tant que le modem ne répond pas. Actualisez pour réessayer."
+    },
+    "slots": {
+      "slot": "Emplacement {{index}}",
+      "earfcn_placeholder": "EARFCN",
+      "arfcn_placeholder": "NR-ARFCN",
+      "optional": "Facultatif. Un second canal élargit la liste autorisée.",
+      "scs_label": "Espacement",
+      "scs_unit": "{{value}} kHz",
+      "serving": "En service",
+      "aggregated": "Agrégé",
+      "staged": "Préparé",
+      "in_list": "Dans la liste",
+      "remove": "Supprimer l'entrée",
+      "staged_count": "{{count}} entrées sur {{max}} préparées. Rien n'est encore sur le modem.",
+      "on_air": "En émission"
+    },
+    "actions": {
+      "use_current": "Utiliser l'actuel",
+      "use_current_none": "Aucune porteuse en émission",
+      "use_current_hint": "Remplir à partir des canaux que le modem utilise actuellement",
+      "add": "Ajouter",
+      "add_channel": "Ajouter un canal",
+      "apply": "Appliquer le verrouillage",
+      "apply_lte": "Appliquer le verrouillage LTE",
+      "apply_nr": "Appliquer le verrouillage NR",
+      "clear_all": "Tout effacer",
+      "clear_lte": "Effacer le verrouillage LTE",
+      "clear_nr": "Effacer le verrouillage NR",
+      "clear_fields": "Effacer les champs",
+      "refresh": "Actualiser"
+    },
+    "apply": {
+      "disclaimer": "L'application coupe brièvement la connexion pendant le réenregistrement de la radio. Un canal sans couverture laisse le modem sans service jusqu'à ce que vous retiriez le verrouillage.",
+      "no_recovery": "Le verrouillage de fréquence n'a pas de superviseur de basculement. Contrairement au verrouillage de bandes et de tour, rien ne rétablit le service de lui-même si ces canaux perdent la couverture.",
+      "readback_label": "Le modem signale",
+      "readback_none": "Aucun verrouillage de fréquence sur le modem",
+      "readback_lte": "LTE {{channels}}",
+      "readback_nr": "NR {{channels}}",
+      "readback_serving": "en service {{channel}}",
+      "live_title": "Verrouillage actif sur le modem",
+      "blocked_title": "L'application est indisponible tant qu'un verrouillage de tour est actif",
+      "blocked_readback": "Verrouillage de tour actif · verrouillage de fréquence indisponible",
+      "blocked_unknown_title": "L'application est indisponible tant que l'état du verrouillage de tour ne peut pas être lu",
+      "blocked_unknown_readback": "État du verrouillage de tour inconnu, l'écriture est donc bloquée",
+      "applying_title": "Attente du retour du modem",
+      "applying_readback": "Envoyé il y a {{seconds}} s",
+      "clobbered_title": "Le verrouillage de fréquence a disparu",
+      "clobbered_body": "Le modem ne signale plus le verrouillage appliqué depuis cette page. Définir un verrouillage de tour remplace un verrouillage de fréquence sans avertissement, c'est donc la cause probable."
+    },
+    "progress": {
+      "title": "Écriture des canaux",
+      "accepted": "Commande acceptée",
+      "reregistering": "Réenregistrement de la radio",
+      "verifying": "Vérification du canal de service",
+      "wait_note": "Cela prend quelques secondes. Ne redémarrez pas.",
+      "no_service_title": "Plus de service un instant",
+      "carriers_dropped": "porteuses perdues",
+      "carriers_return": "Les porteuses réapparaissent dès que le modem s'enregistre sur un canal autorisé.",
+      "stuck_warning": "Si rien ne revient en une minute, les canaux choisis n'ont aucune couverture ici. Effacer le verrouillage rétablit le balayage normal.",
+      "paused": "La modification est suspendue jusqu'à ce que le modem réponde.",
+      "sent": "Envoyé"
+    },
+    "dialog": {
+      "lock_lte_title": "Verrouiller les canaux LTE ?",
+      "lock_lte_body": "Le modem utilisera uniquement {{channels}} et peut se déconnecter brièvement pendant son réenregistrement.",
+      "lock_nr_title": "Verrouiller les canaux 5G NR ?",
+      "lock_nr_body": "Le modem utilisera uniquement {{channels}} et peut se déconnecter brièvement pendant son réenregistrement.",
+      "unlock_lte_title": "Effacer le verrouillage LTE ?",
+      "unlock_lte_body": "Le modem pourra utiliser n'importe quel canal offert par ses bandes activées, et peut se déconnecter brièvement.",
+      "unlock_nr_title": "Effacer le verrouillage 5G NR ?",
+      "unlock_nr_body": "Le modem pourra utiliser n'importe quel canal offert par ses bandes activées, et peut se déconnecter brièvement.",
+      "unsupported_title": "Ces canaux sont hors des bandes de votre modem",
+      "unsupported_body": "Verrouiller sur une bande que le modem ne prend pas en charge peut le faire redémarrer de façon inattendue, et rien ici ne le rétablira automatiquement.",
+      "unsupported_matched": "Bandes correspondantes",
+      "unsupported_supported": "Bandes prises en charge",
+      "unsupported_unknown": "Inconnu",
+      "unsupported_confirm": "Verrouiller quand même",
+      "cancel": "Annuler",
+      "confirm_lock": "Verrouiller les canaux",
+      "confirm_unlock": "Effacer le verrouillage",
+      "no_recovery": "Le verrouillage de fréquence n'a pas de superviseur de basculement. Contrairement au verrouillage de bandes et de tour, rien ne rétablit le service de lui-même si ces canaux perdent la couverture."
+    },
+    "bands": {
+      "possible": "Bandes possibles :",
+      "none": "Aucune bande correspondante pour {{label}}",
+      "this_frequency": "ce canal",
+      "unsupported_suffix": "non prise en charge"
+    },
+    "toast": {
+      "lte_locked": "Verrouillage de fréquence LTE appliqué",
+      "lte_lock_failed": "Impossible d'appliquer le verrouillage de fréquence LTE",
+      "lte_cleared": "Verrouillage de fréquence LTE effacé",
+      "lte_clear_failed": "Impossible d'effacer le verrouillage de fréquence LTE",
+      "nr_locked": "Verrouillage de fréquence 5G NR appliqué",
+      "nr_lock_failed": "Impossible d'appliquer le verrouillage de fréquence 5G NR",
+      "nr_cleared": "Verrouillage de fréquence 5G NR effacé",
+      "nr_clear_failed": "Impossible d'effacer le verrouillage de fréquence 5G NR",
+      "filled_from_current": "Rempli à partir des porteuses en émission",
+      "no_channels_title": "Aucun canal saisi",
+      "no_channels_body": "Saisissez au moins un canal avant d'appliquer."
+    },
+    "error": {
+      "load_title": "Impossible de lire l'état du verrouillage",
+      "load_body": "Le modem n'a pas répondu. Actualisez pour réessayer.",
+      "tower_lock_active": "Un verrouillage de tour est actif, le modem n'acceptera donc pas de verrouillage de fréquence.",
+      "invalid_channel": "Les numéros de canal ne doivent contenir que des chiffres.",
+      "retry": "Réessayer"
+    },
+    "a11y": {
+      "refresh": "Actualiser l'état du verrouillage",
+      "remove_entry": "Supprimer ce canal",
+      "add_carrier": "Ajouter cette porteuse à la liste"
+    },
+    "errors": {
+      "tower_state_unknown": "Le modem n'a pas indiqué si un verrouillage de tour est actif, le verrouillage de fréquence n'a donc pas été écrit. Actualisez et réessayez."
+    }
+  },
+  "profiles": {
+    "list": {
+      "bands_more": "+{{n}}",
+      "bands_more_aria": "{{n}} bandes de plus",
+      "status": {
+        "sim_changed": "SIM changée"
+      },
+      "suggestion_meta": "Recommandé pour votre SIM"
+    },
+    "today": {
+      "armed": "Planning armé",
+      "not_armed": "Aucun planning",
+      "summary": {
+        "until": "en vigueur jusqu'à {{time}}, puis {{next}}",
+        "rest_of_day": "en vigueur pour le reste de la journée",
+        "all_day": "en vigueur toute la journée"
+      }
+    }
+  },
+  "radio_info": {
+    "common": {
+      "not_available": "—",
+      "value_unavailable": "Non signalé"
+    },
+    "page": {
+      "title": "Informations cellulaires et radio",
+      "description": "Tout ce que le modem signale actuellement sur sa liaison radio : identité, spectre utilisé et qualité du signal par porteuse."
+    },
+    "alert": {
+      "modem_unreachable": "Impossible de joindre le modem — affichage des dernières valeurs reçues."
+    },
+    "header": {
+      "cadence": "Mise à jour toutes les quelques secondes",
+      "refresh": "Actualiser maintenant",
+      "copy": "Copier le diagnostic",
+      "copied": "Copié",
+      "copy_success": "Diagnostic copié dans le presse-papiers",
+      "copy_error": "Impossible de copier dans le presse-papiers. Sélectionnez plutôt les valeurs manuellement."
+    },
+    "network_type": {
+      "nsa": "5G NR + LTE",
+      "sa": "5G NR SA",
+      "lte": "LTE",
+      "unknown": "Non signalé"
+    },
+    "tiles": {
+      "network": {
+        "label": "Type de réseau",
+        "caption_nsa": "Non autonome, ancrée sur la LTE",
+        "caption_sa": "Cœur 5G autonome",
+        "caption_lte": "Aucune liaison 5G rattachée",
+        "caption_unknown": "Le modem n'a pas signalé de technologie d'accès"
+      },
+      "bandwidth": {
+        "label": "Largeur de bande utilisée",
+        "unit": "MHz",
+        "caption_unavailable": "Non signalé par le modem",
+        "caption_single": "Porteuse unique",
+        "caption_breakdown": "{{parts}} MHz"
+      },
+      "carriers": {
+        "label": "Agrégation de porteuses",
+        "value_one": "{{count}} porteuse",
+        "value_other": "{{count}} porteuses",
+        "caption": "LTE {{lte}}    NR {{nr}}",
+        "caption_none": "Aucune porteuse signalée"
+      },
+      "mimo": {
+        "label": "MIMO actif",
+        "caption_link": "Détail par antenne",
+        "caption_unavailable": "Non signalé par le modem"
+      }
+    },
+    "states": {
+      "loading_sr": "Chargement des informations radio",
+      "retry": "Réessayer",
+      "no_sim": {
+        "title": "Aucune SIM détectée",
+        "description": "Le modem ne détecte aucune carte SIM, il n'y a donc aucune liaison radio à signaler. Vérifiez que la SIM est bien insérée dans l'emplacement actif."
+      },
+      "no_service": {
+        "title": "Aucun service",
+        "description": "La SIM est présente mais le modem n'est enregistré sur aucun réseau. Les mesures de signal restent vides jusqu'à son rattachement."
+      },
+      "searching": {
+        "title": "Recherche d'un réseau",
+        "description": "Le modem recherche une cellule utilisable. Les détails radio s'affichent dès qu'il s'enregistre."
+      },
+      "unknown": {
+        "title": "État radio non signalé",
+        "description": "Le modem a renvoyé un état que cette page ne reconnaît pas. Essayez d'actualiser ; si cela persiste, le service de collecte doit peut-être être redémarré."
+      }
+    },
+    "cellular_card": {
+      "title": "Détails de la connexion",
+      "description": "Signalé par le réseau lors du rattachement en cours."
+    },
+    "groups": {
+      "connection": "Connexion",
+      "cell_identity": "Identité de la cellule",
+      "addressing": "Adressage"
+    },
+    "rows": {
+      "operator": "Opérateur",
+      "apn": "Nom du point d'accès",
+      "network_type": "Type de réseau",
+      "carrier_aggregation": "Agrégation de porteuses",
+      "cell_id": "ID de cellule",
+      "enodeb": "eNodeB",
+      "gnodeb": "gNodeB",
+      "sector": "Secteur",
+      "tac": "Code de zone de suivi",
+      "wan_ipv4": "WAN IPv4",
+      "wan_ipv6": "WAN IPv6",
+      "primary_dns": "DNS principal",
+      "secondary_dns": "DNS secondaire",
+      "link_uptime": "Durée de la liaison",
+      "traffic_family": "Trafic acheminé en",
+      "distance": "Distance au site"
+    },
+    "actions": {
+      "edit_apn": "Modifier"
+    },
+    "ca": {
+      "lte_carriers_one": "LTE ({{count}} porteuse)",
+      "lte_carriers_other": "LTE ({{count}} porteuses)",
+      "nr_carriers_one": "NR ({{count}} porteuse)",
+      "nr_carriers_other": "NR ({{count}} porteuses)",
+      "lte_only": "LTE",
+      "nr_only": "NR",
+      "inactive": "Inactive"
+    },
+    "value": {
+      "unknown": "Non signalé",
+      "not_assigned": "Non attribuée",
+      "family_ipv4": "IPv4",
+      "family_ipv6": "IPv6",
+      "family_none": "Aucune réponse",
+      "estimated": "Estimée",
+      "distance_hint": "Calculée à partir de la valeur d'avance de synchronisation du réseau, que la radio signale par paliers grossiers. Lisez-la comme une portée approximative vers la cellule de service, et non comme une distance mesurée."
+    },
+    "copy": {
+      "aria": "Copier {{label}} dans le presse-papiers",
+      "success": "{{label}} copié dans le presse-papiers",
+      "error": "Impossible de copier dans le presse-papiers",
+      "copied": "Copié"
+    },
+    "a11y": {
+      "show_full_address": "Afficher {{label}} complète, non compressée"
+    },
+    "bands": {
+      "title": "Spectre utilisé",
+      "description_one": "{{count}} porteuse active, avec ses mesures de signal en direct ci-dessous.",
+      "description_other": "{{count}} porteuses actives, avec les mesures de signal en direct pour chacune.",
+      "cadence": "Mise à jour toutes les quelques secondes",
+      "stale": "Mesures en pause",
+      "role": {
+        "pcc": "PCC",
+        "anchor": "ANCRE",
+        "scc": "SCC {{index}}"
+      },
+      "released": "Libérée",
+      "released_note": "Cette porteuse n'est plus signalée depuis {{seconds}} s. Elle reste listée un court moment au cas où elle reviendrait.",
+      "quality": {
+        "excellent": "Excellent",
+        "good": "Bon",
+        "fair": "Moyen",
+        "poor": "Faible",
+        "bad": "Très faible",
+        "none": "Aucune mesure"
+      },
+      "metric": {
+        "rsrp": "RSRP",
+        "rsrq": "RSRQ",
+        "sinr": "SINR",
+        "snr": "SNR",
+        "rssi": "RSSI",
+        "rssi_caption": "Puissance reçue large bande",
+        "not_reported": "Non signalé pour cette porteuse",
+        "not_reported_short": "Non signalé"
+      },
+      "detail": {
+        "band_name": "Nom de la bande",
+        "bandwidth": "Largeur de bande",
+        "dl_frequency": "Fréquence DL",
+        "ul_frequency": "Fréquence UL",
+        "pci": "PCI",
+        "arfcn": "ARFCN",
+        "earfcn": "EARFCN",
+        "scs": "Espacement des sous-porteuses",
+        "unknown": "Inconnu",
+        "scs_derived": "Déduit",
+        "scs_derived_hint": "Le modem ne signale l'espacement des sous-porteuses que pour la cellule NR de service. Cette valeur est déduite du mode duplex de la bande, et non lue depuis la radio.",
+        "duplex": "Duplex"
+      },
+      "units": {
+        "mhz": "{{value}} MHz",
+        "khz": "{{value}} kHz"
+      },
+      "low_snr": "Le SNR de cette porteuse est de {{value}} dB, ce qui est dans la plage faible.",
+      "empty": {
+        "title": "Aucune porteuse signalée",
+        "description": "Le modem ne signale aucune porteuse agrégée pour le moment. C'est normal pendant la recherche, au repos ou entre deux transferts intercellulaires."
+      },
+      "scanner": {
+        "body": "Vous cherchez des porteuses que le modem n'utilise pas ? Le scanner de cellules balaie toutes les bandes prises en charge par la radio.",
+        "link": "Ouvrir le scanner de cellules"
+      },
+      "reference": {
+        "show": "Afficher la référence des bandes",
+        "hide": "Masquer la référence des bandes"
+      }
+    }
+  },
+  "scenarios": {
+    "card": {
+      "title": "Scénarios de connexion",
+      "description": "Configuration radio. Les profils les utilisent ; le scénario actif gère le verrouillage de bandes."
+    },
+    "ownership_notice": "Tant qu'un profil planifié est actif, l'activation des scénarios dépend de son planning. Le verrouillage manuel de bandes reste désactivé jusqu'à ce que vous désactiviez le profil.",
+    "controls_label": "Activation du scénario",
+    "icons": {
+      "sparkles": "Étincelles",
+      "gamepad": "Jeux",
+      "play": "Médias",
+      "zap": "Performance",
+      "globe": "Navigation",
+      "rocket": "Vitesse",
+      "video": "Appels vidéo",
+      "download": "Téléchargements",
+      "shield": "Sécurisé",
+      "plane": "Voyage",
+      "moon": "Nuit",
+      "briefcase": "Travail"
+    },
+    "default_balanced_name": "Équilibré",
+    "default_gaming_name": "Jeux",
+    "default_streaming_name": "Streaming",
+    "default_balanced_description": "Sélection automatique des bandes",
+    "default_gaming_description": "Faible latence, priorité SA",
+    "default_streaming_description": "Haut débit, connexion stable",
+    "error": {
+      "title": "Impossible de charger les scénarios",
+      "body": "Affichage de la dernière liste connue. Réessayez dans un instant."
+    },
+    "toast": {
+      "activate_success": "Passage au scénario {{name}}.",
+      "activate_error": "Échec de l'activation du scénario {{name}}.",
+      "create_success": "Scénario créé avec succès.",
+      "create_success_from_profile": "Scénario créé. Retournez à votre profil et sélectionnez-le.",
+      "create_error": "Échec de la création du scénario.",
+      "delete_success": "Scénario supprimé.",
+      "delete_error": "Échec de la suppression du scénario.",
+      "update_success": "Scénario mis à jour.",
+      "update_error": "Échec de la mise à jour du scénario."
+    },
+    "dialog": {
+      "add": {
+        "title": "Nouveau scénario de connexion"
+      },
+      "edit": {
+        "title": "Modifier la configuration"
+      },
+      "fields": {
+        "name_label": "Nom du scénario",
+        "name_placeholder_add": "p. ex. Télétravail",
+        "name_placeholder_edit": "Nom du scénario",
+        "description_label": "Description",
+        "description_placeholder_add": "p. ex. Optimisé pour les appels vidéo",
+        "description_placeholder_edit": "Description du scénario",
+        "network_mode_label": "Mode réseau",
+        "lte_band_label": "Verrouillage de bandes LTE",
+        "lte_band_placeholder": "p. ex. 1, 3, 7, 28 (vide = Auto)",
+        "sa_band_label": "Verrouillage de bandes NR5G-SA",
+        "nsa_band_label": "Verrouillage de bandes NR5G-NSA",
+        "band_placeholder": "p. ex. 41, 78",
+        "optimization_label": "Libellé d'optimisation",
+        "optimization_placeholder": "p. ex. Latence, Débit, Personnalisé",
+        "icon_label": "Icône",
+        "preview_description_fallback": "Configuration personnalisée"
+      },
+      "buttons": {
+        "create": "Créer le scénario",
+        "creating": "Création…",
+        "save_changes": "Enregistrer les modifications",
+        "saving": "Enregistrement…"
+      },
+      "description": "Laissez un champ de bandes vide pour que le modem choisisse.",
+      "name_required": "Donnez un nom au scénario."
+    },
+    "active_config": {
+      "title": "Configuration {{name}}",
+      "status": {
+        "applying": "Application…",
+        "active": "Actif",
+        "inactive": "Inactif"
+      },
+      "activate": "Activer",
+      "edit_aria": "Modifier les paramètres du scénario",
+      "disabled_tooltip": "L'activation des scénarios est gérée par le profil SIM personnalisé {{profile}}.",
+      "rows": {
+        "network_mode": "Mode réseau",
+        "optimization": "Optimisation",
+        "lte_bands": "Bandes LTE",
+        "nr_sa_bands": "Bandes NR5G-SA",
+        "nr_nsa_bands": "Bandes NR5G-NSA"
+      },
+      "edit": "Modifier",
+      "show_details": "Afficher les détails",
+      "hide_details": "Masquer les détails"
+    },
+    "tile": {
+      "in_force": "En vigueur",
+      "caption_next": "Suivant à {{time}}",
+      "delete_dialog": {
+        "title": "Supprimer le scénario",
+        "description": "Voulez-vous vraiment supprimer « {{name}} » ? Cette action est irréversible.",
+        "confirm": "Supprimer"
+      },
+      "add": {
+        "title": "Nouveau scénario"
+      }
+    },
+    "redirect": {
+      "label": "Ouverture des profils SIM personnalisés…"
+    },
+    "network_mode": {
+      "auto": "Auto",
+      "lte_only": "LTE uniquement",
+      "nr5g_only": "5G SA uniquement",
+      "lte_nr5g": "5G SA / NSA"
+    },
+    "optimization": {
+      "balanced": "Équilibré",
+      "latency": "Latence",
+      "throughput": "Débit",
+      "custom": "Personnalisé"
+    },
+    "bands_auto": "Auto",
+    "schedule_lock": {
+      "badge": "Planifié",
+      "next_change": "Prochain changement à {{time}}"
+    },
+    "scenario_item": {
+      "band_lock": "Verrouillage de bandes"
+    },
+    "errors": {
+      "load_failed": "Le modem n'a pas renvoyé vos scénarios. Réessayez dans un instant.",
+      "activate_failed": "Impossible d'activer le scénario.",
+      "save_failed": "Impossible d'enregistrer le scénario.",
+      "delete_failed": "Impossible de supprimer le scénario."
+    }
+  },
+  "sms": {
+    "page": {
+      "title": "Centre SMS",
+      "description": "Consultez, gérez et envoyez des SMS depuis votre modem."
+    },
+    "inbox": {
+      "buttons": {
+        "delete_all": "Tout supprimer"
+      },
+      "delete_single_confirm": {
+        "deleting": "Suppression…"
+      },
+      "delete_all_confirm": {
+        "title": "Supprimer tous les messages",
+        "description": "Tous les messages et conversations stockés seront définitivement supprimés. Cette action est irréversible.",
+        "confirm": "Tout supprimer",
+        "cancel": "Conserver les messages",
+        "deleting": "Suppression de tout…"
+      },
+      "toast": {
+        "delete_all_success": "Tous les messages ont été supprimés"
+      }
+    },
+    "compose": {
+      "title": "Nouveau message",
+      "description": "Rédigez et envoyez un SMS.",
+      "fields": {
+        "phone_label": "Numéro de téléphone",
+        "phone_placeholder": "+1234567890",
+        "message_label": "Message",
+        "message_placeholder": "Saisissez votre message..."
+      },
+      "buttons": {
+        "send": "Envoyer",
+        "sending": "Envoi…"
+      },
+      "toast": {
+        "success": "SMS envoyé avec succès",
+        "partial": "Seulement {{sent}} parties sur {{parts}} ont été envoyées ; un nouvel envoi les répète."
+      },
+      "encoding_hint": "Un caractère en dehors de l'alphabet GSM fait passer le message en UCS-2 et limite une seule partie à 70 caractères.",
+      "encoding": {
+        "gsm7": "GSM 7 bits",
+        "ucs2": "UCS-2"
+      }
+    },
+    "forwarding": {
+      "page": {
+        "title": "Transfert",
+        "description": "Relayez chaque message entrant vers un autre numéro, et vérifiez que le relais aboutit réellement."
+      },
+      "health": {
+        "toast_test_success": "Message de test envoyé à votre numéro de transfert.",
+        "toast_clear_success": "Effacé.",
+        "card_title": "Remise et état",
+        "card_description": "Si les messages entrants parviennent à votre numéro.",
+        "state_active": "Actif",
+        "state_issue": "Remise avec des problèmes",
+        "state_unconfigured": "Aucune destination définie",
+        "state_off": "Le transfert est désactivé",
+        "destination_label": "Envoi vers",
+        "destination_none": "Activez le transfert et enregistrez un numéro pour commencer à relayer les messages.",
+        "state_unconfigured_description": "Le transfert est activé, mais il n'y a pas encore de destination. Ajoutez un numéro pour commencer le relais.",
+        "preview_label": "Le destinataire voit",
+        "preview_hint_label": "À propos de cet aperçu",
+        "preview_hint": "Le numéro de la ligne « De » est un expéditeur d'exemple. Votre numéro enregistré reçoit ce message ; il ne l'envoie pas.",
+        "preview_from": "De {{sender}} :",
+        "preview_sample_body": "Salut, on est toujours d'accord pour 15 h ?",
+        "failures_title_one": "{{count}} message n'a pas pu être transféré",
+        "failures_title_other": "{{count}} messages n'ont pas pu être transférés",
+        "failures_description": "Le transfert reste actif pour les nouveaux messages. Ceux-ci ont été abandonnés après 3 tentatives échouées :",
+        "failures_unknown_sender": "Expéditeur inconnu",
+        "clear_button": "Effacer les alertes",
+        "failures_empty": "Aucun problème de remise.",
+        "test_hint": "Envoie un test à votre numéro enregistré.",
+        "test_disabled_hint": "Activez le transfert et enregistrez un numéro pour envoyer un test.",
+        "test_sending": "Envoi…",
+        "test_button": "Envoyer un test"
+      },
+      "sms": {
+        "loading_label": "Chargement des paramètres de transfert",
+        "error_load": "Impossible de charger les paramètres de transfert",
+        "validation_phone": "Saisissez un numéro de téléphone valide (p. ex. +15551234567).",
+        "toast_save_success": "Paramètres de transfert enregistrés.",
+        "card_title": "Transfert de SMS",
+        "card_description": "Renvoie automatiquement chaque SMS entrant vers un numéro de votre choix.",
+        "enable_label": "Transférer les messages entrants",
+        "target_label": "Transférer vers",
+        "target_hint_label": "À propos des messages transférés",
+        "target_description": "Chaque nouveau message est renvoyé ici sous la forme « De <sender> : <message> ».",
+        "target_placeholder": "+15551234567"
+      },
+      "errors": {
+        "load_failed": "Le modem n'a pas renvoyé les paramètres de transfert. Réessayez dans un instant.",
+        "save_failed": "Impossible d'enregistrer les paramètres de transfert.",
+        "test_failed": "Impossible d'envoyer le message de test.",
+        "clear_failed": "Impossible d'effacer les alertes."
+      }
+    },
+    "center": {
+      "toast": {
+        "message_marked_unread": "Marqué comme non lu",
+        "mark_unread_failed": "Impossible de marquer le message comme non lu",
+        "thread_marked_read": "Marqué comme lu",
+        "message_deleted": "Message supprimé",
+        "message_delete_failed": "Impossible de supprimer le message",
+        "thread_deleted": "Conversation supprimée",
+        "thread_delete_failed": "Impossible de supprimer la conversation",
+        "address_copied": "Adresse de l'expéditeur copiée",
+        "copy_failed": "Impossible de copier. Le navigateur a bloqué l'accès au presse-papiers sur cette connexion.",
+        "message_copied": "Message copié"
+      },
+      "header": {
+        "synced": "Synchronisé il y a {{seconds}} s",
+        "refresh_failed": "Impossible d'actualiser"
+      },
+      "actions": {
+        "refresh": "Actualiser",
+        "more": "Plus d'options",
+        "back": "Retour à tous les messages",
+        "copy_address": "Copier l'adresse de l'expéditeur",
+        "thread_options": "Options de la conversation",
+        "mark_read": "Tout marquer comme lu",
+        "delete_thread": "Supprimer la conversation",
+        "copy_text": "Copier le texte",
+        "forward": "Transférer…",
+        "mark_unread": "Marquer comme non lu",
+        "details": "Détails…",
+        "delete_message": "Supprimer",
+        "compose": "Nouveau message"
+      },
+      "states": {
+        "missing": {
+          "title": "Cette conversation n'existe plus",
+          "description": "Elle n'est plus stockée. Elle a peut-être été supprimée depuis la création de ce lien.",
+          "action": "Retour à tous les messages"
+        },
+        "no_selection": {
+          "title": "Choisissez une conversation",
+          "description": "Choisissez une conversation à gauche, ou commencez un nouveau message."
+        },
+        "loading_thread_sr": "Chargement de la conversation",
+        "thread_empty": {
+          "title": "Rien ici pour l'instant",
+          "description": "Cette conversation ne contient aucun message stocké. Envoyez-en un pour la commencer."
+        },
+        "loading_sr": "Chargement des conversations",
+        "error": {
+          "title": "Impossible de charger les messages",
+          "description": "Vos messages stockés sont en sécurité. Réessayez dans un instant.",
+          "retry": "Réessayer"
+        },
+        "no_matches": {
+          "title": "Aucun résultat",
+          "description": "Aucune conversation ne correspond à cette recherche. Essayez un nom, un numéro ou un mot du message."
+        },
+        "no_unread": {
+          "title": "Rien de non lu",
+          "description": "Tous les messages stockés ont été ouverts dans ce navigateur."
+        },
+        "empty": {
+          "title": "Aucun message",
+          "description": "Les messages que vous recevez apparaîtront ici.",
+          "action": "Écrire un message"
+        }
+      },
+      "delete_thread": {
+        "title": "Supprimer cette conversation ?",
+        "description": "Tous les messages stockés pour {{contact}} sont supprimés. Cette action est irréversible.",
+        "confirm": "Supprimer la conversation"
+      },
+      "delete_message": {
+        "title": "Supprimer ce message ?",
+        "description": "Il est définitivement supprimé et ne peut pas être récupéré.",
+        "confirm": "Supprimer le message"
+      },
+      "composer": {
+        "segments_one": "{{count}} SMS",
+        "segments_other": "{{count}} SMS",
+        "aria": "Répondre à {{contact}}",
+        "placeholder": "SMS",
+        "remaining_one": "{{count}} caractère restant",
+        "remaining_other": "{{count}} caractères restants",
+        "send": "Envoyer le message",
+        "no_reply": "Cet expéditeur est un nom et non un numéro, il n'est donc pas possible de lui répondre."
+      },
+      "identity": {
+        "matched": "Identifié"
+      },
+      "time": {
+        "today": "Aujourd'hui",
+        "yesterday": "Hier"
+      },
+      "send": {
+        "sending": "Envoi…",
+        "failed": "Échec de l'envoi",
+        "retry": "Réessayer",
+        "discard": "Abandonner",
+        "sent_at": "Envoyé {{time}}"
+      },
+      "phishing": {
+        "with_logo": "Contient un lien. Les noms d'expéditeur peuvent être falsifiés, {{name}} n'est donc peut-être pas l'auteur de ce message.",
+        "generic": "Contient un lien. Ne l'ouvrez que si vous attendiez ce message."
+      },
+      "code": {
+        "copied": "Copié",
+        "copy": "Copier le code"
+      },
+      "forward": {
+        "prefix": "De {{addr}} :",
+        "title": "Transférer le message",
+        "description": "Envoie un nouveau SMS depuis ce modem. L'original reste où il est.",
+        "to_label": "À",
+        "alpha_disabled": "Les noms d'expéditeur ne peuvent pas recevoir de SMS",
+        "include_sender": "Inclure l'expéditeur d'origine",
+        "include_sender_hint": "Ajoute une ligne « De {{addr}} : » en haut",
+        "submit": "Transférer"
+      },
+      "details": {
+        "kind": {
+          "msisdn": "Numéro de téléphone",
+          "shortcode": "Numéro court",
+          "alphanumeric": "Nom d'expéditeur"
+        },
+        "title": "Détails du message",
+        "description": "Tout ce que QManager sait sur ce message.",
+        "to": "À",
+        "from": "De",
+        "sender_type": "Type d'expéditeur",
+        "sent_at": "Envoyé",
+        "received_at": "Reçu",
+        "length": "Longueur",
+        "length_value_one": "{{count}} caractère",
+        "length_value_other": "{{count}} caractères",
+        "close": "Fermer"
+      },
+      "storage": {
+        "unknown": "Non signalé",
+        "label": "Stockage des messages",
+        "modem": "Mémoire du modem",
+        "sim": "Mémoire de la SIM",
+        "combined_caption": "Emplacements utilisés sur les deux mémoires"
+      },
+      "search": {
+        "aria": "Rechercher des messages",
+        "placeholder": "Rechercher des messages"
+      },
+      "filters": {
+        "all": "Tous",
+        "unread": "Non lus"
+      },
+      "sort": {
+        "to_oldest": "Trier du plus ancien au plus récent",
+        "to_newest": "Trier du plus récent au plus ancien"
+      },
+      "preview": {
+        "you": "Vous :"
+      },
+      "a11y": {
+        "unread_count_one": "{{count}} message non lu",
+        "unread_count_other": "{{count}} messages non lus"
+      }
+    },
+    "errors": {
+      "delete_all": "Échec de la suppression des messages",
+      "send": "Échec de l'envoi du SMS",
+      "fetch": "Échec du chargement des messages"
+    },
+    "settings": {
+      "title": "Paramètres SMS",
+      "description": "Choisissez comment ce modem envoie et stocke les SMS.",
+      "smsc": {
+        "toast_saved": "Numéro de l'opérateur enregistré.",
+        "save_failed": "Impossible d'enregistrer le numéro de l'opérateur.",
+        "title": "Numéro de l'opérateur",
+        "hint_label": "À propos du numéro de l'opérateur",
+        "hint": "Aussi appelé centre de service SMS (SMSC). Il est défini par votre opérateur, ne le modifiez donc que si l'envoi des messages cesse de fonctionner.",
+        "description": "Le numéro de l'opérateur qui achemine vos messages sortants.",
+        "placeholder": "p. ex. +639180000101",
+        "invalid": "Saisissez de 3 à 20 chiffres, avec un + initial facultatif.",
+        "unreadable": "Le numéro actuel n'a pas pu être lu. Vous pouvez tout de même en définir un."
+      }
+    },
+    "storage": {
+      "full": "Plein",
+      "nearly_full": "Presque plein",
+      "card_title": "Stockage des messages",
+      "card_description": "Où les nouveaux messages sont enregistrés. Les messages existants restent où ils sont.",
+      "load_failed": "Impossible de lire le stockage des messages.",
+      "toast_saved": "Stockage des messages enregistré.",
+      "field_label": "Enregistrer les nouveaux messages sur",
+      "hint_label": "À propos du stockage des messages",
+      "hint": "Le modem contient plus de messages. Les messages sur la SIM la suivent dans un autre appareil.",
+      "option_modem": "Modem",
+      "option_sim": "SIM",
+      "row_modem": "Modem",
+      "row_sim": "SIM",
+      "used_of_total": "{{used}} sur {{total}}",
+      "unavailable": "Indisponible",
+      "save_failed": "Impossible d'enregistrer le stockage des messages."
+    }
+  },
+  "tower_locking": {
+    "page": {
+      "title": "Verrouillage de tour",
+      "description": "Fixez le modem sur une cellule physique précise par PCI et canal."
+    },
+    "live": {
+      "title": "Maintenant",
+      "camped_empty_title": "Aucune porteuse en émission",
+      "camped_empty_body": "Le modem n'est connecté à aucune cellule pour le moment. Un verrouillage s'applique tout de même dès qu'il se rattache.",
+      "absent_nr_title": "Aucune porteuse 5G",
+      "absent_lte_title": "Aucune ancre LTE",
+      "tile_tech_LTE": "LTE",
+      "tile_tech_NR": "5G NR",
+      "tile_pci": "PCI",
+      "tile_earfcn": "EARFCN",
+      "tile_arfcn": "ARFCN",
+      "tile_rsrp": "{{value}} dBm",
+      "tile_no_value": "—",
+      "tile_blocked_nsa": "Le verrouillage 5G nécessite le mode autonome",
+      "tile_blocked_lte_only": "Aucune connexion 5G à verrouiller",
+      "tile_blocked_slots_full": "Les trois cellules LTE sont définies",
+      "refresh": "Relire l'état du verrouillage depuis le modem",
+      "persist_label": "Conserver le verrouillage après redémarrage",
+      "persist_help": "Enregistre le verrouillage sur le modem lui-même, il est donc rétabli automatiquement après un redémarrage.",
+      "persist_state_on": "Activé",
+      "persist_state_off": "Désactivé",
+      "persist_state_split": "Une seule radio",
+      "persist_state_unknown": "Non signalé",
+      "persist_split_help": "Le modem signale cette option comme enregistrée pour une radio mais pas pour l'autre. Désactivez-la puis réactivez-la pour réécrire les deux.",
+      "persist_toast_enabled": "Le verrouillage sera conservé après redémarrage",
+      "persist_toast_disabled": "Le verrouillage ne sera pas conservé après redémarrage",
+      "failover_label": "Basculement sur le signal",
+      "failover_help_label": "À propos du basculement sur le signal",
+      "failover_help": "Lève automatiquement le verrouillage de tour si la qualité du signal reste sous le seuil, pour qu'une mauvaise cellule ne puisse pas bloquer la connexion. Il libère les deux radios, pas seulement la plus faible.",
+      "failover_state_disabled": "Désactivé",
+      "failover_state_stalled": "Ne surveille pas",
+      "failover_state_unknown": "Non signalé",
+      "threshold_label": "Libérer en dessous de",
+      "threshold_invalid": "Saisissez une valeur entre 0 et 100",
+      "threshold_unread": "Pas encore lu depuis le modem.",
+      "quality_value": "{{value}} %",
+      "quality_unknown": "Non signalé",
+      "verdict_on_target_title": "Sur la cible",
+      "verdict_on_target_body": "La radio est connectée à une cellule que vous avez verrouillée.",
+      "verdict_off_target_title": "Hors cible",
+      "verdict_off_target_body": "Le verrouillage est défini, mais la radio est ailleurs.",
+      "verdict_unverified_title": "Vérification impossible",
+      "verdict_unverified_body": "Un verrouillage est défini, mais rien n'est en émission pour le comparer.",
+      "verdict_unlocked_title": "Aucun verrouillage",
+      "verdict_unlocked_body": "Le modem choisit sa propre cellule et se resélectionne librement.",
+      "verdict_unknown_title": "Pas encore lu",
+      "verdict_unknown_body": "L'état du verrouillage n'a pas été relu depuis le modem.",
+      "target_serving": "En service",
+      "band_channel": "{{band}} ({{channel}})",
+      "target_pair": "{{channel}}, PCI {{pci}}",
+      "tile_add": "Ajouter la bande {{band}}, PCI {{pci}} au verrouillage",
+      "tile_lock": "Verrouiller sur la bande {{band}}, PCI {{pci}}",
+      "tile_replace": "Verrouiller plutôt sur la bande {{band}}, PCI {{pci}}",
+      "tile_unlock": "Retirer la bande {{band}}, PCI {{pci}} du verrouillage"
+    },
+    "automation": {
+      "title": "Quand personne ne surveille",
+      "description": "Ce que fait le verrouillage lors d'un redémarrage, en cas de mauvais signal et selon un minuteur.",
+      "failover_help": "Lève le verrouillage de tour si la qualité du signal reste sous le seuil, pour qu'une mauvaise cellule ne puisse pas bloquer la connexion. Il libère les deux radios, pas seulement la plus faible.",
+      "failover_help_label": "À propos du basculement sur le signal",
+      "failover_hint": "Un verrouillage est défini, mais le basculement est désactivé. Verrouiller ne l'active jamais.",
+      "failover_label": "Basculement sur le signal",
+      "failover_state_disabled": "Désactivé",
+      "failover_state_ready": "Prêt",
+      "failover_state_released": "Libéré (signal faible)",
+      "failover_state_stalled": "Ne surveille pas",
+      "failover_state_unknown": "Non signalé",
+      "failover_state_watching": "Surveillance",
+      "quality_unknown": "Qualité du signal actuelle : non signalée",
+      "quality_value": "Qualité du signal actuelle : {{value}} %",
+      "threshold_invalid": "Saisissez une valeur entre 0 et 100",
+      "threshold_label": "Libérer en dessous de",
+      "threshold_unread": "Le seuil n'a pas pu être lu."
+    },
+    "legs": {
+      "lte": {
+        "title": "Tour LTE",
+        "description": "Fixez la radio 4G sur jusqu'à trois cellules, par canal et PCI."
+      },
+      "nr_sa": {
+        "title": "Tour 5G NR-SA",
+        "description": "Fixez la radio 5G autonome sur une seule cellule."
+      }
+    },
+    "short": {
+      "lte": "LTE",
+      "nr_sa": "5G NR-SA"
+    },
+    "fields": {
+      "earfcn": "Canal (EARFCN)",
+      "arfcn": "Canal (NR-ARFCN)",
+      "pci": "ID de cellule (PCI)",
+      "band": "Bande NR",
+      "scs": "Espacement des sous-porteuses",
+      "slot": "Cellule {{index}}",
+      "slot_clear": "Effacer la cellule {{index}}",
+      "scs_guess": "Rempli à partir de la valeur par défaut de la bande {{band}}. Vérifiez-la auprès de votre tour si le verrouillage échoue.",
+      "pick_placeholder": "Choisir une porteuse en émission",
+      "slot_in_use": "Dans la cellule {{index}}"
+    },
+    "card": {
+      "persist_label": "Conserver après redémarrage",
+      "persist_aria": "Conserver le verrouillage {{leg}} après redémarrage",
+      "gate_nsa_title": "Indisponible en 5G NSA",
+      "gate_nsa_body": "Le verrouillage autonome nécessite le modem en mode SA. Il utilise actuellement la 5G ancrée sur une cellule LTE.",
+      "gate_lte_title": "Aucune connexion 5G",
+      "gate_lte_body": "Le modem est en LTE uniquement, il n'y a donc aucune cellule NR à fixer.",
+      "empty_title": "Aucune cellule cible pour l'instant",
+      "empty_body": "Choisissez une cellule dans la liste ci-dessus, ou saisissez un canal et un PCI.",
+      "simple_mode": "Choisir parmi les porteuses en émission",
+      "input_mode": "Saisir les cellules par",
+      "mode_pick": "Détectées",
+      "mode_type": "Manuel",
+      "unread_note": "Le modem n'a pas signalé l'état de son verrouillage.",
+      "unused_lte": "Les cellules cerclées sont verrouillées, mais le modem ne les utilise pas.",
+      "unused_nr": "Verrouillée, mais le modem n'utilise pas cette cellule."
+    },
+    "schedule": {
+      "title": "Planning de verrouillage",
+      "description": "Appliquez le verrouillage de tour uniquement dans une plage quotidienne.",
+      "enable_label": "Verrouillage planifié",
+      "start": "Début",
+      "end": "Fin",
+      "days": "Répéter le",
+      "days_a11y": "Jours de la semaine",
+      "day_selected": "{{day}}, sélectionné",
+      "day_unselected": "{{day}}, non sélectionné",
+      "day_0": "Dim",
+      "day_1": "Lun",
+      "day_2": "Mar",
+      "day_3": "Mer",
+      "day_4": "Jeu",
+      "day_5": "Ven",
+      "day_6": "Sam",
+      "status_active": "Actif",
+      "status_inactive": "Inactif",
+      "toast_saved": "Planning mis à jour",
+      "toast_error": "Impossible d'enregistrer le planning",
+      "arm_warning": "Enregistré, mais le planning n'est pas armé : {{reason}}",
+      "arm_reason_unit_absent": "le service de planification n'est pas encore installé sur cet appareil — mettez à jour vers le dernier micrologiciel pour l'activer",
+      "arm_reason_unknown": "raison inconnue",
+      "no_days": "Choisissez au moins un jour",
+      "toast_disabled": "Planning de verrouillage désactivé",
+      "toast_enabled": "Planning de verrouillage activé"
+    },
+    "actions": {
+      "lock": "Verrouiller la tour",
+      "unlock": "Retirer le verrouillage",
+      "clear_fields": "Effacer les champs",
+      "refresh": "Actualiser"
+    },
+    "dialog": {
+      "lock_lte_title": "Verrouiller la LTE sur cette cellule ?",
+      "lock_lte_body_one": "Le modem coupe brièvement sa connexion et se rattache à {{summary}}. Si cette cellule est injoignable, vous risquez de perdre le service jusqu'au retrait du verrouillage.",
+      "lock_lte_body_other": "Le modem coupe brièvement sa connexion et se rattache à l'une des {{count}} cellules. Si aucune n'est joignable, vous risquez de perdre le service jusqu'au retrait du verrouillage.",
+      "lock_nr_title": "Verrouiller la 5G sur cette cellule ?",
+      "lock_nr_body": "Le modem coupe brièvement sa connexion et se rattache à {{summary}}. Si cette cellule est injoignable, vous risquez de perdre le service jusqu'au retrait du verrouillage.",
+      "unlock_title": "Retirer le verrouillage de tour {{leg}} ?",
+      "unlock_body": "La radio retourne au choix de sa propre cellule. La connexion est brièvement coupée pendant le rattachement."
+    },
+    "toast": {
+      "persist_enabled": "Le verrouillage {{leg}} sera conservé après redémarrage",
+      "persist_disabled": "Le verrouillage {{leg}} ne sera pas conservé après redémarrage",
+      "locked": "Verrouillage de tour {{leg}} appliqué",
+      "unlocked": "Verrouillage de tour {{leg}} effacé",
+      "incomplete": "Renseignez tous les champs avant de verrouiller",
+      "filled": "{{leg}} rempli à partir de la bande {{band}}, PCI {{pci}}",
+      "slots_full": "Les trois cellules LTE sont déjà définies",
+      "cell_added": "Cellule ajoutée au verrouillage {{leg}}",
+      "cell_exists": "Cette cellule est déjà ajoutée",
+      "cell_removed": "Cellule retirée du verrouillage {{leg}}",
+      "failover_disabled": "Basculement sur le signal désactivé",
+      "failover_enabled": "Basculement sur le signal activé",
+      "refresh_error": "Impossible d'actualiser l'état du verrouillage",
+      "threshold_saved": "Seuil de basculement mis à jour"
+    },
+    "warning": {
+      "service_enable_failed": "Le verrouillage est actif, mais il n'a pas pu être configuré pour démarrer au boot, il ne survivra donc pas à un redémarrage.",
+      "service_disable_failed": "Le verrouillage est levé, mais il n'a pas pu être retiré du démarrage — il peut revenir après un redémarrage.",
+      "persist_command_failed": "« Conserver le verrouillage après redémarrage » n'a pas été pris en compte. Le modem a rejeté la commande d'enregistrement.",
+      "dismiss": "Ignorer"
+    },
+    "error": {
+      "title": "Impossible de lire l'état du verrouillage de tour",
+      "body": "Le modem n'a pas répondu après trois tentatives. Rien ci-dessous ne reflète l'état réel du verrouillage de la radio tant que cela n'a pas réussi.",
+      "retry": "Réessayer",
+      "retrying": "Nouvelle tentative…"
+    },
+    "blocked": {
+      "lock_empty_lte": "Saisissez un canal et un PCI, ou choisissez une cellule dans les tuiles ci-dessus.",
+      "lock_incomplete_lte": "Chaque emplacement commencé nécessite à la fois un canal et un PCI.",
+      "lock_empty_nr": "Saisissez un canal, un PCI, un espacement et une bande, ou choisissez une cellule dans les tuiles ci-dessus.",
+      "lock_incomplete_nr": "Les quatre champs sont nécessaires avant de pouvoir verrouiller cette cellule.",
+      "lock_gated_nsa": "Le modem est en 5G NSA, où la liaison 5G n'a pas de cellule autonome à verrouiller.",
+      "lock_gated_lte_only": "Le modem n'a aucune porteuse 5G en émission, il n'y a donc rien sur quoi le verrouiller.",
+      "refresh_writing": "Une modification de tour est en cours d'application."
+    },
+    "a11y": {
+      "applying": "Application du verrouillage de tour {{leg}}…",
+      "refreshing": "Relecture de l'état du verrouillage de tour…"
+    },
+    "errors": {
+      "in_flight": "Une autre modification de tour est toujours en cours d'application.",
+      "lock_failed": "Impossible d'appliquer le verrouillage de tour.",
+      "no_cells": "Saisissez d'abord au moins un canal et un PCI.",
+      "read_failed": "Le modem n'a pas signalé l'état de son verrouillage de tour.",
+      "schedule_failed": "Impossible d'enregistrer le planning de verrouillage.",
+      "settings_failed": "Impossible d'enregistrer les paramètres de tour.",
+      "unlock_failed": "Impossible de retirer le verrouillage de tour."
+    }
+  },
+  "tower_map": {
+    "page": {
+      "title": "Carte des tours",
+      "description": "Où se trouve votre tour de service, à quelle distance, et dans quelle direction orienter l'antenne."
+    },
+    "map": {
+      "title": "Carte",
+      "description": "Votre position, la tour de service et les tours voisines de votre opérateur.",
+      "layer_label": "Style de carte",
+      "layer_map": "Plan",
+      "layer_satellite": "Satellite",
+      "aria": "Carte des tours",
+      "set_home": "Définir ma position",
+      "move_tower": "Déplacer la tour",
+      "place_tower": "Placer la tour",
+      "reset_tower": "Utiliser la position de la base",
+      "hint_home": "Touchez la carte à l'endroit où se trouve le modem ou l'antenne.",
+      "hint_move": "Faites glisser le point bleu de la tour sur le mât, ou touchez l'endroit où il se trouve. La vue satellite le montre souvent.",
+      "hint_place": "Cette tour n'est pas dans la base de données. Touchez la carte à l'endroit où se trouve son mât.",
+      "hint_no_home": "Définissez votre position pour voir la distance et la direction."
+    },
+    "serving": {
+      "title": "Tour de service",
+      "description": "La tour à laquelle le modem est connecté en ce moment.",
+      "no_cell": "Le modem ne signale pas encore de cellule de service.",
+      "tower": "Tour",
+      "position": "Position",
+      "distance": "Distance sur la carte",
+      "measured": "Mesurée par le modem",
+      "check": "Vérification de la position",
+      "azimuth": "Direction (nord géographique)",
+      "compass": "Sur une boussole",
+      "source": {
+        "yours": "Votre correction",
+        "database": "Depuis la base de données",
+        "missing": "Absente de la base de données"
+      },
+      "agreement": {
+        "agrees": "Correspond à la mesure",
+        "off": "Ne correspond pas"
+      },
+      "off_hint": "Le modem mesure une distance différente de celle de la carte, la position de la base de données est donc probablement erronée. Passez en Satellite, repérez le mât près du cercle en pointillés et déplacez la tour dessus.",
+      "cellmapper": "Vérifier sur CellMapper"
+    },
+    "db": {
+      "title": "Base de données des tours",
+      "description": "Tours OpenCelliD de votre pays, stockées sur le modem.",
+      "towers": "Tours",
+      "updated": "Données du",
+      "corrections": "Vos corrections",
+      "none": "Non téléchargée",
+      "download": "Télécharger",
+      "update": "Mettre à jour",
+      "updating": "Téléchargement…",
+      "coverage_note": "La base de données est alimentée par la communauté et ne liste qu'une partie des tours, et ses positions peuvent être décalées de quelques centaines de mètres. Vos corrections restent sur le modem et ont priorité sur elle.",
+      "errors": {
+        "download_failed": "La base de données des tours n'a pas pu être téléchargée. Vérifiez la connexion Internet.",
+        "checksum_mismatch": "Le téléchargement était corrompu, l'ancienne base a donc été conservée. Réessayez.",
+        "mcc_not_found": "Il n'y a pas encore de données de tours pour votre pays.",
+        "no_downloader": "Aucun outil de téléchargement n'est installé sur le modem.",
+        "build_failed": "Les données téléchargées n'ont pas pu être lues.",
+        "write_failed": "La base de données des tours n'a pas pu être enregistrée sur le modem.",
+        "invalid_mcc": "Le code pays de votre SIM n'a pas pu être lu.",
+        "rate_limited": "OpenCelliD autorise deux téléchargements par jour. Réessayez demain.",
+        "invalid_token": "OpenCelliD n'a pas accepté votre clé. Vérifiez-la sur opencellid.org.",
+        "invalid_token_format": "Collez la clé exactement comme OpenCelliD l'affiche."
+      },
+      "source": "Source",
+      "source_ocid": "OpenCelliD, quotidien",
+      "source_mirror": "Miroir GitHub",
+      "key": "Clé OpenCelliD",
+      "key_set": "Enregistrée",
+      "key_hint": "Avec votre propre clé gratuite, la base de données vient directement d'OpenCelliD, mise à jour chaque jour, et s'actualise d'elle-même chaque semaine quand vous ouvrez cette page. Obtenez-en une sur",
+      "key_save": "Enregistrer la clé",
+      "key_remove": "Supprimer la clé"
+    },
+    "toast": {
+      "home_saved": "Position enregistrée.",
+      "tower_saved": "Position de la tour enregistrée.",
+      "tower_reset": "La tour utilise de nouveau la position de la base de données.",
+      "db_updated": "Base de données des tours mise à jour.",
+      "save_failed": "Impossible d'enregistrer. Réessayez.",
+      "key_saved": "Clé OpenCelliD enregistrée.",
+      "key_removed": "Clé OpenCelliD supprimée."
+    },
+    "condition": {
+      "load_failed_title": "Impossible de charger la carte des tours",
+      "load_failed_desc": "Le modem n'a pas répondu. Vérifiez la connexion et réessayez.",
+      "retry": "Réessayer",
+      "no_sim_title": "Aucune SIM détectée",
+      "no_sim_desc": "Insérez une SIM pour que le modem sache de quel opérateur afficher les tours."
+    },
+    "scan": {
+      "title": "Tours scannées",
+      "description": "Lancez le scanner de cellules pour voir toutes les tours autour de vous, placées sur la carte.",
+      "description_at": "D'après le scan de cellules du {{time}}. Choisissez une tour pour tracer sa direction.",
+      "empty": "Aucun scan pour l'instant.",
+      "open_scanner": "Ouvrir le scanner de cellules",
+      "not_in_db": "Absente de la base",
+      "compass_short": "boussole ≈ {{deg}}°",
+      "set_home_first": "Définissez votre position pour voir la direction",
+      "aim": "Viser",
+      "aiming": "Visée en cours"
+    },
+    "operator": {
+      "title": "Ce que l'opérateur sait de votre position",
+      "description": "Lu à partir des propres mesures du réseau sur ce modem.",
+      "centre": "Centre du cercle",
+      "ring": "Distance à la tour",
+      "ring_value": "{{distance}} ± {{step}} m (TA {{ta}})",
+      "neighbours": "Cellules voisines mesurées",
+      "no_ta": "Le modem ne signale aucune avance de synchronisation pour le moment, la distance du cercle est donc inconnue.",
+      "no_tower": "La tour de service n'est pas encore sur la carte, le cercle n'a donc pas de centre.",
+      "always": "Le réseau connaît toujours ce cercle : votre distance à la tour de service.",
+      "narrow": "Avec les cellules voisines que votre modem mesure, il peut réduire ce cercle à une zone beaucoup plus petite.",
+      "error": "Impossible de lire les données de position.",
+      "retry": "Réessayer"
+    }
+  },
+  "esim": {
+    "page": {
+      "title": "eSIM",
+      "description": "Gérez les profils d'une eSIM dans l'emplacement SIM du modem.",
+      "note": "Changer de profil coupe brièvement la connexion pendant que le modem lit la nouvelle SIM. Une puce eSIM intégrée ou une carte eSIM amovible (comme 9eSIM ou eSTK.me) dans l'emplacement SIM fonctionne ; une carte SIM ordinaire n'a aucun profil à gérer."
+    },
+    "card": {
+      "title": "Profils",
+      "description": "Les profils d'opérateur stockés sur l'eSIM. Un seul est actif à la fois."
+    },
+    "eid": "EID",
+    "free": "Espace libre",
+    "free_value": "{{kb}} KB",
+    "empty": "Aucun profil pour l'instant. Ajoutez-en un ci-dessous.",
+    "checked": "Lu à {{time}}",
+    "profile": {
+      "active": "Actif",
+      "inactive": "Inactif"
+    },
+    "actions": {
+      "enable": "Passer à",
+      "disable": "Désactiver",
+      "rename": "Renommer",
+      "delete": "Supprimer",
+      "refresh": "Actualiser",
+      "download": "Télécharger le profil"
+    },
+    "states": {
+      "not_installed": {
+        "title": "Outils eSIM non installés",
+        "description": "Réinstallez QManager pour ajouter la prise en charge eSIM."
+      },
+      "error": {
+        "title": "Impossible de lire l'eSIM",
+        "description": "Le modem n'a pas répondu. Réessayez dans un instant."
+      },
+      "no_euicc": {
+        "title": "Aucune eSIM trouvée",
+        "description": "La carte dans l'emplacement SIM est une SIM ordinaire. Insérez une carte eSIM amovible pour gérer des profils ici."
+      },
+      "busy": {
+        "title": "Le modem était occupé",
+        "description": "L'eSIM n'a pas pu être lue à l'instant. Actualisez pour réessayer."
+      }
+    },
+    "rename": {
+      "title": "Renommer le profil",
+      "description": "Le nom est stocké sur l'eSIM et affiché sur tout appareil dans lequel elle est insérée."
+    },
+    "delete": {
+      "title": "Supprimer {{name}} ?",
+      "description": "Le profil est effacé de l'eSIM. La plupart des opérateurs ne peuvent pas le réinstaller avec le même code, vous devrez donc peut-être en demander un nouveau."
+    },
+    "add": {
+      "title": "Ajouter un profil",
+      "description": "Téléchargez un profil avec le code d'activation fourni par votre opérateur.",
+      "code": "Code d'activation",
+      "code_hint": "Le texte contenu dans le code QR de l'opérateur, commençant par LPA:1$. Le téléchargement utilise la connexion Internet actuelle.",
+      "confirm": "Code de confirmation (si fourni)",
+      "running": "Téléchargement du profil…",
+      "scan": "Scanner le code QR"
+    },
+    "toast": {
+      "enabled": "Passage à {{name}}.",
+      "disabled": "{{name}} désactivé.",
+      "renamed": "Profil renommé.",
+      "deleted": "{{name}} supprimé.",
+      "download_started": "Téléchargement démarré.",
+      "downloaded": "Profil téléchargé. Passez dessus pour l'utiliser.",
+      "qr_read": "Code d'activation lu à partir du code QR."
+    },
+    "errors": {
+      "no_euicc": "Aucune eSIM trouvée dans l'emplacement SIM.",
+      "modem_busy": "Le modem était occupé. Réessayez.",
+      "esim_busy": "Une autre opération eSIM est toujours en cours.",
+      "server_failed": "Le serveur de l'opérateur est injoignable ou a refusé le code.",
+      "timeout": "L'eSIM n'a pas terminé à temps.",
+      "invalid_code": "Le code d'activation doit commencer par LPA:1$.",
+      "invalid_name": "Utilisez de 1 à 64 caractères.",
+      "not_installed": "Les outils eSIM ne sont pas installés.",
+      "failed": "L'eSIM a refusé la demande.",
+      "qr_none": "Aucun code QR trouvé sur l'image. Réessayez de plus près et avec une bonne lumière.",
+      "qr_not_esim": "Ce code QR n'est pas un code d'activation eSIM."
+    }
+  },
+  "link_check": {
+    "page": {
+      "title": "Vérification de la liaison",
+      "description": "Voyez ce qui limite votre débit descendant en ce moment, et orientez les antennes pour obtenir plus de flux."
+    },
+    "tech": {
+      "nr": "5G NR",
+      "lte": "LTE"
+    },
+    "metric": {
+      "rsrp": "RSRP",
+      "sinr": "SINR",
+      "rsrq": "RSRQ",
+      "pci": "PCI"
+    },
+    "streams": {
+      "title": "Flux descendants",
+      "description": "Flux de données parallèles que le modem reçoit sur la porteuse qui achemine votre téléchargement.",
+      "of": "sur {{max}}",
+      "upload": "Flux montants : {{count}}",
+      "idle": "Le modem ne signale les flux que lorsque des données circulent.",
+      "session": "Depuis l'ouverture de la page",
+      "load": "Pendant le test de charge",
+      "samples": "Échantillons : {{count}}",
+      "row_aria": "Flux : {{n}},",
+      "empty_session": "Aucune mesure avec des données en circulation pour l'instant.",
+      "empty_load": "Lancez le test de charge pour remplir ceci.",
+      "note": "Les flux n'augmentent que lorsque des données circulent, utilisez donc le test de charge.",
+      "reset": "Réinitialiser"
+    },
+    "load": {
+      "run": "Lancer le test de charge",
+      "running": "Test en cours…",
+      "result": "Descendant {{down}} Mbps, montant {{up}} Mbps",
+      "cost": "Utilise environ 300–500 MB de données.",
+      "unavailable": "Le test de débit n'est pas installé sur ce modem.",
+      "toast_done": "Test de charge terminé : {{down}} Mbps en descendant, {{up}} Mbps en montant.",
+      "toast_failed": "Le test de charge a échoué.",
+      "phase": {
+        "initializing": "Connexion…",
+        "ping": "Mesure de la latence…",
+        "download": "Mesure du débit descendant…",
+        "upload": "Mesure du débit montant…"
+      }
+    },
+    "antennas": {
+      "title": "Antennes",
+      "description": "Signal sur chaque port d'antenne. Un port faible ou muet coûte des flux.",
+      "nsa_note": "En 5G NSA, il est normal que le LTE n'utilise que deux ports.",
+      "weak": "Faible",
+      "silent": "Aucun signal",
+      "not_reported": "Non communiqué"
+    },
+    "carriers": {
+      "title": "Porteuses",
+      "description": "Chaque porteuse agrégée par le modem, la principale en premier.",
+      "primary": "Principale",
+      "secondary": "Secondaire",
+      "total": "Bande passante totale",
+      "empty": "Aucune porteuse communiquée."
+    },
+    "findings": {
+      "title": "Ce qui limite le débit",
+      "description": "Vérifications sur les mesures en direct, les plus importantes en premier.",
+      "label": {
+        "signal": "Qualité du signal",
+        "antenna": "Antenne faible",
+        "silent": "Antenne muette",
+        "spread": "Écart entre antennes",
+        "busy": "Cellule chargée",
+        "setting": "Réglage désactivé",
+        "clear": "Rien à signaler",
+        "shared": "Cellule partagée",
+        "uplink": "Liaison montante faible"
+      },
+      "text": {
+        "signal": "Le SINR est de {{sinr}} dB : la qualité du signal est la limite, orientez ou déplacez les antennes.",
+        "weak": "{{port}} est inférieur de {{gap}} dB au meilleur port : vérifiez cette antenne et son câble.",
+        "silent": "{{port}} ne signale aucun signal alors que les autres en ont : vérifiez cette antenne et son câble.",
+        "spread": "Surtout 2 flux en charge malgré un signal propre : les antennes voient trop la même chose, écartez-les à des angles différents, loin du métal.",
+        "busy": "Le RSRQ de la porteuse principale est de {{rsrq}} dB, la cellule est donc chargée : essayez à un autre moment ou sur une autre bande.",
+        "setting_lte_ca": "L'agrégation de porteuses LTE est désactivée, les porteuses LTE ne sont donc pas combinées.",
+        "setting_nr_ca": "L'agrégation de porteuses 5G est désactivée, les porteuses 5G ne sont donc pas combinées.",
+        "setting_nr_4x4": "Le MIMO 4×4 5G est désactivé, la 5G est donc limitée à 2 flux descendants.",
+        "setting_ul_256qam": "Le 256QAM en émission est désactivé, ce qui limite le débit montant.",
+        "clear": "Rien d'évident ne limite le débit.",
+        "shared": "En charge, vous avez obtenu {{pct}} % de la cellule en moyenne : elle est partagée par de nombreux utilisateurs, essayez à un autre moment ou sur une autre bande.",
+        "uplink": "Le modem émet à {{dbm}} dBm, près de son maximum, la liaison montante est donc faible : améliorez les antennes."
+      }
+    },
+    "settings": {
+      "title": "Réglages de débit",
+      "description": "Réglages réseau et radio qui fixent le débit maximal. Lecture seule.",
+      "cap_dl": "Plafond de débit de l'opérateur, descendant",
+      "cap_ul": "Plafond de débit de l'opérateur, montant",
+      "lte_ca": "Agrégation de porteuses LTE",
+      "nr_ca": "Agrégation de porteuses 5G",
+      "nr_4x4": "MIMO 4×4 5G",
+      "ul_256qam": "256QAM en émission",
+      "on": "Activé",
+      "off": "Désactivé",
+      "unknown": "Inconnu",
+      "not_reported": "Non communiqué"
+    },
+    "units": {
+      "gbps": "{{v}} Gbit/s",
+      "mbps": "{{v}} Mbit/s"
+    },
+    "states": {
+      "loading": "Chargement des mesures de la liaison",
+      "retry": "Réessayer",
+      "error": {
+        "title": "Impossible de lire la liaison",
+        "busy": "Le modem est occupé par d'autres requêtes. Il réessaie automatiquement.",
+        "generic": "Le modem n'a pas répondu. Il réessaie automatiquement."
+      },
+      "none": {
+        "title": "Aucune connexion",
+        "description": "Le modem n'est connecté à aucun réseau, il n'y a donc encore rien à vérifier."
+      }
+    },
+    "share": {
+      "title": "Part de la cellule",
+      "description": "La part de la capacité de la cellule qui vous revient en ce moment.",
+      "lead_nr": "Votre part de la cellule 5G en ce moment.",
+      "lead_lte": "Votre part de la cellule LTE en ce moment.",
+      "none": "Le modem ne communique pas encore de part.",
+      "row_aria": "Canal {{arfcn}} :",
+      "load": "Pendant le test de charge",
+      "avg": "Moyenne",
+      "min": "Minimum",
+      "note": "Significatif seulement quand des données circulent, utilisez donc le test de charge."
+    },
+    "beams": {
+      "title": "Faisceaux 5G",
+      "description": "Le faisceau 5G qui vous dessert et les autres cellules 5G que le modem entend. Utile pour l'orientation.",
+      "serving": "Faisceau serveur",
+      "pci": "PCI {{pci}}",
+      "no_serving": "La cellule 5G serveuse ne communique aucun faisceau.",
+      "changes": "Changements de faisceau depuis l'ouverture de la page",
+      "reset_changes": "Réinitialiser les changements de faisceau",
+      "others": "Autres cellules 5G",
+      "no_others": "Aucune autre cellule 5G entendue.",
+      "cell": "PCI {{pci}} · faisceau {{beam}}",
+      "note": "Un faisceau stable avec un RSRP plus élevé signifie que les antennes sont bien orientées."
+    },
+    "radio": {
+      "title": "Modulation et puissance d'émission",
+      "description": "La densité des données et l'effort du modem pour émettre.",
+      "mcs_title": "Modulation",
+      "mcs_nr_dl": "5G descendant",
+      "mcs_nr_ul": "5G montant",
+      "mcs_lte_ul": "LTE montant",
+      "level_basic": "Basique",
+      "level_medium": "Moyenne",
+      "level_high": "Haute densité",
+      "mcs_note": "Des valeurs plus élevées transportent plus de données par transmission et exigent un signal plus propre.",
+      "tx_title": "Puissance d'émission",
+      "full_power": "Pleine puissance",
+      "tx_note": "Plus c'est bas, plus la liaison est facile. Près de 23 dBm, le modem est à pleine puissance et le débit montant en souffre.",
+      "not_reported": "Non communiqué."
+    }
+  }
+}

@@ -1,0 +1,3065 @@
+{
+  "antenna_alignment": {
+    "page": {
+      "title": "Alineación de antena",
+      "description": "Orienta o reubica la antena mientras observas la puntuación en vivo y registra hasta tres posiciones para compararlas."
+    },
+    "mode": {
+      "lte": "4G LTE",
+      "nr": "5G NR",
+      "lte_short": "LTE",
+      "nr_short": "NR"
+    },
+    "aim": {
+      "title": "Orientación en vivo",
+      "description": "La cadena de recepción principal, puntuada en la misma escala que tus posiciones registradas.",
+      "score_label": "Puntuación de orientación",
+      "score_sr": "Puntuación de orientación {{score}} de 100",
+      "no_reading": "Sin puntuación de orientación: la cadena principal no está informando",
+      "peak": "Máximo",
+      "updated": "Actualizado",
+      "delta_up": "mejoró desde la última lectura",
+      "delta_down": "bajó desde la última lectura",
+      "partial": "Solo {{leg}}",
+      "not_reported": "Sin informar",
+      "primary_chain": "Main / PRX es la cadena con la que se calcula la puntuación"
+    },
+    "quality": {
+      "excellent": "Excelente",
+      "good": "Buena",
+      "fair": "Aceptable",
+      "poor": "Débil",
+      "bad": "Muy débil",
+      "none": "Sin lectura"
+    },
+    "recorder": {
+      "title": "Posiciones",
+      "description_directional": "Registra hasta tres ángulos y compáralos. Cada registro promedia {{samples}} lecturas del módem, lo que tarda unos segundos.",
+      "description_omni": "Registra hasta tres ubicaciones y compáralas. Cada registro promedia {{samples}} lecturas del módem, lo que tarda unos segundos.",
+      "type_directional": "Direccional",
+      "type_omni": "Omnidireccional",
+      "reset": "Restablecer",
+      "position": "Posición {{letter}}",
+      "placeholder_angle": "Ángulo",
+      "placeholder_position": "Ubicación",
+      "record_angle": "Registrar ángulo",
+      "record_position": "Registrar posición",
+      "not_recorded": "Sin registrar",
+      "recorded_at": "Registrado {{time}}",
+      "sample_progress": "Lectura {{current}} de {{total}}",
+      "waiting": "Esperando al módem",
+      "cancel": "Cancelar",
+      "clear": "Borrar {{label}}",
+      "label_sr": "Etiqueta de la ranura {{index}}",
+      "slot_sr": "Ranura {{index}}: {{label}} — {{status}}",
+      "status": {
+        "recording": "registrando",
+        "recorded": "registrada",
+        "recorded_best": "registrada, mejor resultado",
+        "empty": "vacía"
+      },
+      "best": "Mejor",
+      "best_margin": "Mejor por {{margin}}",
+      "not_comparable": "No hay una lectura clasificable, por lo que esta posición no se puede comparar.",
+      "partial": "Puntuada con una sola métrica.",
+      "confirm_cancel": "Conservar",
+      "reset_confirm_title": "¿Borrar todas las posiciones registradas?",
+      "reset_confirm_body": "Se eliminarán todas las posiciones que has registrado. Esta acción no se puede deshacer.",
+      "reset_confirm_action": "Borrar todo",
+      "clear_confirm_title": "¿Borrar este registro?",
+      "clear_confirm_body": "Se eliminará la lectura registrada para {{label}}. Esta acción no se puede deshacer.",
+      "clear_confirm_action": "Borrar",
+      "all_recorded_hint": "Las tres posiciones están registradas. Borra una para registrar de nuevo.",
+      "recording_hint": "Termina o cancela primero el registro en curso.",
+      "record_slot": "Registrar {{label}}",
+      "cancel_slot": "Cancelar el registro de {{label}}"
+    },
+    "recommendation": {
+      "title": "Mejor hasta ahora: {{label}}",
+      "body_directional": "Este ángulo produjo la señal compuesta más fuerte de las posiciones que has registrado.",
+      "body_omni": "Esta ubicación produjo la señal compuesta más fuerte de las posiciones que has registrado.",
+      "mixed_radios": "Tus registros abarcan ambas radios, por lo que la comparación es menos precisa de lo habitual.",
+      "remaining": "Registra las ranuras restantes para una comparación más completa."
+    },
+    "ports": {
+      "title": "Cadenas de recepción",
+      "description": "Qué antenas contribuyen a la puntuación.",
+      "reporting": "{{live}} de {{total}} informando",
+      "not_reporting": "Sin informar",
+      "twin_hint": "Para ver el detalle por métrica de cada cadena, consulta",
+      "twin_link": "Estadísticas de antena"
+    },
+    "states": {
+      "loading_sr": "Cargando la alineación de antena",
+      "retry": "Reintentar",
+      "error_banner": "No se puede conectar con el módem. Es posible que estas lecturas estén desactualizadas.",
+      "stale_banner": "Los datos de señal están desactualizados. Es posible que el módem no responda.",
+      "unreachable": {
+        "title": "No se puede conectar con el módem",
+        "description": "No se pudieron cargar las lecturas de antena. Comprueba que el servicio poller esté en ejecución e inténtalo de nuevo."
+      },
+      "no_readings": {
+        "title": "Sin lecturas de antena",
+        "description": "El módem respondió, pero ninguna cadena de recepción informó una medición. Puede que esté buscando una red o que una antena esté desconectada; las lecturas volverán solas cuando una cadena informe."
+      }
+    }
+  },
+  "antenna_statistics": {
+    "page": {
+      "title": "Estadísticas de antena",
+      "description": "Señal por antena de cada cadena de recepción. Compara los puertos Main, Diversity y MIMO para detectar una antena débil o inactiva."
+    },
+    "context": {
+      "mimo": {
+        "label": "MIMO activo",
+        "caption": "Capas que informa el módem",
+        "unavailable": "Sin informar"
+      },
+      "mode": {
+        "label": "Modo de servicio",
+        "caption": "Radios que están informando",
+        "lte": "4G LTE",
+        "nr": "5G NR",
+        "endc": "5G NSA (EN-DC)",
+        "none": "Sin servicio"
+      },
+      "chains": {
+        "label": "Cadenas informando",
+        "caption": "Puertos de antena con lectura",
+        "value": "{{live}} de {{total}}"
+      }
+    },
+    "card": {
+      "lte": {
+        "title": "Señal LTE",
+        "description": "Métricas por antena para 4G LTE",
+        "identity": "LTE"
+      },
+      "nr": {
+        "title": "Señal NR5G",
+        "description": "Métricas por antena para 5G NR",
+        "identity": "5G NR"
+      }
+    },
+    "empty": {
+      "lte": {
+        "title": "Sin señal LTE",
+        "description": "Las métricas por antena aparecen cuando 4G LTE está activo."
+      },
+      "nr": {
+        "title": "Sin señal 5G NR",
+        "description": "Las métricas por antena aparecen cuando 5G NR está activo."
+      }
+    },
+    "port": {
+      "not_reporting": "Sin informar",
+      "not_reported": "Sin informar"
+    },
+    "quality": {
+      "excellent": "Excelente",
+      "good": "Buena",
+      "fair": "Aceptable",
+      "poor": "Débil",
+      "bad": "Muy débil",
+      "none": "Sin lectura"
+    },
+    "states": {
+      "loading_sr": "Cargando las estadísticas de antena",
+      "retry": "Reintentar",
+      "error_banner": "No se puede conectar con el módem. Es posible que estas lecturas estén desactualizadas.",
+      "stale_banner": "Los datos de señal están desactualizados. Es posible que el módem no responda.",
+      "unreachable": {
+        "title": "No se puede conectar con el módem",
+        "description": "No se pudieron cargar las lecturas de antena. Comprueba que el servicio poller esté en ejecución e inténtalo de nuevo."
+      }
+    }
+  },
+  "band_locking": {
+    "controls_label": "Bloqueo de bandas",
+    "page": {
+      "title": "Bloqueo de bandas",
+      "description": "Restringe qué bandas LTE y 5G puede usar este módem."
+    },
+    "gate": {
+      "scenario_title": "Las bandas las gestiona el escenario {{scenario}}.",
+      "scenario_note": "Cambia al escenario Balanceado para tomar el control manual.",
+      "profile_note": "El escenario activo está programado para cambiar a las {{time}}."
+    },
+    "card": {
+      "status_scenario": "Controlado por escenario",
+      "status_unrestricted": "Todas las bandas",
+      "status_locked": "{{count}} de {{total}} bloqueadas",
+      "status_unavailable": "No se puede leer",
+      "unavailable_note": "No se pudo leer el bloqueo de bandas actual, por lo que estos controles están inactivos. Aplicar una selección ahora sobrescribiría un bloqueo que esta tarjeta no puede mostrar. Usa Actualizar arriba cuando el módem responda.",
+      "pending_one": "{{count}} cambio pendiente",
+      "pending_other": "{{count}} cambios pendientes",
+      "legend_selected": "Seleccionada",
+      "legend_live": "Bloqueada actualmente",
+      "empty_title": "Nada que bloquear aquí",
+      "empty_body": "El módem no informa bandas compatibles en esta categoría."
+    },
+    "actions": {
+      "lock_selected": "Bloquear bandas seleccionadas",
+      "restore_all": "Restaurar todas las compatibles",
+      "select_all": "Seleccionar todo",
+      "select_none": "Borrar selección",
+      "refresh": "Actualizar"
+    },
+    "toast": {
+      "locked": "Bandas {{category}} bloqueadas",
+      "unlocked": "Bandas {{category}} restauradas",
+      "lock_error": "No se pudo aplicar el bloqueo de bandas {{category}}",
+      "unlock_error": "No se pudieron restaurar las bandas {{category}}",
+      "refresh_error": "No se pudo actualizar la configuración de bandas",
+      "none_selected": "Selecciona al menos una banda para bloquear",
+      "locked_success": "Bandas {{category_label}} bloqueadas correctamente",
+      "unlocked_success": "Bandas {{category_label}} desbloqueadas"
+    },
+    "a11y": {
+      "applying": "Aplicando el bloqueo de bandas {{category}}…",
+      "refreshing": "Actualizando la configuración de bandas…",
+      "refresh_blocked_watcher": "La actualización está en pausa mientras el vigilante de conmutación por error comprueba la radio.",
+      "band_selected": "{{band}}, seleccionada",
+      "band_unselected": "{{band}}, no seleccionada",
+      "band_live": "{{band}}, seleccionada y activa en el módem"
+    },
+    "settings_card": {
+      "band_failover_label": "Conmutación por error de banda",
+      "band_failover_tooltip": "Si las bandas bloqueadas no encuentran señal en unos 30 segundos, el módem vuelve a todas las bandas compatibles.",
+      "band_failover_info_aria": "Información sobre la conmutación por error de banda",
+      "status": {
+        "disabled": "Desactivada",
+        "ready": "Lista",
+        "fallback": "Respaldo activo",
+        "monitoring": "Comprobando"
+      },
+      "toast": {
+        "failover_enabled": "Conmutación por error de banda activada",
+        "failover_disabled": "Conmutación por error de banda desactivada"
+      }
+    },
+    "cards": {
+      "lte": {
+        "title": "Bloqueo de bandas LTE",
+        "description": "Selecciona las bandas LTE que se bloquearán en tu dispositivo."
+      },
+      "nsa_nr5g": {
+        "title": "Bloqueo de bandas NSA",
+        "description": "Selecciona las bandas 5G NSA que se bloquearán (5G con ancla LTE)."
+      },
+      "sa_nr5g": {
+        "title": "Bloqueo de bandas SA",
+        "description": "Selecciona las bandas 5G SA que se bloquearán (5G independiente)."
+      }
+    },
+    "card_badges": {
+      "bands_locked": "{{locked}} / {{total}} bandas",
+      "scenario": "Controlado por escenario",
+      "unrestricted": "Todas las bandas",
+      "unavailable": "No se puede leer",
+      "unknown": "Sin informar",
+      "profile": "Controlado por perfil"
+    },
+    "card_empty": "El módem no informa bandas compatibles para esta categoría.",
+    "card_buttons": {
+      "lock_selected": "Bloquear bandas seleccionadas",
+      "select_all": "Seleccionar todo",
+      "deselect_all": "Deseleccionar todo",
+      "unlock_all": "Desbloquear todo"
+    },
+    "card_live_region": "Aplicando el bloqueo de bandas {{category_label}}…",
+    "card_category_label": {
+      "lte": "LTE",
+      "nsa_nr5g": "NSA",
+      "sa_nr5g": "SA"
+    },
+    "scenario_gate_title": "El escenario {{scenario}} gestiona tus bandas",
+    "scenario_gate_action": "Abrir escenarios",
+    "scenario_gate_note": "Cambia al escenario Balanceado para bloquear bandas manualmente.",
+    "read_error_title": "No se pudo leer la configuración de bandas",
+    "refresh_blocked_watcher": "Espera a que termine la comprobación de conmutación por error",
+    "refreshing": "Leyendo la configuración de bandas…",
+    "legend": {
+      "selected": "Seleccionada",
+      "live": "Bloqueada actualmente"
+    },
+    "errors": {
+      "read_failed": "El módem no respondió con su configuración de bandas. Inténtalo de nuevo en un momento.",
+      "no_bands": "Selecciona al menos una banda para bloquear.",
+      "no_supported": "El módem aún no ha informado sus bandas compatibles.",
+      "lock_failed": "No se pudo aplicar el bloqueo de bandas.",
+      "failover_failed": "No se pudo actualizar la conmutación por error de banda."
+    },
+    "status": {
+      "title": "Estado de las bandas",
+      "on_air": "En el aire ahora",
+      "on_air_summary_one": "{{count}} portadora ({{mhz}} MHz)",
+      "on_air_summary_other": "{{count}} portadoras ({{mhz}} MHz)",
+      "on_air_empty_title": "Sin portadoras en el aire",
+      "on_air_empty_body": "El módem no está conectado a ninguna celda en este momento.",
+      "tile_aria": "Portadora {{tech}}, {{role}}",
+      "tech_lte": "LTE",
+      "tech_nr": "5G NR",
+      "mhz": "{{value}} MHz",
+      "earfcn": "EARFCN {{value}}",
+      "pci": "PCI {{value}}",
+      "dbm": "{{value}} dBm",
+      "rsrp": "RSRP",
+      "no_value": "–",
+      "quality": {
+        "excellent": "Señal excelente",
+        "good": "Señal buena",
+        "fair": "Señal aceptable",
+        "poor": "Señal débil",
+        "none": "Sin lectura"
+      },
+      "posture": "Estado del bloqueo",
+      "subtitle_locked": "{{count}} de {{total}} categorías bloqueadas",
+      "subtitle_unrestricted": "Todas las categorías usan todas las bandas",
+      "subtitle_unknown": "El módem no ha informado sus bandas",
+      "subtitle_unavailable": "Configuración de bandas ilegible",
+      "ratio": "{{count}} de {{total}} bandas",
+      "ratio_unavailable": "No se puede leer",
+      "rail_locked": "Bloqueadas",
+      "rail_unrestricted": "Todas las bandas",
+      "rail_unknown": "Sin informar",
+      "rail_unavailable": "Desconocido",
+      "rail_aria": "{{category}}: {{ratio}} ({{status}})"
+    }
+  },
+  "cell_scanner": {
+    "page": {
+      "title": "Escáner de celdas",
+      "description": "Barre todas las bandas compatibles en busca de las torres al alcance. Los mejores resultados se obtienen sin la SIM insertada."
+    },
+    "run": {
+      "title": "Barrido completo de la red",
+      "link_neighbour_short": "Vecinas",
+      "progress_label": "Progreso estimado del barrido",
+      "ledger": {
+        "col_carrier": "Operador",
+        "col_cells": "Celdas",
+        "col_bands": "Bandas",
+        "col_best": "Mejor señal",
+        "your_sim": "Tu SIM",
+        "cells_unit_one": "celda",
+        "cells_unit_other": "celdas",
+        "dbm_unit": "dBm"
+      },
+      "description": "Una pasada por todas las bandas que admite este módem.",
+      "start": "Barrer todas las bandas",
+      "rerun": "Barrer de nuevo",
+      "scanning_action": "Barriendo…",
+      "download": "Descargar CSV",
+      "link_neighbour": "Celdas vecinas",
+      "link_blocked": "Disponible cuando termine el barrido.",
+      "summary_empty": "El barrido terminó sin listar ninguna celda, así que no hay nada que desglosar.",
+      "summary_provider_unknown": "Operador sin nombre",
+      "summary_others_one": "1 proveedor más",
+      "summary_others_other": "{{count}} proveedores más",
+      "verdict_all_good_one": "La única celda que informó un nivel resultó buena. Un barrido mide sin la ayuda de la celda de servicio, por lo que una lectura de este nivel es un candidato realmente fuerte.",
+      "verdict_all_good_other": "Las {{count}} celdas que informaron un nivel resultaron buenas. Un barrido mide sin la ayuda de la celda de servicio, por lo que las lecturas de este nivel son candidatas realmente fuertes.",
+      "verdict_all_fair_one": "La única celda que informó un nivel es aceptable. Un barrido mide sin la ayuda de la celda de servicio, y una pasada en interiores suele leer entre 10 y 15 dB menos de lo que muestra el panel.",
+      "verdict_all_fair_other": "Las {{count}} celdas que informaron un nivel son aceptables. Un barrido mide sin la ayuda de la celda de servicio, y una pasada en interiores suele leer entre 10 y 15 dB menos de lo que muestra el panel.",
+      "verdict_all_poor_one": "La única celda que informó un nivel resultó débil. Un barrido mide sin la ayuda de la celda de servicio, y una pasada en interiores suele leer entre 10 y 15 dB menos de lo que muestra el panel, así que esto no equivale a que tu propia conexión sea débil.",
+      "verdict_all_poor_other": "Las {{count}} celdas que informaron un nivel resultaron débiles, por lo que toda la tabla queda en el extremo inferior de la escala. Un barrido mide sin la ayuda de la celda de servicio, y una pasada en interiores suele leer entre 10 y 15 dB menos de lo que muestra el panel, así que esto no equivale a que tu propia conexión sea débil.",
+      "verdict_no_readings": "El módem listó estas celdas pero no informó el nivel de señal de ninguna, por lo que no se pueden valorar.",
+      "idle_title": "Aún no hay barrido",
+      "idle_body": "No se ha escaneado nada desde que se cargó esta página. Un barrido lista todas las torres al alcance, en todas las bandas.",
+      "scanning_title": "Sintonizando todas las bandas",
+      "scanning_body": "Mantén esta pestaña abierta: los resultados aparecerán aquí cuando el módem termine.",
+      "complete_title": "Barrido terminado",
+      "failed_title": "Falló el barrido",
+      "failed_body": "Es posible que el módem esté ocupado o inaccesible. Comprueba la conexión y vuelve a ejecutar el barrido."
+    },
+    "results": {
+      "title": "Celdas encontradas",
+      "description": "Ordena por señal, filtra por operador y bloquea cualquier fila.",
+      "filter_placeholder": "Filtrar por proveedor",
+      "columns": "Columnas",
+      "previous": "Anterior",
+      "next": "Siguiente",
+      "count_one": "{{count}} celda",
+      "count_other": "{{count}} celdas",
+      "filtered_one": "{{count}} de {{total}} celda",
+      "filtered_other": "{{count}} de {{total}} celdas",
+      "no_match_title": "Ninguna celda coincide con ese filtro",
+      "no_match_body": "Borra el filtro de proveedor para ver todas las celdas de este barrido.",
+      "empty_title": "Aún no hay celdas",
+      "empty_body": "Ejecuta un barrido para listar todas las torres al alcance, con su banda, canal y señal.",
+      "error_title": "Falló el barrido",
+      "error_body": "Es posible que el módem esté ocupado o inaccesible. Comprueba la conexión y vuelve a ejecutar el barrido.",
+      "error_retry": "Reintentar barrido",
+      "note_lock": "Bloquear una fila fija el módem a esa celda de inmediato, y permanece ahí hasta que quites el bloqueo en Bloqueo de torre.",
+      "tally_rows_one": "1 fila",
+      "tally_rows_other": "{{count}} filas",
+      "tally_good_one": "1 buena",
+      "tally_good_other": "{{count}} buenas",
+      "tally_fair_one": "1 aceptable",
+      "tally_fair_other": "{{count}} aceptables",
+      "tally_poor_one": "1 débil",
+      "tally_poor_other": "{{count}} débiles",
+      "tally_none_one": "1 sin valorar",
+      "tally_none_other": "{{count}} sin valorar"
+    },
+    "columns": {
+      "network": "Red",
+      "provider": "Proveedor",
+      "band": "Banda",
+      "earfcn": "EARFCN",
+      "pci": "PCI",
+      "cell_id": "ID de celda",
+      "tac": "TAC",
+      "bandwidth": "Ancho de banda",
+      "signal": "Señal"
+    },
+    "cells": {
+      "bandwidth": "{{value}} MHz",
+      "bandwidth_prb": "{{value}} PRB",
+      "signal": "{{value}} dBm"
+    },
+    "signal": {
+      "good": "Buena",
+      "fair": "Aceptable",
+      "poor": "Débil",
+      "none": "Sin datos"
+    },
+    "actions": {
+      "lock_cell": "Bloquear a esta celda",
+      "lock_other_network": "No es la red de tu SIM"
+    },
+    "a11y": {
+      "network_codes": "Códigos de red",
+      "row_menu": "Acciones de la celda"
+    },
+    "lock": {
+      "title": "¿Bloquear a la celda {{pci}}?",
+      "description": "El módem se conectará solo a esta celda y no pasará a una más fuerte hasta que quites el bloqueo.",
+      "target": "{{network}} · PCI {{pci}} · canal {{earfcn}}",
+      "target_with_provider": "{{network}} · PCI {{pci}} · canal {{earfcn}} · {{provider}}",
+      "confirm": "Bloquear celda",
+      "cancel": "Cancelar",
+      "locking": "Bloqueando…"
+    },
+    "toast": {
+      "scan_complete_title": "Barrido completado",
+      "scan_complete_desc_one": "{{count}} celda encontrada",
+      "scan_complete_desc_other": "{{count}} celdas encontradas",
+      "poll_failed_title": "Se perdió el contacto con el módem",
+      "poll_failed_desc": "Es posible que el barrido siga en curso. Recarga la página para retomarlo.",
+      "locked_title": "Celda bloqueada",
+      "locked_desc": "Conectado a {{network}} PCI {{pci}}, canal {{earfcn}}.",
+      "lock_failed_title": "Falló el bloqueo",
+      "lock_failed_unknown": "El módem rechazó el bloqueo.",
+      "lock_failed_network": "No se pudo conectar con el módem."
+    },
+    "error": {
+      "scan_failed": "Falló el barrido",
+      "poll_lost": "Se perdió el contacto con el módem mientras el barrido estaba en curso.",
+      "start_failed": "El módem no quiso iniciar un barrido.",
+      "start_unreachable": "No se pudo conectar con el escáner. Comprueba que el módem esté respondiendo.",
+      "other_scan_running": "Una lectura de vecinas está usando el módem ahora. Termina en unos segundos: inicia el barrido de nuevo entonces.",
+      "scan_vanished": "El barrido terminó sin devolver un resultado. Inícialo de nuevo para reintentar."
+    },
+    "neighbour": {
+      "page": {
+        "title": "Celdas vecinas",
+        "description": "Lee las torres que la celda de servicio ya tiene registradas, sin barrer ninguna banda."
+      },
+      "run": {
+        "title": "Escaneo de celdas vecinas",
+        "ledger": {
+          "figure_unit_one": "vecina",
+          "figure_unit_other": "vecinas"
+        },
+        "description": "Solicita las celdas vecinas que la torre de servicio ya tiene registradas, sin barrer bandas adicionales.",
+        "start": "Leer vecinas",
+        "rerun": "Leer de nuevo",
+        "scanning_action": "Leyendo…",
+        "link_sweep": "Escáner de celdas",
+        "link_blocked": "Disponible cuando termine esta lectura.",
+        "summary_empty": "La lectura terminó sin nombrar ninguna celda vecina, así que no hay nada que desglosar.",
+        "idle_title": "Aún no hay lectura",
+        "idle_body": "No se ha leído nada desde que se cargó esta página. Una lectura lista las vecinas que la celda de servicio ya está midiendo.",
+        "scanning_title": "Consultando a la celda de servicio",
+        "scanning_body": "Esto termina en un par de segundos.",
+        "complete_title": "Lectura terminada",
+        "failed_title": "Falló la lectura",
+        "failed_body": "Es posible que el módem esté ocupado o inaccesible. Comprueba la conexión y vuelve a leer."
+      },
+      "results": {
+        "title": "Informes de celdas vecinas",
+        "description": "Ordena por señal, filtra por canal y bloquea cualquier fila LTE.",
+        "filter_placeholder": "Filtrar por canal",
+        "empty_title": "Aún no hay vecinas",
+        "empty_body": "Ejecuta una lectura para listar las celdas que la torre de servicio ya está midiendo, con su canal y señal.",
+        "error_title": "Falló la lectura",
+        "error_retry": "Reintentar lectura",
+        "note_channel_only": "Una vecina informada solo como canal no tiene ninguna medición detrás, por lo que no tiene calidad y su acción de bloqueo permanece desactivada. Bloquear una fila LTE medida fija el módem a ella de inmediato, hasta que quites el bloqueo en Bloqueo de torre.",
+        "tally_measured_one": "1 medida",
+        "tally_measured_other": "{{count}} medidas",
+        "tally_channel_only_one": "1 solo canal",
+        "tally_channel_only_other": "{{count}} solo canal"
+      },
+      "columns": {
+        "cell_type": "Relación",
+        "frequency": "Canal",
+        "rsrq": "RSRQ",
+        "rssi": "RSSI",
+        "sinr": "SINR"
+      },
+      "cell_type": {
+        "intra": "Misma frecuencia",
+        "inter": "Otra frecuencia",
+        "nr5g": "5G NR"
+      },
+      "cells": {
+        "unreported": "Sin informar",
+        "decibel": "{{value}} dB"
+      },
+      "actions": {
+        "lock_lte_only": "Bloquear: solo celdas LTE"
+      },
+      "toast": {
+        "complete_title": "Lectura completada",
+        "complete_desc_one": "{{count}} vecina informada",
+        "complete_desc_other": "{{count}} vecinas informadas",
+        "poll_failed_title": "Se perdió el contacto con el módem",
+        "poll_failed_desc": "Es posible que la lectura siga en curso. Recarga la página para retomarla."
+      },
+      "error": {
+        "failed": "Falló la lectura",
+        "poll_lost": "Se perdió el contacto con el módem mientras la lectura estaba en curso.",
+        "start_failed": "El módem no quiso iniciar una lectura.",
+        "start_unreachable": "No se pudo conectar con el escáner. Comprueba que el módem esté respondiendo.",
+        "other_scan_running": "Un barrido completo de bandas está usando el módem ahora. Puede tardar hasta tres minutos: vuelve a leer las vecinas cuando termine.",
+        "scan_vanished": "La lectura terminó sin devolver un resultado. Ejecútala de nuevo para reintentar."
+      }
+    },
+    "calculator": {
+      "page": {
+        "title": "Calculadora de frecuencias",
+        "description": "Convierte un EARFCN o NR-ARFCN en su frecuencia y banda de operación, para LTE y 5G NR.",
+        "sibling": "Escáner de celdas"
+      },
+      "form": {
+        "title": "Calculadora E/ARFCN",
+        "description": "Introduce un número de canal para obtener su frecuencia y banda.",
+        "mode_auto": "Auto",
+        "mode_lte": "LTE",
+        "mode_nr": "NR",
+        "label_auto": "Valor E/ARFCN",
+        "label_lte": "E-ARFCN",
+        "label_nr": "NR-ARFCN",
+        "placeholder": "p. ej., 1350 o 627264",
+        "submit": "Calcular"
+      },
+      "error": {
+        "empty": "Introduce primero un número de canal: el campo está vacío.",
+        "not_a_number": "Eso no es un número. Introduce un número de canal entero, como 1850.",
+        "no_band": "Ninguna banda coincide con {{value}}. Revisa el número o elige LTE o NR en lugar de Auto.",
+        "unexpected": "Falló el cálculo: {{message}}. Revisa el valor e inténtalo de nuevo.",
+        "negative": "Los números de canal empiezan en 0. Introduce un valor positivo.",
+        "auto_gap": "Auto no puede ubicar {{value}}: no hay nada definido entre {{low}} y {{high}}. Elige LTE o NR para calcularlo de todos modos."
+      },
+      "result": {
+        "title": "Resultado",
+        "network_type": "Tipo de red",
+        "earfcn": "EARFCN",
+        "nrarfcn": "NR-ARFCN",
+        "frequency": "Frecuencia",
+        "bands_title": "Posibles bandas de operación",
+        "band_lte": "Banda {{band}}",
+        "band_nr": "n{{band}}",
+        "downlink": "Bajada",
+        "uplink": "Subida",
+        "range_mhz_label": "Rango",
+        "in_band": "En la banda",
+        "of_range": "de {{low}} – {{high}}",
+        "tdd_uplink": "La subida comparte la portadora de bajada (TDD).",
+        "sdl_uplink": "Solo bajada. Esta banda no tiene subida.",
+        "position_aria": "{{pct}}% del recorrido de la banda",
+        "method": "Calculado según {{spec}}.",
+        "bands_description": "Todas las bandas cuyo rango de canales contiene este número.",
+        "bands_empty_title": "Aún no hay bandas",
+        "bands_empty_body": "Calcula un número de canal y aquí se listarán las bandas que pueden transportarlo.",
+        "bands_agree_one": "{{count}} banda coincide con este canal.",
+        "bands_agree_other": "{{count}} bandas comparten este número de canal y coinciden en el modo dúplex, por lo que la subida indicada arriba vale para todas.",
+        "bands_conflict_one": "{{count}} banda coincide con este canal.",
+        "bands_conflict_other": "{{count}} bandas comparten este número de canal pero no coinciden en el modo dúplex: la subida difiere según cuál use realmente tu red."
+      },
+      "units": {
+        "mhz": "{{value}} MHz",
+        "range_mhz": "{{low}} – {{high}} MHz",
+        "range": "{{low}} – {{high}}",
+        "mhz_short": "MHz"
+      },
+      "history": {
+        "title": "Historial de cálculos",
+        "description": "Tus últimos diez cálculos, guardados en este navegador.",
+        "clear": "Borrar",
+        "empty_title": "Aún no hay cálculos",
+        "empty_body": "Calcula un número de canal y aparecerá aquí, para que puedas comparar varios sin volver a escribirlos.",
+        "band_lte": "B{{band}}",
+        "band_nr": "n{{band}}",
+        "no_timestamp": "Sin marca de tiempo",
+        "time_now": "Ahora mismo",
+        "time_minutes_one": "hace {{count}} min",
+        "time_minutes_other": "hace {{count}} min",
+        "time_hours_one": "hace {{count}} h",
+        "time_hours_other": "hace {{count}} h",
+        "time_yesterday": "Ayer",
+        "time_days_one": "hace {{count}} día",
+        "time_days_other": "hace {{count}} días"
+      },
+      "a11y": {
+        "delete_entry": "Eliminar esta entrada del historial",
+        "recall_entry": "Recuperar {{value}}"
+      },
+      "readout": {
+        "idle_title": "Aún no hay canal",
+        "idle_body": "Su frecuencia y banda aparecen aquí.",
+        "failed_title": "Nada que mostrar",
+        "failed_body": "Corrige el número de canal y calcula de nuevo.",
+        "channel_lte": "EARFCN {{value}} · bajada",
+        "channel_nr": "NR-ARFCN {{value}} · bajada",
+        "several_bands_one": "{{count}} banda puede transportar este canal.",
+        "several_bands_other": "{{count}} bandas pueden transportar este canal."
+      }
+    },
+    "diff": {
+      "title": "Cambios desde el último escaneo",
+      "description": "Celdas detectadas ahora pero no la vez anterior, y celdas que ya no se detectan.",
+      "description_at": "Comparado con el escaneo de {{when}}.",
+      "same": "Las mismas celdas que la última vez",
+      "new_chip": "Nueva",
+      "gone_chip": "Desaparecida",
+      "pci": "PCI {{pci}}",
+      "earfcn": "EARFCN {{earfcn}}",
+      "nrarfcn": "NR-ARFCN {{earfcn}}"
+    },
+    "spectrum": {
+      "view_label": "Vista de resultados",
+      "view_table": "Tabla",
+      "view_spectrum": "Espectro",
+      "new": "Nueva",
+      "new_count_one": "{{count}} celda no estaba en el barrido anterior.",
+      "new_count_other": "{{count}} celdas no estaban en el barrido anterior.",
+      "tech_nr": "5G NR",
+      "tech_lte": "LTE",
+      "cells_one": "{{count}} celda",
+      "cells_other": "{{count}} celdas",
+      "meta_lte": "PCI {{pci}} · EARFCN {{earfcn}}",
+      "meta_nr": "PCI {{pci}} · NR-ARFCN {{earfcn}}"
+    }
+  },
+  "core_settings": {
+    "apn": {
+      "page": {
+        "title": "Configuración de APN",
+        "description": "Define el APN, el protocolo IP y el contexto de datos que usa tu SIM para conectarse.",
+        "error_load_title": "No se pudo cargar la configuración de APN",
+        "error_load_description": "Los valores mostrados pueden estar desactualizados."
+      },
+      "card": {
+        "title": "Configuración de APN",
+        "description": "El nombre del punto de acceso que usa el módem para establecer una conexión de datos."
+      },
+      "cards": {
+        "unread": "Aún no se ha leído nada del módem, por lo que esta tarjeta no tiene valores que mostrar."
+      },
+      "save_connection_notice": "Al guardar, el módem se desconecta y se vuelve a conectar. Los datos móviles se interrumpen unos cuatro segundos; si estás conectado por el puerto Ethernet del módem, esta página se cortará y se reconectará sola.",
+      "carrier_default": {
+        "button": "Usar el predeterminado del operador",
+        "dialog": {
+          "title": "¿Usar el APN predeterminado del operador?",
+          "description": "Tu operador elegirá el APN automáticamente. La conexión móvil se interrumpirá brevemente mientras el módem se reconecta.",
+          "confirm": "Usar el predeterminado del operador",
+          "cancel": "Cancelar"
+        }
+      },
+      "toast": {
+        "saved": "Configuración de APN guardada",
+        "save_error": "No se pudo guardar la configuración de APN",
+        "deactivated": "Se volvió al APN predeterminado del operador",
+        "deactivate_error": "No se pudo volver al predeterminado del operador",
+        "reconciling": "Verificando que la conexión se haya restablecido…",
+        "saved_not_persisted": "El APN se aplicó, pero no se pudo guardar, por lo que puede no mantenerse tras un reinicio.",
+        "deactivated_not_persisted": "Se volvió al APN predeterminado del operador, pero no se pudo guardar el cambio."
+      },
+      "controls_label": "Configuración de APN",
+      "managed_by_profile_fallback": "Perfil de SIM personalizado activo",
+      "edit": {
+        "fields": {
+          "apn": {
+            "label": "APN *",
+            "placeholder": "fast.t-mobile.com",
+            "error_required": "El APN es obligatorio",
+            "presets": {
+              "trigger": "Mostrar APN sugeridos",
+              "group_network": "Sugeridos para esta SIM",
+              "group_mvno": "Otras marcas en esta red"
+            }
+          },
+          "pdp_type": {
+            "label": "Tipo de PDP",
+            "placeholder": "Selecciona el tipo de PDP",
+            "aria": "Tipo de PDP",
+            "options": {
+              "ipv4": "IPv4",
+              "ipv6": "IPv6",
+              "ipv4v6": "IPv4v6"
+            }
+          },
+          "modem_profile": {
+            "label": "CID",
+            "placeholder": "Selecciona el CID",
+            "aria": "Contexto PDP (CID)",
+            "option_template": "CID {{cid}}",
+            "for_internet": "Internet",
+            "ims_badge": "IMS",
+            "sos_badge": "SOS"
+          }
+        },
+        "cid_confirm": {
+          "title": "¿Usar un contexto reservado?",
+          "description_ims": "El CID {{cid}} está reservado por tu operador para IMS (VoLTE / llamadas por Wi-Fi). Escribir aquí un APN de datos puede interrumpir las llamadas de voz. ¿Continuar de todos modos?",
+          "description_sos": "El CID {{cid}} está reservado para las llamadas de emergencia (SOS). Escribir aquí un APN de datos puede interrumpir las llamadas de emergencia. ¿Continuar de todos modos?",
+          "confirm": "Usar de todos modos",
+          "cancel": "Cancelar"
+        },
+        "reserved_dialog": {
+          "unverified_body": "Este contexto suele estar reservado para VoLTE o llamadas de emergencia, pero el módem no ha informado de su tipo. Escribir aquí un APN de datos puede afectar a esos servicios."
+        }
+      },
+      "rows": {
+        "apn": {
+          "label": "Nombre del APN",
+          "consequence": "Tu operador define este valor. Déjalo al operador si no estás seguro."
+        },
+        "pdp_type": {
+          "label": "Protocolo IP",
+          "consequence": "IPv4v6 es seguro casi en todas partes. Fija una sola familia solo si tu operador lo pide."
+        },
+        "cid": {
+          "label": "Contexto de datos",
+          "consequence": "El contexto PDP en el que se escribe el APN. Los contextos reservados piden confirmación."
+        }
+      },
+      "save_apn": "Guardar APN",
+      "cid_in_use": "CID {{cid}} en uso para Internet",
+      "cid_unknown": "Contexto de Internet sin informar",
+      "readout": {
+        "title": "Lo que concedió la red",
+        "description": "Leído en vivo del módem, no de lo que se guardó.",
+        "granted_ip": "IP concedida",
+        "bearer_state": "Estado del portador",
+        "ipv4": "Dirección IPv4",
+        "ipv6": "Dirección IPv6",
+        "attached": "Conectado",
+        "not_attached": "No conectado",
+        "ip_v4_only": "Solo IPv4",
+        "ip_v6_only": "Solo IPv6",
+        "ip_both": "IPv4 e IPv6",
+        "ip_none": "No asignada",
+        "error_title": "Estado en vivo no disponible",
+        "error_body": "El canal de estado del módem no respondió. Pueden faltar valores abajo.",
+        "configured_label": "Configuraste",
+        "granted_label": "La red concedió",
+        "source_stored": "De la configuración guardada",
+        "source_negotiated": "Negociado con la red",
+        "stale": "Lecturas congeladas",
+        "stale_body": "El canal de estado del módem no ha informado recientemente. Es posible que los valores de arriba ya no sean correctos.",
+        "reread": "Volver a leer del módem",
+        "mode_label": "Modo",
+        "custom": "APN personalizado",
+        "context_label": "Contexto de datos",
+        "not_connected": "No conectado",
+        "matches": "Coincide con el APN guardado",
+        "not_live_note": "La red está usando un APN distinto del guardado."
+      },
+      "mbn": {
+        "title": "Perfil del operador (MBN)",
+        "description": "Paquetes de firmware que definen valores predeterminados de APN, IMS y bandas por operador.",
+        "auto": {
+          "label": "Selección automática",
+          "consequence": "El módem elige un paquete según la SIM. Desactívala para fijar uno manualmente."
+        },
+        "list_label": "Paquetes disponibles",
+        "selected_caption": "Seleccionado, en uso desde el último arranque",
+        "pending_note": "Los cambios surten efecto después de reiniciar.",
+        "save": "Aplicar perfil",
+        "empty": {
+          "title": "No se informaron paquetes",
+          "body": "Este firmware no devolvió una lista de perfiles de operador. La selección automática es la única opción disponible."
+        },
+        "error_title": "No se pudieron cargar los perfiles de operador",
+        "toast": {
+          "error": "No se pudo aplicar el perfil de operador",
+          "auto_enabled": "Selección automática activada: se requiere reiniciar",
+          "auto_disabled": "Selección automática desactivada: se requiere reiniciar",
+          "profile_applied": "Perfil de operador aplicado: se requiere reiniciar",
+          "reboot_error": "Falló el reinicio: reinicia el dispositivo manualmente"
+        },
+        "reboot": {
+          "title": "Se requiere reiniciar",
+          "description": "Los cambios del perfil de operador surten efecto después de reiniciar. ¿Reiniciar ahora?",
+          "later": "Reiniciar más tarde",
+          "now": "Reiniciar ahora",
+          "rebooting": "Reiniciando…"
+        },
+        "errors": {
+          "load_failed": "El módem no respondió con sus perfiles de operador. Inténtalo de nuevo en un momento.",
+          "save_failed": "No se pudo aplicar la configuración del perfil de operador.",
+          "autosel_failed": "El módem no aceptó el cambio de selección automática.",
+          "deactivate_failed": "El módem no pudo liberar el perfil de operador actual.",
+          "select_failed": "El módem no aceptó ese perfil de operador."
+        }
+      },
+      "status": {
+        "carrier_default": "Predeterminado del operador",
+        "network_using_label": "La red está usando",
+        "not_live": "No activo"
+      },
+      "errors": {
+        "load_failed": "El módem no respondió con su configuración de APN. Inténtalo de nuevo en un momento.",
+        "save_failed": "No se pudo guardar el APN.",
+        "deactivate_failed": "No se pudo cambiar al APN predeterminado del operador."
+      }
+    },
+    "basic": {
+      "page": {
+        "title": "Configuración celular básica",
+        "description": "Cambia cómo usa el módem sus SIM, su radio y las redes a las que se conecta.",
+        "error_title": "No se pudo leer el módem",
+        "error_body": "Es posible que los valores mostrados estén desactualizados.",
+        "retry": "Intentar de nuevo"
+      },
+      "sim_card": {
+        "title": "SIM y energía de la radio",
+        "description": "Qué SIM usa el módem y si la radio está encendida."
+      },
+      "network_card": {
+        "title": "Modo de red e itinerancia",
+        "description": "Cómo elige el módem la red a la que conectarse."
+      },
+      "cards": {
+        "unread": "No se leyó nada del módem, así que aún no hay nada que cambiar aquí."
+      },
+      "rows": {
+        "sim_slot": {
+          "label": "Ranura SIM",
+          "consequence": "Cambiar de ranura interrumpe la conexión unos 15 segundos.",
+          "options": {
+            "slot_1": "SIM 1",
+            "slot_2": "SIM 2"
+          }
+        },
+        "cfun": {
+          "label": "Energía de la radio",
+          "consequence": "Con la radio apagada también se apaga la SIM; el modo avión la mantiene encendida, y la consola sigue accesible por Ethernet en ambos casos.",
+          "options": {
+            "normal": "Normal",
+            "radio_off": "Radio apagada",
+            "airplane": "Modo avión"
+          }
+        },
+        "mode_pref": {
+          "label": "Tipo de red preferido",
+          "consequence": "Fija una tecnología solo mientras resuelves problemas.",
+          "options": {
+            "auto": "Automático",
+            "lte_nr": "LTE + 5G",
+            "nr_only": "Solo 5G",
+            "lte_only": "Solo LTE"
+          }
+        },
+        "nr5g_mode": {
+          "label": "Arquitectura 5G",
+          "consequence": "Déjalo en Auto salvo que tu operador requiera standalone (5G independiente) o non-standalone (5G anclado a LTE).",
+          "options": {
+            "auto": "Auto",
+            "nsa": "Solo NSA",
+            "sa": "Solo SA"
+          }
+        },
+        "roam_pref": {
+          "label": "Preferencia de itinerancia",
+          "consequence": "Las redes asociadas pueden facturarse por separado.",
+          "options": {
+            "any": "Cualquier red",
+            "home": "Solo red propia",
+            "partner": "Redes asociadas"
+          }
+        },
+        "sim_detect": {
+          "label": "Detección de cambio de SIM en caliente",
+          "consequence": "Sin ella, un cambio de SIM pasa inadvertido hasta el próximo reinicio.",
+          "on": "Activada",
+          "off": "Desactivada"
+        }
+      },
+      "save_bar": {
+        "count_one": "{{count}} cambio pendiente",
+        "count_other": "{{count}} cambios pendientes",
+        "note": "Aplicar interrumpe la conexión brevemente. El módem no se reinicia.",
+        "discard": "Descartar",
+        "save": "Guardar configuración",
+        "failed": "No se pudo aplicar {{fields}}. Tus otros cambios se guardaron."
+      },
+      "toast": {
+        "saved": "Configuración aplicada.",
+        "save_failed": "No se pudo aplicar tu configuración."
+      },
+      "apply": {
+        "writing": "Escribiendo en el módem",
+        "recovering": "Esperando a que la radio se estabilice",
+        "verifying": "Confirmando lo que aplicó el módem"
+      },
+      "footer": {
+        "refresh": "Actualizar"
+      },
+      "strip": {
+        "label": "Estado en vivo",
+        "stale": "Desactualizado",
+        "network": "Red",
+        "sim": "SIM",
+        "aggregation": "Agregación",
+        "data_path": "Ruta de datos",
+        "carrier_none": "Sin operador informado",
+        "bands_none": "Sin bandas informadas",
+        "ip_dual": "IPv4 e IPv6 asignadas",
+        "ip_v4": "Solo IPv4",
+        "ip_v6": "Solo IPv6",
+        "ip_none": "Sin dirección asignada",
+        "unavailable_title": "No se pudo leer el módem",
+        "unavailable_retrying": "Falló la última lectura. QManager sigue intentándolo."
+      },
+      "rate_ceiling": {
+        "eyebrow": "Límite de velocidad concedido por la red",
+        "in_force": "AMBR de {{radio}} en vigor",
+        "no_ceiling": "Sin límite leído",
+        "sr_rate_block": "{{radio}}: {{state}}",
+        "provenance": "Los límites de velocidad son techos que concede la red, no la velocidad medida. Se leen al abrir la página y de nuevo tras cada guardado.",
+        "unavailable": "Falló la última lectura. Usa \"Volver a leer del módem\" abajo para intentarlo de nuevo."
+      },
+      "readout": {
+        "slot_n": "SIM {{slot}}",
+        "unknown": "Desconocido",
+        "no_apn": "Ninguno informado",
+        "ca_none": "No activa",
+        "ca_breakdown": "LTE {{lte}} + NR {{nr}}",
+        "ca_lte_only": "LTE {{lte}}",
+        "ca_nr_only": "NR {{nr}}"
+      },
+      "sim_status": {
+        "ready": "Lista",
+        "pin_required": "PIN requerido",
+        "puk_required": "PUK requerido",
+        "not_inserted": "Sin SIM",
+        "error": "Error",
+        "unknown": "Desconocido"
+      },
+      "sim_slots": {
+        "empty": "Vacía",
+        "sr_active": "SIM {{slot}}, activa, tarjeta terminada en {{last4}}",
+        "sr_standby": "SIM {{slot}}, en espera, tarjeta terminada en {{last4}}",
+        "sr_empty": "SIM {{slot}}, no se detectó tarjeta"
+      },
+      "ambr": {
+        "lte_heading": "Límites de velocidad LTE",
+        "nr_heading": "Límites de velocidad 5G",
+        "governing": "En uso",
+        "not_governing": "Sin uso",
+        "nsa_note": "5G non-standalone funciona sobre la sesión de datos LTE, por lo que este límite se aplica.",
+        "lte_empty_reason": "El módem publica un límite LTE solo mientras hay una sesión de datos LTE activa.",
+        "nr_empty_reason": "El módem publica un límite 5G solo mientras hay una sesión de datos 5G activa.",
+        "download": "Descarga",
+        "upload": "Subida",
+        "governing_unread": "Tu conexión usa esta radio. No se leyó ningún límite para ella al abrir la página.",
+        "lte_short": "LTE",
+        "nr_short": "5G NR"
+      }
+    },
+    "fplmn": {
+      "page": {
+        "title": "Redes bloqueadas",
+        "description": "Tu SIM guarda una lista de redes que rechazaron antes este dispositivo. Borrarla puede restablecer la conectividad y mejorar la itinerancia.",
+        "note": "Borrar escribe en la SIM, no en el módem, y nada se reinicia. La lista se reconstruye sola si una red vuelve a rechazar el dispositivo."
+      },
+      "card": {
+        "title": "Lista de redes prohibidas",
+        "description": "QManager lee esta lista directamente de la SIM cada vez que abres esta página.",
+        "learn_more": "Más información"
+      },
+      "states": {
+        "loading": {
+          "title": "Comprobando la SIM",
+          "description": "Leyendo la lista de redes prohibidas almacenada en la tarjeta."
+        },
+        "clean": {
+          "title": "Sin redes bloqueadas",
+          "description": "La SIM no tiene nada en su lista de redes prohibidas. No hace falta ninguna acción."
+        },
+        "entries": {
+          "title": "Se encontraron redes bloqueadas",
+          "description": "La SIM está rechazando una o más redes, lo que puede impedir que el módem se conecte. Se recomienda borrar la lista."
+        },
+        "error": {
+          "title": "No se pudo comprobar la SIM"
+        },
+        "unknown": {
+          "title": "Estado desconocido",
+          "description": "QManager no pudo determinar si esta SIM tiene redes bloqueadas. No se cambió nada: intenta leerla de nuevo."
+        }
+      },
+      "actions": {
+        "refresh": "Actualizar estado",
+        "clear": "Borrar redes bloqueadas",
+        "clearing": "Borrando…"
+      },
+      "confirm": {
+        "title": "¿Borrar la lista de redes bloqueadas?",
+        "description": "Esto borra la lista de redes prohibidas almacenada en la tarjeta SIM y no se puede deshacer. Nada se reinicia y el módem sigue conectado. La lista se reconstruye sola si una red vuelve a rechazar este dispositivo.",
+        "confirm": "Borrar lista"
+      },
+      "toast": {
+        "cleared": "Redes bloqueadas borradas",
+        "clear_failed": "No se pudieron borrar las redes bloqueadas"
+      },
+      "errors": {
+        "read_failed": "El dispositivo no pudo leer la lista de redes prohibidas de la SIM.",
+        "unreachable": "No se puede conectar con el dispositivo."
+      }
+    },
+    "imei": {
+      "page": {
+        "title": "Configuración de IMEI",
+        "description": "Lee, escribe y verifica el identificador que el módem presenta a la red.",
+        "error_title": "No se pudo leer la configuración de IMEI",
+        "error_body": "El módem no respondió: {{detail}}"
+      },
+      "legal": {
+        "title": "La modificación del IMEI está regulada en la mayoría de los países",
+        "body": "Escribir un identificador que no te pertenece es un delito en muchas jurisdicciones. Consulta la ley local antes de cambiar nada en esta página."
+      },
+      "reboot": {
+        "banner": {
+          "title": "Se necesita reiniciar para aplicar el nuevo IMEI",
+          "description": "El identificador está escrito. El módem sigue presentando el anterior hasta que se reinicie.",
+          "review": "Revisar",
+          "reboot": "Reiniciar"
+        },
+        "dialog": {
+          "title": "Reiniciar para aplicar el nuevo IMEI",
+          "description": "El IMEI está guardado, pero el módem sigue presentando el anterior hasta que se reinicie. El reinicio interrumpe la conexión durante aproximadamente un minuto.",
+          "now": "Reiniciar ahora",
+          "later": "Reiniciar más tarde"
+        },
+        "toast_failed": "No se pudo iniciar el reinicio. Sigue pendiente, así que puedes reintentarlo desde el aviso."
+      },
+      "device": {
+        "title": "IMEI del dispositivo",
+        "description": "Lo que el módem informa ahora y lo que informará después del próximo arranque.",
+        "rows": {
+          "write": {
+            "label": "Escribir nuevo IMEI",
+            "consequence": "15 dígitos. Surte efecto solo después de reiniciar.",
+            "placeholder": "15 dígitos"
+          }
+        },
+        "errors": {
+          "length": "Un IMEI tiene exactamente 15 dígitos. Has introducido {{entered}}.",
+          "luhn": "Estos 15 dígitos no pasan la comprobación del dígito de control, por lo que la red los rechazará. Cambia el último dígito o genera un número válido en Herramientas de IMEI."
+        },
+        "status": {
+          "empty": "Nada que escribir. El campo está vacío.",
+          "unchanged": "Este ya es el IMEI del módem.",
+          "ready": "Listo para escribir. El módem conserva su identidad actual hasta que se reinicie.",
+          "unchanged_tip_label": "Acerca de la marca de verificación"
+        },
+        "actions": {
+          "write": "Escribir IMEI",
+          "reset": "Restablecer al IMEI del módem",
+          "reset_short": "Restablecer"
+        },
+        "toasts": {
+          "saved": "IMEI escrito. Se aplica en el próximo reinicio.",
+          "failed": "El módem no aceptó ese IMEI.",
+          "copied": "IMEI copiado.",
+          "copy_failed": "No se pudo copiar el IMEI."
+        }
+      },
+      "backup": {
+        "title": "IMEI de respaldo",
+        "description": "Un segundo identificador que el dispositivo restaura si el principal se pierde tras un evento de firmware.",
+        "rows": {
+          "keep": {
+            "label": "Conservar un respaldo",
+            "consequence_off": "Desactivado. No se guarda ningún identificador de respaldo.",
+            "consequence_on": "Activado. El dispositivo restaura {{imei}} si se rechaza el principal."
+          },
+          "value": {
+            "label": "Identificador de respaldo",
+            "consequence": "15 dígitos. Se usa solo si se rechaza el principal.",
+            "placeholder": "15 dígitos"
+          }
+        },
+        "errors": {
+          "length": "Un IMEI tiene exactamente 15 dígitos. Has introducido {{entered}}.",
+          "luhn": "Estos 15 dígitos no pasan la comprobación del dígito de control, por lo que la red también rechazaría el respaldo. Cambia el último dígito o genera un número válido en Herramientas de IMEI."
+        },
+        "actions": {
+          "save": "Guardar respaldo",
+          "reset": "Restablecer al respaldo guardado"
+        },
+        "toasts": {
+          "saved": "Configuración de respaldo guardada.",
+          "failed": "No se pudo guardar la configuración de respaldo."
+        },
+        "dialog": {
+          "title": "Acerca de la recuperación con respaldo",
+          "description": "Con un respaldo guardado, el dispositivo comprueba después de cada reinicio si la red rechazó su IMEI. Si lo hizo, cambia al identificador de respaldo y se reinicia por sí solo.",
+          "confirm": "Conservar un respaldo"
+        }
+      },
+      "tools": {
+        "title": "Herramientas de IMEI",
+        "description": "Genera un número válido según Luhn a partir de un código de asignación de tipo, o comprueba uno que ya tengas.",
+        "generate": {
+          "tac_label": "Código de asignación de tipo",
+          "tac_consequence": "Los primeros ocho dígitos, que indican el modelo que el número dice ser.",
+          "tac_placeholder": "Elige un modelo",
+          "custom": "Código personalizado",
+          "prefix_label": "Prefijo",
+          "prefix_consequence": "De 8 a 12 dígitos. Todo lo que sigue se completa por ti.",
+          "prefix_placeholder": "8–12 dígitos",
+          "prefix_error": "Un prefijo tiene de 8 a 12 dígitos. Has introducido {{entered}}.",
+          "action": "Generar"
+        },
+        "check": {
+          "label": "Comprobar un número",
+          "placeholder": "Pega o genera 15 dígitos",
+          "valid": "Luhn válido",
+          "invalid": "Luhn no válido",
+          "empty": "Introduce 15 dígitos para ver cómo está construido el número.",
+          "lookup": "Buscar en línea"
+        },
+        "actions": {
+          "copy": "Copiar este número"
+        },
+        "toasts": {
+          "copied": "Número copiado.",
+          "copy_failed": "No se pudo copiar el número."
+        },
+        "breakdown": {
+          "tac": "TAC",
+          "serial": "Serie",
+          "check": "Control"
+        },
+        "footnote": "Una estructura válida no significa que el número sea tuyo para usarlo. Nada de aquí se escribe en el módem."
+      }
+    },
+    "network_priority": {
+      "page": {
+        "title": "Prioridad de red",
+        "description": "El orden en que el módem prueba las tecnologías de radio al registrarse."
+      },
+      "card": {
+        "title": "Orden de adquisición",
+        "description": "Arrastra para reordenar. El módem se vuelve a registrar al guardar, lo que interrumpe la conexión unos segundos."
+      },
+      "rats": {
+        "NR5G": "5G NR",
+        "LTE": "LTE",
+        "WCDMA": "WCDMA"
+      },
+      "hints": {
+        "WCDMA": "Aquí las velocidades de datos caen drásticamente."
+      },
+      "position": {
+        "first": "Se prueba primero. Pasa a la siguiente automáticamente cuando ninguna celda responde aquí.",
+        "middle": "Se prueba a continuación cuando no se registra nada de lo que está por encima.",
+        "last": "Último recurso. Se usa solo cuando no se registra nada de lo que está por encima.",
+        "only": "La única tecnología que probará el módem."
+      },
+      "serving_now": "En servicio ahora",
+      "handle_aria": "Reordenar {{name}}, posición {{rank}} de {{total}}",
+      "save_bar": {
+        "count_one": "{{count}} cambio pendiente",
+        "count_other": "{{count}} cambios pendientes",
+        "note": "El módem se vuelve a registrar al guardar. Espera unos 3 segundos sin datos.",
+        "discard": "Descartar",
+        "save": "Guardar prioridad"
+      },
+      "apply": {
+        "writing": "Escribiendo el nuevo orden",
+        "recovering": "Registrándose de nuevo en la red",
+        "verifying": "Leyendo el orden de vuelta"
+      },
+      "states": {
+        "error": {
+          "title": "No se pudo leer el orden de prioridad",
+          "description": "El módem no respondió a la consulta del orden de adquisición. Puede estar ocupado: inténtalo de nuevo en un momento."
+        },
+        "empty": {
+          "title": "No se informaron tecnologías",
+          "description": "El módem devolvió un orden de adquisición vacío, así que no hay nada que ordenar. Vuelve a leerlo o comprueba que la radio esté encendida."
+        }
+      },
+      "toast": {
+        "saved": "Prioridad de red actualizada",
+        "save_error": "No se pudo establecer la prioridad de red"
+      }
+    }
+  },
+  "custom_profiles": {
+    "suggestions": {
+      "badge": "Sugerido",
+      "create": "Crear",
+      "creating": "Creando",
+      "create_aria": "Crear el perfil {{name}}",
+      "rationale_bands": "El bloqueo de bandas mantiene el módem en las bandas 5G principales del operador, lo que suele mejorar la estabilidad. También puede reducir la cobertura donde solo te llegan otras bandas. Las bandas que el módem no informa como compatibles se omiten, y desactivar el perfil quita el bloqueo.",
+      "rationale_ttl": "El TTL y el límite de saltos se fijan en 64 para que el tráfico de los dispositivos detrás del módem salga con el mismo valor que el del propio módem. Desactivar el perfil restaura los valores anteriores."
+    },
+    "page": {
+      "title": "Perfil de SIM personalizado",
+      "description": "Un perfil define la identidad: APN, TTL y límite de saltos, y un IMEI opcional. Se asocia a un escenario de conexión, que controla la radio. Activar uno reconfigura un módem en funcionamiento.",
+      "new_profile": "Nuevo perfil",
+      "new_scenario": "Nuevo escenario"
+    },
+    "hero": {
+      "eyebrow": "EN VIGOR AHORA",
+      "iccid": "ICCID {{value}}",
+      "edit": "Editar",
+      "deactivate": "Desactivar",
+      "reapply": "Reaplicar perfil",
+      "notice": {
+        "unknown_step": "desconocido",
+        "applying_title": "Aplicando {{name}}",
+        "applying_body": "Paso {{step}} de {{total}}. La conexión puede interrumpirse brevemente mientras la radio se vuelve a conectar.",
+        "partial_title": "Aplicado solo en parte",
+        "partial_body": "El paso {{step}} no se aplicó y se dejó sin cambios. El módem informó:",
+        "mismatch_title": "Hay una SIM distinta insertada",
+        "mismatch_body": "Esta no es la SIM para la que se guardó el perfil. Su APN y TTL siguen aplicados: actualiza el perfil o activa el que corresponda."
+      },
+      "tiles": {
+        "identity": "Identidad",
+        "imei_override": "IMEI personalizado",
+        "scenario": "Escenario en vigor",
+        "scheduled": "Programado",
+        "not_scheduled": "Sin programar",
+        "radio": "Configuración de radio",
+        "band_locking": "Bloqueo de bandas",
+        "network_mode": "Modo de red",
+        "lte_bands": "Bandas LTE",
+        "nr_bands": "Bandas NR",
+        "bands_auto": "Todas las bandas"
+      },
+      "scenario": {
+        "unknown": "Escenario desconocido",
+        "next_change": "{{name}} toma el control a las {{time}}"
+      },
+      "ribbon": {
+        "title": "Programación de hoy",
+        "edit": "Editar programación",
+        "unknown_scenario": "Escenario desconocido",
+        "aria_label": "Programación de escenarios de hoy: {{schedule}}",
+        "aria_segment": "{{name}} hasta las {{end}}",
+        "aria_join": ", luego ",
+        "aria_empty": "No hay programación de escenarios para hoy"
+      },
+      "badge": {
+        "live": "Activo",
+        "applying": "Aplicando",
+        "partial": "Aplicado en parte",
+        "mismatch": "SIM no coincide"
+      }
+    },
+    "hero_empty": {
+      "title": "Ningún perfil está activo",
+      "description": "El módem funciona con su APN de fábrica y el escenario de conexión predeterminado. Guarda un perfil para fijar un APN, un TTL y una programación de escenarios a esta SIM.",
+      "description_saved": "Ahora mismo no hay nada en vigor. Activa uno de tus perfiles guardados abajo para recuperar una identidad y un comportamiento de radio conocidos.",
+      "activate_action": "Activar un perfil"
+    },
+    "hero_error": {
+      "title": "Detalles del perfil no disponibles",
+      "description": "Hay un perfil activo en tu módem, pero no se pudieron cargar sus detalles. No ha cambiado nada en el dispositivo: es solo un problema de visualización.",
+      "retry": "Intentar de nuevo"
+    },
+    "view": {
+      "title": "Perfiles guardados",
+      "description": "Gestiona tus perfiles de SIM personalizados.",
+      "count_one": "{{count}} perfil guardado",
+      "count_other": "{{count}} perfiles guardados",
+      "subtitle": "Activa, edita o elimina los perfiles celulares de este dispositivo.",
+      "none_saved_yet": "Aún no hay perfiles guardados. Empieza con una recomendación de abajo o crea el tuyo.",
+      "activating": "Activando",
+      "scenario_always_on": "{{scenario}}, siempre activo",
+      "delete_description": "Esto elimina el perfil del dispositivo. Cualquier programación asociada se borra. No se puede deshacer.",
+      "delete_keep": "Conservar perfil",
+      "mismatch_note": "La SIM del módem no coincide con el ICCID de este perfil. El dispositivo mantiene su configuración actual hasta que se inserte una SIM que coincida.",
+      "toast": {
+        "deactivated": "{{name}} desactivado",
+        "deactivate_error": "No se pudo desactivar el perfil",
+        "deleted": "{{name}} eliminado",
+        "delete_error": "No se pudo eliminar el perfil",
+        "activated": "{{name}} está activo",
+        "activated_partial": "{{name}} está activo con algunos pasos omitidos",
+        "activate_error": "No se pudo activar el perfil."
+      },
+      "delete_title": "¿Eliminar «{{name}}»?",
+      "row_menu_aria": "Acciones para {{name}}",
+      "reapply": "Reaplicar perfil",
+      "mismatch_confirm": {
+        "title": "¿Aplicar «{{name}}» a esta SIM?",
+        "description": "Este perfil está asociado a otra SIM. Su configuración se aplica ahora a la SIM del módem y se desactiva en el próximo reinicio o cambio de SIM.",
+        "confirm": "Aplicar a esta SIM"
+      },
+      "scenario_scheduled": "{{scenario}} con programación diaria"
+    },
+    "table": {
+      "headers": {
+        "profile": "Perfil",
+        "status": "Estado",
+        "actions": ""
+      },
+      "status_badge": {
+        "active": "Activo",
+        "inactive": "Inactivo",
+        "sim_mismatch": "SIM no coincide"
+      },
+      "pagination": {
+        "total_one": "{{count}} perfil en total",
+        "total_other": "{{count}} perfiles en total",
+        "previous": "Anterior",
+        "next": "Siguiente"
+      },
+      "empty_row": "Aún no hay perfiles. Crea uno para empezar.",
+      "actions_menu": {
+        "open_menu": "Abrir menú",
+        "edit": "Editar",
+        "activate": "Activar",
+        "deactivate": "Desactivar",
+        "delete": "Eliminar"
+      },
+      "delete_confirm": {
+        "title": "Eliminar perfil",
+        "description": "¿Seguro que quieres eliminar \"{{name}}\"? Esta acción no se puede deshacer. Eliminar este perfil no cambiará la configuración actual de tu módem.",
+        "confirm_button": "Eliminar",
+        "deleting": "Eliminando…"
+      }
+    },
+    "form": {
+      "create_title": "Crear perfil de SIM personalizado",
+      "create_description": "Crea un perfil de SIM personalizado con ajustes específicos de APN, TTL e IMEI.",
+      "edit_title": "Editar perfil",
+      "edit_description": "Editando \"{{name}}\". Actualiza los campos de abajo.",
+      "load_current_button": "Cargar SIM actual",
+      "fields": {
+        "profile_name_label": "Nombre del perfil",
+        "profile_name_placeholder": "Mi perfil LTE",
+        "profile_name_required": "El nombre del perfil es obligatorio.",
+        "sim_iccid_required": "El ICCID de la SIM es obligatorio.",
+        "sim_iccid_duplicate": "Ya existe un perfil con este ICCID de SIM.",
+        "apn_name_required": "El nombre del APN es obligatorio.",
+        "sim_iccid_label": "ICCID de la SIM",
+        "sim_iccid_placeholder": "Se rellena automáticamente desde la SIM actual",
+        "mno_label": "Operador de red móvil",
+        "mno_placeholder": "Selecciona el operador…",
+        "mno_custom": "Personalizado",
+        "reuse_apn_label": "Perfiles de APN",
+        "reuse_apn_placeholder": "Elige un APN guardado…",
+        "reuse_apn_custom": "Personalizado",
+        "use_saved_apn": "Usar mi APN guardado ({{apn}})",
+        "apn_name_label": "Nombre del APN",
+        "apn_name_placeholder": "internet",
+        "ip_protocol_label": "Protocolo IP",
+        "ip_protocol_ipv4": "Solo IPv4",
+        "ip_protocol_ipv6": "Solo IPv6",
+        "ip_protocol_dual": "IPv4 + IPv6 (doble pila)",
+        "cid_label": "Ranura de perfil (CID)",
+        "cid_error": "El CID debe estar entre 1 y 15.",
+        "imei_label": "IMEI preferido",
+        "imei_placeholder": "Déjalo en blanco para conservar el IMEI actual",
+        "imei_error": "El IMEI debe tener exactamente 15 dígitos.",
+        "ttl_label": "Valor de TTL",
+        "ttl_error": "El TTL debe estar entre 0 y 255.",
+        "hl_label": "Límite de saltos",
+        "hl_error": "El HL debe estar entre 0 y 255.",
+        "sim_iccid_hint": "Déjalo en blanco para aplicar este perfil a cualquier SIM.",
+        "imei_danger": "Cambiar el IMEI reescribe la identidad del módem y lo reinicia al activar. Déjalo en blanco para conservar el IMEI actual."
+      },
+      "buttons": {
+        "create_submit": "Crear perfil",
+        "update_submit": "Actualizar perfil",
+        "reset": "Restablecer",
+        "back": "Atrás",
+        "next": "Siguiente"
+      },
+      "toast": {
+        "create_success": "Perfil creado correctamente.",
+        "create_error": "No se pudo crear el perfil.",
+        "update_success": "Perfil actualizado correctamente.",
+        "update_error": "No se pudo actualizar el perfil."
+      },
+      "scenario": {
+        "section_title": "Escenario",
+        "section_description": "Asocia este perfil a un escenario de conexión, que se aplica automáticamente cuando el perfil se activa. Opcionalmente, programa distintos escenarios según la hora del día.",
+        "default_label": "Escenario predeterminado",
+        "default_hint": "Se aplica cuando este perfil se activa y se usa como alternativa para cualquier hora que la programación de abajo no cubra.",
+        "schedule_toggle_label": "Programar por hora del día",
+        "schedule_toggle_hint": "Cambia de escenario automáticamente según un horario diario.",
+        "add_block": "Añadir franja",
+        "remove_block_aria": "Quitar franja",
+        "block_label": "Franja {{index}}",
+        "start_label": "Inicio",
+        "end_label": "Fin",
+        "block_scenario_label": "Escenario",
+        "otherwise_label": "En otro caso",
+        "entries_cap_hint": "Hasta {{max}} franjas horarias. Quita una para añadir otra.",
+        "empty_schedule_hint": "Aún no hay franjas: esto se comporta igual que usar solo {{name}}.",
+        "overlap_warning": "Esta franja se solapa con otra. Cuando las franjas se solapan, gana la de más arriba.",
+        "schedule_invalid": "Corrige las entradas resaltadas de la programación antes de guardar.",
+        "deleted_scenario": "(escenario eliminado)",
+        "block_errors": {
+          "invalid_start": "Introduce una hora de inicio válida (HH:MM).",
+          "invalid_end": "Introduce una hora de fin válida (HH:MM).",
+          "zero_length": "Las horas de inicio y fin deben ser distintas.",
+          "no_days": "Selecciona al menos un día."
+        },
+        "time_range": "{{start}}–{{end}}",
+        "move_up_aria": "Subir franja",
+        "move_down_aria": "Bajar franja",
+        "expand_rule_aria": "Editar franja",
+        "overnight_hint": "Termina al día siguiente",
+        "create_new": "Crear un escenario nuevo"
+      },
+      "loading_current": "Leyendo SIM…",
+      "advanced": {
+        "title": "Avanzado",
+        "summary_imei": "IMEI personalizado",
+        "summary_ttl": "TTL {{value}}",
+        "summary_hl": "HL {{value}}"
+      },
+      "back_to_list": "Volver a los perfiles",
+      "edit_loading": "Cargando perfil…",
+      "steps": {
+        "nav_aria": "Pasos del perfil",
+        "identity_label": "Identidad y operador",
+        "identity_short": "Identidad",
+        "apn_short": "APN",
+        "apn_label": "APN y conexión",
+        "advanced_label": "Avanzado",
+        "advanced_short": "Avanzado",
+        "advanced_desc": "Rara vez se necesita. Déjalo sin tocar salvo que necesites cambiarlo específicamente.",
+        "scenario_label": "Escenario de conexión",
+        "scenario_short": "Escenario",
+        "review_short": "Revisión",
+        "review_label": "Revisión",
+        "scenario_desc": "Elige el escenario que se aplica cuando este perfil se activa y, opcionalmente, programa cambios a lo largo del día.",
+        "optional": "Opcional",
+        "step_of": "Paso {{current}} de {{total}}",
+        "state_current": "paso actual",
+        "state_complete": "completado",
+        "state_error": "tiene errores",
+        "state_upcoming": "próximo"
+      },
+      "sections": {
+        "identity_title": "Identidad",
+        "identity_desc": "Ponle nombre a este perfil y elige el operador al que corresponde.",
+        "apn_title": "APN y conexión",
+        "apn_desc": "Cómo se conecta el módem a la red de datos del operador.",
+        "advanced_title": "Avanzado",
+        "advanced_desc": "Rara vez se necesita. Cámbialo solo si sabes que debes hacerlo."
+      },
+      "summary": {
+        "title": "Vista previa",
+        "desc": "Cómo aparece este perfil en tu registro y qué cambia al activarlo.",
+        "untitled": "Perfil sin título",
+        "reboot_note": "Al activarlo se reinicia el módem para aplicar el cambio de IMEI."
+      },
+      "discard_dialog": {
+        "title": "¿Descartar los cambios?",
+        "description": "Tienes cambios sin guardar. Si sales ahora, se descartarán.",
+        "confirm": "Descartar",
+        "keep": "Seguir editando"
+      },
+      "add_title": "Añadir perfil",
+      "add_description": "Añade un nuevo perfil celular a tu dispositivo.",
+      "edit_description_simple": "Actualiza este perfil celular y luego guarda los cambios.",
+      "load_from_sim": "Cargar desde la SIM",
+      "loaded_from_sim": "Configuración actual cargada desde la SIM",
+      "save_failed": "No se pudo guardar el perfil",
+      "profile_added": "Perfil añadido",
+      "profile_updated": "Perfil actualizado",
+      "submit_add": "Enviar",
+      "submit_edit": "Guardar cambios",
+      "cancel": "Cancelar",
+      "next": "Siguiente",
+      "tab_network": "Red",
+      "network_desc": "Cómo se conecta el módem a la red de datos del operador.",
+      "identity_load_hint": "Ponle nombre a este perfil y elige el operador al que corresponde.",
+      "sim_iccid_placeholder_inline": "Detectar automáticamente o introducir ICCID",
+      "sim_iccid_hint_inline": "Identifica para qué SIM es este perfil.",
+      "mno_hint": "Aquí puedes seleccionar operadores de red móvil preconfigurados.",
+      "cid_default_option": "CID 1 (predeterminado)",
+      "scenario_desc_inline": "Elige el escenario que ejecuta este perfil y, opcionalmente, cambia de escenario a horas determinadas del día.",
+      "default_scenario_label": "Escenario predeterminado",
+      "default_scenario_hint": "Se ejecuta siempre que no haya ninguna franja de la programación activa.",
+      "create_scenario_option": "Crear escenario nuevo",
+      "schedule_inline_label": "Programación horaria",
+      "schedule_inline_hint": "Cambia de escenario dentro de hasta dos franjas diarias.",
+      "windows_empty": "Aún no hay franjas. Añade una para cambiar de escenario a una hora determinada.",
+      "window_label": "Franja {{index}}",
+      "window_remove_aria": "Quitar franja {{index}}",
+      "window_from": "Desde",
+      "window_to": "Hasta",
+      "windows_count": "{{count}} de {{max}} franjas",
+      "add_window": "Añadir franja",
+      "review_desc_add": "Revisa tu perfil y luego añádelo al dispositivo.",
+      "review_desc_edit": "Revisa tu perfil y luego guarda los cambios.",
+      "review_edit_aria": "Editar",
+      "review": {
+        "section_identity": "Identidad",
+        "section_network": "Red",
+        "section_scenario": "Escenario",
+        "profile_name": "Nombre del perfil",
+        "sim_iccid": "ICCID de la SIM",
+        "all_sims": "Todas las SIM",
+        "operator": "Operador",
+        "apn": "APN",
+        "ip_protocol": "Protocolo IP",
+        "profile_slot": "Ranura de perfil",
+        "cid_value": "CID {{cid}}",
+        "cid_value_default": "CID {{cid}} (predeterminado)",
+        "preferred_imei": "IMEI preferido",
+        "ttl_hl": "TTL / límite de saltos",
+        "default": "Predeterminado",
+        "schedule": "Programación",
+        "schedule_on_no_windows": "Activada, sin franjas",
+        "schedule_off": "Desactivada",
+        "not_set": "Sin definir"
+      },
+      "pdp_inline": {
+        "ipv4": "IPv4",
+        "ipv6": "IPv6",
+        "dual": "IPv4 e IPv6"
+      }
+    },
+    "deactivate_dialog": {
+      "title": "Desactivar perfil",
+      "working_title": "Desactivando perfil",
+      "verifying_title": "Confirmando la desactivación",
+      "description": "¿Desactivar este perfil? El APN vuelve al predeterminado del operador, lo que interrumpe brevemente la conexión móvil. Los ajustes de IMEI y TTL se dejan sin cambios.",
+      "confirm": "Desactivar",
+      "unknown_profile": "Sin nombre de perfil",
+      "confirm_headline": "¿Volver al APN predeterminado del operador?",
+      "working_headline": "Restableciendo el APN y volviendo a conectar",
+      "verifying_headline": "Reconectando con el módem",
+      "working_sub": "El módem se está desconectando, escribiendo el APN predeterminado del operador y volviendo a conectarse a la red. Esto suele tardar unos 10 segundos y la conexión móvil está caída mientras tanto. No salgas de esta página.",
+      "verifying_sub": "El módem pierde su enlace Ethernet unos segundos al volver a conectarse a la red, por lo que la respuesta a esta solicitud se perdió en el camino de vuelta. No se ha reenviado nada: QManager está leyendo el módem para saber qué ocurrió realmente.",
+      "toast": {
+        "success": "{{name}} desactivado",
+        "busy_title": "Módem ocupado: no se cambió nada",
+        "busy_body": "Otra operación de APN tenía el bloqueo, así que no se envió ningún comando. Inténtalo de nuevo en un momento.",
+        "link_lost_title": "No se pudo confirmar la desactivación",
+        "link_lost_body": "La conexión con el módem se cortó durante el ciclo de conexión y el perfil sigue marcado como activo. Recarga la página para ver el estado actual; si sigue activo, el restablecimiento del APN no se completó.",
+        "deregistered_title": "Es posible que el módem esté fuera de la red",
+        "deregistered_body": "El APN se restableció, pero el módem no logró volver a conectarse tras tres intentos. El perfil sigue activo. Comprueba la conexión y reinicia el módem si no se recupera.",
+        "unconfirmed_title": "Reconectado, pero sin confirmar",
+        "unconfirmed_body": "El módem se volvió a conectar pero nunca informó una conexión de datos activa. El perfil sigue activo: comprueba la conexión antes de intentarlo de nuevo.",
+        "failed_title": "No se pudo desactivar el perfil",
+        "failed_body": "Falló el restablecimiento del APN. El módem no ha cambiado, sigue registrado y el perfil sigue activo."
+      }
+    },
+    "apply_dialog": {
+      "title": "Aplicando perfil",
+      "description": "Escribiendo la configuración de este perfil en el módem.",
+      "status_badge": {
+        "applying": "Aplicando…",
+        "complete": "Completado",
+        "partial": "Parcial",
+        "failed": "Fallido"
+      },
+      "step_labels": {
+        "apn": "Configuración de APN",
+        "ttl_hl": "TTL / límite de saltos",
+        "imei": "IMEI",
+        "scenario": "Escenario de conexión"
+      },
+      "preparing": "Preparando…",
+      "step_progress": "Paso {{current}} de {{total}}",
+      "complete_headline": "Perfil activo",
+      "complete_sub": "Todos los ajustes aplicables están ahora en el módem.",
+      "partial_hero_headline_one": "Aplicado con un paso pendiente",
+      "partial_hero_headline_other": "Aplicado con {{count}} pasos pendientes",
+      "partial_hero_sub_one": "El perfil está en funcionamiento. Un ajuste no se aplicó.",
+      "partial_hero_sub_other": "El perfil está en funcionamiento. {{count}} ajustes no se aplicaron.",
+      "failed_headline": "Falló la activación",
+      "failed_sub": "El módem no se reconfiguró por completo.",
+      "details_label": "Pasos",
+      "partial_notice_title": "Parte de este perfil no se aplicó",
+      "failed_notice_title": "El perfil no se aplicó",
+      "reapply_notice": "Reaplicar ejecuta toda la secuencia de nuevo desde el principio: el módem no puede reintentar un solo paso.",
+      "reapply_action": "Reaplicar perfil",
+      "reboot_notice_deferred": "Este perfil escribe un IMEI, por lo que el módem se reinicia para aplicarlo. La conexión se interrumpe un momento.",
+      "step_state_unchanged": "Sin cambios",
+      "errors": {
+        "start_failed": "No se pudo iniciar la aplicación del perfil.",
+        "not_started": "La aplicación del perfil no se inició. Inténtalo de nuevo."
+      }
+    },
+    "empty_state": {
+      "refresh": "Actualizar",
+      "card_title": "Perfiles de SIM personalizados",
+      "card_description": "Conjuntos guardados de ajustes de APN, IMEI y TTL que se aplican al módem en un solo paso.",
+      "teaching_headline": "Aún no hay perfiles",
+      "teaching_body": "Un perfil de SIM personalizado agrupa el nombre del APN, el protocolo IP, los valores de TTL/HL y un IMEI opcional en un preajuste guardado. Al activarlo se aplican todos los ajustes a la vez, así que cambiar de operador o de ranura SIM lleva segundos en lugar de reintroducir todo a mano.",
+      "cta_new": "Nuevo perfil"
+    },
+    "pills": {
+      "ip_v4": "IPv4",
+      "ip_v6": "IPv6",
+      "ip_dual": "IPv4v6",
+      "apn": "APN {{name}}",
+      "apn_default": "APN predeterminado",
+      "cid": "CID {{cid}}",
+      "ttl": "TTL {{value}}",
+      "hl": "HL {{value}}",
+      "imei_override": "IMEI personalizado",
+      "apn_prefix": "APN ",
+      "other_sim": "Otra SIM"
+    },
+    "card": {
+      "label_updated": "Actualizado"
+    },
+    "registry": {
+      "error_title": "No se pudieron cargar tus perfiles"
+    }
+  },
+  "frequency_locking": {
+    "page": {
+      "title": "Bloqueo de frecuencia",
+      "description": "Restringe la radio a canales específicos. Solo canales, sin PCI, de modo que el módem sigue eligiendo la celda.",
+      "experimental": "Experimental"
+    },
+    "live": {
+      "title": "Ahora mismo",
+      "refresh": "Actualizar",
+      "camped_title": "Conectado ahora a",
+      "camped_meta": "{{count}} portadoras · {{bandwidth}} MHz",
+      "camped_empty_title": "No se informaron portadoras",
+      "camped_empty_body": "El módem no informa una celda de servicio. Aun así, se pueden introducir canales manualmente.",
+      "add_hint": "Añadir copia el canal a la lista de abajo. Un bloqueo de frecuencia no incluye PCI, por lo que el módem sigue eligiendo la celda.",
+      "compare_hint": "Un bloqueo de torre ya fija un canal y una celda. Un bloqueo de frecuencia es la opción más flexible: mismo canal, cualquier celda.",
+      "compare_hint_unknown": "No se pudo leer el estado del bloqueo de torre. Un bloqueo de frecuencia se rechaza mientras haya un bloqueo de torre activo, por lo que no se puede aplicar nada aquí hasta que esa lectura funcione.",
+      "add_blocked": "Añadir está desactivado hasta que se libere el bloqueo de torre.",
+      "add_blocked_unknown": "Añadir está desactivado hasta que se pueda leer el estado del bloqueo de torre.",
+      "outside_list": "Las portadoras con contorno están en el aire fuera de tu lista de canales."
+    },
+    "verdict": {
+      "unlocked_title": "Todos los canales permitidos",
+      "unlocked_body": "El módem puede usar cualquier canal que ofrezcan sus bandas activadas y reselecciona libremente. Permite un canal para acotarlo.",
+      "locked_title": "Bloqueado a tu lista de canales",
+      "locked_body": "El módem solo puede usar los canales de abajo. Sigue eligiendo la celda, por lo que el PCI puede cambiar.",
+      "blocked_title": "Un bloqueo de torre retiene la radio",
+      "blocked_body": "QManager no escribirá un bloqueo de frecuencia mientras haya un bloqueo de torre activo. Libera el bloqueo de torre para usar esta página.",
+      "blocked_unknown_title": "Estado del bloqueo de torre sin confirmar",
+      "blocked_unknown_body": "QManager no pudo leer si hay un bloqueo de torre activo. Los cambios del bloqueo de frecuencia siguen bloqueados hasta que esa lectura funcione, porque aplicar uno sobre un bloqueo de torre activo puede hacer que el módem falle. Actualiza para intentarlo de nuevo.",
+      "unknown_title": "Estado del bloqueo sin informar",
+      "unknown_body": "El módem no respondió a la última lectura de estado. Actualiza para intentarlo de nuevo.",
+      "serving_in_list": "El canal de servicio está en la lista",
+      "serving_out_of_list": "El canal de servicio está fuera de la lista",
+      "tower_lock_off": "Bloqueo de torre desactivado, por lo que esto está disponible",
+      "no_recovery": "Sin recuperación automática",
+      "open_tower_locking": "Abrir Bloqueo de torre"
+    },
+    "legs": {
+      "lte": {
+        "title": "Canales LTE",
+        "description": "Hasta 2 EARFCN. El módem solo puede usar estos."
+      },
+      "nr": {
+        "title": "Canales 5G NR",
+        "description": "Hasta 32 ARFCN, cada uno con su espaciado de subportadora."
+      }
+    },
+    "short": {
+      "lte": "LTE",
+      "nr": "5G NR"
+    },
+    "card": {
+      "status_locked": "Bloqueado",
+      "status_unlocked": "Desbloqueado",
+      "status_blocked": "Bloqueado por otro",
+      "status_unknown": "Sin informar",
+      "status_applying": "Aplicando",
+      "empty_title": "No hay canales en la lista",
+      "empty_body_lte": "Añade una portadora de arriba o escribe un EARFCN.",
+      "empty_body_nr": "Añade la portadora NR de arriba o introduce un ARFCN y elige su espaciado.",
+      "blocked_body": "Libera el bloqueo de torre para editar esta lista.",
+      "scs_warning": "Un espaciado incorrecto parece una entrada válida, pero el módem nunca lo usa. El valor se copia de la portadora cuando la añades desde arriba.",
+      "no_pci_note": "Un bloqueo de frecuencia nunca fija la celda. El módem sigue reseleccionando dentro de los canales que permites.",
+      "count": "{{used}} de {{max}}",
+      "unused": "Los canales con contorno están bloqueados, pero la radio no está en ellos."
+    },
+    "blocked": {
+      "tower_lock_active": "Un bloqueo de torre retiene esta radio. Libéralo antes de bloquear una frecuencia.",
+      "tower_lock_unknown": "No se pudo leer el estado del bloqueo de torre, por lo que este bloqueo se rechaza hasta que el módem responda. Actualiza para intentarlo de nuevo."
+    },
+    "slots": {
+      "slot": "Ranura {{index}}",
+      "earfcn_placeholder": "EARFCN",
+      "arfcn_placeholder": "NR-ARFCN",
+      "optional": "Opcional. Un segundo canal amplía la lista de permitidos.",
+      "scs_label": "Espaciado",
+      "scs_unit": "{{value}} kHz",
+      "serving": "En servicio",
+      "aggregated": "Agregado",
+      "staged": "Preparado",
+      "in_list": "En la lista",
+      "remove": "Quitar entrada",
+      "staged_count": "{{count}} de {{max}} entradas preparadas. Aún no hay nada en el módem.",
+      "on_air": "En el aire"
+    },
+    "actions": {
+      "use_current": "Usar actuales",
+      "use_current_none": "Sin portadora en el aire",
+      "use_current_hint": "Rellenar con los canales que el módem usa ahora",
+      "add": "Añadir",
+      "add_channel": "Añadir canal",
+      "apply": "Aplicar bloqueo",
+      "apply_lte": "Aplicar bloqueo LTE",
+      "apply_nr": "Aplicar bloqueo NR",
+      "clear_all": "Borrar todo",
+      "clear_lte": "Quitar bloqueo LTE",
+      "clear_nr": "Quitar bloqueo NR",
+      "clear_fields": "Borrar campos",
+      "refresh": "Actualizar"
+    },
+    "apply": {
+      "disclaimer": "Aplicar interrumpe brevemente la conexión mientras la radio se vuelve a registrar. Un canal sin cobertura deja al módem sin servicio hasta que quites el bloqueo.",
+      "no_recovery": "El bloqueo de frecuencia no tiene un vigilante de conmutación por error. A diferencia del bloqueo de bandas y de torre, nada restaura el servicio por sí solo si estos canales pierden cobertura.",
+      "readback_label": "El módem informa",
+      "readback_none": "No hay bloqueo de frecuencia en el módem",
+      "readback_lte": "LTE {{channels}}",
+      "readback_nr": "NR {{channels}}",
+      "readback_serving": "en servicio {{channel}}",
+      "live_title": "Bloqueo activo en el módem",
+      "blocked_title": "Aplicar no está disponible mientras haya un bloqueo de torre activo",
+      "blocked_readback": "Bloqueo de torre activo · bloqueo de frecuencia no disponible",
+      "blocked_unknown_title": "Aplicar no está disponible hasta que se pueda leer el estado del bloqueo de torre",
+      "blocked_unknown_readback": "Estado del bloqueo de torre desconocido, por lo que la escritura está bloqueada",
+      "applying_title": "Esperando a que el módem vuelva",
+      "applying_readback": "Enviado hace {{seconds}} s",
+      "clobbered_title": "El bloqueo de frecuencia ha desaparecido",
+      "clobbered_body": "El módem ya no informa del bloqueo que aplicó esta página. Establecer un bloqueo de torre reemplaza un bloqueo de frecuencia sin avisar, por lo que es la causa probable."
+    },
+    "progress": {
+      "title": "Escribiendo canales",
+      "accepted": "Comando aceptado",
+      "reregistering": "La radio se está registrando de nuevo",
+      "verifying": "Verificando el canal de servicio",
+      "wait_note": "Esto tarda unos segundos. No reinicies.",
+      "no_service_title": "Sin servicio por un momento",
+      "carriers_dropped": "portadoras caídas",
+      "carriers_return": "Las portadoras reaparecen cuando el módem se registra en un canal permitido.",
+      "stuck_warning": "Si no vuelve nada en un minuto, los canales elegidos no tienen cobertura aquí. Quitar el bloqueo restaura el escaneo normal.",
+      "paused": "La edición está en pausa hasta que el módem responda.",
+      "sent": "Enviado"
+    },
+    "dialog": {
+      "lock_lte_title": "¿Bloquear los canales LTE?",
+      "lock_lte_body": "El módem usará solo {{channels}} y puede desconectarse brevemente mientras se vuelve a registrar.",
+      "lock_nr_title": "¿Bloquear los canales 5G NR?",
+      "lock_nr_body": "El módem usará solo {{channels}} y puede desconectarse brevemente mientras se vuelve a registrar.",
+      "unlock_lte_title": "¿Quitar el bloqueo LTE?",
+      "unlock_lte_body": "El módem quedará libre para usar cualquier canal que ofrezcan sus bandas activadas y puede desconectarse brevemente.",
+      "unlock_nr_title": "¿Quitar el bloqueo 5G NR?",
+      "unlock_nr_body": "El módem quedará libre para usar cualquier canal que ofrezcan sus bandas activadas y puede desconectarse brevemente.",
+      "unsupported_title": "Estos canales están fuera de las bandas de tu módem",
+      "unsupported_body": "Bloquear a una banda que el módem no admite puede hacer que se reinicie inesperadamente, y nada aquí lo recuperará automáticamente.",
+      "unsupported_matched": "Bandas coincidentes",
+      "unsupported_supported": "Bandas compatibles",
+      "unsupported_unknown": "Desconocido",
+      "unsupported_confirm": "Bloquear de todos modos",
+      "cancel": "Cancelar",
+      "confirm_lock": "Bloquear canales",
+      "confirm_unlock": "Quitar bloqueo",
+      "no_recovery": "El bloqueo de frecuencia no tiene un vigilante de conmutación por error. A diferencia del bloqueo de bandas y de torre, nada restaura el servicio por sí solo si estos canales pierden cobertura."
+    },
+    "bands": {
+      "possible": "Bandas posibles:",
+      "none": "No hay bandas coincidentes para {{label}}",
+      "this_frequency": "este canal",
+      "unsupported_suffix": "no compatible"
+    },
+    "toast": {
+      "lte_locked": "Bloqueo de frecuencia LTE aplicado",
+      "lte_lock_failed": "No se pudo aplicar el bloqueo de frecuencia LTE",
+      "lte_cleared": "Bloqueo de frecuencia LTE quitado",
+      "lte_clear_failed": "No se pudo quitar el bloqueo de frecuencia LTE",
+      "nr_locked": "Bloqueo de frecuencia 5G NR aplicado",
+      "nr_lock_failed": "No se pudo aplicar el bloqueo de frecuencia 5G NR",
+      "nr_cleared": "Bloqueo de frecuencia 5G NR quitado",
+      "nr_clear_failed": "No se pudo quitar el bloqueo de frecuencia 5G NR",
+      "filled_from_current": "Rellenado con las portadoras en el aire",
+      "no_channels_title": "No se introdujo ningún canal",
+      "no_channels_body": "Introduce al menos un canal antes de aplicar."
+    },
+    "error": {
+      "load_title": "No se pudo leer el estado del bloqueo",
+      "load_body": "El módem no respondió. Actualiza para intentarlo de nuevo.",
+      "tower_lock_active": "Hay un bloqueo de torre activo, por lo que el módem no aceptará un bloqueo de frecuencia.",
+      "invalid_channel": "Los números de canal deben ser solo dígitos.",
+      "retry": "Intentar de nuevo"
+    },
+    "a11y": {
+      "refresh": "Actualizar el estado del bloqueo",
+      "remove_entry": "Quitar este canal",
+      "add_carrier": "Añadir esta portadora a la lista"
+    },
+    "errors": {
+      "tower_state_unknown": "El módem no informó si hay un bloqueo de torre activo, por lo que no se escribió el bloqueo de frecuencia. Actualiza e inténtalo de nuevo."
+    }
+  },
+  "profiles": {
+    "list": {
+      "bands_more": "+{{n}}",
+      "bands_more_aria": "{{n}} bandas más",
+      "status": {
+        "sim_changed": "SIM cambiada"
+      },
+      "suggestion_meta": "Recomendado para tu SIM"
+    },
+    "today": {
+      "armed": "Programación armada",
+      "not_armed": "Sin programación",
+      "summary": {
+        "until": "en vigor hasta las {{time}}, luego {{next}}",
+        "rest_of_day": "en vigor el resto de hoy",
+        "all_day": "en vigor todo el día"
+      }
+    }
+  },
+  "radio_info": {
+    "common": {
+      "not_available": "—",
+      "value_unavailable": "Sin informar"
+    },
+    "page": {
+      "title": "Información celular y de radio",
+      "description": "Todo lo que el módem informa actualmente sobre su enlace de radio: identidad, espectro en uso y calidad de señal por portadora."
+    },
+    "alert": {
+      "modem_unreachable": "No se puede conectar con el módem: se muestran los últimos valores recibidos."
+    },
+    "header": {
+      "cadence": "Se actualiza cada pocos segundos",
+      "refresh": "Actualizar ahora",
+      "copy": "Copiar diagnóstico",
+      "copied": "Copiado",
+      "copy_success": "Diagnóstico copiado al portapapeles",
+      "copy_error": "No se pudo copiar al portapapeles. Selecciona los valores manualmente."
+    },
+    "network_type": {
+      "nsa": "5G NR + LTE",
+      "sa": "5G NR SA",
+      "lte": "LTE",
+      "unknown": "Sin informar"
+    },
+    "tiles": {
+      "network": {
+        "label": "Tipo de red",
+        "caption_nsa": "Non-standalone, anclado en LTE",
+        "caption_sa": "Núcleo 5G standalone",
+        "caption_lte": "Sin enlace 5G conectado",
+        "caption_unknown": "El módem no informó una tecnología de acceso"
+      },
+      "bandwidth": {
+        "label": "Ancho de banda en uso",
+        "unit": "MHz",
+        "caption_unavailable": "No informado por el módem",
+        "caption_single": "Una sola portadora",
+        "caption_breakdown": "{{parts}} MHz"
+      },
+      "carriers": {
+        "label": "Agregación de portadoras",
+        "value_one": "{{count}} portadora",
+        "value_other": "{{count}} portadoras",
+        "caption": "LTE {{lte}}    NR {{nr}}",
+        "caption_none": "No se informaron portadoras"
+      },
+      "mimo": {
+        "label": "MIMO activo",
+        "caption_link": "Detalle por antena",
+        "caption_unavailable": "No informado por el módem"
+      }
+    },
+    "states": {
+      "loading_sr": "Cargando la información de radio",
+      "retry": "Intentar de nuevo",
+      "no_sim": {
+        "title": "No se detectó ninguna SIM",
+        "description": "El módem no ve ninguna tarjeta SIM, por lo que no hay enlace de radio que informar. Comprueba que la SIM esté bien colocada en la ranura activa."
+      },
+      "no_service": {
+        "title": "Sin servicio",
+        "description": "La SIM está presente, pero el módem no está registrado en ninguna red. Las métricas de señal permanecen vacías hasta que se conecte."
+      },
+      "searching": {
+        "title": "Buscando una red",
+        "description": "El módem está buscando una celda utilizable. Los detalles de radio aparecen en cuanto se registre."
+      },
+      "unknown": {
+        "title": "Estado de la radio sin informar",
+        "description": "El módem devolvió un estado que esta página no reconoce. Intenta actualizar; si persiste, puede que sea necesario reiniciar el poller."
+      }
+    },
+    "cellular_card": {
+      "title": "Detalles de la conexión",
+      "description": "Informado por la red en la conexión actual."
+    },
+    "groups": {
+      "connection": "Conexión",
+      "cell_identity": "Identidad de la celda",
+      "addressing": "Direccionamiento"
+    },
+    "rows": {
+      "operator": "Operador",
+      "apn": "Nombre del punto de acceso",
+      "network_type": "Tipo de red",
+      "carrier_aggregation": "Agregación de portadoras",
+      "cell_id": "ID de celda",
+      "enodeb": "eNodeB",
+      "gnodeb": "gNodeB",
+      "sector": "Sector",
+      "tac": "Código de área de seguimiento",
+      "wan_ipv4": "WAN IPv4",
+      "wan_ipv6": "WAN IPv6",
+      "primary_dns": "DNS primario",
+      "secondary_dns": "DNS secundario",
+      "link_uptime": "Tiempo de actividad del enlace",
+      "traffic_family": "Transportando tráfico en",
+      "distance": "Distancia al sitio"
+    },
+    "actions": {
+      "edit_apn": "Editar"
+    },
+    "ca": {
+      "lte_carriers_one": "LTE ({{count}} portadora)",
+      "lte_carriers_other": "LTE ({{count}} portadoras)",
+      "nr_carriers_one": "NR ({{count}} portadora)",
+      "nr_carriers_other": "NR ({{count}} portadoras)",
+      "lte_only": "LTE",
+      "nr_only": "NR",
+      "inactive": "Inactiva"
+    },
+    "value": {
+      "unknown": "Sin informar",
+      "not_assigned": "No asignada",
+      "family_ipv4": "IPv4",
+      "family_ipv6": "IPv6",
+      "family_none": "Nada responde",
+      "estimated": "Estimado",
+      "distance_hint": "Calculada a partir del valor de avance de temporización de la red, que la radio informa en pasos gruesos. Léela como un rango aproximado hasta la celda de servicio, no como una distancia medida."
+    },
+    "copy": {
+      "aria": "Copiar {{label}} al portapapeles",
+      "success": "{{label}} copiado al portapapeles",
+      "error": "No se pudo copiar al portapapeles",
+      "copied": "Copiado"
+    },
+    "a11y": {
+      "show_full_address": "Mostrar {{label}} completa y sin comprimir"
+    },
+    "bands": {
+      "title": "Espectro en uso",
+      "description_one": "{{count}} portadora activa, con sus métricas de señal en vivo abajo.",
+      "description_other": "{{count}} portadoras activas, con métricas de señal en vivo para cada una.",
+      "cadence": "Se actualiza cada pocos segundos",
+      "stale": "Lecturas en pausa",
+      "role": {
+        "pcc": "PCC",
+        "anchor": "ANCLA",
+        "scc": "SCC {{index}}"
+      },
+      "released": "Liberada",
+      "released_note": "Esta portadora dejó de informarse hace {{seconds}} s. Permanece en la lista un breve tiempo por si vuelve.",
+      "quality": {
+        "excellent": "Excelente",
+        "good": "Buena",
+        "fair": "Aceptable",
+        "poor": "Débil",
+        "bad": "Muy débil",
+        "none": "Sin lectura"
+      },
+      "metric": {
+        "rsrp": "RSRP",
+        "rsrq": "RSRQ",
+        "sinr": "SINR",
+        "snr": "SNR",
+        "rssi": "RSSI",
+        "rssi_caption": "Potencia recibida de banda ancha",
+        "not_reported": "No informado para esta portadora",
+        "not_reported_short": "Sin informar"
+      },
+      "detail": {
+        "band_name": "Nombre de la banda",
+        "bandwidth": "Ancho de banda",
+        "dl_frequency": "Frecuencia DL",
+        "ul_frequency": "Frecuencia UL",
+        "pci": "PCI",
+        "arfcn": "ARFCN",
+        "earfcn": "EARFCN",
+        "scs": "Espaciado de subportadora",
+        "unknown": "Desconocido",
+        "scs_derived": "Derivado",
+        "scs_derived_hint": "El módem informa el espaciado de subportadora solo para la celda NR de servicio. Este valor se deriva del modo dúplex de la banda, no se lee de la radio.",
+        "duplex": "Dúplex"
+      },
+      "units": {
+        "mhz": "{{value}} MHz",
+        "khz": "{{value}} kHz"
+      },
+      "low_snr": "El SNR de esta portadora es {{value}} dB, lo que está en el rango débil.",
+      "empty": {
+        "title": "No se informaron portadoras",
+        "description": "El módem no informa ninguna portadora agregada en este momento. Es normal mientras la radio busca, está inactiva o entre traspasos."
+      },
+      "scanner": {
+        "body": "¿Buscas portadoras que el módem no está usando? El escáner de celdas barre todas las bandas que admite la radio.",
+        "link": "Abrir escáner de celdas"
+      },
+      "reference": {
+        "show": "Mostrar referencia de bandas",
+        "hide": "Ocultar referencia de bandas"
+      }
+    }
+  },
+  "scenarios": {
+    "card": {
+      "title": "Escenarios de conexión",
+      "description": "Configuración de radio. Los perfiles los asocian; el activo controla el bloqueo de bandas."
+    },
+    "ownership_notice": "Mientras un perfil programado está activo, la activación de escenarios depende de su programación. El bloqueo manual de bandas permanece desactivado hasta que desactives el perfil.",
+    "controls_label": "Activación de escenarios",
+    "icons": {
+      "sparkles": "Destellos",
+      "gamepad": "Juegos",
+      "play": "Multimedia",
+      "zap": "Rendimiento",
+      "globe": "Navegación",
+      "rocket": "Velocidad",
+      "video": "Videollamadas",
+      "download": "Descargas",
+      "shield": "Seguro",
+      "plane": "Viaje",
+      "moon": "Nocturno",
+      "briefcase": "Trabajo"
+    },
+    "default_balanced_name": "Balanceado",
+    "default_gaming_name": "Juegos",
+    "default_streaming_name": "Streaming",
+    "default_balanced_description": "Selección automática de bandas",
+    "default_gaming_description": "Baja latencia, prioridad SA",
+    "default_streaming_description": "Alto ancho de banda, conexión estable",
+    "error": {
+      "title": "No se pudieron cargar los escenarios",
+      "body": "Se muestra la última lista conocida. Inténtalo de nuevo en un momento."
+    },
+    "toast": {
+      "activate_success": "Se cambió al escenario {{name}}.",
+      "activate_error": "No se pudo activar el escenario {{name}}.",
+      "create_success": "Escenario creado correctamente.",
+      "create_success_from_profile": "Escenario creado. Vuelve a tu perfil y selecciónalo.",
+      "create_error": "No se pudo crear el escenario.",
+      "delete_success": "Escenario eliminado.",
+      "delete_error": "No se pudo eliminar el escenario.",
+      "update_success": "Escenario actualizado.",
+      "update_error": "No se pudo actualizar el escenario."
+    },
+    "dialog": {
+      "add": {
+        "title": "Nuevo escenario de conexión"
+      },
+      "edit": {
+        "title": "Editar configuración"
+      },
+      "fields": {
+        "name_label": "Nombre del escenario",
+        "name_placeholder_add": "p. ej., Teletrabajo",
+        "name_placeholder_edit": "Nombre del escenario",
+        "description_label": "Descripción",
+        "description_placeholder_add": "p. ej., Optimizado para videollamadas",
+        "description_placeholder_edit": "Descripción del escenario",
+        "network_mode_label": "Modo de red",
+        "lte_band_label": "Bloqueo de bandas LTE",
+        "lte_band_placeholder": "p. ej., 1, 3, 7, 28 (vacío = Auto)",
+        "sa_band_label": "Bloqueo de bandas NR5G-SA",
+        "nsa_band_label": "Bloqueo de bandas NR5G-NSA",
+        "band_placeholder": "p. ej., 41, 78",
+        "optimization_label": "Etiqueta de optimización",
+        "optimization_placeholder": "p. ej., Latencia, Rendimiento, Personalizado",
+        "icon_label": "Icono",
+        "preview_description_fallback": "Configuración personalizada"
+      },
+      "buttons": {
+        "create": "Crear escenario",
+        "creating": "Creando…",
+        "save_changes": "Guardar cambios",
+        "saving": "Guardando…"
+      },
+      "description": "Deja un campo de banda vacío para que el módem elija.",
+      "name_required": "Ponle un nombre al escenario."
+    },
+    "active_config": {
+      "title": "Configuración de {{name}}",
+      "status": {
+        "applying": "Aplicando…",
+        "active": "Activo",
+        "inactive": "No activo"
+      },
+      "activate": "Activar",
+      "edit_aria": "Editar la configuración del escenario",
+      "disabled_tooltip": "La activación de escenarios la gestiona el perfil de SIM personalizado {{profile}}.",
+      "rows": {
+        "network_mode": "Modo de red",
+        "optimization": "Optimización",
+        "lte_bands": "Bandas LTE",
+        "nr_sa_bands": "Bandas NR5G-SA",
+        "nr_nsa_bands": "Bandas NR5G-NSA"
+      },
+      "edit": "Editar",
+      "show_details": "Mostrar detalles",
+      "hide_details": "Ocultar detalles"
+    },
+    "tile": {
+      "in_force": "En vigor",
+      "caption_next": "Siguiente a las {{time}}",
+      "delete_dialog": {
+        "title": "Eliminar escenario",
+        "description": "¿Seguro que quieres eliminar \"{{name}}\"? Esta acción no se puede deshacer.",
+        "confirm": "Eliminar"
+      },
+      "add": {
+        "title": "Nuevo escenario"
+      }
+    },
+    "redirect": {
+      "label": "Abriendo perfiles de SIM personalizados…"
+    },
+    "network_mode": {
+      "auto": "Auto",
+      "lte_only": "Solo LTE",
+      "nr5g_only": "Solo 5G SA",
+      "lte_nr5g": "5G SA / NSA"
+    },
+    "optimization": {
+      "balanced": "Balanceado",
+      "latency": "Latencia",
+      "throughput": "Rendimiento",
+      "custom": "Personalizado"
+    },
+    "bands_auto": "Auto",
+    "schedule_lock": {
+      "badge": "Programado",
+      "next_change": "Próximo cambio a las {{time}}"
+    },
+    "scenario_item": {
+      "band_lock": "Bloqueo de bandas"
+    },
+    "errors": {
+      "load_failed": "El módem no respondió con tus escenarios. Inténtalo de nuevo en un momento.",
+      "activate_failed": "No se pudo activar el escenario.",
+      "save_failed": "No se pudo guardar el escenario.",
+      "delete_failed": "No se pudo eliminar el escenario."
+    }
+  },
+  "sms": {
+    "page": {
+      "title": "Centro de SMS",
+      "description": "Consulta, gestiona y envía mensajes SMS desde tu módem."
+    },
+    "inbox": {
+      "buttons": {
+        "delete_all": "Eliminar todo"
+      },
+      "delete_single_confirm": {
+        "deleting": "Eliminando…"
+      },
+      "delete_all_confirm": {
+        "title": "Eliminar todos los mensajes",
+        "description": "Todos los mensajes y conversaciones almacenados se eliminarán de forma permanente. Esta acción no se puede deshacer.",
+        "confirm": "Eliminar todo",
+        "cancel": "Conservar mensajes",
+        "deleting": "Eliminando todo…"
+      },
+      "toast": {
+        "delete_all_success": "Todos los mensajes eliminados"
+      }
+    },
+    "compose": {
+      "title": "Nuevo mensaje",
+      "description": "Redacta y envía un mensaje SMS.",
+      "fields": {
+        "phone_label": "Número de teléfono",
+        "phone_placeholder": "+1234567890",
+        "message_label": "Mensaje",
+        "message_placeholder": "Escribe tu mensaje..."
+      },
+      "buttons": {
+        "send": "Enviar",
+        "sending": "Enviando…"
+      },
+      "toast": {
+        "success": "SMS enviado correctamente",
+        "partial": "Solo se enviaron {{sent}} de {{parts}} partes; volver a enviar las repite."
+      },
+      "encoding_hint": "Un carácter fuera del alfabeto GSM cambia el mensaje a UCS-2 y limita una sola parte a 70 caracteres.",
+      "encoding": {
+        "gsm7": "GSM 7 bits",
+        "ucs2": "UCS-2"
+      }
+    },
+    "forwarding": {
+      "page": {
+        "title": "Reenvío",
+        "description": "Retransmite cada mensaje entrante a otro número y comprueba si la retransmisión realmente llega."
+      },
+      "health": {
+        "toast_test_success": "Mensaje de prueba enviado a tu número de reenvío.",
+        "toast_clear_success": "Borrado.",
+        "card_title": "Entrega y estado",
+        "card_description": "Si los mensajes entrantes llegan a tu número.",
+        "state_active": "Activo",
+        "state_issue": "Entregando con problemas",
+        "state_unconfigured": "Sin destino definido",
+        "state_off": "El reenvío está desactivado",
+        "destination_label": "Enviando a",
+        "destination_none": "Activa el reenvío y guarda un número para empezar a retransmitir mensajes.",
+        "state_unconfigured_description": "El reenvío está activado, pero aún no hay a dónde enviar. Añade un número para empezar a retransmitir.",
+        "preview_label": "El destinatario ve",
+        "preview_hint_label": "Acerca de esta vista previa",
+        "preview_hint": "El número de la línea De es un remitente de ejemplo. Tu número guardado recibe este mensaje; no lo envía.",
+        "preview_from": "De {{sender}}:",
+        "preview_sample_body": "Hola, ¿seguimos a las 3 pm?",
+        "failures_title_one": "{{count}} mensaje no se pudo reenviar",
+        "failures_title_other": "{{count}} mensajes no se pudieron reenviar",
+        "failures_description": "El reenvío sigue activado para los mensajes nuevos. Estos se descartaron tras 3 intentos fallidos:",
+        "failures_unknown_sender": "Remitente desconocido",
+        "clear_button": "Borrar alertas",
+        "failures_empty": "No hay problemas de entrega.",
+        "test_hint": "Envía una prueba a tu número guardado.",
+        "test_disabled_hint": "Activa el reenvío y guarda un número para enviar una prueba.",
+        "test_sending": "Enviando…",
+        "test_button": "Enviar prueba"
+      },
+      "sms": {
+        "loading_label": "Cargando la configuración de reenvío",
+        "error_load": "No se pudo cargar la configuración de reenvío",
+        "validation_phone": "Introduce un número de teléfono válido (p. ej., +15551234567).",
+        "toast_save_success": "Configuración de reenvío guardada.",
+        "card_title": "Reenvío de SMS",
+        "card_description": "Reenvía automáticamente cada mensaje entrante a un número que elijas.",
+        "enable_label": "Reenviar mensajes entrantes",
+        "target_label": "Reenviar a",
+        "target_hint_label": "Acerca de los mensajes reenviados",
+        "target_description": "Cada mensaje nuevo se reenvía aquí como \"From <sender>: <message>\".",
+        "target_placeholder": "+15551234567"
+      },
+      "errors": {
+        "load_failed": "El módem no respondió con la configuración de reenvío. Inténtalo de nuevo en un momento.",
+        "save_failed": "No se pudo guardar la configuración de reenvío.",
+        "test_failed": "No se pudo enviar el mensaje de prueba.",
+        "clear_failed": "No se pudieron borrar las alertas."
+      }
+    },
+    "center": {
+      "toast": {
+        "message_marked_unread": "Marcado como no leído",
+        "mark_unread_failed": "No se pudo marcar el mensaje como no leído",
+        "thread_marked_read": "Marcado como leído",
+        "message_deleted": "Mensaje eliminado",
+        "message_delete_failed": "No se pudo eliminar el mensaje",
+        "thread_deleted": "Conversación eliminada",
+        "thread_delete_failed": "No se pudo eliminar la conversación",
+        "address_copied": "Dirección del remitente copiada",
+        "copy_failed": "No se pudo copiar. El navegador bloqueó el acceso al portapapeles en esta conexión.",
+        "message_copied": "Mensaje copiado"
+      },
+      "header": {
+        "synced": "Sincronizado hace {{seconds}} s",
+        "refresh_failed": "No se pudo actualizar"
+      },
+      "actions": {
+        "refresh": "Actualizar",
+        "more": "Más opciones",
+        "back": "Volver a todos los mensajes",
+        "copy_address": "Copiar dirección del remitente",
+        "thread_options": "Opciones de la conversación",
+        "mark_read": "Marcar todo como leído",
+        "delete_thread": "Eliminar conversación",
+        "copy_text": "Copiar texto",
+        "forward": "Reenviar…",
+        "mark_unread": "Marcar como no leído",
+        "details": "Detalles…",
+        "delete_message": "Eliminar",
+        "compose": "Nuevo mensaje"
+      },
+      "states": {
+        "missing": {
+          "title": "Esa conversación ya no existe",
+          "description": "Ya no está almacenada. Puede que se haya eliminado desde que se creó este enlace.",
+          "action": "Volver a todos los mensajes"
+        },
+        "no_selection": {
+          "title": "Elige una conversación",
+          "description": "Elige un hilo a la izquierda o empieza un mensaje nuevo."
+        },
+        "loading_thread_sr": "Cargando la conversación",
+        "thread_empty": {
+          "title": "Aún no hay nada aquí",
+          "description": "Esta conversación no tiene mensajes almacenados. Envía uno para iniciarla."
+        },
+        "loading_sr": "Cargando las conversaciones",
+        "error": {
+          "title": "No se pudieron cargar los mensajes",
+          "description": "Tus mensajes almacenados están a salvo. Inténtalo de nuevo en un momento.",
+          "retry": "Intentar de nuevo"
+        },
+        "no_matches": {
+          "title": "Sin coincidencias",
+          "description": "Ninguna conversación coincide con esa búsqueda. Prueba con un nombre, un número o una palabra del mensaje."
+        },
+        "no_unread": {
+          "title": "Nada sin leer",
+          "description": "Todos los mensajes almacenados se han abierto en este navegador."
+        },
+        "empty": {
+          "title": "Sin mensajes",
+          "description": "Los mensajes que recibas aparecerán aquí.",
+          "action": "Escribir un mensaje"
+        }
+      },
+      "delete_thread": {
+        "title": "¿Eliminar esta conversación?",
+        "description": "Se eliminan todos los mensajes almacenados de {{contact}}. No se puede deshacer.",
+        "confirm": "Eliminar conversación"
+      },
+      "delete_message": {
+        "title": "¿Eliminar este mensaje?",
+        "description": "Se elimina de forma permanente y no se puede deshacer.",
+        "confirm": "Eliminar mensaje"
+      },
+      "composer": {
+        "segments_one": "{{count}} SMS",
+        "segments_other": "{{count}} SMS",
+        "aria": "Responder a {{contact}}",
+        "placeholder": "Mensaje de texto",
+        "remaining_one": "Queda {{count}} carácter",
+        "remaining_other": "Quedan {{count}} caracteres",
+        "send": "Enviar mensaje",
+        "no_reply": "Este remitente es un nombre, no un número, por lo que no se le puede responder."
+      },
+      "identity": {
+        "matched": "Identificado"
+      },
+      "time": {
+        "today": "Hoy",
+        "yesterday": "Ayer"
+      },
+      "send": {
+        "sending": "Enviando…",
+        "failed": "No se pudo enviar",
+        "retry": "Reintentar",
+        "discard": "Descartar",
+        "sent_at": "Enviado {{time}}"
+      },
+      "phishing": {
+        "with_logo": "Contiene un enlace. Los nombres de remitente pueden falsificarse, por lo que {{name}} puede no haber enviado esto.",
+        "generic": "Contiene un enlace. Ábrelo solo si esperabas este mensaje."
+      },
+      "code": {
+        "copied": "Copiado",
+        "copy": "Copiar código"
+      },
+      "forward": {
+        "prefix": "De {{addr}}:",
+        "title": "Reenviar mensaje",
+        "description": "Envía un texto nuevo desde este módem. El original se queda donde está.",
+        "to_label": "Para",
+        "alpha_disabled": "Los nombres de remitente no pueden recibir textos",
+        "include_sender": "Incluir el remitente original",
+        "include_sender_hint": "Añade una línea \"De {{addr}}:\" al principio",
+        "submit": "Reenviar"
+      },
+      "details": {
+        "kind": {
+          "msisdn": "Número de teléfono",
+          "shortcode": "Código corto",
+          "alphanumeric": "Nombre de remitente"
+        },
+        "title": "Detalles del mensaje",
+        "description": "Todo lo que QManager sabe sobre este mensaje.",
+        "to": "Para",
+        "from": "De",
+        "sender_type": "Tipo de remitente",
+        "sent_at": "Enviado",
+        "received_at": "Recibido",
+        "length": "Longitud",
+        "length_value_one": "{{count}} carácter",
+        "length_value_other": "{{count}} caracteres",
+        "close": "Cerrar"
+      },
+      "storage": {
+        "unknown": "Sin informar",
+        "label": "Almacenamiento de mensajes",
+        "modem": "Memoria del módem",
+        "sim": "Memoria de la SIM",
+        "combined_caption": "Ranuras usadas en ambas memorias"
+      },
+      "search": {
+        "aria": "Buscar mensajes",
+        "placeholder": "Buscar mensajes"
+      },
+      "filters": {
+        "all": "Todos",
+        "unread": "No leídos"
+      },
+      "sort": {
+        "to_oldest": "Ordenar primero los más antiguos",
+        "to_newest": "Ordenar primero los más recientes"
+      },
+      "preview": {
+        "you": "Tú:"
+      },
+      "a11y": {
+        "unread_count_one": "{{count}} mensaje sin leer",
+        "unread_count_other": "{{count}} mensajes sin leer"
+      }
+    },
+    "errors": {
+      "delete_all": "No se pudieron eliminar los mensajes",
+      "send": "No se pudo enviar el SMS",
+      "fetch": "No se pudieron cargar los mensajes"
+    },
+    "settings": {
+      "title": "Configuración de SMS",
+      "description": "Elige cómo envía y almacena mensajes de texto este módem.",
+      "smsc": {
+        "toast_saved": "Número del proveedor guardado.",
+        "save_failed": "No se pudo guardar el número del proveedor.",
+        "title": "Número del proveedor",
+        "hint_label": "Acerca del número del proveedor",
+        "hint": "También llamado centro de servicio de SMS (SMSC). Lo define tu operador, así que cámbialo solo si los mensajes dejan de enviarse.",
+        "description": "El número del operador que enruta tus mensajes salientes.",
+        "placeholder": "p. ej., +639180000101",
+        "invalid": "Introduce de 3 a 20 dígitos, con un + inicial opcional.",
+        "unreadable": "No se pudo leer el número actual. Aun así puedes definir uno."
+      }
+    },
+    "storage": {
+      "full": "Lleno",
+      "nearly_full": "Casi lleno",
+      "card_title": "Almacenamiento de mensajes",
+      "card_description": "Dónde se guardan los mensajes nuevos. Los mensajes existentes se quedan donde están.",
+      "load_failed": "No se pudo leer el almacenamiento de mensajes.",
+      "toast_saved": "Almacenamiento de mensajes guardado.",
+      "field_label": "Guardar mensajes nuevos en",
+      "hint_label": "Acerca del almacenamiento de mensajes",
+      "hint": "El módem guarda más mensajes. Los mensajes de la SIM se van con ella a otro dispositivo.",
+      "option_modem": "Módem",
+      "option_sim": "SIM",
+      "row_modem": "Módem",
+      "row_sim": "SIM",
+      "used_of_total": "{{used}} de {{total}}",
+      "unavailable": "No disponible",
+      "save_failed": "No se pudo guardar el almacenamiento de mensajes."
+    }
+  },
+  "tower_locking": {
+    "page": {
+      "title": "Bloqueo de torre",
+      "description": "Fija el módem a una celda física específica por PCI y canal."
+    },
+    "live": {
+      "title": "Ahora mismo",
+      "camped_empty_title": "Sin portadora en el aire",
+      "camped_empty_body": "El módem no está conectado a ninguna celda en este momento. Un bloqueo se aplicará igualmente cuando se conecte.",
+      "absent_nr_title": "Sin portadora 5G",
+      "absent_lte_title": "Sin ancla LTE",
+      "tile_tech_LTE": "LTE",
+      "tile_tech_NR": "5G NR",
+      "tile_pci": "PCI",
+      "tile_earfcn": "EARFCN",
+      "tile_arfcn": "ARFCN",
+      "tile_rsrp": "{{value}} dBm",
+      "tile_no_value": "—",
+      "tile_blocked_nsa": "El bloqueo 5G requiere el modo standalone",
+      "tile_blocked_lte_only": "No hay conexión 5G que bloquear",
+      "tile_blocked_slots_full": "Las tres celdas LTE están definidas",
+      "refresh": "Volver a leer el estado del bloqueo desde el módem",
+      "persist_label": "Mantener bloqueo tras reiniciar",
+      "persist_help": "Guarda el bloqueo en el propio módem, de modo que se restaura automáticamente tras un reinicio.",
+      "persist_state_on": "Activado",
+      "persist_state_off": "Desactivado",
+      "persist_state_split": "Solo una radio",
+      "persist_state_unknown": "Sin informar",
+      "persist_split_help": "El módem informa que esto está guardado para una radio pero no para la otra. Desactívalo y vuelve a activarlo para reescribir ambas.",
+      "persist_toast_enabled": "El bloqueo se mantendrá tras reiniciar",
+      "persist_toast_disabled": "El bloqueo no se mantendrá tras reiniciar",
+      "failover_label": "Conmutación por error de señal",
+      "failover_help_label": "Acerca de la conmutación por error de señal",
+      "failover_help": "Libera el bloqueo de torre automáticamente si la calidad de la señal se mantiene por debajo del umbral, para que una celda mala no deje la conexión atrapada. Libera ambas radios, no solo la débil.",
+      "failover_state_disabled": "Desactivada",
+      "failover_state_stalled": "Sin vigilar",
+      "failover_state_unknown": "Sin informar",
+      "threshold_label": "Liberar por debajo de",
+      "threshold_invalid": "Introduce un valor entre 0 y 100",
+      "threshold_unread": "Aún no se ha leído del módem.",
+      "quality_value": "{{value}}%",
+      "quality_unknown": "Sin informar",
+      "verdict_on_target_title": "En el objetivo",
+      "verdict_on_target_body": "La radio está conectada a una celda que bloqueaste.",
+      "verdict_off_target_title": "Fuera del objetivo",
+      "verdict_off_target_body": "El bloqueo está definido, pero la radio está en otro lugar.",
+      "verdict_unverified_title": "No se puede verificar",
+      "verdict_unverified_body": "Hay un bloqueo definido, pero no hay nada en el aire con qué compararlo.",
+      "verdict_unlocked_title": "Sin bloqueo",
+      "verdict_unlocked_body": "El módem elige su propia celda y reselecciona libremente.",
+      "verdict_unknown_title": "Aún sin leer",
+      "verdict_unknown_body": "El estado del bloqueo no se ha vuelto a leer desde el módem.",
+      "target_serving": "En servicio",
+      "band_channel": "{{band}} ({{channel}})",
+      "target_pair": "{{channel}}, PCI {{pci}}",
+      "tile_add": "Añadir la banda {{band}}, PCI {{pci}} al bloqueo",
+      "tile_lock": "Bloquear a la banda {{band}}, PCI {{pci}}",
+      "tile_replace": "Bloquear a la banda {{band}}, PCI {{pci}} en su lugar",
+      "tile_unlock": "Quitar la banda {{band}}, PCI {{pci}} del bloqueo"
+    },
+    "automation": {
+      "title": "Mientras nadie vigila",
+      "description": "Qué hace el bloqueo tras un reinicio, con mala señal y según un temporizador.",
+      "failover_help": "Libera el bloqueo de torre si la calidad de la señal se mantiene por debajo del umbral, para que una celda mala no deje la conexión atrapada. Libera ambas radios, no solo la débil.",
+      "failover_help_label": "Acerca de la conmutación por error de señal",
+      "failover_hint": "Hay un bloqueo definido, pero la conmutación por error está desactivada. Bloquear nunca la activa.",
+      "failover_label": "Conmutación por error de señal",
+      "failover_state_disabled": "Desactivada",
+      "failover_state_ready": "Lista",
+      "failover_state_released": "Liberado (señal débil)",
+      "failover_state_stalled": "Sin vigilar",
+      "failover_state_unknown": "Sin informar",
+      "failover_state_watching": "Vigilando",
+      "quality_unknown": "Calidad de señal ahora: sin informar",
+      "quality_value": "Calidad de señal ahora: {{value}}%",
+      "threshold_invalid": "Introduce un valor entre 0 y 100",
+      "threshold_label": "Liberar por debajo de",
+      "threshold_unread": "No se pudo leer el umbral."
+    },
+    "legs": {
+      "lte": {
+        "title": "Torre LTE",
+        "description": "Fija la radio 4G hasta a tres celdas, por canal y PCI."
+      },
+      "nr_sa": {
+        "title": "Torre 5G NR-SA",
+        "description": "Fija la radio 5G standalone a una sola celda."
+      }
+    },
+    "short": {
+      "lte": "LTE",
+      "nr_sa": "5G NR-SA"
+    },
+    "fields": {
+      "earfcn": "Canal (EARFCN)",
+      "arfcn": "Canal (NR-ARFCN)",
+      "pci": "ID de celda (PCI)",
+      "band": "Banda NR",
+      "scs": "Espaciado de subportadora",
+      "slot": "Celda {{index}}",
+      "slot_clear": "Borrar celda {{index}}",
+      "scs_guess": "Rellenado con el valor predeterminado de la banda {{band}}. Verifícalo con tu torre si el bloqueo falla.",
+      "pick_placeholder": "Elige una portadora en el aire",
+      "slot_in_use": "En la celda {{index}}"
+    },
+    "card": {
+      "persist_label": "Mantener tras reiniciar",
+      "persist_aria": "Mantener el bloqueo {{leg}} tras reiniciar",
+      "gate_nsa_title": "No disponible en 5G NSA",
+      "gate_nsa_body": "El bloqueo standalone requiere que el módem esté en modo SA. Actualmente usa 5G anclado a una celda LTE.",
+      "gate_lte_title": "Sin conexión 5G",
+      "gate_lte_body": "El módem está solo en LTE, por lo que no hay ninguna celda NR que fijar.",
+      "empty_title": "Aún no hay celdas objetivo",
+      "empty_body": "Elige una celda de la lista de arriba o escribe un canal y un PCI.",
+      "simple_mode": "Elegir entre portadoras en el aire",
+      "input_mode": "Introducir celdas por",
+      "mode_pick": "Detectadas",
+      "mode_type": "Manual",
+      "unread_note": "El módem no informó su estado de bloqueo.",
+      "unused_lte": "Las celdas con contorno están bloqueadas, pero el módem no las está usando.",
+      "unused_nr": "Bloqueada, pero el módem no está usando esta celda."
+    },
+    "schedule": {
+      "title": "Programación del bloqueo",
+      "description": "Aplica el bloqueo de torre solo dentro de una franja diaria.",
+      "enable_label": "Bloqueo programado",
+      "start": "Inicio",
+      "end": "Fin",
+      "days": "Repetir en",
+      "days_a11y": "Días de la semana",
+      "day_selected": "{{day}}, seleccionado",
+      "day_unselected": "{{day}}, no seleccionado",
+      "day_0": "Dom",
+      "day_1": "Lun",
+      "day_2": "Mar",
+      "day_3": "Mié",
+      "day_4": "Jue",
+      "day_5": "Vie",
+      "day_6": "Sáb",
+      "status_active": "Activa",
+      "status_inactive": "Inactiva",
+      "toast_saved": "Programación actualizada",
+      "toast_error": "No se pudo guardar la programación",
+      "arm_warning": "Guardada, pero la programación no está armada: {{reason}}",
+      "arm_reason_unit_absent": "el servicio de programación aún no está instalado en este dispositivo: actualiza al firmware más reciente para activarlo",
+      "arm_reason_unknown": "motivo desconocido",
+      "no_days": "Elige al menos un día",
+      "toast_disabled": "Programación del bloqueo desactivada",
+      "toast_enabled": "Programación del bloqueo activada"
+    },
+    "actions": {
+      "lock": "Bloquear torre",
+      "unlock": "Quitar bloqueo",
+      "clear_fields": "Borrar campos",
+      "refresh": "Actualizar"
+    },
+    "dialog": {
+      "lock_lte_title": "¿Bloquear LTE a esta celda?",
+      "lock_lte_body_one": "El módem interrumpe su conexión brevemente y se vuelve a conectar a {{summary}}. Si esa celda no es alcanzable, puedes perder el servicio hasta que se quite el bloqueo.",
+      "lock_lte_body_other": "El módem interrumpe su conexión brevemente y se vuelve a conectar a una de {{count}} celdas. Si ninguna es alcanzable, puedes perder el servicio hasta que se quite el bloqueo.",
+      "lock_nr_title": "¿Bloquear 5G a esta celda?",
+      "lock_nr_body": "El módem interrumpe su conexión brevemente y se vuelve a conectar a {{summary}}. Si esa celda no es alcanzable, puedes perder el servicio hasta que se quite el bloqueo.",
+      "unlock_title": "¿Quitar el bloqueo de torre {{leg}}?",
+      "unlock_body": "La radio vuelve a elegir su propia celda. La conexión se interrumpe brevemente mientras se vuelve a conectar."
+    },
+    "toast": {
+      "persist_enabled": "El bloqueo {{leg}} se mantendrá tras reiniciar",
+      "persist_disabled": "El bloqueo {{leg}} no se mantendrá tras reiniciar",
+      "locked": "Bloqueo de torre {{leg}} aplicado",
+      "unlocked": "Bloqueo de torre {{leg}} quitado",
+      "incomplete": "Completa todos los campos antes de bloquear",
+      "filled": "{{leg}} rellenado desde la banda {{band}}, PCI {{pci}}",
+      "slots_full": "Las tres celdas LTE ya están definidas",
+      "cell_added": "Celda añadida al bloqueo {{leg}}",
+      "cell_exists": "Esa celda ya está añadida",
+      "cell_removed": "Celda quitada del bloqueo {{leg}}",
+      "failover_disabled": "Conmutación por error de señal desactivada",
+      "failover_enabled": "Conmutación por error de señal activada",
+      "refresh_error": "No se pudo actualizar el estado del bloqueo",
+      "threshold_saved": "Umbral de conmutación por error actualizado"
+    },
+    "warning": {
+      "service_enable_failed": "El bloqueo está activo ahora, pero no se pudo configurar para iniciarse al arrancar, por lo que no sobrevivirá a un reinicio.",
+      "service_disable_failed": "El bloqueo está liberado, pero no se pudo quitar del inicio: puede volver tras un reinicio.",
+      "persist_command_failed": "\"Mantener bloqueo tras reiniciar\" no se aplicó. El módem rechazó el comando de guardado.",
+      "dismiss": "Descartar"
+    },
+    "error": {
+      "title": "No se pudo leer el estado del bloqueo de torre",
+      "body": "El módem no respondió tras tres intentos. Nada de lo de abajo refleja el estado real del bloqueo de la radio hasta que esto funcione.",
+      "retry": "Intentar de nuevo",
+      "retrying": "Reintentando…"
+    },
+    "blocked": {
+      "lock_empty_lte": "Introduce un canal y un PCI, o elige una celda de los mosaicos de arriba.",
+      "lock_incomplete_lte": "Cada ranura que hayas empezado necesita un canal y un PCI.",
+      "lock_empty_nr": "Introduce un canal, PCI, espaciado y banda, o elige una celda de los mosaicos de arriba.",
+      "lock_incomplete_nr": "Se necesitan los cuatro campos antes de poder bloquear esta celda.",
+      "lock_gated_nsa": "El módem está en 5G NSA, donde la parte 5G no tiene una celda standalone que bloquear.",
+      "lock_gated_lte_only": "El módem no tiene ninguna portadora 5G en el aire, así que no hay nada a lo que bloquearlo.",
+      "refresh_writing": "Se está aplicando un cambio de torre."
+    },
+    "a11y": {
+      "applying": "Aplicando el bloqueo de torre {{leg}}…",
+      "refreshing": "Volviendo a leer el estado del bloqueo de torre…"
+    },
+    "errors": {
+      "in_flight": "Todavía se está aplicando otro cambio de torre.",
+      "lock_failed": "No se pudo aplicar el bloqueo de torre.",
+      "no_cells": "Introduce primero al menos un canal y un PCI.",
+      "read_failed": "El módem no informó su estado de bloqueo de torre.",
+      "schedule_failed": "No se pudo guardar la programación del bloqueo.",
+      "settings_failed": "No se pudo guardar la configuración de torre.",
+      "unlock_failed": "No se pudo quitar el bloqueo de torre."
+    }
+  },
+  "tower_map": {
+    "page": {
+      "title": "Mapa de torres",
+      "description": "Dónde está tu torre de servicio, a qué distancia y hacia dónde apuntar la antena."
+    },
+    "map": {
+      "title": "Mapa",
+      "description": "Tu ubicación, la torre de servicio y las torres cercanas de tu operador.",
+      "layer_label": "Estilo de mapa",
+      "layer_map": "Mapa",
+      "layer_satellite": "Satélite",
+      "aria": "Mapa de torres",
+      "set_home": "Fijar mi ubicación",
+      "move_tower": "Mover torre",
+      "place_tower": "Colocar torre",
+      "reset_tower": "Usar posición de la base de datos",
+      "hint_home": "Toca el mapa donde está el módem o la antena.",
+      "hint_move": "Arrastra el punto azul de la torre hasta el mástil, o toca donde se encuentra. La vista de satélite suele mostrarlo.",
+      "hint_place": "Esta torre no está en la base de datos. Toca el mapa donde está su mástil.",
+      "hint_no_home": "Fija tu ubicación para ver la distancia y la dirección."
+    },
+    "serving": {
+      "title": "Torre de servicio",
+      "description": "La torre a la que el módem está conectado ahora mismo.",
+      "no_cell": "El módem aún no informa una celda de servicio.",
+      "tower": "Torre",
+      "position": "Posición",
+      "distance": "Distancia en el mapa",
+      "measured": "Medida por el módem",
+      "check": "Comprobación de posición",
+      "azimuth": "Dirección (norte verdadero)",
+      "compass": "En una brújula",
+      "source": {
+        "yours": "Tu corrección",
+        "database": "De la base de datos",
+        "missing": "No está en la base de datos"
+      },
+      "agreement": {
+        "agrees": "Coincide con la medición",
+        "off": "No coincide"
+      },
+      "off_hint": "El módem mide una distancia distinta a la que muestra el mapa, por lo que probablemente la posición de la base de datos es incorrecta. Cambia a Satélite, busca el mástil cerca del anillo discontinuo y mueve la torre hasta él.",
+      "cellmapper": "Comprobar en CellMapper"
+    },
+    "db": {
+      "title": "Base de datos de torres",
+      "description": "Torres de OpenCelliD de tu país, almacenadas en el módem.",
+      "towers": "Torres",
+      "updated": "Datos de",
+      "corrections": "Tus correcciones",
+      "none": "No descargada",
+      "download": "Descargar",
+      "update": "Actualizar",
+      "updating": "Descargando…",
+      "coverage_note": "La base de datos es colaborativa y lista solo algunas torres, y sus posiciones pueden desviarse unos cientos de metros. Tus correcciones se quedan en el módem y prevalecen sobre ella.",
+      "errors": {
+        "download_failed": "No se pudo descargar la base de datos de torres. Comprueba la conexión a Internet.",
+        "checksum_mismatch": "La descarga estaba dañada, así que se conservó la base de datos anterior. Inténtalo de nuevo.",
+        "mcc_not_found": "Aún no hay datos de torres para tu país.",
+        "no_downloader": "El módem no tiene ninguna herramienta de descarga instalada.",
+        "build_failed": "No se pudieron leer los datos descargados.",
+        "write_failed": "No se pudo guardar la base de datos de torres en el módem.",
+        "invalid_mcc": "No se pudo leer el código de país de tu SIM.",
+        "rate_limited": "OpenCelliD permite dos descargas al día. Inténtalo de nuevo mañana.",
+        "invalid_token": "OpenCelliD no aceptó tu clave. Compruébala en opencellid.org.",
+        "invalid_token_format": "Pega la clave exactamente como la muestra OpenCelliD."
+      },
+      "source": "Fuente",
+      "source_ocid": "OpenCelliD, diaria",
+      "source_mirror": "Réplica de GitHub",
+      "key": "Clave de OpenCelliD",
+      "key_set": "Guardada",
+      "key_hint": "Con tu propia clave gratuita, la base de datos viene directamente de OpenCelliD, se actualiza a diario y se renueva sola cada semana al abrir esta página. Consigue una en",
+      "key_save": "Guardar clave",
+      "key_remove": "Quitar clave"
+    },
+    "toast": {
+      "home_saved": "Ubicación guardada.",
+      "tower_saved": "Posición de la torre guardada.",
+      "tower_reset": "La torre vuelve a usar la posición de la base de datos.",
+      "db_updated": "Base de datos de torres actualizada.",
+      "save_failed": "No se pudo guardar. Inténtalo de nuevo.",
+      "key_saved": "Clave de OpenCelliD guardada.",
+      "key_removed": "Clave de OpenCelliD quitada."
+    },
+    "condition": {
+      "load_failed_title": "No se pudo cargar el mapa de torres",
+      "load_failed_desc": "El módem no respondió. Comprueba la conexión e inténtalo de nuevo.",
+      "retry": "Intentar de nuevo",
+      "no_sim_title": "No se detectó ninguna SIM",
+      "no_sim_desc": "Inserta una SIM para que el módem sepa de qué operador mostrar las torres."
+    },
+    "scan": {
+      "title": "Torres escaneadas",
+      "description": "Ejecuta el escáner de celdas para ver todas las torres a tu alrededor, ubicadas en el mapa.",
+      "description_at": "Del escáner de celdas ejecutado el {{time}}. Elige una torre para dibujar su dirección.",
+      "empty": "Aún no hay escaneo.",
+      "open_scanner": "Abrir escáner de celdas",
+      "not_in_db": "No está en la base de datos",
+      "compass_short": "brújula ≈ {{deg}}°",
+      "set_home_first": "Fija tu ubicación para ver la dirección",
+      "aim": "Apuntar",
+      "aiming": "Apuntando"
+    },
+    "operator": {
+      "title": "Lo que el operador sabe de tu ubicación",
+      "description": "Leído de las propias mediciones de la red sobre este módem.",
+      "centre": "Centro del anillo",
+      "ring": "Distancia a la torre",
+      "ring_value": "{{distance}} ± {{step}} m (TA {{ta}})",
+      "neighbours": "Celdas vecinas medidas",
+      "no_ta": "El módem no informa ningún avance de temporización ahora mismo, por lo que no se conoce la distancia del anillo.",
+      "no_tower": "La torre de servicio aún no está en el mapa, por lo que el anillo no tiene centro.",
+      "always": "La red siempre conoce este anillo: a qué distancia estás de la torre de servicio.",
+      "narrow": "Con las celdas vecinas que mide tu módem, puede reducir ese anillo a un área mucho más pequeña.",
+      "error": "No se pudieron leer los datos de ubicación.",
+      "retry": "Intentar de nuevo"
+    }
+  },
+  "esim": {
+    "page": {
+      "title": "eSIM",
+      "description": "Gestiona los perfiles de una eSIM en la ranura SIM del módem.",
+      "note": "Cambiar de perfil interrumpe brevemente la conexión mientras el módem lee la nueva SIM. Funciona un chip eSIM integrado o una tarjeta eSIM extraíble (como 9eSIM o eSTK.me) en la ranura SIM; una tarjeta SIM normal no tiene perfiles que gestionar."
+    },
+    "card": {
+      "title": "Perfiles",
+      "description": "Los perfiles de operador almacenados en la eSIM. Uno está activo a la vez."
+    },
+    "eid": "EID",
+    "free": "Espacio libre",
+    "free_value": "{{kb}} KB",
+    "empty": "Aún no hay perfiles. Añade uno abajo.",
+    "checked": "Leído a las {{time}}",
+    "profile": {
+      "active": "Activo",
+      "inactive": "Inactivo"
+    },
+    "actions": {
+      "enable": "Cambiar a",
+      "disable": "Desactivar",
+      "rename": "Renombrar",
+      "delete": "Eliminar",
+      "refresh": "Actualizar",
+      "download": "Descargar perfil"
+    },
+    "states": {
+      "not_installed": {
+        "title": "Herramientas de eSIM no instaladas",
+        "description": "Reinstala QManager para añadir compatibilidad con eSIM."
+      },
+      "error": {
+        "title": "No se pudo leer la eSIM",
+        "description": "El módem no respondió. Inténtalo de nuevo en un momento."
+      },
+      "no_euicc": {
+        "title": "No se encontró ninguna eSIM",
+        "description": "La tarjeta de la ranura SIM es una SIM normal. Inserta una tarjeta eSIM extraíble para gestionar perfiles aquí."
+      },
+      "busy": {
+        "title": "El módem estaba ocupado",
+        "description": "No se pudo leer la eSIM en este momento. Actualiza para intentarlo de nuevo."
+      }
+    },
+    "rename": {
+      "title": "Renombrar perfil",
+      "description": "El nombre se guarda en la eSIM y se muestra en cualquier dispositivo en el que se inserte."
+    },
+    "delete": {
+      "title": "¿Eliminar {{name}}?",
+      "description": "El perfil se borra de la eSIM. La mayoría de los operadores no pueden reinstalarlo con el mismo código, por lo que puede que necesites uno nuevo de ellos."
+    },
+    "add": {
+      "title": "Añadir un perfil",
+      "description": "Descarga un perfil con el código de activación de tu operador.",
+      "code": "Código de activación",
+      "code_hint": "El texto del código QR del operador, que empieza por LPA:1$. La descarga usa la conexión a Internet actual.",
+      "confirm": "Código de confirmación (si te lo dieron)",
+      "running": "Descargando el perfil…",
+      "scan": "Escanear código QR"
+    },
+    "toast": {
+      "enabled": "Se cambió a {{name}}.",
+      "disabled": "{{name}} desactivado.",
+      "renamed": "Perfil renombrado.",
+      "deleted": "{{name}} eliminado.",
+      "download_started": "Descarga iniciada.",
+      "downloaded": "Perfil descargado. Cambia a él para usarlo.",
+      "qr_read": "Código de activación leído del código QR."
+    },
+    "errors": {
+      "no_euicc": "No se encontró ninguna eSIM en la ranura SIM.",
+      "modem_busy": "El módem estaba ocupado. Inténtalo de nuevo.",
+      "esim_busy": "Otra operación de eSIM sigue en curso.",
+      "server_failed": "No se pudo conectar con el servidor del operador o este rechazó el código.",
+      "timeout": "La eSIM no terminó a tiempo.",
+      "invalid_code": "El código de activación debe empezar por LPA:1$.",
+      "invalid_name": "Usa de 1 a 64 caracteres.",
+      "not_installed": "Las herramientas de eSIM no están instaladas.",
+      "failed": "La eSIM rechazó la solicitud.",
+      "qr_none": "No se encontró ningún código QR en la imagen. Inténtalo de nuevo más cerca y con buena luz.",
+      "qr_not_esim": "Ese código QR no es un código de activación de eSIM."
+    }
+  },
+  "link_check": {
+    "page": {
+      "title": "Comprobación del enlace",
+      "description": "Consulta qué limita tu velocidad de descarga ahora mismo y orienta las antenas para obtener más flujos."
+    },
+    "tech": {
+      "nr": "5G NR",
+      "lte": "LTE"
+    },
+    "metric": {
+      "rsrp": "RSRP",
+      "sinr": "SINR",
+      "rsrq": "RSRQ",
+      "pci": "PCI"
+    },
+    "streams": {
+      "title": "Flujos de descarga",
+      "description": "Flujos de datos paralelos que el módem recibe en la portadora que transporta tu descarga.",
+      "of": "de {{max}}",
+      "upload": "Flujos de subida: {{count}}",
+      "idle": "El módem informa de los flujos solo mientras fluyen datos.",
+      "session": "Desde que se abrió la página",
+      "load": "Durante la prueba de carga",
+      "samples": "Muestras: {{count}}",
+      "row_aria": "Flujos: {{n}},",
+      "empty_session": "Aún no hay lecturas con datos fluyendo.",
+      "empty_load": "Ejecuta la prueba de carga para rellenar esto.",
+      "note": "Los flujos solo aumentan mientras fluyen datos, así que usa la prueba de carga.",
+      "reset": "Restablecer"
+    },
+    "load": {
+      "run": "Ejecutar prueba de carga",
+      "running": "Probando…",
+      "result": "Descarga {{down}} Mbps, subida {{up}} Mbps",
+      "cost": "Usa aproximadamente 300–500 MB de datos.",
+      "unavailable": "La prueba de velocidad no está instalada en este módem.",
+      "toast_done": "Prueba de carga finalizada: {{down}} Mbps de bajada, {{up}} Mbps de subida.",
+      "toast_failed": "La prueba de carga falló.",
+      "phase": {
+        "initializing": "Conectando…",
+        "ping": "Midiendo latencia…",
+        "download": "Midiendo bajada…",
+        "upload": "Midiendo subida…"
+      }
+    },
+    "antennas": {
+      "title": "Antenas",
+      "description": "Señal en cada puerto de antena. Un puerto débil o sin señal reduce los flujos.",
+      "nsa_note": "En 5G NSA, es normal que LTE use solo dos puertos.",
+      "weak": "Débil",
+      "silent": "Sin señal",
+      "not_reported": "No informado"
+    },
+    "carriers": {
+      "title": "Portadoras",
+      "description": "Cada portadora que combina el módem, la primaria primero.",
+      "primary": "Primaria",
+      "secondary": "Secundaria",
+      "total": "Ancho de banda total",
+      "empty": "No se informaron portadoras."
+    },
+    "findings": {
+      "title": "Qué limita la velocidad",
+      "description": "Comprobaciones sobre las lecturas en vivo, las más importantes primero.",
+      "label": {
+        "signal": "Calidad de señal",
+        "antenna": "Antena débil",
+        "silent": "Antena sin señal",
+        "spread": "Dispersión de antenas",
+        "busy": "Celda saturada",
+        "setting": "Ajuste desactivado",
+        "clear": "Todo en orden",
+        "shared": "Celda compartida",
+        "uplink": "Subida débil"
+      },
+      "text": {
+        "signal": "El SINR es de {{sinr}} dB, así que la calidad de señal es el límite: orienta o mueve las antenas.",
+        "weak": "{{port}} es {{gap}} dB más débil que el mejor puerto: revisa esa antena y su cable.",
+        "silent": "{{port}} no informa señal mientras los demás sí: revisa esa antena y su cable.",
+        "spread": "Casi siempre 2 flujos bajo carga pese a una señal limpia: las antenas ven lo mismo, así que sepáralas en ángulos distintos y lejos de metal.",
+        "busy": "El RSRQ de la portadora primaria es {{rsrq}} dB, así que la celda está saturada: prueba en otro horario o con otra banda.",
+        "setting_lte_ca": "La agregación de portadoras LTE está desactivada, por lo que las portadoras LTE no se combinan.",
+        "setting_nr_ca": "La agregación de portadoras 5G está desactivada, por lo que las portadoras 5G no se combinan.",
+        "setting_nr_4x4": "El MIMO 4×4 de 5G está desactivado, por lo que 5G queda limitado a 2 flujos de bajada.",
+        "setting_ul_256qam": "El 256QAM de subida está desactivado, lo que limita la velocidad de subida.",
+        "clear": "Nada evidente limita la velocidad.",
+        "shared": "Bajo carga obtuviste en promedio el {{pct}} % de la celda, así que muchos usuarios la comparten: prueba en otro horario o con otra banda.",
+        "uplink": "El módem transmite a {{dbm}} dBm, cerca de su máximo, así que la subida es débil: mejora las antenas."
+      }
+    },
+    "settings": {
+      "title": "Ajustes de velocidad",
+      "description": "Ajustes de red y radio que determinan la velocidad máxima. Solo lectura.",
+      "cap_dl": "Límite de velocidad del operador, bajada",
+      "cap_ul": "Límite de velocidad del operador, subida",
+      "lte_ca": "Agregación de portadoras LTE",
+      "nr_ca": "Agregación de portadoras 5G",
+      "nr_4x4": "MIMO 4×4 de 5G",
+      "ul_256qam": "256QAM de subida",
+      "on": "Activado",
+      "off": "Desactivado",
+      "unknown": "Desconocido",
+      "not_reported": "No informado"
+    },
+    "units": {
+      "gbps": "{{v}} Gbit/s",
+      "mbps": "{{v}} Mbit/s"
+    },
+    "states": {
+      "loading": "Cargando lecturas del enlace",
+      "retry": "Reintentar",
+      "error": {
+        "title": "No se pudo leer el enlace",
+        "busy": "El módem está ocupado con otras solicitudes. Sigue reintentando por sí solo.",
+        "generic": "El módem no respondió. Sigue reintentando por sí solo."
+      },
+      "none": {
+        "title": "Sin conexión",
+        "description": "El módem no está conectado a una red, así que aún no hay nada que comprobar."
+      }
+    },
+    "share": {
+      "title": "Reparto de la celda",
+      "description": "Cuánta capacidad de la celda se te asigna ahora mismo.",
+      "lead_nr": "Tu parte de la celda 5G en este momento.",
+      "lead_lte": "Tu parte de la celda LTE en este momento.",
+      "none": "El módem aún no informa ningún reparto.",
+      "row_aria": "Canal {{arfcn}}:",
+      "load": "Durante la prueba de carga",
+      "avg": "Promedio",
+      "min": "Mínimo",
+      "note": "Solo es significativo mientras fluyen datos, así que usa la prueba de carga."
+    },
+    "beams": {
+      "title": "Haces 5G",
+      "description": "El haz 5G que te da servicio y las demás celdas 5G que oye el módem. Úsalo al orientar.",
+      "serving": "Haz en servicio",
+      "pci": "PCI {{pci}}",
+      "no_serving": "La celda 5G en servicio no informa ningún haz.",
+      "changes": "Cambios de haz desde que se abrió la página",
+      "reset_changes": "Restablecer cambios de haz",
+      "others": "Otras celdas 5G",
+      "no_others": "No se oyen otras celdas 5G.",
+      "cell": "PCI {{pci}} · haz {{beam}}",
+      "note": "Un haz estable con RSRP más fuerte indica que las antenas apuntan bien."
+    },
+    "radio": {
+      "title": "Modulación y potencia de transmisión",
+      "description": "Qué tan densamente se empaquetan los datos y cuánto esfuerzo hace el módem para enviar.",
+      "mcs_title": "Modulación",
+      "mcs_nr_dl": "Bajada 5G",
+      "mcs_nr_ul": "Subida 5G",
+      "mcs_lte_ul": "Subida LTE",
+      "level_basic": "Básica",
+      "level_medium": "Media",
+      "level_high": "Alta densidad",
+      "mcs_note": "Los números más altos empaquetan más datos por transmisión y requieren una señal más limpia.",
+      "tx_title": "Potencia de transmisión",
+      "full_power": "Potencia máxima",
+      "tx_note": "Menos es un enlace más fácil. Cerca de 23 dBm el módem está a máxima potencia y la subida se resiente.",
+      "not_reported": "No informado."
+    }
+  }
+}

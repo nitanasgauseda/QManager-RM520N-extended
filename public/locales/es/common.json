@@ -1,0 +1,2762 @@
+{
+  "actions": {
+    "save": "Guardar",
+    "save_settings": "Guardar configuración",
+    "save_and_apply": "Guardar y aplicar",
+    "save_profile": "Guardar perfil",
+    "update": "Actualizar",
+    "saving": "Guardando…",
+    "saved": "¡Guardado!",
+    "cancel": "Cancelar",
+    "confirm": "Confirmar",
+    "apply": "Aplicar",
+    "close": "Cerrar",
+    "retry": "Reintentar",
+    "dismiss": "Descartar",
+    "reboot": "Reiniciar",
+    "log_out": "Cerrar sesión",
+    "reboot_device": "Reiniciar dispositivo",
+    "reconnect_modem": "Reconectar módem",
+    "change_display_name": "Cambiar nombre para mostrar",
+    "change_password": "Cambiar contraseña",
+    "toggle_theme": "Cambiar tema",
+    "discard": "Descartar"
+  },
+  "motion": {
+    "label": "Animaciones",
+    "system": "Sistema",
+    "full": "Completas",
+    "reduced": "Reducidas"
+  },
+  "state": {
+    "loading": "Cargando…",
+    "saving": "Guardando…",
+    "applying": "Aplicando…",
+    "disconnecting": "Desconectando…",
+    "reconnecting": "Reconectando…",
+    "installing": "Instalando…",
+    "removing": "Eliminando…",
+    "enabled": "Habilitado",
+    "disabled": "Deshabilitado",
+    "on": "Activado",
+    "off": "Desactivado"
+  },
+  "connection": {
+    "reconnecting": "Se perdió el contacto con el dispositivo. Reconectando…"
+  },
+  "ethernet": {
+    "page": {
+      "title": "Estado de Ethernet",
+      "description": "Supervisa el enlace Ethernet del host y configura su velocidad negociada."
+    },
+    "header": {
+      "refresh": "Actualizar"
+    },
+    "strip": {
+      "label": "Estado del enlace",
+      "unresponsive": "Sin respuesta",
+      "unavailable_title": "No se pudo leer el puerto Ethernet",
+      "unavailable_body": "Reintentando cada 10 segundos. No se ha cambiado nada.",
+      "absent_title": "Sin controlador Ethernet",
+      "absent_body": "Este dispositivo no tiene puerto eth0, así que no hay nada que informar ni configurar."
+    },
+    "tiles": {
+      "link": {
+        "label": "Estado del enlace",
+        "value_up": "Conectado",
+        "value_down": "Desconectado",
+        "value_unknown": "Desconocido",
+        "caption_up": "Cable conectado al puerto del host",
+        "caption_down": "No se detecta cable en el puerto del host",
+        "caption_unknown": "Esperando el estado del enlace"
+      },
+      "speed": {
+        "label": "Velocidad negociada",
+        "caption": "Negociada con el otro extremo",
+        "caption_ceiling": "De {{ceiling}} que admite el puerto",
+        "caption_down": "Requiere un enlace activo"
+      },
+      "duplex": {
+        "label": "Dúplex",
+        "caption": "Transmisión y recepción simultáneas",
+        "caption_down": "Requiere un enlace activo",
+        "caption_half": "Transmisión y recepción por turnos",
+        "value_full": "Completo",
+        "value_half": "Medio"
+      },
+      "negotiation": {
+        "label": "Negociación",
+        "value_auto": "Automática",
+        "value_forced": "Forzada",
+        "value_unknown": "Desconocida",
+        "caption_auto": "Sin límite de velocidad",
+        "caption_limited": "Limitada a {{speed}}"
+      }
+    },
+    "settings": {
+      "title": "Límite de velocidad del enlace",
+      "description": "Fuerza el puerto del host a una velocidad fija en lugar de dejar que la negocie.",
+      "row_label": "Límite de velocidad",
+      "placeholder": "Selecciona la velocidad",
+      "applying": "Aplicando…",
+      "group_label": "Límite de velocidad",
+      "option_auto": "Auto (máx.)",
+      "option_10": "10 Mbps",
+      "option_100": "100 Mbps",
+      "option_1000": "1 Gbps",
+      "option_2500": "2,5 Gbps",
+      "consequence": "Al aplicar, el enlace se corta unos 8 segundos mientras la PHY renegocia. Estás conectado por ese enlace.",
+      "consequence_applying": "El enlace está caído mientras la PHY renegocia. Esta página confirmará la nueva velocidad por sí sola.",
+      "consequence_unresponsive": "El módem dejó de responder, así que este control queda bloqueado hasta la próxima lectura correcta.",
+      "consequence_unread": "El módem aún no ha respondido, así que no hay nada que cambiar hasta que llegue la primera lectura.",
+      "consequence_absent": "No hay puerto Ethernet que configurar en este dispositivo.",
+      "toast_success": "Velocidad del enlace actualizada",
+      "toast_error": "No se pudo establecer la velocidad del enlace",
+      "toast_confirm_error": "No se pudo confirmar la nueva velocidad. Revisa el enlace.",
+      "apply": "Aplicar",
+      "discard": "Descartar"
+    },
+    "lan_config": {
+      "card_title": "Dirección LAN",
+      "card_description": "Establece la dirección IP LAN del router (la puerta de enlace que usan tus dispositivos) y el tamaño de la red local.",
+      "label_gateway": "Dirección IP de la puerta de enlace",
+      "help_gateway": "La dirección propia del router en la LAN. Los dispositivos la usan como puerta de enlace predeterminada.",
+      "label_subnet": "Máscara de subred",
+      "help_subnet": "Elige el tamaño de la red LAN como prefijo CIDR.",
+      "action_apply": "Aplicar cambios",
+      "confirm_title": "¿Cambiar la dirección LAN?",
+      "confirm_body": "La LAN cambiará a {{address}} (máscara {{netmask}}). El módem se reinicia para aplicarlo, así que se cortará tu conexión actual.",
+      "confirm_reconnect": "El módem no estará accesible durante 1–2 minutos mientras se reinicia. Un router o dispositivo con DHCP se reconecta solo; uno con IP estática debe pasarse manualmente a la nueva subred. Esta página abre la nueva dirección cuando el módem vuelva.",
+      "confirm_action": "Aplicar y reiniciar",
+      "applied_title": "La dirección LAN está cambiando",
+      "applied_body": "El módem se está reiniciando en {{address}} y aún no ha respondido allí. El reinicio tarda unos {{seconds}} segundos. Reconecta tu cable LAN o Ethernet si es necesario y luego abre la nueva dirección:",
+      "applied_body_auto": "El módem se está reiniciando en {{address}} y aún no ha respondido allí. Un router con DHCP debería reconectarse solo en unos {{seconds}} segundos y tomar la nueva puerta de enlace. Si no lo hace, reconecta el cable y luego abre la nueva dirección:",
+      "reconnecting_title": "Reiniciando en la nueva dirección…",
+      "reconnecting_auto_note": "El módem se está reiniciando, lo que tarda 1–2 minutos. Esta página abre la nueva dirección cuando vuelva.",
+      "reconnecting_opening": "Abriendo la nueva dirección…",
+      "toast_error_save": "No se pudo aplicar la configuración LAN",
+      "error_invalid_ipaddr": "Introduce una dirección IPv4 unicast válida (p. ej., 192.168.1.1).",
+      "error_invalid_host_in_subnet": "Esta es la dirección de red o de difusión de la subred elegida. Elige una dirección de host utilizable.",
+      "error_invalid_prefix": "Elige un prefijo de subred entre /16 y /30.",
+      "errors": {
+        "fetch_failed": "No se pudo cargar la configuración LAN",
+        "save_failed": "No se pudo guardar la configuración LAN",
+        "parse_failed": "No se pudo leer la respuesta de guardado"
+      },
+      "action_discard": "Descartar",
+      "toast_no_change": "La dirección LAN ya está establecida así",
+      "error_invalid_private": "Usa una dirección privada: 10.x.x.x, 172.16–31.x.x o 192.168.x.x.",
+      "server_errors": {
+        "no_body": "La solicitud llegó vacía al módem. Inténtalo de nuevo",
+        "invalid_ipaddr": "La dirección IP no es válida",
+        "invalid_prefix": "El prefijo de subred está fuera de rango",
+        "invalid_host_in_subnet": "Esa dirección no se puede usar como host en la subred elegida",
+        "lan_read_failed": "No se pudo leer la configuración LAN actual",
+        "lan_save_failed": "No se pudo guardar la configuración LAN",
+        "invalid_private_address": "La dirección debe estar en un rango privado (10.x, 172.16–31.x o 192.168.x)",
+        "update_in_progress": "Hay una actualización de software en curso. Inténtalo de nuevo cuando termine",
+        "lan_busy": "Ya se está aplicando otro cambio de LAN"
+      }
+    },
+    "router": {
+      "title": "Router detrás del módem",
+      "description": "Comprueba cada minuto que tu router responde y te avisa cuando deja de hacerlo.",
+      "router": "Router",
+      "since": "desde {{time}}",
+      "state": {
+        "up": "Responde",
+        "down": "Sin respuesta",
+        "unknown": "Comprobando",
+        "off": "Desactivado"
+      },
+      "not_found": "Aún no se encontró ningún router. Si hay varios dispositivos conectados al módem, introduce abajo la dirección del router.",
+      "alert": "Avisar cuando deje de responder",
+      "alert_hint": "Tras 3 minutos sin respuesta, por los canales configurados para «Router sin respuesta» en la página de Alertas.",
+      "address": "Dirección del router",
+      "address_hint": "Déjalo vacío para encontrarlo automáticamente: la IP del operador en IP Passthrough; si no, el único dispositivo de la red del módem.",
+      "address_auto": "Automática",
+      "address_invalid": "Introduce una dirección IPv4 como 192.168.225.20 o déjalo vacío.",
+      "discard": "Descartar",
+      "save": "Guardar",
+      "toast_saved": "Comprobación del router guardada.",
+      "save_failed": "No se pudo guardar la comprobación del router."
+    }
+  },
+  "profile_override": {
+    "banner": "{{controls}} está gestionado por el perfil de SIM personalizado <strong>{{profile_name}}</strong>."
+  },
+  "time": {
+    "just_now": "Ahora mismo",
+    "now": "Ahora",
+    "unknown": "Desconocido",
+    "minutes_ago_one": "hace {{count}} min",
+    "minutes_ago_other": "hace {{count}} min",
+    "hours_ago_one": "hace {{count}} h",
+    "hours_ago_other": "hace {{count}} h",
+    "days_ago_one": "hace {{count}} d",
+    "days_ago_other": "hace {{count}} d"
+  },
+  "language": {
+    "label": "Idioma",
+    "switch_aria": "Cambiar idioma"
+  },
+  "login": {
+    "ssh_sync_failed": "Se estableció tu contraseña de QManager, pero no se pudo actualizar la contraseña root de SSH. Configúrala en Configuración del sistema → Acceso al dispositivo.",
+    "brand_label": "QManager · Gestión de módem Quectel",
+    "welcome": "Te damos la bienvenida a QManager",
+    "password_label": "Contraseña",
+    "submit": "Iniciar sesión",
+    "signing_in": "Iniciando sesión…",
+    "locked": "Bloqueado ({{seconds}})",
+    "lockout_seconds": "{{seconds}} s",
+    "show_password": "Mostrar contraseña",
+    "hide_password": "Ocultar contraseña",
+    "session_expired": "No se pudo acceder al dispositivo durante demasiado tiempo. Inicia sesión de nuevo para continuar.",
+    "signing_in_to": "Iniciando sesión en {{hostname}}",
+    "sign_in_to_label": "Iniciar sesión en",
+    "signing_in_as": "Iniciar sesión como {{hostname}}",
+    "recovery": {
+      "toggle": "¿No puedes iniciar sesión?",
+      "intro": "Si perdiste la contraseña de administrador, tienes dos vías de recuperación:",
+      "option_reset": "Abre una sesión SSH en el dispositivo y ejecuta {{command}} para establecer una nueva contraseña de administrador. (Requiere que el acceso SSH esté habilitado.)",
+      "option_backup": "Si guardaste un archivo .qmbackup, reinstala el firmware del dispositivo y restaura desde él.",
+      "option_reset_command": "Abre una sesión SSH en el dispositivo y ejecuta {{command}} para establecer una nueva contraseña de administrador. (Requiere que el acceso SSH esté habilitado.)"
+    },
+    "session_expired_title": "Sesión finalizada",
+    "locked_title": "Demasiados intentos",
+    "locked_body": "Bloqueado durante {{seconds}} para proteger el dispositivo.",
+    "invalid_password": "Contraseña incorrecta.",
+    "attempts_left_one": "Contraseña incorrecta. Queda {{count}} intento.",
+    "attempts_left_other": "Contraseña incorrecta. Quedan {{count}} intentos.",
+    "password_to_manage": "Introduce tu contraseña para gestionar {{hostname}}.",
+    "password_to_manage_bare": "Introduce tu contraseña.",
+    "locked_countdown": "Bloqueado ({{seconds}})"
+  },
+  "overview": {
+    "title": "Resumen del módem",
+    "tagline": "Estado del módem en vivo",
+    "login_button": "Iniciar sesión",
+    "header": {
+      "carrier": "Operador",
+      "network": "Red",
+      "bands": "Ancho de banda"
+    },
+    "status": {
+      "overall": "General",
+      "connectivity": "Internet",
+      "temperature": "Temperatura"
+    },
+    "actions": {
+      "login": "Inicia sesión para gestionar",
+      "theme_toggle_aria": "Cambiar tema",
+      "theme_light": "Claro",
+      "theme_dark": "Oscuro",
+      "theme_system": "Sistema"
+    },
+    "field": {
+      "carrier": "Operador",
+      "aggregation": "Bandas",
+      "uptime": "Tiempo activo",
+      "temperature": "Temp.",
+      "temp_warn": "Temperatura alta",
+      "temp_danger": "Sobrecalentamiento",
+      "empty": "—"
+    },
+    "aggregation": {
+      "band_with_bw": "{{band}} ({{bandwidth}} MHz)",
+      "band_only": "{{band}}",
+      "pci_label": "PCI"
+    },
+    "bands": {
+      "toggle_multi_band": "Bandas activas",
+      "toggle_single_band": "Portadora única",
+      "section": "Bandas",
+      "count_one": "{{count}} activa",
+      "count_other": "{{count}} activas",
+      "bandwidth": "{{bandwidth}} MHz",
+      "rsrp_unit": "{{rsrp}} dBm",
+      "section_count_one": "Portadora",
+      "section_count_other": "Portadoras"
+    },
+    "metrics": {
+      "rsrp": "RSRP",
+      "rsrq": "RSRQ",
+      "sinr": "SINR",
+      "rsrp_value": "{{rsrp}} dBm",
+      "rsrq_value": "{{rsrq}} dB",
+      "sinr_value": "{{sinr}} dB",
+      "toggle_aria": "Cambiar métrica de señal de la banda"
+    },
+    "signal": {
+      "dual": "{{rsrp}} dBm · {{sinr}} dB SINR",
+      "rsrp_only": "{{rsrp}} dBm",
+      "sinr_only": "{{sinr}} dB SINR",
+      "none": "—"
+    },
+    "quality": {
+      "overall_label": "General",
+      "excellent": "Excelente",
+      "good": "Buena",
+      "fair": "Aceptable",
+      "poor": "Mala",
+      "bad": "Muy débil",
+      "none": "Sin señal"
+    },
+    "connection": {
+      "connected": "Conectado",
+      "searching": "Buscando",
+      "limited": "Limitada",
+      "inactive": "Inactiva",
+      "error": "Error",
+      "disconnected": "Desconectado",
+      "unknown": "Desconocido",
+      "modem_unreachable": "Sin conexión"
+    },
+    "stale_indicator": "Los datos pueden estar desactualizados",
+    "redirecting_setup": "Redirigiendo a la configuración inicial…",
+    "loading_status": "Cargando estado del módem…",
+    "empty": {
+      "title": "Estado del módem no disponible",
+      "subtitle": "El módem no ha informado en un minuto. Puede estar reiniciándose; la lectura se reanuda sola.",
+      "fetch_error": "No se pudo contactar con el dispositivo.",
+      "retry": "Reintentar"
+    },
+    "uptime": {
+      "days": "{{days}} d {{hours}} h",
+      "hours": "{{hours}} h {{minutes}} min",
+      "minutes": "{{minutes}} min"
+    },
+    "copyright": "© {{year}} QManager",
+    "stale": {
+      "banner": "Las lecturas tienen <age>{{age}}</age> de antigüedad. El dispositivo puede estar ocupado."
+    },
+    "footer": {
+      "updated_ago": "actualizado hace {{age}}",
+      "retrying": "reintentando cada {{seconds}} s",
+      "signin_works": "el inicio de sesión sigue funcionando"
+    },
+    "loading_chip": "Leyendo",
+    "unreachable": {
+      "banner": "El módem no responde en este momento. Puede estar ocupado o reiniciándose."
+    }
+  },
+  "sim_swap": {
+    "title": "Nueva tarjeta SIM detectada",
+    "carrier_unknown": "Operador desconocido",
+    "no_phone_number": "Sin número asignado",
+    "description_match": "El perfil <strong>{{profile_name}}</strong> coincide con esta SIM.",
+    "description_no_match": "Ningún perfil guardado coincide con esta SIM.",
+    "apply_profile": "Aplicar perfil",
+    "create_profile": "Crear perfil",
+    "dismiss_aria": "Dejar de avisar sobre esta SIM",
+    "toast_dismissed": "Alerta desactivada para esta SIM",
+    "toast_dismissed_detail": "Las demás SIM seguirán generando la alerta de SIM nueva. Vuelve a activarla para esta en Configuración del sistema → SIM rastreadas.",
+    "toast_dismiss_failed": "No se pudo desactivar la alerta para esta SIM",
+    "dismiss_dialog": {
+      "title": "¿Dejar de avisar sobre esta SIM?",
+      "description": "QManager dejará de mostrar la alerta de SIM nueva solo para esta SIM de {{carrier}}. Las demás SIM seguirán generando la alerta, y puedes volver a activarla para esta cuando quieras en Configuración del sistema → SIM rastreadas.",
+      "sim_label": "Esta SIM (ICCID)",
+      "confirm": "Dejar de avisar",
+      "dismissing": "Desactivando…"
+    }
+  },
+  "ttlMtu": {
+    "page": {
+      "title": "TTL y MTU",
+      "description": "Reescribe el número de saltos y el tamaño de paquete que el módem pone en la interfaz celular."
+    },
+    "header": {
+      "refresh": "Actualizar"
+    },
+    "strip": {
+      "label": "En vigor ahora",
+      "chip_custom": "Personalizado",
+      "chip_default": "Valores del operador",
+      "retry": "Reintentar",
+      "unavailable_title": "No se pudo leer TTL ni MTU",
+      "unavailable_body": "El módem no respondió. No se ha cambiado nada en él.",
+      "idle_title": "Sin anulaciones en vigor",
+      "idle_body": "El módem usa el TTL y el MTU del operador tal como se negociaron. Activa uno abajo para cambiarlo."
+    },
+    "tiles": {
+      "shared": {
+        "caption_pending": "Aún leyendo",
+        "caption_unread": "El módem no respondió"
+      },
+      "ttl": {
+        "label": "TTL (IPv4)",
+        "caption_active": "Reescrito en cada paquete",
+        "caption_idle": "Sin reescribir"
+      },
+      "hl": {
+        "label": "Límite de saltos (IPv6)",
+        "caption_active": "Reescrito en cada paquete",
+        "caption_idle": "Sin reescribir"
+      },
+      "mtu": {
+        "label": "MTU",
+        "unit": "bytes",
+        "caption_active": "El valor del operador es {{carrier}}",
+        "caption_idle": "Negociado por el operador"
+      }
+    },
+    "banner": {
+      "title": "El TTL y el límite de saltos provienen del perfil {{profile}}",
+      "body": "Al activar ese perfil se escriben ambos valores, por lo que esta tarjeta queda bloqueada para evitar que los dos se pisen. Cámbialos en el perfil o activa un perfil que deje el TTL sin definir."
+    },
+    "cards": {
+      "ttl": {
+        "title": "TTL y límite de saltos",
+        "description": "Se aplica a los paquetes salientes en la interfaz celular."
+      },
+      "mtu": {
+        "title": "Unidad máxima de transmisión",
+        "description": "El paquete más grande que la interfaz celular enviará sin fragmentar."
+      }
+    },
+    "rows": {
+      "shared": {
+        "consequence_off": "Activa la reescritura para establecer un valor.",
+        "consequence_unread": "El módem no ha respondido, así que aún no hay nada que cambiar."
+      },
+      "rewrite": {
+        "label": "Reescribir el número de saltos",
+        "consequence": "Desactivado significa que el módem reenvía el número de saltos que envió el cliente. Algunos operadores cuentan los saltos para detectar el anclaje de red."
+      },
+      "ttl_value": {
+        "label": "Valor de TTL",
+        "tag": "IPv4",
+        "placeholder": "64",
+        "consequence": "{{min}}–{{max}}. Un dispositivo a un salto detrás del módem suele necesitar 64."
+      },
+      "hl_value": {
+        "label": "Valor del límite de saltos",
+        "tag": "IPv6",
+        "placeholder": "64",
+        "consequence": "El equivalente en IPv6. Configura ambos salvo que sepas que el cliente solo usa una pila."
+      },
+      "mtu_toggle": {
+        "label": "Anular el MTU",
+        "consequence": "Desactivado devuelve la interfaz celular al valor predeterminado de 1500."
+      },
+      "mtu_value": {
+        "label": "Valor de MTU",
+        "placeholder": "1500",
+        "consequence": "{{min}}–{{max}}. Por debajo de aproximadamente 1400 puede fallar el descubrimiento de MTU de ruta en sitios que descartan ICMP.",
+        "consequence_off": "Activa la anulación para establecer un valor."
+      }
+    },
+    "values": {
+      "on": "Activado",
+      "off": "Desactivado"
+    },
+    "footer": {
+      "discard": "Descartar",
+      "unsaved": "{{count}} cambio(s) sin guardar"
+    },
+    "errors": {
+      "value_range": "El TTL y el límite de saltos deben estar cada uno entre {{min}} y {{max}}.",
+      "no_value": "Introduce un TTL o un límite de saltos antes de aplicar.",
+      "mtu_range": "El MTU debe estar entre {{min}} y {{max}}."
+    },
+    "toast_ttl_applied": "Aplicado (TTL {{ttl}}, límite de saltos {{hl}}).",
+    "toast_ttl_cleared": "El módem vuelve a usar el número de saltos del operador.",
+    "toast_ttl_error": "No se pudo aplicar el TTL ni el límite de saltos.",
+    "toast_mtu_applied": "MTU establecido en {{mtu}}.",
+    "toast_mtu_cleared": "El MTU vuelve al valor predeterminado de 1500.",
+    "toast_mtu_error": "No se pudo aplicar el MTU.",
+    "toast_mtu_disable_error": "No se pudo desactivar el MTU personalizado.",
+    "mtu_load_error": "No se pudo leer la configuración del MTU.",
+    "ttl_load_error": "No se pudo leer la configuración del TTL."
+  },
+  "ipPassthrough": {
+    "page": {
+      "title": "IP Passthrough",
+      "description": "Entrega la IP pública del módem directamente a un dispositivo conectado en lugar de enrutar para toda la LAN."
+    },
+    "header": {
+      "refresh": "Actualizar"
+    },
+    "status": {
+      "label": "Última aplicación",
+      "mode_title": {
+        "disabled": "Modo router",
+        "eth": "Passthrough por Ethernet",
+        "usb": "Passthrough por USB"
+      },
+      "blurb": {
+        "disabled": "El módem enruta para la LAN",
+        "eth": "Configurado para entregar la IP WAN al dispositivo Ethernet",
+        "usb": "Configurado para entregar la IP WAN al dispositivo USB"
+      },
+      "no_target": "Ningún dispositivo seleccionado",
+      "gateway": "Puerta de enlace LAN",
+      "gateway_served": "Atendida",
+      "gateway_not_served": "No atendida"
+    },
+    "card": {
+      "title": "Configuración de passthrough",
+      "description": "Al aplicar se escriben todos los ajustes y se reinicia el módem.",
+      "apply": "Aplicar y reiniciar",
+      "discard": "Descartar cambios",
+      "unsaved_one": "{{count}} cambio sin guardar",
+      "unsaved_other": "{{count}} cambios sin guardar",
+      "mac_label": "Dirección MAC de destino",
+      "mac_placeholder": "XX:XX:XX:XX:XX:XX"
+    },
+    "groups": {
+      "passthrough": "Passthrough",
+      "network": "Red"
+    },
+    "rows": {
+      "mode": {
+        "label": "Modo"
+      },
+      "target": {
+        "label": "Dispositivo de destino",
+        "pick_mode": "Elige primero un modo."
+      },
+      "nat": {
+        "label": "NAT",
+        "hint": "Con NAT sirve para casi cualquier configuración.",
+        "hint_label": "Acerca de NAT"
+      },
+      "usb": {
+        "label": "Conexión USB"
+      },
+      "dns": {
+        "label": "Proxy DNS",
+        "hint": "Activado, el módem responde las consultas DNS por DHCP del dispositivo de destino.",
+        "hint_label": "Acerca del proxy DNS"
+      }
+    },
+    "options": {
+      "mode_disabled": "Router",
+      "mode_eth": "Ethernet",
+      "mode_usb": "USB",
+      "target_automatic": "Automático",
+      "target_device": "Desde la LAN",
+      "target_manual": "Por MAC",
+      "nat_on": "Con NAT",
+      "nat_off": "Sin NAT",
+      "dns_off": "Desactivado",
+      "dns_on": "Activado"
+    },
+    "mode_note": {
+      "rest": "Ethernet o USB entrega la IP WAN a un solo dispositivo y el módem deja de responder en su puerta de enlace LAN. Mantén Tailscale u otra vía de acceso.",
+      "to_passthrough": "Al aplicar se reinicia el módem y esta pestaña lo pierde. Después la puerta de enlace LAN deja de responder, así que mantén Tailscale u otra vía de acceso.",
+      "to_router": "Al aplicar se reinicia el módem y esta pestaña lo pierde. La puerta de enlace LAN vuelve a responder tras el reinicio."
+    },
+    "dialog": {
+      "title": "¿Aplicar y reiniciar ahora?",
+      "body": "Los ajustes se escriben y el módem se reinicia de inmediato. Esta página pasa a la cuenta atrás del reinicio y cierra tu sesión.",
+      "body_gateway": "Cuando el passthrough está activo, el módem deja de responder en la dirección de su puerta de enlace LAN. Asegúrate de tener Tailscale, el propio dispositivo de passthrough o una consola serie para volver a entrar.",
+      "body_persist": "El ajuste se mantiene en los siguientes reinicios.",
+      "cancel": "Cancelar",
+      "confirm": "Aplicar y reiniciar"
+    },
+    "toast_apply_error": "No se pudo aplicar la configuración de IP Passthrough",
+    "errors": {
+      "read_title": "No se pudo leer la configuración de passthrough",
+      "read_body": "No se ha cambiado nada. Inténtalo de nuevo o comprueba que el módem responde.",
+      "retry": "Reintentar",
+      "card_unread": "El módem aún no ha respondido, así que no hay nada que cambiar hasta que llegue la primera lectura.",
+      "mac_invalid": "Introduce una dirección MAC completa, seis pares de dígitos hexadecimales.",
+      "no_changes": "Aún no se ha cambiado nada.",
+      "device_unpicked": "Elige primero un dispositivo conectado."
+    },
+    "device": {
+      "label": "Dispositivo de destino de la lista de conectados",
+      "placeholder": "Selecciona un dispositivo",
+      "scanning": "Buscando dispositivos conectados…",
+      "error": "No se pudieron cargar los dispositivos conectados.",
+      "empty": "No se encontraron dispositivos conectados. Conecta el dispositivo al módem y vuelve a buscar.",
+      "retry": "Reintentar",
+      "rescan": "Buscar de nuevo",
+      "rescan_label": "Buscar de nuevo los dispositivos conectados",
+      "enter_manually": "Introducir manualmente",
+      "unknown": "Dispositivo desconocido"
+    }
+  },
+  "networkEvents": {
+    "page": {
+      "title": "Eventos de red",
+      "description": "Cambios en la radio y la conexión, los más recientes primero."
+    },
+    "actions": {
+      "refresh": "Actualizar",
+      "updates_aria": "Actualizaciones",
+      "live": "En vivo",
+      "paused": "En pausa"
+    },
+    "now": {
+      "title": "Ahora mismo",
+      "description": "Qué sigue pendiente y qué se repite.",
+      "ongoing_one": "{{count}} problema en curso",
+      "ongoing_other": "{{count}} problemas en curso",
+      "oldest_started": "El más antiguo comenzó {{age}}",
+      "clear": "Nada en curso",
+      "last_problem": "Último problema {{age}}",
+      "no_problems": "No hay problemas registrados",
+      "no_events": "Aún no hay eventos registrados",
+      "repeating": "Repetitivos",
+      "repeat_meta_one": "{{count}} cambio en {{span}}",
+      "repeat_meta_other": "{{count}} cambios en {{span}}",
+      "nothing_repeating": "Nada se repite."
+    },
+    "activity": {
+      "title": "Actividad",
+      "window_last_one": "Último {{count}} evento, en {{span}}.",
+      "window_last_other": "Últimos {{count}} eventos, en {{span}}.",
+      "window_all_one": "{{count}} evento desde que se inició el módem.",
+      "window_all_other": "Los {{count}} eventos desde que se inició el módem.",
+      "window_empty": "Sin eventos desde que se inició el módem.",
+      "chart_aria": "Eventos a lo largo del tiempo",
+      "column_one": "{{from}} a {{to}}: {{count}} evento",
+      "column_other": "{{from}} a {{to}}: {{count}} eventos",
+      "now": "Ahora",
+      "problems": "Problemas",
+      "recoveries": "Recuperaciones",
+      "routine": "Rutina"
+    },
+    "span": {
+      "minutes_one": "{{count}} min",
+      "minutes_other": "{{count}} min",
+      "hours_one": "{{count}} hora",
+      "hours_other": "{{count}} horas"
+    },
+    "log": {
+      "title": "Registro de eventos",
+      "description_loading": "Cargando eventos.",
+      "description_unreadable": "No hay recuentos que mostrar mientras no se pueda leer el registro.",
+      "description": "Los eventos repetidos se agrupan; abre uno para ver cada evento.",
+      "scroll_aria": "Eventos"
+    },
+    "run": {
+      "title": "{{label}} cambió repetidamente",
+      "meta_one": "{{count}} evento en {{span}}",
+      "meta_other": "{{count}} eventos en {{span}}",
+      "show": "Mostrar {{count}}",
+      "hide": "Ocultar"
+    },
+    "filters": {
+      "all": "Todos",
+      "radio": "Radio",
+      "connectivity": "Conectividad",
+      "mode": "Modo"
+    },
+    "sort": {
+      "label": "Ordenar por",
+      "newest": "Más recientes primero",
+      "oldest": "Más antiguos primero"
+    },
+    "row": {
+      "ongoing": "En curso"
+    },
+    "day": {
+      "today": "Hoy",
+      "yesterday": "Ayer"
+    },
+    "empty": {
+      "title": "Aún no hay eventos",
+      "description": "El registro se reinicia cuando el módem se reinicia. Los eventos aparecen aquí a medida que ocurren.",
+      "filtered_title": "Nada en esta vista",
+      "filtered_description": "No hay eventos de este tipo en el registro por ahora."
+    },
+    "error": {
+      "title": "No se pudieron cargar los eventos",
+      "description": "{{message}}",
+      "retry": "Intentar de nuevo"
+    },
+    "notice": {
+      "stale": "Se muestran los últimos eventos que pudimos leer. {{message}}"
+    }
+  },
+  "alerts": {
+    "coverage": {
+      "title": "Cobertura",
+      "description": "Lo que te llega, según lo guardado.",
+      "loading": "Cargando cobertura",
+      "event": {
+        "connection_lost": {
+          "name": "Conexión perdida"
+        },
+        "connection_restored": {
+          "name": "Conexión restablecida"
+        },
+        "reboot": {
+          "name": "Módem reiniciado"
+        },
+        "suspicious_cell": {
+          "name": "Celda sospechosa"
+        },
+        "data_limit": {
+          "name": "Límite del plan de datos"
+        },
+        "temperature": {
+          "name": "Temperatura alta"
+        },
+        "login": {
+          "name": "Inicios de sesión en QManager"
+        },
+        "sim_change": {
+          "name": "SIM cambiada o retirada"
+        },
+        "roaming": {
+          "name": "Roaming"
+        },
+        "ip_change": {
+          "name": "IP pública cambiada"
+        },
+        "monthly_report": {
+          "name": "Informe mensual"
+        },
+        "router": {
+          "name": "Router sin respuesta"
+        }
+      },
+      "reason": {
+        "email_needs_internet": "Requiere internet",
+        "discord_needs_internet": "Requiere internet",
+        "not_supported": "Este canal no puede enviar este evento",
+        "telegram_needs_internet": "Requiere internet"
+      },
+      "staleNotice": "Se muestran los ajustes que leímos por última vez del dispositivo.",
+      "errorTitle": "No se pudo cargar la cobertura",
+      "errorDesc": "El dispositivo no respondió, así que no podemos mostrar qué se activará.",
+      "errorRetry": "Intentar de nuevo",
+      "emptyTitle": "Nada se puede enrutar",
+      "emptyDesc": "El dispositivo no informó ninguna capacidad de alertas, así que no hay nada que activar aquí.",
+      "verdict": {
+        "all": "Todo cubierto",
+        "outage": "Corte sin cobertura",
+        "partial": "{{covered}} de {{total}} cubiertos",
+        "none": "No se enviará nada"
+      },
+      "needsSetup": "{{channel}} requiere configuración",
+      "notSent": "No enviado"
+    },
+    "channels": {
+      "title": "Canales",
+      "description": "Configura cómo te llega cada uno.",
+      "rail_label": "Canal de alertas",
+      "loading": "Cargando canales de alertas",
+      "secret_saved": "Guardado",
+      "name": {
+        "sms": "SMS",
+        "email": "Correo electrónico",
+        "discord": "Discord",
+        "telegram": "Telegram"
+      },
+      "status": {
+        "ready": "Listo",
+        "incomplete": "Requiere configuración",
+        "unused": "Sin eventos enrutados",
+        "off": "Desactivado",
+        "needs_fixing": "Tiene errores sin guardar"
+      },
+      "sms": {
+        "phone_label": "Teléfono del destinatario",
+        "phone_hint": "Incluye el código de país con un signo más al inicio.",
+        "phone_error": "Introduce un número con su código de país, como +14155551234.",
+        "phone_missing": "Se requiere el número de teléfono del destinatario.",
+        "test": "Enviar un SMS de prueba",
+        "title": "Alertas por SMS",
+        "sub": "Llega incluso durante un corte."
+      },
+      "email": {
+        "sender_label": "Correo del remitente",
+        "sender_hint": "La cuenta de Gmail que envía la alerta.",
+        "sender_missing": "Se requiere una dirección de remitente.",
+        "recipient_label": "Correo del destinatario",
+        "recipient_hint": "Dónde se entregan las alertas.",
+        "recipient_missing": "Se requiere una dirección de destinatario.",
+        "address_error": "Introduce una dirección de correo válida.",
+        "password_label": "Contraseña de aplicación de Gmail",
+        "password_hint": "Genera una contraseña de aplicación para este dispositivo en tu Cuenta de Google.",
+        "password_link": "Abrir contraseñas de aplicación de Google",
+        "password_placeholder": "xxxx xxxx xxxx xxxx",
+        "password_keep": "Déjalo en blanco para conservar la contraseña guardada",
+        "password_missing": "Se requiere una contraseña de aplicación para enviar correo.",
+        "password_show": "Mostrar contraseña de aplicación",
+        "password_hide": "Ocultar contraseña de aplicación",
+        "mailer_missing": "El programa de correo msmtp no está instalado, así que aún no se puede enviar correo. SMS y Discord se siguen guardando.",
+        "mailer_install": "Instalar msmtp",
+        "mailer_installing": "Instalando",
+        "mailer_recheck": "Comprobar de nuevo",
+        "test": "Enviar un correo de prueba",
+        "title": "Alertas por correo",
+        "sub": "Se envía por Gmail cuando vuelve el enlace."
+      },
+      "discord": {
+        "id_label": "ID de Discord del propietario",
+        "id_hint": "Activa el modo desarrollador, haz clic derecho en tu nombre y elige Copiar ID de usuario.",
+        "id_error": "Introduce un ID de usuario de Discord numérico de 15 a 25 dígitos.",
+        "id_missing": "Se requiere el ID de Discord del propietario.",
+        "token_label": "Token del bot",
+        "token_hint": "Crea un bot y copia su token en el Portal de desarrolladores de Discord.",
+        "token_link": "Abrir el Portal de desarrolladores de Discord",
+        "token_placeholder": "Pega el token de tu bot",
+        "token_keep": "Déjalo en blanco para conservar el token guardado",
+        "token_missing": "Se requiere un token de bot para enviar alertas de Discord.",
+        "token_show": "Mostrar token del bot",
+        "token_hide": "Ocultar token del bot",
+        "test": "Enviar un mensaje de prueba",
+        "title": "Alertas de Discord",
+        "sub": "Un mensaje directo de tu bot.",
+        "id_hint_label": "Cómo encontrar tu ID de Discord"
+      },
+      "threshold_label": "Esperar antes de avisar",
+      "threshold_hint": "Los cortes más breves se registran, no se envían.",
+      "threshold_error": "Introduce un número entero de minutos de 1 a 1440.",
+      "threshold_unit": "min",
+      "test": {
+        "sending": "Enviando",
+        "succeeded": "Prueba de {{channel}} enviada",
+        "failed": "No se pudo enviar la prueba.",
+        "blocked_off": "Activa este canal y guarda para enviar una prueba.",
+        "blocked_incomplete": "Termina de configurar este canal y guarda para enviar una prueba.",
+        "blocked_mailer": "Instala el programa de correo msmtp para enviar un correo de prueba.",
+        "blocked_offline": "El bot de Discord aún no está conectado.",
+        "blocked_dirty": "Guarda primero los cambios. La prueba se ejecuta con los ajustes guardados.",
+        "blocked_busy": "Otra prueba sigue en curso.",
+        "errors": {
+          "library_missing": "Este canal no puede enviar alertas en este dispositivo.",
+          "not_configured": "Activa este canal y termina de configurarlo antes de enviar una prueba.",
+          "bot_not_running": "El bot de Discord está desconectado, así que la prueba no se envió.",
+          "msmtp_missing": "El programa de correo no está instalado, así que el correo de prueba no se envió.",
+          "send_failed_sms": "El SMS de prueba no se envió; revisa la señal, el saldo de la SIM y el número.",
+          "send_failed_email": "El correo de prueba no se envió; revisa las direcciones, la contraseña de aplicación y la conexión.",
+          "send_failed_discord": "El mensaje de prueba no llegó al bot de Discord; inténtalo de nuevo.",
+          "curl_missing": "curl no está instalado en el módem, así que no se puede contactar con Telegram.",
+          "send_failed_telegram": "Telegram no aceptó el mensaje. Revisa el token y el ID del chat, y pulsa Start en el chat del bot."
+        },
+        "blocked_curl": "curl aún no está instalado en el módem."
+      },
+      "save": {
+        "clean": "Todos los cambios guardados",
+        "dirty": "Cambios sin guardar",
+        "blocked": "Corrige los campos resaltados",
+        "blocked_in": "Corrige los errores en {{channels}}",
+        "discard": "Descartar",
+        "action": "Guardar configuración",
+        "succeeded": "Configuración de alertas guardada",
+        "failed": "No se pudo guardar la configuración.",
+        "errors": {
+          "invalid_threshold": "Introduce una espera de 1 a 1440 minutos.",
+          "invalid_phone": "Introduce un número de teléfono de 7 a 15 dígitos que empiece por su código de país.",
+          "invalid_email": "Introduce una dirección de correo válida de remitente y de destinatario.",
+          "missing_app_password": "Introduce la contraseña de aplicación del correo.",
+          "invalid_discord_id": "Introduce un ID de usuario de Discord de 15 a 25 dígitos.",
+          "missing_bot_token": "Introduce el token del bot de Discord.",
+          "invalid_secret": "La contraseña de aplicación o el token del bot contiene caracteres no permitidos.",
+          "partial": "La contraseña o el token se guardó, pero la configuración no terminó de actualizarse; guarda de nuevo.",
+          "service_restart_failed": "Configuración guardada, pero no se pudo reiniciar el bot de Discord.",
+          "service_enable_failed": "Configuración guardada, pero no se pudo configurar el bot de Discord para iniciar con el arranque.",
+          "invalid_telegram_chat": "Introduce un ID de chat de Telegram numérico o un nombre @canal.",
+          "missing_telegram_token": "Introduce el token del bot de Telegram."
+        }
+      },
+      "empty": {
+        "title": "No se informaron canales",
+        "description": "Este dispositivo no devolvió ningún canal de alertas, así que aún no hay nada que configurar."
+      },
+      "sends_for": "Envía para",
+      "error": {
+        "title": "No se pudieron cargar los canales",
+        "description": "El dispositivo no respondió. Inténtalo de nuevo en un momento.",
+        "retry": "Intentar de nuevo"
+      },
+      "telegram": {
+        "title": "Alertas de Telegram",
+        "sub": "Un mensaje de tu propio bot de Telegram.",
+        "token_label": "Token del bot",
+        "token_hint": "Crea un bot con @BotFather y pega el token que te da.",
+        "token_link": "Abrir @BotFather",
+        "token_placeholder": "123456789:AA...",
+        "token_keep": "Déjalo en blanco para conservar el token guardado",
+        "token_missing": "Se requiere un token de bot para enviar alertas de Telegram.",
+        "token_error": "Un token de bot tiene la forma 123456789:AA… sin espacios.",
+        "token_show": "Mostrar token del bot",
+        "token_hide": "Ocultar token del bot",
+        "chat_label": "ID del chat",
+        "chat_hint_label": "Cómo encontrar tu ID de chat",
+        "chat_hint": "Pulsa Start en el chat de tu bot y luego pide tu ID a @userinfobot. Los ID de grupo empiezan por -100; un canal público puede usar su @nombre.",
+        "chat_missing": "Se requiere un ID de chat.",
+        "chat_error": "Introduce un ID de chat numérico o un nombre @canal.",
+        "test": "Enviar un mensaje de prueba",
+        "commands_label": "Comandos",
+        "commands_hint": "Responde a /status, /signal, /ip, /data y /reboot enviados desde este chat.",
+        "redact_label": "Ocultar datos personales",
+        "redact_hint": "Las direcciones IP, los ID de celda y los números de teléfono se reemplazan por [hidden] antes de enviar un mensaje."
+      }
+    },
+    "activity": {
+      "title": "Actividad",
+      "description": "Alertas enviadas y reinicios, los más recientes primero.",
+      "event": {
+        "reboot": "Módem reiniciado"
+      },
+      "cause": {
+        "unexpected": "Inesperado",
+        "watchdog": "Watchdog",
+        "planned": "Planificado",
+        "scheduled": "Programado"
+      },
+      "channel": {
+        "sms": "SMS",
+        "email": "Correo electrónico",
+        "discord": "Discord",
+        "telegram": "Telegram"
+      },
+      "sr": {
+        "sent": "Alerta enviada",
+        "failed": "Alerta fallida",
+        "reboot": "Reinicio registrado"
+      },
+      "day": {
+        "today": "Hoy",
+        "yesterday": "Ayer",
+        "undated": "Sin hora registrada"
+      },
+      "time": {
+        "just_now": "Ahora mismo",
+        "unknown": "Desconocido",
+        "minutes_one": "hace {{count}} min",
+        "minutes_other": "hace {{count}} min",
+        "hours_one": "hace {{count}} h",
+        "hours_other": "hace {{count}} h",
+        "days_one": "hace {{count}} d",
+        "days_other": "hace {{count}} d"
+      },
+      "empty": {
+        "title": "Aún no ha pasado nada",
+        "description": "Las alertas aparecen aquí cuando un canal envía una, y los reinicios se registran automáticamente con su causa."
+      },
+      "error": {
+        "title": "No se pudo cargar la actividad",
+        "description": "El dispositivo no respondió. Inténtalo de nuevo en un momento.",
+        "retry": "Intentar de nuevo"
+      },
+      "notice": {
+        "stale": "Se muestra la última actividad que pudimos leer."
+      },
+      "transcript_label": "Historial de alertas y reinicios",
+      "trigger": {
+        "test": "Alerta de prueba",
+        "alert": "Alerta"
+      }
+    },
+    "page": {
+      "title": "Alertas",
+      "description": "A quién se avisa cuando la conexión se cae, vuelve o el módem se reinicia.",
+      "refresh": "Actualizar",
+      "unreadable": "El dispositivo no respondió."
+    }
+  },
+  "tailscale": {
+    "variant": {
+      "label": "Compilación",
+      "compactSize": "Compacta (unos 15 MB)",
+      "fullSize": "Completa (unos 50 MB)",
+      "compact": "Compacta",
+      "full": "Completa"
+    },
+    "actions": {
+      "cancel": "Cancelar",
+      "retry": "Intentar de nuevo"
+    },
+    "page": {
+      "title": "Tailscale VPN",
+      "description": "Tu VPN en malla: qué hace este módem en la tailnet y quién más está en ella.",
+      "refresh": "Actualizar",
+      "stale": "Se muestra el último estado que pudimos leer. {{message}}",
+      "unreadableTitle": "No se pudo leer el estado de Tailscale",
+      "unreadable": "El dispositivo no respondió."
+    },
+    "status": {
+      "aria": "Estado de Tailscale",
+      "running": "Conectado",
+      "needsLogin": "Requiere inicio de sesión",
+      "disconnected": "Desconectado",
+      "serviceStopped": "Servicio detenido",
+      "notInstalled": "No instalado",
+      "unknown": "Desconocido"
+    },
+    "band": {
+      "dash": "—",
+      "connectionEyebrow": "Conexión",
+      "version": "Versión {{version}}",
+      "versionUnknown": "Versión desconocida",
+      "deviceEyebrow": "Este dispositivo",
+      "deviceUnknown": "Aún no hay dirección de tailnet",
+      "tailnetEyebrow": "Tailnet",
+      "magicDnsOn": "MagicDNS activado",
+      "magicDnsOff": "MagicDNS desactivado",
+      "peersEyebrow": "Pares en línea",
+      "exitNodes_one": "{{count}} nodo de salida",
+      "exitNodes_other": "{{count}} nodos de salida",
+      "noExitNode": "Sin nodo de salida"
+    },
+    "connection": {
+      "title": "Conexión",
+      "description": "Si este módem se une a la tailnet y cómo se comporta una vez dentro.",
+      "connect": "Conectar",
+      "connecting": "Conectando…",
+      "disconnect": "Desconectar",
+      "disconnecting": "Desconectando…",
+      "startService": "Iniciar servicio",
+      "starting": "Iniciando…",
+      "stopService": "Detener servicio",
+      "stopping": "Deteniendo…",
+      "logout": "Cerrar sesión",
+      "logoutDialogTitle": "¿Cerrar sesión en Tailscale?",
+      "logoutDialogDescription": "Esto quita el módem de tu tailnet. Tendrás que iniciar sesión de nuevo antes de que pueda reconectarse.",
+      "authTitle": "Inicia sesión para terminar de conectar",
+      "authDescription": "Abre la página de inicio de sesión y autentícate con tu cuenta de Tailscale. El módem se une a la tailnet en cuanto lo apruebes.",
+      "openLogin": "Abrir página de inicio de sesión",
+      "authWaiting": "Esperando a que inicies sesión",
+      "bootTitle": "Iniciar con el arranque",
+      "bootDescription": "Activa Tailscale automáticamente cuando el módem se reinicie.",
+      "sshTitle": "Tailscale SSH",
+      "sshDescription": "Permite que los miembros de la tailnet abran una sesión SSH en este módem, sujeta a las ACL de tu panel de administración.",
+      "sshPending": "Pendiente: se aplica la próxima vez que el módem se conecte.",
+      "sshLocked": "Conéctate a Tailscale para cambiar esto.",
+      "sshDialogTitle": "¿Activar Tailscale SSH?",
+      "sshDialogDescription": "Los miembros de la tailnet podrán entrar por SSH a este módem según las ACL del panel de administración de Tailscale. Revisa antes esa política para que solo accedan las personas que quieras.",
+      "sshConfirm": "Activar SSH",
+      "on": "Activado",
+      "off": "Desactivado",
+      "updating": "Actualizando…",
+      "updateAvailable": "Actualización disponible ({{version}})",
+      "updateDialogTitle": "¿Actualizar Tailscale a {{version}}?",
+      "updateDialogDescription": "El túnel se reconecta durante unos segundos mientras inicia la nueva versión.",
+      "update": "Actualizar",
+      "updateLogTitle": "Registro de actualización",
+      "version": "v{{version}}",
+      "sshCompact": "La compilación compacta no incluye Tailscale SSH. El SSH normal al módem a través de Tailscale sigue funcionando."
+    },
+    "device": {
+      "title": "Este dispositivo",
+      "description": "Cómo se identifica el módem en la tailnet.",
+      "hostname": "Nombre de host",
+      "ipv4": "IPv4",
+      "ipv6": "IPv6",
+      "dnsName": "Nombre DNS",
+      "tailnet": "Tailnet",
+      "magicDns": "MagicDNS",
+      "relay": "Relé DERP",
+      "emptyTitle": "No está en la tailnet",
+      "emptyDescription": "Conecta Tailscale y aquí aparecerán la dirección, el nombre DNS y el relé de este módem.",
+      "version": "Versión"
+    },
+    "peers": {
+      "title": "Pares de red",
+      "description": "Los demás dispositivos de tu tailnet y si se pueden alcanzar.",
+      "dash": "—",
+      "unnamed": "Dispositivo sin nombre",
+      "exitNode": "Nodo de salida",
+      "colDevice": "Dispositivo",
+      "colAddress": "Dirección",
+      "colOs": "SO",
+      "colStatus": "Estado",
+      "colLastSeen": "Visto por última vez",
+      "online": "En línea",
+      "offline": "Sin conexión",
+      "seenNow": "Ahora",
+      "seenUnknown": "Desconocido",
+      "seenJustNow": "Ahora mismo",
+      "seenMinutes": "hace {{n}} min",
+      "seenHours": "hace {{n}} h",
+      "seenDays": "hace {{n}} d",
+      "countOnline": "{{online}} de {{total}} en línea",
+      "countExitNodes_one": "{{count}} nodo de salida",
+      "countExitNodes_other": "{{count}} nodos de salida",
+      "errorTitle": "No se pudieron cargar los pares",
+      "emptyTitle": "Sin otros dispositivos",
+      "emptyDescription": "Aún no se ha unido nada más a esta tailnet. Añade un dispositivo desde la consola de administración de Tailscale y aparecerá aquí.",
+      "offlineTitle": "Sin conexión",
+      "offlineDescription": "Conecta Tailscale para ver los demás dispositivos de tu tailnet."
+    },
+    "install": {
+      "title": "Tailscale",
+      "description": "Una VPN en malla para acceder a este módem desde cualquier lugar, sin abrir un puerto.",
+      "conditionTitle": "Tailscale no está instalado",
+      "conditionDescription": "La instalación descarga los paquetes de Tailscale por el mismo enlace celular en el que se ejecuta esta sesión, así que consume tus datos y la conexión irá más lenta mientras tanto.",
+      "install": "Instalar Tailscale",
+      "installing": "Instalando…",
+      "checkAgain": "Comprobar de nuevo",
+      "done": "Tailscale instalado.",
+      "failed": "La instalación no terminó.",
+      "manualLabel": "O instalar desde una shell",
+      "copyCommand": "Copiar el comando de instalación",
+      "logTitle": "Registro de instalación",
+      "logWaiting": "Esperando la salida…"
+    },
+    "danger": {
+      "title": "Eliminar Tailscale",
+      "description": "Desinstala los paquetes de Tailscale y las reglas de firewall de este módem.",
+      "uninstall": "Desinstalar",
+      "removing": "Eliminando…",
+      "dialogTitle": "¿Desinstalar Tailscale?",
+      "dialogDescription": "Esto elimina de este módem los paquetes de Tailscale, sus reglas de firewall y todo el estado de conexión. Un reinicio posterior limpia lo que quede.",
+      "rebootTitle": "Se recomienda reiniciar",
+      "rebootDescription": "Tailscale se ha eliminado. Reiniciar limpia las reglas de firewall y otros restos. ¿Reiniciar ahora?",
+      "rebootLater": "Reiniciar más tarde",
+      "rebootNow": "Reiniciar ahora",
+      "rebooting": "Reiniciando…"
+    },
+    "toast": {
+      "bootEnabled": "Tailscale se iniciará con el arranque",
+      "bootDisabled": "Tailscale no se iniciará con el arranque",
+      "bootFailed": "No se pudo cambiar el ajuste de arranque",
+      "sshEnabled": "Tailscale SSH activado",
+      "sshEnableFailed": "No se pudo activar Tailscale SSH",
+      "sshDisabled": "Tailscale SSH desactivado",
+      "sshDisableFailed": "No se pudo desactivar Tailscale SSH",
+      "connected": "Conectando con Tailscale",
+      "connectFailed": "No se pudo iniciar la conexión",
+      "disconnected": "Tailscale desconectado",
+      "disconnectFailed": "No se pudo desconectar",
+      "loggedOut": "Sesión cerrada en Tailscale",
+      "logoutFailed": "No se pudo cerrar la sesión",
+      "serviceStarted": "Servicio de Tailscale iniciado",
+      "serviceStartFailed": "No se pudo iniciar el servicio de Tailscale",
+      "serviceStopped": "Servicio de Tailscale detenido",
+      "serviceStopFailed": "No se pudo detener el servicio de Tailscale",
+      "uninstalled": "Tailscale desinstalado",
+      "uninstallFailed": "No se pudo desinstalar Tailscale",
+      "copied": "Comando copiado",
+      "copyFailed": "No se pudo copiar el comando",
+      "installed": "Tailscale instalado",
+      "installFailed": "La instalación de Tailscale no terminó",
+      "updated": "Tailscale actualizado a {{version}}",
+      "updateFailed": "No se pudo actualizar Tailscale"
+    }
+  },
+  "watchdog": {
+    "page": {
+      "title": "Watchdog",
+      "description": "Vigila el enlace a internet y recorre una escalera de recuperación cuando se cae.",
+      "refresh": "Actualizar",
+      "unreadableTitle": "No se pudo leer la configuración del watchdog",
+      "unreadable": "El módem no respondió.",
+      "retry": "Intentar de nuevo"
+    },
+    "band": {
+      "checks": "Comprobaciones fallidas",
+      "recoveries": "Recuperaciones",
+      "reboots": "Reinicios",
+      "absent": "No informado",
+      "checksCaption": "Antes de que empiece la recuperación",
+      "cooldownCaption": "Nueva comprobación en {{seconds}} s",
+      "recoveriesLast": "Paso {{tier}}, {{ago}}",
+      "recoveriesNone": "Aún ninguno",
+      "rebootsCaption": "En la última hora",
+      "rebootsOff": "El paso de reinicio está desactivado",
+      "aria": "Estado del watchdog",
+      "cooldownStep": "Se ejecutó el paso {{tier}}. Nueva comprobación en {{seconds}} s."
+    },
+    "phase": {
+      "off": {
+        "label": "Desactivado",
+        "blurb": "El watchdog no está vigilando la conexión."
+      },
+      "unknown": {
+        "label": "Desconocido",
+        "blurb": "El módem no responde, así que no podemos decir qué está haciendo el watchdog."
+      },
+      "starting": {
+        "label": "Iniciando",
+        "blurb": "El servicio se acaba de habilitar y aún no ha informado."
+      },
+      "not_running": {
+        "label": "Sin informar",
+        "blurb": "Habilitado, pero el servicio no ha informado desde el arranque."
+      },
+      "auto_disabled": {
+        "label": "Se desactivó solo",
+        "blurb": "Alcanzó el límite de reinicios. Vuelve a activarlo cuando el enlace sea estable."
+      },
+      "monitor": {
+        "label": "Supervisando",
+        "blurb": "La conexión está bien. Vigilando posibles cortes."
+      },
+      "suspect": {
+        "label": "Comprobando",
+        "blurb": "Una comprobación de conectividad acaba de fallar. Confirmando antes de actuar."
+      },
+      "recovery": {
+        "label": "Recuperando",
+        "blurb": "Recorriendo la escalera de recuperación para restablecer la conexión."
+      },
+      "cooldown": {
+        "label": "Enfriamiento",
+        "blurb": "Esperando a que se asiente el último paso de recuperación antes de volver a comprobar."
+      },
+      "locked": {
+        "label": "En pausa",
+        "blurb": "Hay un mantenimiento en curso, así que el watchdog espera."
+      },
+      "disabled": {
+        "label": "Deshabilitado",
+        "blurb": "El servicio se está ejecutando, pero está desactivado."
+      },
+      "ssr_hold": {
+        "label": "En espera",
+        "blurb": "La banda base se está reiniciando sola. La recuperación espera a que vuelva."
+      }
+    },
+    "master": {
+      "aria": "Habilitar el watchdog de conexión"
+    },
+    "ladder": {
+      "title": "Escalera de recuperación",
+      "description": "Se prueban en orden, de menos a más agresivo.",
+      "aria": "Escalera de recuperación",
+      "status": {
+        "blocked": "Requiere una ranura",
+        "done": "Probado",
+        "running": "En ejecución"
+      },
+      "tier1": {
+        "name": "Volver a registrarse en la red",
+        "consequence": "El enlace se corta unos segundos."
+      },
+      "tier2": {
+        "name": "Reiniciar la radio",
+        "consequence": "Se omite mientras haya un bloqueo de torre activo."
+      },
+      "tier3": {
+        "name": "Cambiar a la SIM de respaldo",
+        "consequence": "Se mantiene en la de respaldo hasta que lo revierta.",
+        "slotLabel": "Ranura de la SIM de respaldo",
+        "slot": "Ranura {{slot}}"
+      },
+      "tier4": {
+        "name": "Reiniciar el dispositivo",
+        "consequence": "Sin conexión durante aproximadamente un minuto.",
+        "capLabel": "Máximo de reinicios por hora",
+        "capLead": "Hasta",
+        "capUnit": "por hora"
+      },
+      "tierAria": "Activar este paso de recuperación: {{name}}",
+      "failback": {
+        "name": "Volver a la SIM principal",
+        "consequence": "Reintenta con la principal; el enlace se corta brevemente en cada intento.",
+        "lead": "Cada",
+        "unit": "min",
+        "intervalLabel": "Intervalo de nueva comprobación de la SIM principal"
+      }
+    },
+    "detection": {
+      "title": "Detección",
+      "description": "Con qué rapidez un enlace silencioso cuenta como un corte.",
+      "probe": {
+        "label": "Sondear cada",
+        "short": "{{seconds}} s"
+      },
+      "threshold": {
+        "label": "Caído tras",
+        "unit": "sondeos fallidos"
+      },
+      "cooldown": {
+        "label": "Espera entre pasos",
+        "unit": "s"
+      },
+      "timeline": {
+        "eyebrow": "Si el enlace se cae",
+        "declaredStep": "Corte declarado, paso {{tier}}",
+        "declaredReboot": "Corte declarado, paso 4, reinicio",
+        "step": "Paso {{tier}}",
+        "reboot": "Paso 4, reinicio",
+        "about": "unos {{time}}",
+        "seconds": "{{s}} s",
+        "minutes": "{{m}} min",
+        "minutesSeconds": "{{m}} min {{s}} s",
+        "off": "El watchdog está desactivado, así que no se ejecuta nada.",
+        "none": "No hay pasos activados, así que no se ejecuta nada.",
+        "invalid": "Introduce valores de detección válidos para ver la cronología.",
+        "stopped": "El paso 3 no tiene ranura, así que la escalera se detiene ahí."
+      },
+      "ssr": {
+        "label": "Espera por reinicio de la banda base",
+        "unit": "s",
+        "caption": "Deja que el módem termine su propio reinicio primero"
+      },
+      "quality": {
+        "label": "Disparador de calidad",
+        "unit": "comprobaciones",
+        "caption": "Más de {{ms}} ms o {{pct}}% de pérdida",
+        "link": "Umbrales"
+      }
+    },
+    "activity": {
+      "title": "Actividad de recuperación",
+      "description": "Lo que ha hecho el watchdog, lo más reciente primero.",
+      "tier4Reboot": "El watchdog reinició el módem",
+      "type": {
+        "recovery": "Recuperación",
+        "failover": "Conmutación de SIM"
+      },
+      "day": {
+        "today": "Hoy",
+        "yesterday": "Ayer"
+      },
+      "time": {
+        "just_now": "Ahora mismo",
+        "minutes_one": "hace {{count}} min",
+        "minutes_other": "hace {{count}} min",
+        "hours_one": "hace {{count}} h",
+        "hours_other": "hace {{count}} h",
+        "days_one": "hace {{count}} d",
+        "days_other": "hace {{count}} d"
+      },
+      "empty": {
+        "title": "Aún no hay actividad de recuperación",
+        "description": "Los pasos de recuperación y las conmutaciones de SIM aparecen aquí cuando el watchdog actúa ante un corte. La actividad más antigua sale del registro de eventos del módem."
+      },
+      "error": {
+        "title": "No se pudo cargar la actividad de recuperación",
+        "retry": "Intentar de nuevo"
+      },
+      "allEvents": "Todos los eventos"
+    },
+    "save": {
+      "discard": "Descartar",
+      "action": "Guardar",
+      "clean": "Todos los cambios guardados",
+      "dirty": "Cambios sin guardar",
+      "blockedIn": "Revisa {{fields}} antes de guardar",
+      "toastOk": "Configuración del watchdog guardada",
+      "toastFail": "No se pudo guardar la configuración del watchdog",
+      "confirmReboot": {
+        "title": "¿Permitir que el watchdog reinicie el módem?",
+        "body": "Al guardar, el watchdog podrá reiniciar el módem por su cuenta cuando todos los pasos más suaves hayan fallado. Esta página dejará de estar disponible durante aproximadamente un minuto mientras el módem vuelve.",
+        "cap": "Los reinicios se limitan a {{cap}} por hora. Al llegar al límite, el watchdog se desactiva hasta que lo vuelvas a activar.",
+        "cancel": "Cancelar",
+        "action": "Permitir reinicios"
+      }
+    },
+    "errors": {
+      "failThreshold": "Debe estar entre 1 y 20",
+      "probeInterval": "Debe estar entre 1 y 60 segundos",
+      "cooldown": "Debe estar entre 10 y 300 segundos",
+      "maxReboots": "Debe estar entre 1 y 10",
+      "backupSim": "Elige una ranura de SIM de respaldo para habilitar la conmutación",
+      "ssrGrace": "Debe estar entre 10 y 120 segundos",
+      "qualityConsecutive": "Debe estar entre 1 y 60",
+      "recheckInterval": "Debe estar entre 5 y 1440 minutos"
+    },
+    "failover": {
+      "title": "Funcionando con la SIM de respaldo",
+      "body": "Se cambió a la ranura {{current}} {{since}}. La SIM original está en la ranura {{original}}.",
+      "recently": "hace poco",
+      "revert": "Volver a la SIM original",
+      "reverting": "Revirtiendo…",
+      "confirmTitle": "¿Volver a la SIM original?",
+      "confirmBody": "Esto vuelve a la ranura de SIM {{original}}. Tu internet se desconectará brevemente mientras el módem se reconecta.",
+      "cancel": "Cancelar",
+      "confirm": "Revertir SIM",
+      "requested": "Reversión de SIM solicitada. El watchdog la procesará en breve.",
+      "failed": "No se pudo solicitar la reversión de la SIM"
+    },
+    "strip": {
+      "title": "Sondeos",
+      "noReply": "{{n}} sin respuesta",
+      "average": "{{ms}} ms de media",
+      "ago": "hace {{minutes}} min",
+      "now": "Ahora",
+      "empty": "Sin datos de sondeo del módem",
+      "aria": "{{total}} sondeos, {{missed}} sin respuesta"
+    }
+  },
+  "aboutDevice": {
+    "page": {
+      "title": "Acerca del dispositivo",
+      "description": "Identidad del dispositivo, direcciones y el software que ejecuta."
+    },
+    "actions": {
+      "refresh": "Actualizar",
+      "refreshing": "Actualizando…",
+      "retry": "Reintentar"
+    },
+    "band": {
+      "label": "Identidad",
+      "not_responding": "Sin respuesta",
+      "unreachable": {
+        "title": "El dispositivo no respondió",
+        "detail": "{{reason}} desde {{endpoint}}. No se leyó nada de lo siguiente.",
+        "no_reason": "Sin respuesta"
+      }
+    },
+    "tiles": {
+      "model": {
+        "eyebrow": "Modelo"
+      },
+      "firmware": {
+        "eyebrow": "Firmware del módem",
+        "caption": "Compilado el {{date}}"
+      },
+      "host": {
+        "eyebrow": "Sistema host",
+        "caption": "Linux {{kernel}}"
+      },
+      "internet": {
+        "eyebrow": "Internet",
+        "reachable": "Accesible",
+        "not_reachable": "No accesible",
+        "caption_reachable": "Pública {{address}}",
+        "caption_unreachable": "Sin respuesta de {{probe}}"
+      }
+    },
+    "modem": {
+      "title": "Módem",
+      "description": "Identidad del hardware y la versión 3GPP que implementa cada radio."
+    },
+    "addresses": {
+      "title": "Direcciones",
+      "description": "Dónde está este dispositivo en la LAN y en la red del operador.",
+      "provenance": "Las direcciones públicas se resuelven mediante {{probe}}. Un guion largo significa que el dispositivo no informa ninguna."
+    },
+    "groups": {
+      "three_gpp": "Versión 3GPP",
+      "local": "Local",
+      "wwan": "WWAN",
+      "public": "Pública"
+    },
+    "rows": {
+      "manufacturer": "Fabricante",
+      "model": "Modelo",
+      "firmware": "Firmware",
+      "firmware_revision": "Revisión del firmware",
+      "build_date": "Fecha de compilación",
+      "imei": "IMEI",
+      "lte": "LTE",
+      "nr5g": "NR5G",
+      "device_ip": "IP del dispositivo",
+      "lan_gateway": "Puerta de enlace LAN",
+      "ipv4": "IPv4",
+      "ipv6": "IPv6"
+    },
+    "empty": {
+      "title": "No se leyó nada",
+      "modem": "Estas cifras provienen del dispositivo, y el dispositivo no respondió.",
+      "addresses": "Las direcciones se leen en la misma solicitud."
+    },
+    "credits": {
+      "title": "Créditos",
+      "description": "QManager se apoya en algunos servicios externos y datos abiertos. Gracias a todos los que están detrás.",
+      "roles": {
+        "apn": "Preajustes de APN de operadores",
+        "logos": "Logotipos de marcas para remitentes de SMS y sitios monitorizados",
+        "icons": "Iconos de sitios web cuando no se encuentra un logotipo"
+      }
+    },
+    "qmanager": {
+      "title": "Acerca de QManager",
+      "note": "¡Hola! Soy Rus. QManager es la última iteración de QuecManager, creada con un enfoque más nuevo y fiable que su predecesor, combinando ajustes técnicos para usuarios avanzados con una interfaz simplificada para quienes empiezan. ¡Un agradecimiento especial a iamromulan, clndwhr y Wutang Clan!",
+      "copyright": "© {{year}} QManager. Todos los derechos reservados.",
+      "repository": "Repositorio de GitHub",
+      "release_notes": "Notas de la versión",
+      "support": "Apoya el proyecto",
+      "credits": "Créditos"
+    },
+    "firmware": {
+      "title": "Actualización de firmware",
+      "description": "Comprueba un paquete de firmware antes de flashearlo desde un ordenador.",
+      "installed": "Firmware instalado",
+      "variant": "Variante",
+      "check_label": "Paquete a comprobar",
+      "check_hint": "Pega el nombre del paquete o de la carpeta, por ejemplo el .zip que descargaste.",
+      "verdict": {
+        "newer": {
+          "chip": "Compilación más reciente",
+          "text": "Este paquete coincide con tu módem {{installed}} y es más reciente que el firmware instalado."
+        },
+        "same": {
+          "chip": "Misma compilación",
+          "text": "Este es el firmware que ya está instalado. Flashearlo de nuevo no cambia nada."
+        },
+        "older": {
+          "chip": "Compilación anterior",
+          "text": "Este paquete coincide con tu módem pero es anterior al firmware instalado."
+        },
+        "wrong_variant": {
+          "chip": "Variante incorrecta",
+          "text": "Este es un paquete {{pkg}} y tu módem es {{installed}}. No lo flashees."
+        },
+        "wrong_model": {
+          "chip": "Módulo distinto",
+          "text": "Este paquete es para otro módulo Quectel. No lo flashees."
+        },
+        "unrecognized": {
+          "chip": "No reconocido",
+          "text": "El nombre no parece el de un paquete de firmware de Quectel."
+        },
+        "unknown_installed": {
+          "chip": "No se puede comparar",
+          "text": "No se pudo leer la versión del firmware instalado, así que comprueba la variante tú mismo."
+        }
+      },
+      "steps_label": "Cómo flashear",
+      "steps": {
+        "download": "Descarga un paquete de firmware {{variant}} y descomprímelo en un ordenador Linux que tenga QFirehose.",
+        "connect": "Conecta el módem a ese ordenador con un cable USB. Esta página se desconecta mientras se flashea.",
+        "run": "En la carpeta superior de la carpeta descomprimida, ejecuta:",
+        "after": "Al terminar, el módem se reinicia solo. Si QManager no se abre después, vuelve a ejecutar su instalador."
+      },
+      "warning": "Nunca desconectes la alimentación durante un flasheo, y nunca flashees un paquete de otra variante.",
+      "copy": "Copiar comando",
+      "copied": "Comando copiado.",
+      "copy_failed": "No se pudo copiar el comando."
+    }
+  },
+  "support": {
+    "page": {
+      "title": "Soporte",
+      "description": "Informa de un error, pregunta a la comunidad o contacta con el responsable."
+    },
+    "help": {
+      "title": "Obtener ayuda",
+      "description": "Cuatro vías, en el orden que la mayoría necesita.",
+      "bug": {
+        "label": "Informar de un error"
+      },
+      "community": {
+        "label": "Preguntar a la comunidad"
+      },
+      "email": {
+        "label": "Escribir al responsable"
+      },
+      "release_notes": {
+        "label": "Leer las notas de la versión",
+        "dest": "Última: {{version}}"
+      }
+    },
+    "community": {
+      "title": "Comunidad",
+      "description": "Cellular Modem Talk/Development en Discord.",
+      "body": "Los usuarios comparten configuraciones, resuelven problemas juntos y hablan de redes celulares. Escanea o abre la invitación.",
+      "open_invite": "Abrir la invitación",
+      "qr_alt": "Código QR de la invitación al servidor de Discord de QManager"
+    },
+    "opens_new_tab": "se abre en una pestaña nueva"
+  },
+  "donate": {
+    "dialog": {
+      "title": "Apoya el proyecto",
+      "description": "Ayuda a que QManager siga adelante.",
+      "body": "Hola, soy Rus. QManager es un proyecto personal que mantengo gratis. Si te ha resultado útil, una pequeña propina significa mucho y me ayuda a seguir.",
+      "thanks": "Gracias por ser genial. 💙"
+    },
+    "links": {
+      "group_label": "Canales de donación",
+      "opens_new_tab": "se abre en una pestaña nueva"
+    },
+    "band": {
+      "title": "Apoya el proyecto",
+      "body": "QManager es un proyecto personal, mantenido gratis. Si te ha sido útil en tu configuración, una propina lo mantiene vivo, y de todos modos no habrá muro de pago."
+    }
+  },
+  "not_found": {
+    "scene_label": "Una fogata crepitando bajo un cielo nocturno estrellado",
+    "title": "Parece que te has perdido, aventurero",
+    "description": "¿Quieres volver a mejorar tus conexiones?",
+    "home": "Volver al panel",
+    "footer": "QManager"
+  },
+  "account": {
+    "photo_invalid": "Selecciona un archivo de imagen.",
+    "photo_updated": "Foto de perfil actualizada.",
+    "change_photo_aria": "Cambiar foto de perfil",
+    "name_placeholder": "Tu nombre",
+    "name_saved": "Nombre para mostrar actualizado.",
+    "name_save_failed": "No se pudo actualizar el nombre para mostrar.",
+    "reconnect_description": "Esto desconectará el módem unos segundos y luego lo reconectará automáticamente.",
+    "disconnecting_description": "Desconectando el módem de la red…",
+    "reconnecting_description": "Reconectando el módem a la red…",
+    "reconnect_action": "Reconectar",
+    "reconnect_complete": "Reconexión del módem completada.",
+    "reconnect_failed": "No se pudo reconectar el módem.",
+    "reboot_description": "El dispositivo se reiniciará y todas las conexiones de red se cortarán hasta que vuelva a estar en línea.",
+    "reboot_sent": "Comando de reinicio enviado. Tu sesión se cerrará en breve…",
+    "reboot_now": "Reiniciar ahora"
+  },
+  "pending_reboot": {
+    "title": "Reinicia para terminar tus cambios",
+    "reboot_now": "Reiniciar ahora",
+    "rebooting": "Reiniciando…",
+    "dismiss": "Descartar",
+    "reboot_failed_toast": "No se pudo iniciar el reinicio. Inténtalo de nuevo.",
+    "description": {
+      "config_restore": "Un cambio de IMEI o un perfil de SIM de la restauración surte efecto tras el próximo reinicio.",
+      "imei": "El nuevo IMEI surte efecto tras el próximo reinicio.",
+      "mbn": "El nuevo perfil de operador surte efecto cuando el módem se reinicie.",
+      "default": "Algunos cambios surten efecto tras el próximo reinicio."
+    },
+    "dismiss_dialog": {
+      "title": "¿Descartar el recordatorio de reinicio?",
+      "description": "Los cambios que requieren reinicio quedan inactivos hasta que el módem se reinicie. Descarta solo si ya has reiniciado.",
+      "keep": "Mantener recordatorio",
+      "confirm": "Descartar"
+    }
+  },
+  "reboot_page": {
+    "phase": {
+      "shutting_down": "Apagando…",
+      "restarting": "Reiniciando servicios…",
+      "almost_ready": "Casi listo…",
+      "overtime": "Tarda más de lo habitual…"
+    },
+    "subtitle": {
+      "normal": "Tu dispositivo volverá a estar en línea en breve",
+      "overtime": "El dispositivo sigue reiniciándose"
+    },
+    "timer_aria_one": "Queda {{count}} segundo",
+    "timer_aria_other": "Quedan {{count}} segundos",
+    "timer_overtime_aria": "Reconectando, tarda más de lo habitual",
+    "seconds_unit": "s",
+    "escape": "El dispositivo puede necesitar atención manual. Ir al inicio de sesión"
+  },
+  "change_password": {
+    "title": "Cambiar contraseña",
+    "description": "Se cerrará tu sesión después de cambiar la contraseña.",
+    "current_label": "Contraseña actual",
+    "new_label": "Contraseña nueva",
+    "confirm_label": "Confirmar contraseña nueva",
+    "match": "Las contraseñas coinciden",
+    "mismatch": "Las contraseñas no coinciden",
+    "error_weak": "La contraseña nueva debe tener al menos 6 caracteres.",
+    "error_weak_strong": "La contraseña nueva debe tener al menos 6 caracteres e incluir mayúsculas, minúsculas y un número.",
+    "error_mismatch": "Las contraseñas nuevas no coinciden.",
+    "failed_toast": "No se pudo cambiar la contraseña. Inténtalo de nuevo.",
+    "cancel": "Cancelar",
+    "submit": "Cambiar contraseña",
+    "submitting": "Cambiando…"
+  },
+  "password_rules": {
+    "requirements_label": "Requisitos de la contraseña",
+    "rule": {
+      "length": "Al menos 6 caracteres",
+      "uppercase": "Letra mayúscula",
+      "lowercase": "Letra minúscula",
+      "number": "Número"
+    },
+    "met": "(cumplido)",
+    "not_met": "(no cumplido)",
+    "strong_label": "Usar contraseña segura",
+    "strong_hint_label": "Acerca de las contraseñas seguras",
+    "strong_hint": "Requiere mayúsculas, minúsculas y caracteres numéricos."
+  },
+  "customDns": {
+    "page": {
+      "title": "DNS personalizado",
+      "description": "Elige a qué resolvedor reenvía el módem las consultas de la LAN. Los clientes siguen consultando al módem; solo cambia el servidor ascendente."
+    },
+    "header": {
+      "refresh": "Actualizar"
+    },
+    "strip": {
+      "label": "Reenviando ahora a",
+      "state_custom": "Tus resolvedores",
+      "state_carrier": "Asignado por el operador",
+      "state_corrupt": "Configuración dañada",
+      "state_unavailable": "Sin usar",
+      "unavailable_title": "dnsmasq no está en la ruta",
+      "unavailable_body": "El modo DNS es {{mode}}, así que los clientes de la LAN resuelven directamente con el operador y nada en esta página puede cambiarlo.",
+      "read_failed_title": "No se pudo leer la configuración de DNS",
+      "read_failed_body": "El módem no respondió a la última lectura. No ha cambiado nada en el dispositivo; usa Actualizar para intentarlo de nuevo."
+    },
+    "tiles": {
+      "upstream": {
+        "label_one": "Ascendente 1",
+        "label_two": "Ascendente 2",
+        "caption_attach": "Del último registro en la red",
+        "caption_yours": "Lo estableciste tú",
+        "caption_absent_carrier": "El operador envió un resolvedor",
+        "caption_absent_custom": "Estableciste un resolvedor",
+        "caption_none": "No hay nada configurado",
+        "caption_untrusted": "Puede que no sea el que usa dnsmasq"
+      },
+      "source": {
+        "label": "Origen",
+        "value_custom": "Personalizado",
+        "value_carrier": "Operador",
+        "value_unknown": "Desconocido",
+        "caption": "dnsmasq, modo {{mode}}",
+        "caption_implicit": "dnsmasq, modo proxy"
+      },
+      "fallback": {
+        "label": "Respaldo del operador",
+        "value_on": "Activado",
+        "value_off": "Desactivado",
+        "caption_on": "Comportamiento predeterminado",
+        "caption_off": "Sin respaldo si los tuyos fallan"
+      }
+    },
+    "corrupt": {
+      "title": "El bloque de QManager en dnsmasq.conf parece malformado",
+      "body": "Un marcador de inicio sin su fin, o al revés. Es posible que la lista de ascendentes de abajo no refleje lo que dnsmasq usa realmente. Revisa /etc/data/dnsmasq.conf por SSH antes de guardar."
+    },
+    "unavailable": {
+      "title": "El modo DNS es {{mode}}, no PROXY",
+      "body": "El modo está en /etc/data/mobileap_cfg.xml y hay que cambiarlo fuera de QManager. Hasta que indique PROXY, guardar aquí no tendría efecto."
+    },
+    "card": {
+      "title": "Resolvedores ascendentes",
+      "description": "Hasta cuatro. dnsmasq se recarga en caliente: sin reinicio ni enlace caído.",
+      "save": "Guardar y aplicar",
+      "add": "Añadir resolvedor",
+      "blocked_unavailable": "dnsmasq no está en la ruta, así que esto no tendría efecto."
+    },
+    "rows": {
+      "enabled": {
+        "label": "Usar mis propios resolvedores",
+        "consequence": "Desactivado devuelve dnsmasq a lo que entregó el operador en el último registro en la red."
+      },
+      "resolver": {
+        "label": "Resolvedor {{n}}",
+        "consequence": "IPv4 o IPv6. Pega una lista separada por comas para rellenar varias filas a la vez.",
+        "consequence_off": "Activa los resolvedores personalizados para añadir uno.",
+        "placeholder": "1.1.1.1",
+        "remove": "Quitar resolvedor {{n}}"
+      },
+      "ignore_carrier": {
+        "label": "No recurrir nunca al DNS del operador",
+        "consequence": "Activado, una consulta falla por completo cuando tus resolvedores no están disponibles, en lugar de filtrarse al operador."
+      }
+    },
+    "delta": {
+      "unsaved": "Sin guardar"
+    },
+    "errors": {
+      "invalid_address": "No es una dirección IPv4 o IPv6 válida.",
+      "fix_rows": "Corrige los resolvedores resaltados antes de guardar.",
+      "empty_when_enabled": "Añade un resolvedor o desactiva los resolvedores personalizados."
+    },
+    "toast_saved": "DNS personalizado aplicado. Los clientes de la LAN pueden notar una breve pausa mientras se actualizan las cachés.",
+    "toast_error": "No se pudo aplicar el cambio de DNS."
+  },
+  "trafficEngine": {
+    "page": {
+      "title": "Traffic Engine",
+      "description": "Evita la limitación DPI del ISP en el streaming de vídeo y otro tráfico con el motor de bypass integrado."
+    },
+    "binary_op_failed": "Falló la operación del binario del motor",
+    "status": {
+      "running": "En ejecución",
+      "stopped": "Detenido",
+      "restarting": "Reiniciando",
+      "error": "Error"
+    },
+    "strip": {
+      "label": "Estado en vivo",
+      "stale_title": "Sin respuesta",
+      "stale_body": "La última consulta no respondió. Las cifras de abajo son de la lectura anterior, y el motor sigue haciendo lo que estaba haciendo.",
+      "unavailable_title": "No se pudo leer el estado del motor",
+      "unavailable_body": "El módem no respondió. El motor sigue haciendo lo que estaba haciendo. Es un fallo de informe, no una caída."
+    },
+    "tiles": {
+      "engine": {
+        "label": "Motor",
+        "caption_uptime": "Activo desde hace {{uptime}}",
+        "caption_stopped": "Sin tráfico redirigido",
+        "caption_restarting": "Aplicando el cambio de modo",
+        "caption_error": "El motor no pudo iniciarse"
+      },
+      "packets": {
+        "label": "Procesado",
+        "caption_rate": "{{n}} pkt/s",
+        "caption_idle": "Motor detenido"
+      },
+      "scope": {
+        "label": "Alcance",
+        "value_domains": "{{count}} dominios",
+        "value_all": "Todo",
+        "value_none": "Nada",
+        "caption_list": "De la lista de destinos",
+        "caption_all": "Todo TCP 80/443",
+        "caption_saved": "{{count}} dominios guardados"
+      },
+      "rule": {
+        "label": "Regla de redirección",
+        "value_active": "Activa",
+        "value_removed": "Eliminada",
+        "caption": "tcp 80,443 → puerto 989"
+      }
+    },
+    "mode": {
+      "title": "Modo de bypass",
+      "description": "Un solo modo controla el motor a la vez. Cambiar lo reinicia.",
+      "aria": "Modo de bypass",
+      "off": "Desactivado",
+      "off_hint": "No se redirige tráfico. El motor se detiene y se elimina la regla.",
+      "video_optimizer": "Video Optimizer",
+      "video_optimizer_hint": "Solo las conexiones que coinciden con tu lista de destinos. Los subdominios también coinciden.",
+      "full_bypass": "Full Bypass",
+      "full_bypass_hint": "Todas las conexiones TCP 80/443. Sin lista de destinos, así que no hay nada que configurar.",
+      "toast_off": "Motor de bypass detenido",
+      "toast_video_optimizer": "Video Optimizer está gestionando el tráfico",
+      "toast_full_bypass": "Full Bypass está gestionando el tráfico",
+      "toast_error": "No se pudo cambiar el modo de bypass"
+    },
+    "takeover": {
+      "title": "¿Cambiar a {{mode}}?",
+      "description": "Cambiar de modo reinicia el motor, lo que corta brevemente todas las conexiones que pasan por él.",
+      "confirm": "Cambiar",
+      "cancel": "Cancelar"
+    },
+    "targets": {
+      "title": "Destinos del optimizador",
+      "description": "Dominios que el motor desincroniza. Los cambios guardados se aplican de inmediato, sin reinicio.",
+      "count": "{{count}} de {{max}}",
+      "count_saved": "{{count}} guardados",
+      "idle_title": "Sin usar mientras Full Bypass está activo",
+      "idle_body": "Full Bypass desincroniza todas las conexiones, así que no hay lista con la que comparar. Tus {{count}} dominios guardados se conservan y se aplican de nuevo en cuanto vuelvas a Video Optimizer.",
+      "idle_body_empty": "Full Bypass desincroniza todas las conexiones, así que no hay lista con la que comparar. Lo que añadas aquí se aplica de nuevo en cuanto vuelvas a Video Optimizer."
+    },
+    "hostlist": {
+      "empty": "Aún no hay dominios. Añade uno para empezar.",
+      "invalid": "Introduce un dominio válido (letras, dígitos, puntos, guiones).",
+      "duplicate": "Este dominio ya está en la lista.",
+      "limit": "La lista puede contener como máximo 300 dominios.",
+      "add": "Añadir dominio",
+      "remove": "Quitar {{domain}}",
+      "saved": "Lista de hosts guardada",
+      "save_failed": "No se pudo guardar la lista de hosts",
+      "too_long": "Un dominio puede tener como máximo {{max}} caracteres.",
+      "import_action": "Importar destinos desde un archivo .txt",
+      "export_action": "Exportar destinos a un archivo .txt",
+      "import_too_large": "Ese archivo es demasiado grande. Elige una lista de destinos de menos de {{limit}} KB.",
+      "import_unreadable": "No se pudo leer ese archivo.",
+      "import_empty": "No hay dominios en ese archivo",
+      "import_none": "No se importó ningún dominio",
+      "import_added_one": "1 dominio importado",
+      "import_added_other": "{{count}} dominios importados",
+      "import_invalid_one": "1 línea no era un dominio válido.",
+      "import_invalid_other": "{{count}} líneas no eran dominios válidos.",
+      "import_duplicate_one": "1 ya estaba en la lista.",
+      "import_duplicate_other": "{{count}} ya estaban en la lista.",
+      "import_dropped_one": "1 no cupo en el límite de {{max}} dominios.",
+      "import_dropped_other": "{{count}} no cupieron en el límite de {{max}} dominios.",
+      "restore_action": "Restaurar la lista de destinos de fábrica",
+      "restore_title": "¿Restaurar la lista de destinos de fábrica?",
+      "restore_body_one": "Esto reemplaza el dominio que tienes guardado. Exporta antes la lista si quieres conservarla.",
+      "restore_body_other": "Esto reemplaza los {{count}} dominios que tienes guardados. Exporta antes la lista si quieres conservarlos.",
+      "restore_body_empty": "La lista de destinos está vacía, así que no se reemplaza nada tuyo.",
+      "restore_body_defaults_one": "La lista de fábrica contiene 1 dominio.",
+      "restore_body_defaults_other": "La lista de fábrica contiene {{count}} dominios.",
+      "restore_confirm": "Restaurar valores predeterminados",
+      "restore_cancel": "Cancelar",
+      "restore_done": "Lista de destinos de fábrica restaurada",
+      "restore_failed": "No se pudo restaurar la lista de fábrica"
+    },
+    "verify": {
+      "title": "Prueba de beneficio del bypass",
+      "description": "Mide si evitar el DPI aceleraría una CDN de vídeo limitada en esta conexión, frente a una referencia sin limitar. Usa su propio proxy temporal, así que no comprueba el motor que tienes en marcha.",
+      "run": "Ejecutar prueba",
+      "run_again": "Ejecutar la prueba de nuevo",
+      "idle_heading": "Aún no se ha ejecutado ninguna prueba",
+      "needs_binary_heading": "Motor no instalado",
+      "running": "Probando…",
+      "progress": "Se descarga el mismo archivo dos veces —una directa y otra a través de un proxy temporal— más una muestra de referencia. Tarda unos minutos.",
+      "timeout": "La prueba no terminó a tiempo.",
+      "error": "No se pudo iniciar la prueba",
+      "needs_binary": "Instala primero el binario del motor.",
+      "headline_sub": "más rápido con el bypass en esta prueba",
+      "without": "Sin bypass",
+      "with": "Con bypass",
+      "line_speed": "Velocidad de línea",
+      "unit": "Mbps",
+      "source_speedtest": "speedtest.net",
+      "source_cloudflare": "Cloudflare",
+      "throttled": "limitado",
+      "unthrottled": "no limitado",
+      "scope": "Esto mide tu conexión, no el motor que está en marcha. Para eso, mira el estado en vivo de arriba.",
+      "footnote": "La velocidad de línea es la referencia: un resultado lento en las tres indica una conexión lenta, no limitación."
+    },
+    "forceTcp": {
+      "title": "QUIC → Forzar TCP",
+      "description": "Bloquea QUIC (UDP 443) para que apps como YouTube y Discord recurran a HTTPS sobre TCP, donde puede aplicarse el bypass del motor.",
+      "independent": "Independiente de Traffic Engine",
+      "label": "Forzar QUIC sobre TCP",
+      "hint": "Se aplica de inmediato. Funciona con cualquiera de los modos, o con ninguno.",
+      "switch_aria": "Alternar QUIC Force-TCP",
+      "caveat_title": "Puede ir más lento",
+      "caveat": "Puede ir más lento: si tu red ya entrega QUIC a toda velocidad, forzarlo a TCP añade latencia (más el salto del bypass). Actívalo cuando el vídeo QUIC esté limitado o sea poco fiable.",
+      "read_error": "No se pudo leer la regla de QUIC",
+      "toast_enabled": "QUIC Force-TCP activado",
+      "toast_disabled": "QUIC Force-TCP desactivado"
+    },
+    "uninstall": {
+      "button": "Desinstalar el binario del motor",
+      "title": "¿Desinstalar el binario del motor?",
+      "description": "Esta acción detiene Traffic Engine (si está en ejecución) y elimina el binario del motor. ¿Seguro que quieres continuar? Podrás reinstalarlo más adelante si cambias de opinión.",
+      "confirm": "Desinstalar",
+      "cancel": "Cancelar"
+    },
+    "onboarding": {
+      "heading": "El motor de bypass aún no está instalado",
+      "body": "QManager descarga un pequeño binario del motor y lo verifica con una suma de comprobación fija antes de instalarlo. Se inicia solo una vez instalado.",
+      "installing_heading": "Instalando el motor de bypass",
+      "installing_body": "Verificando la descarga con el manifiesto de la versión y la suma de comprobación fija. Tarda aproximadamente un minuto en una conexión normal.",
+      "failed_heading": "La instalación no terminó",
+      "install": "Descargar e instalar"
+    }
+  },
+  "cellGuard": {
+    "page": {
+      "title": "Cell Guard",
+      "description": "Avisa cuando el módem se conecta a una celda que se comporta como una estación base falsa (IMSI catcher).",
+      "refresh": "Actualizar",
+      "retry": "Intentar de nuevo"
+    },
+    "detection": {
+      "title": "Detección",
+      "description": "Comprueba cada nueva celda en servicio con lo que esta ubicación ha visto antes y con la base de datos de torres.",
+      "enabled": "Detección",
+      "learn": "Periodo de aprendizaje",
+      "learn_0": "Ninguno",
+      "learn_24": "24 h",
+      "learn_72": "72 h",
+      "state": "Estado",
+      "state_off": "Desactivado",
+      "state_learning": "Aprendiendo tus celdas",
+      "state_learning_until": "Aprendiendo hasta {{time}}",
+      "state_watching": "Vigilando",
+      "known": "Celdas conocidas",
+      "protect_tip": "La mayoría de los IMSI catchers funcionan forzando al módem a bajar a 2G o 3G. Configurar el modo de red solo en LTE y 5G lo impide.",
+      "protect_link": "Abrir configuración celular",
+      "unsaved": "Cambios sin guardar",
+      "reset": "Olvidar celdas conocidas",
+      "save": "Guardar",
+      "sms": "Comprobar SMS entrantes",
+      "jam": "Detectar interferencias"
+    },
+    "findings": {
+      "title": "Hallazgos",
+      "description": "Los más recientes primero. Un hallazgo es un motivo para mirar con más atención, no una prueba de un ataque.",
+      "none": "Nada sospechoso hasta ahora",
+      "warning": "Advertencia",
+      "info": "Información"
+    },
+    "rayhunter": {
+      "title": "Rayhunter (EFF)",
+      "description": "Comprobación profunda opcional: Rayhunter de la EFF lee la señalización propia del módem y marca las solicitudes que hace una estación falsa, como pedir tu IMSI o forzar una degradación a 2G.",
+      "installed": "Instalado",
+      "yes": "Sí",
+      "not_installed": "No instalado",
+      "diag": "Interfaz de diagnóstico",
+      "diag_yes": "Disponible",
+      "diag_no": "No encontrada",
+      "diag_note": "Rayhunter necesita la interfaz de diagnóstico Qualcomm del módem. Este módem no la muestra, así que Rayhunter no podrá grabar aquí. Las demás comprobaciones siguen funcionando.",
+      "service": "Servicio",
+      "running": "En ejecución",
+      "stopped": "Detenido",
+      "recording": "Grabando",
+      "no_recording": "Sin grabar",
+      "warnings": "Advertencias de Rayhunter",
+      "no_warnings": "No hay advertencias en la grabación actual.",
+      "not_running_hint": "Activa Rayhunter para ver aquí sus advertencias.",
+      "log": "Mostrar registro de Rayhunter",
+      "foot": "Descarga de unos 21 MB, verificada antes de ejecutarse. Las advertencias también llegan como alertas de Cell Guard.",
+      "install": "Descargar e instalar",
+      "installing": "Instalando…",
+      "uninstall": "Quitar",
+      "enable": "Activar",
+      "disable": "Desactivar",
+      "errors": {
+        "failed": "Eso no funcionó. Inténtalo de nuevo.",
+        "already_running": "Ya hay una instalación en curso.",
+        "not_installed": "Rayhunter no está instalado.",
+        "start_failed": "No se pudo iniciar Rayhunter.",
+        "unit_missing": "Falta el servicio de Rayhunter. Reinstala QManager.",
+        "no_diag": "Rayhunter no puede ejecutarse aquí: el módem no tiene interfaz de diagnóstico."
+      }
+    },
+    "toast": {
+      "saved": "Configuración de Cell Guard guardada.",
+      "baseline_reset": "Celdas conocidas olvidadas. El aprendizaje empieza de nuevo.",
+      "install_started": "Descarga de Rayhunter iniciada.",
+      "uninstalled": "Rayhunter eliminado.",
+      "enabled": "Rayhunter activado.",
+      "disabled": "Rayhunter desactivado."
+    },
+    "errors": {
+      "load_failed": "No se pudo cargar Cell Guard.",
+      "save_failed": "No se pudo guardar. Inténtalo de nuevo."
+    }
+  },
+  "longHistory": {
+    "quality": {
+      "title": "Latencia y pérdida de paquetes",
+      "description": "Tiempo de ida y vuelta y pings perdidos durante el periodo.",
+      "latency": "Latencia",
+      "loss": "Pérdida de paquetes",
+      "latency_aria": "Latencia a lo largo del tiempo",
+      "loss_aria": "Pérdida de paquetes a lo largo del tiempo",
+      "empty_title": "Aún no hay lecturas",
+      "empty": "Aún no hay lecturas de latencia en este periodo."
+    },
+    "load": {
+      "title": "Carga del módem",
+      "description": "Uso del procesador y memoria libre durante el periodo.",
+      "cpu": "CPU",
+      "mem_free": "Memoria libre",
+      "cpu_aria": "Uso de CPU a lo largo del tiempo",
+      "mem_aria": "Memoria libre a lo largo del tiempo",
+      "empty_title": "Aún no hay lecturas",
+      "empty": "Aún no hay lecturas de carga en este periodo."
+    },
+    "page": {
+      "title": "Historial de señal",
+      "description": "Señal, tráfico y temperatura registrados cada minuto y guardados en el módem durante semanas.",
+      "refresh": "Actualizar",
+      "retry": "Intentar de nuevo"
+    },
+    "range": {
+      "label": "Intervalo de tiempo",
+      "24h": "24 h",
+      "7d": "7 días",
+      "30d": "30 días"
+    },
+    "errors": {
+      "load_failed": "No se pudo cargar el historial"
+    },
+    "empty": {
+      "title": "Aún no hay historial",
+      "description": "El módem escribe un punto por minuto. Los primeros puntos aparecen aquí en 15 minutos."
+    },
+    "signal": {
+      "title": "Señal",
+      "description": "Intensidad y calidad medias de la señal por intervalo de tiempo.",
+      "rsrp_aria": "Intensidad de señal a lo largo del tiempo",
+      "sinr_aria": "Calidad de señal a lo largo del tiempo"
+    },
+    "traffic": {
+      "title": "Tráfico y temperatura",
+      "description": "Cuántos datos se movieron y qué tan caliente estuvo el módem.",
+      "downloaded": "Descargado",
+      "uploaded": "Subido",
+      "aria": "Velocidad media a lo largo del tiempo",
+      "download": "Bajada",
+      "upload": "Subida",
+      "temp_aria": "Temperatura del módem a lo largo del tiempo",
+      "temp_avg": "Media",
+      "temp_max": "Máxima"
+    },
+    "advisor": {
+      "title": "Mejores celdas aquí",
+      "description": "Cada celda que usó el módem, ordenada por su calidad media en este periodo.",
+      "empty": "Aún no hay suficientes datos. Una celda aparece aquí después de que el módem la use durante 30 minutos.",
+      "suggest_title": "Hay una celda mejor disponible",
+      "suggest_body": "{{cell}} tuvo en promedio {{gain}} dB más de calidad de señal que la celda en la que estás ahora. Bloquearte a ella puede dar un enlace más estable y rápido.",
+      "lock_band": "Bloqueo de banda",
+      "lock_tower": "Bloqueo de torre",
+      "on_best": "Estás en la mejor celda",
+      "time_on": "{{time}} en esta celda",
+      "current": "Actual"
+    },
+    "storage": "{{days}} días almacenados, {{size}}.",
+    "storage_hint_label": "Acerca del almacenamiento del historial",
+    "storage_hint": "Los puntos se escriben en la memoria flash una vez cada 15 minutos para cuidarla. Los días más antiguos se eliminan automáticamente.",
+    "storage_link": "Cambiar",
+    "hours": {
+      "title": "Velocidad por hora del día",
+      "description": "Velocidad media de bajada por cada hora del día mientras la conexión estuvo en uso, para ver cuándo es más rápida y más lenta.",
+      "avg": "Bajada media",
+      "fastest": "Más rápida",
+      "slowest": "Más lenta",
+      "at": "{{time}}: {{speed}} Mbps",
+      "aria": "Gráfico de barras de la velocidad media de bajada por cada hora del día",
+      "busy": "En uso durante {{time}}",
+      "no_traffic": "Sin tráfico registrado",
+      "legend": "Velocidad media de bajada mientras está en uso, en Mbps. Los intervalos vacíos son horas sin tráfico.",
+      "empty_title": "Aún no hay horas de actividad",
+      "empty": "Las velocidades aparecen aquí cuando la conexión ha llevado tráfico en este rango.",
+      "share": "Reparto de la celda",
+      "busiest": "Hora de mayor saturación de la celda",
+      "share_at": "{{time}}: {{pct}} % de reparto",
+      "share_tip": "Reparto de la celda {{pct}} %",
+      "share_aria": "Gráfico de barras de tu reparto medio de la celda por cada hora del día",
+      "share_legend": "Barras más bajas: tu parte media de la capacidad de la celda. Una parte menor significa una celda más saturada."
+    }
+  },
+  "usage": {
+    "page": {
+      "title": "Plan de datos y temperatura",
+      "description": "Avisos antes de que se acabe tu plan de datos o de que el módem se sobrecaliente."
+    },
+    "errors": {
+      "load_failed": "No se pudo cargar la configuración",
+      "save_failed": "No se pudo guardar la configuración",
+      "invalid_limit": "Introduce un tamaño de plan mayor que 0 GB",
+      "invalid_billing_day": "El día de facturación debe estar entre 1 y 28",
+      "invalid_used": "Introduce la cantidad usada como número, por ejemplo 12.5",
+      "invalid_temperature": "Elige una temperatura entre 50 y 100 °C"
+    },
+    "retry": "Intentar de nuevo",
+    "unsaved": "Cambios sin guardar",
+    "discard": "Descartar",
+    "save": "Guardar",
+    "alerts_link": "Elige adónde van las alertas",
+    "toast": {
+      "plan_saved": "Plan de datos guardado",
+      "temp_saved": "Alerta de temperatura guardada",
+      "history_saved": "Configuración del historial guardada",
+      "roaming_saved": "Configuración de roaming guardada."
+    },
+    "plan": {
+      "title": "Plan de datos",
+      "description": "Cuenta el tráfico del periodo de facturación actual y te avisa antes de que se acabe el plan.",
+      "used_up": "Plan agotado",
+      "percent": "{{pct}} % usado",
+      "resets": "Se restablece el {{date}}, en {{days}} días",
+      "enabled": "Seguir mi plan",
+      "size": "Tamaño del plan",
+      "billing_day": "Día de facturación del mes",
+      "warn_at": "Avisar al llegar a",
+      "used_so_far": "Usado hasta ahora este periodo",
+      "used_hint": "Introduce una vez lo que tu operador muestra como usado, para alinear el recuento con el suyo. Recibes un aviso al nivel elegido y de nuevo al 100 %."
+    },
+    "temp": {
+      "title": "Temperatura",
+      "description": "Te avisa cuando el módem se calienta durante más de un instante.",
+      "current": "Ahora",
+      "enabled": "Alerta de temperatura",
+      "alert_at": "Avisar a",
+      "hint": "Se despeja cuando el módem se enfría 5 °C por debajo del límite. El calor prolongado ralentiza el módem y acorta su vida útil."
+    },
+    "history": {
+      "title": "Historial de señal",
+      "description": "Guarda un registro minuto a minuto en el módem.",
+      "enabled": "Registrar historial",
+      "keep": "Días a conservar",
+      "hint": "Treinta días ocupan unos 3 MB.",
+      "open": "Abrir historial de señal",
+      "recording": "Grabando",
+      "off": "Desactivado"
+    },
+    "roaming": {
+      "title": "Roaming",
+      "description": "Avisa cuando el módem se registra en una red extranjera, donde los datos pueden costar más.",
+      "now": "Ahora mismo",
+      "state_home": "Red local",
+      "state_roaming": "Roaming",
+      "state_blocked": "Roaming · datos bloqueados",
+      "alert": "Avisar en roaming",
+      "block": "Bloquear datos en roaming",
+      "hint": "El bloqueo impide nuevas conexiones desde tus dispositivos hasta que el módem vuelva a la red local; las llamadas y los SMS siguen funcionando. Las alertas se enrutan en Alertas."
+    }
+  },
+  "backup": {
+    "page": {
+      "title": "Copia de seguridad y restauración",
+      "description": "Guarda toda la configuración de QManager en un archivo y cárgala de nuevo tras un restablecimiento o en otro módem."
+    },
+    "errors": {
+      "download_failed": "No se pudo crear la copia de seguridad",
+      "too_large": "Ese archivo es demasiado grande para ser una copia de seguridad de configuración",
+      "not_a_backup": "Esta no es una copia de seguridad de configuración de QManager",
+      "bad_member": "La copia de seguridad contiene algo inesperado y no se usó",
+      "write_failed": "Algunos ajustes no se pudieron escribir",
+      "failed": "El módem no respondió"
+    },
+    "toast": {
+      "downloaded": "Copia de seguridad descargada",
+      "restored": "{{n}} archivos de configuración restaurados"
+    },
+    "save": {
+      "title": "Copia de seguridad",
+      "description": "Descarga un archivo pequeño con tu configuración.",
+      "included_title": "Incluido",
+      "included": "Perfiles, escenarios, APN, bloqueos de banda y de torre, alertas, Watchdog, Cell Guard, mapa de torres, plan de datos y ajustes de red y TTL.",
+      "excluded": "Las contraseñas y los tokens de bots nunca se incluyen en el archivo. Introdúcelos de nuevo tras una restauración.",
+      "download": "Descargar copia de seguridad"
+    },
+    "restore": {
+      "title": "Restaurar",
+      "description": "Carga un archivo de copia de seguridad. Verás lo que contiene antes de que cambie nada.",
+      "created": "Creada",
+      "version": "Versión de QManager",
+      "model": "Módem",
+      "files": "Archivos de configuración",
+      "show_files": "Mostrar archivos",
+      "overwrite_note": "Restaurar reemplaza estos ajustes en este módem. Un reinicio los aplica.",
+      "done": "{{n}} archivos de configuración restaurados",
+      "secrets_title": "Introdúcelos de nuevo",
+      "reboot_note": "Reinicia el módem para que todos los ajustes surtan efecto.",
+      "pick_hint": "Elige un archivo de copia de seguridad creado con Descargar copia de seguridad.",
+      "cancel": "Cancelar",
+      "restore": "Restaurar",
+      "choose": "Elegir archivo"
+    },
+    "secret": {
+      "telegram_bot_token": "Token del bot de Telegram",
+      "email_app_password": "Contraseña de aplicación del correo",
+      "discord_bot_token": "Token del bot de Discord"
+    },
+    "confirm": {
+      "title": "¿Restaurar estos ajustes?",
+      "description": "Los ajustes del archivo reemplazan los actuales. Esto no se puede deshacer, así que descarga antes una copia de seguridad de los ajustes actuales si puedes necesitarlos."
+    },
+    "reboot": {
+      "title": "¿Reiniciar ahora?",
+      "description": "Los ajustes se han restaurado. Un reinicio hace que todos los servicios los usen.",
+      "later": "Más tarde",
+      "rebooting": "Reiniciando…",
+      "now": "Reiniciar ahora"
+    }
+  },
+  "dnsPrivacy": {
+    "page": {
+      "title": "DNS Privacy",
+      "description": "Cifra las consultas DNS de todos los dispositivos de tu red para que tu operador no pueda ver qué sitios visitas.",
+      "refresh": "Actualizar",
+      "retry": "Intentar de nuevo"
+    },
+    "errors": {
+      "load_failed": "No se pudo cargar DNS Privacy",
+      "failed": "El módem no respondió",
+      "custom_dns_active": "Desactiva primero el DNS personalizado",
+      "not_installed": "El programa DNS Privacy no está instalado. Actualiza QManager para obtenerlo.",
+      "unavailable": "El módem no usa su propio proxy DNS, así que esto no tendría efecto",
+      "daemon_failed": "DNS Privacy no se inició. Tu DNS se dejó como estaba.",
+      "apply_failed": "Guardado, pero no se pudo cambiar el proxy DNS del módem",
+      "invalid_nextdns_id": "Un ID de NextDNS tiene de 4 a 16 letras o dígitos",
+      "invalid_custom_host": "Introduce el nombre de host TLS del resolvedor",
+      "invalid_custom_ip": "Introduce la dirección IPv4 del resolvedor",
+      "redirect_failed": "Las consultas de tu red no llegaron a DNS Privacy, así que se volvió a desactivar. Tu internet no se vio afectado."
+    },
+    "toast": {
+      "saved": "DNS Privacy guardado"
+    },
+    "unsaved": "Cambios sin guardar",
+    "save": "Guardar",
+    "encrypt": {
+      "title": "DNS cifrado",
+      "description": "Envía cada consulta por una conexión cifrada (DNS sobre TLS), para que tu operador no pueda ver qué sitios visitas.",
+      "enabled": "Cifrar DNS",
+      "provider": "Proveedor",
+      "custom": "Personalizado",
+      "about": {
+        "quad9": "Organización suiza sin ánimo de lucro. Bloquea dominios de malware conocidos y no guarda registros de IP.",
+        "cloudflare": "Rápido, con una política pública de no registrar datos.",
+        "google": "Google Public DNS. Rápido; guarda registros temporales.",
+        "adguard": "Bloquea también anuncios y rastreadores en el proveedor.",
+        "mullvad": "Del equipo de Mullvad VPN. Sin registros."
+      },
+      "nextdns_id": "ID de NextDNS",
+      "custom_host": "Nombre de host TLS",
+      "custom_ip": "Dirección IPv4",
+      "if_fails": "Si falla",
+      "fallback_carrier": "Usar el DNS del operador",
+      "fallback_stop": "Detener las consultas",
+      "fallback_hint_carrier": "Si no se puede contactar con el proveedor, las consultas van a tu operador sin cifrar para que internet siga funcionando.",
+      "fallback_hint_stop": "Si no se puede contactar con el proveedor, las consultas fallan. No se filtra nada, pero internet deja de funcionar hasta que vuelva.",
+      "state_clock": "Esperando a que se ajuste el reloj",
+      "state_fallback": "Usando el DNS del operador ahora mismo",
+      "state_on": "Cifrado mediante {{provider}}"
+    },
+    "activity": {
+      "title": "Actividad",
+      "description": "Contado desde el último inicio de DNS Privacy.",
+      "queries": "Consultas",
+      "encrypted": "Cifradas",
+      "fallback": "Enviadas al operador",
+      "latency": "Tiempo medio de respuesta",
+      "memory": "Memoria usada",
+      "memory_hint": "Cuánta memoria del módem usa ahora el programa DNS Privacy."
+    },
+    "notice": {
+      "not_installed": "Falta el programa DNS Privacy. Instala la última actualización de QManager.",
+      "unavailable": "El proxy DNS del módem está desactivado, así que los dispositivos preguntan directamente al operador y esta página no tiene efecto.",
+      "custom_dns": "El DNS personalizado está activado. Desactívalo para usar DNS Privacy.",
+      "stopped": "DNS Privacy no se está ejecutando. Los dispositivos usan el DNS del operador hasta que vuelva a iniciarse.",
+      "paused": "DNS Privacy se está iniciando. Los dispositivos cambian en unos minutos.",
+      "title_warning": "Atención",
+      "title_info": "Nota",
+      "title_destructive": "Detenido",
+      "open_custom_dns": "Abrir DNS personalizado",
+      "redirect_failed": "Las consultas de tu red no llegaron a DNS Privacy, así que el módem lo desactivó para que internet siga funcionando. Los dispositivos usan el DNS del operador. Guarda de nuevo para reintentar."
+    }
+  },
+  "securityCheck": {
+    "page": {
+      "title": "Comprobación de seguridad",
+      "description": "Lo que internet puede alcanzar en tu módem y ajustes que conviene revisar.",
+      "run": "Comprobar de nuevo",
+      "retry": "Intentar de nuevo",
+      "checked": "Comprobado a las {{time}}",
+      "toast_checked": "Comprobación de seguridad terminada.",
+      "toast_check_failed": "No se pudo ejecutar la comprobación. Inténtalo de nuevo."
+    },
+    "errors": {
+      "load_failed": "No se pudo ejecutar la comprobación",
+      "save_failed": "No se pudo cambiar el firewall",
+      "copy_failed": "No se pudo copiar"
+    },
+    "toast": {
+      "blocked": "{{name}} ahora está cerrado a internet",
+      "unblocked": "{{name}} está abierto de nuevo",
+      "copied": "Comando copiado"
+    },
+    "summary": {
+      "fail_one": "{{count}} abierto a internet",
+      "fail_other": "{{count}} abiertos a internet",
+      "warn_one": "{{count}} cosa que revisar",
+      "warn_other": "{{count}} cosas que revisar",
+      "ok": "No se encontraron problemas",
+      "fail_text": "Cualquiera en internet puede intentar iniciar sesión en estos. Cierra desde fuera los que no uses.",
+      "warn_text": "No hay nada abierto a todo internet, pero algunas cosas conviene revisarlas.",
+      "ok_text": "Nada del módem es accesible desde internet."
+    },
+    "service": {
+      "ssh": "SSH",
+      "telnet": "Telnet",
+      "web": "Página web de QManager",
+      "web_https": "Página web de QManager (HTTPS)",
+      "dns": "DNS",
+      "console": "Consola web",
+      "rayhunter": "Rayhunter",
+      "bridge_monitor": "Monitor de tráfico",
+      "adb": "ADB por red",
+      "ftp": "FTP",
+      "dns_privacy": "DNS Privacy",
+      "upnp": "UPnP",
+      "other": "Servicio en el puerto {{port}}"
+    },
+    "ports": {
+      "title": "Accesible desde internet",
+      "description": "Servicios que ofrece el módem, comprobados con su firewall en la conexión celular.",
+      "public": "pública",
+      "cgnat": "NAT del operador",
+      "no_firewall": "No se pudieron leer las reglas del firewall, así que esta lista puede estar incompleta.",
+      "offline": "No hay conexión celular ahora mismo, así que nada es accesible.",
+      "none": "Nada está abierto en el lado celular",
+      "open": "abierto",
+      "closed": "cerrado",
+      "uncertain_label": "Acerca de este resultado",
+      "uncertain": "Una regla del firewall usa aquí una condición que esta comprobación no puede evaluar, así que el resultado puede ser incorrecto.",
+      "closed_by_us": "Cerrado por QManager",
+      "reachable": "Abierto a internet",
+      "reachable_carrier": "Abierto dentro de la red del operador",
+      "block": "Cerrar",
+      "unblock": "Abrir de nuevo",
+      "note": "Cerrar un puerto solo afecta al lado celular. Los dispositivos de tu red y Tailscale conservan el acceso."
+    },
+    "device": {
+      "title": "Ajustes del dispositivo",
+      "description": "Otras cosas que afectan a quién puede controlar el módem.",
+      "good": "Bien",
+      "note": "Nota",
+      "attention": "Revisa esto",
+      "adb_title": "Depuración USB (ADB)",
+      "adb_on": "Cualquiera que pueda conectarse al puerto USB del módem obtiene control total. Desactívala con este comando AT y luego reinicia el módem:",
+      "adb_off": "La depuración USB está desactivada.",
+      "adb_unknown": "El módem no informó sus ajustes USB.",
+      "copy": "Copiar",
+      "open_terminal": "Abrir terminal AT",
+      "login_title": "Protección de inicio de sesión",
+      "login_text": "Cinco contraseñas incorrectas bloquean el inicio de sesión durante un tiempo creciente. Cada inicio de sesión queda registrado.",
+      "open_activity": "Abrir registro de actividad",
+      "cell_guard_title": "Cell Guard",
+      "cell_guard_on": "Vigila estaciones base falsas y SMS sospechosos.",
+      "cell_guard_off": "Cell Guard está desactivado, así que las estaciones base falsas pasan inadvertidas.",
+      "open_cell_guard": "Abrir Cell Guard",
+      "dns_title": "DNS cifrado",
+      "dns_on": "Las consultas DNS están cifradas.",
+      "dns_off": "Tu operador puede ver qué sitios consultan tus dispositivos.",
+      "open_dns": "Abrir DNS Privacy",
+      "console_title": "Consola web",
+      "console_on": "Hay un terminal root disponible en el navegador. Quítalo si no lo usas.",
+      "https_title": "HTTPS",
+      "https_off": "La página de QManager se sirve sin cifrado en tu red."
+    },
+    "pubip": {
+      "title": "Dirección IP pública",
+      "description": "La dirección que ve internet y si el operador la comparte entre clientes.",
+      "public": "Dirección pública",
+      "modem": "Dirección del módem",
+      "cgnat": "Detrás del NAT del operador",
+      "cgnat_text": "Internet no puede abrir conexiones hacia el módem por IPv4, así que los puertos IPv4 abiertos no son accesibles desde fuera.",
+      "direct": "Accesible directamente",
+      "direct_text": "El módem tiene su propia dirección IPv4 pública: todos los puertos abiertos de la lista son accesibles desde internet.",
+      "failed": "La última consulta no obtuvo respuesta.",
+      "checked": "Comprobado {{time}}",
+      "enabled": "Comprobar cada 30 minutos",
+      "hint": "Pide la dirección a api.ipify.org; un cambio puede enviarse como alerta desde Alertas.",
+      "check_now": "Comprobar ahora",
+      "save": "Guardar",
+      "save_failed": "No se pudo guardar. Inténtalo de nuevo.",
+      "toast_saved": "Comprobación de IP pública guardada.",
+      "toast_checking": "Comprobando la IP pública en unos segundos."
+    },
+    "privacy": {
+      "title": "Privacidad del lado celular",
+      "description": "Hace que el módem sea más difícil de encontrar y elige si tu red recibe IPv6.",
+      "stealth": "Ocultar de los escaneos de internet",
+      "stealth_hint": "El módem deja de responder al ping y a los puertos cerrados desde el lado celular. Tu router, su tráfico y las VPN como NetBird no se ven afectados.",
+      "lan_ipv6": "IPv6 para tu red",
+      "lan_ipv6_hint": "Desactivado: el router y los dispositivos detrás del módem no reciben IPv6 y usan solo IPv4. El propio módem conserva IPv6.",
+      "not_applied": "No aplicado ahora mismo",
+      "discard": "Descartar",
+      "save": "Guardar",
+      "toast_saved": "Configuración de privacidad guardada."
+    },
+    "operator": {
+      "title": "Operador y SIM",
+      "description": "Lo que hace tu operador con tu tráfico y lo que permite tu tarjeta SIM.",
+      "headers_title": "Cabeceras de seguimiento añadidas",
+      "headers": {
+        "idle": "Algunos operadores añaden tu número de teléfono o un ID de abonado a las solicitudes web sin cifrar. Ejecuta la prueba para ver si el tuyo lo hace.",
+        "clean": "Tu operador no añadió nada a una solicitud web sin cifrar.",
+        "identity": "Tu operador añade cabeceras que pueden identificarte ante los sitios web que abres sin cifrado.",
+        "proxy": "Tu tráfico web sin cifrar pasa por un proxy del operador.",
+        "modified": "Algo entre el módem e internet reescribió la solicitud.",
+        "unexpected": "La solicitud llegó con cabeceras adicionales que no son cabeceras de seguimiento conocidas."
+      },
+      "run": "Ejecutar prueba",
+      "run_again": "Ejecutar de nuevo",
+      "toast_done": "Prueba de cabeceras finalizada.",
+      "test_failed": "La prueba no pudo conectar con su servidor. Comprueba la conexión a internet e inténtalo de nuevo.",
+      "dns_title": "Interceptación de DNS",
+      "dns": {
+        "idle": "Algunos operadores responden a consultas DNS dirigidas a otros servidores, lo que anula en silencio la configuración de DNS personalizada. Ejecuta la prueba para ver si es tu caso.",
+        "clean": "Las consultas DNS llegan al servidor al que se enviaron.",
+        "found": "Tu operador responde a consultas DNS dirigidas a otros servidores, por lo que la configuración de DNS personalizada se anula en silencio."
+      },
+      "nx_title": "Redirección de páginas de error",
+      "nx": {
+        "idle": "Algunos operadores responden a los nombres que no existen con la dirección de su propio buscador o página de anuncios.",
+        "clean": "Los nombres que no existen reciben una respuesta normal de no encontrado.",
+        "found": "Los nombres que no existen reciben como respuesta una dirección, normalmente un buscador o una página de anuncios del operador."
+      },
+      "content_title": "Modificación de páginas",
+      "content": {
+        "idle": "Compara una página sin cifrar con su copia cifrada para ver si algo en el camino reescribe las páginas.",
+        "clean": "La página sin cifrar llegó sin cambios.",
+        "found": "Una página sin cifrar llegó distinta de su copia cifrada, por lo que algo en el camino reescribe las páginas."
+      },
+      "ports_title": "Puertos bloqueados",
+      "ports": {
+        "idle": "Comprueba qué conexiones salientes habituales, como correo, VPN y escritorio remoto, bloquea tu operador.",
+        "clean": "Ninguno de los puertos probados está bloqueado.",
+        "found": "Tu operador bloquea las conexiones salientes en estos puertos."
+      },
+      "ports_udp_label": "Sobre la prueba de puertos",
+      "ports_udp": "Solo se prueban conexiones TCP. Los servicios UDP, como WireGuard, no se incluyen.",
+      "port_names": {
+        "ftp": "Transferencia de archivos (FTP)",
+        "ssh": "SSH",
+        "mail_send": "Envío de correo",
+        "dns": "DNS",
+        "web": "Web",
+        "mail_read": "Lectura de correo",
+        "mail_submit": "Envío de correo (submission)",
+        "openvpn": "OpenVPN",
+        "pptp": "VPN PPTP",
+        "rdp": "Escritorio remoto",
+        "sip": "Llamadas SIP",
+        "alt_web": "Web alternativa"
+      },
+      "sim_title": "Tarjeta SIM",
+      "sim_unreadable": "No se pudo leer la tarjeta SIM.",
+      "id_title": "Número de abonado en 5G",
+      "id_on": "Esta SIM cifra tu número de abonado en redes 5G independientes (SA).",
+      "id_off": "Esta SIM envía tu número de abonado sin cifrar, incluso en 5G independiente. Solo el operador puede cambiarlo, con una SIM más reciente.",
+      "id_no_sa": "Esta SIM no está preparada para 5G independiente. En 4G el número de abonado siempre puede solicitarse sin cifrar.",
+      "remote_title": "Comandos enviados a la SIM",
+      "remote_on": "Esta SIM acepta comandos enviados por SMS. Los operadores lo usan para actualizaciones, y también es la vía por la que llegan los ataques a la SIM. Cell Guard informa de estos mensajes.",
+      "remote_off": "Esta SIM no acepta comandos enviados por SMS."
+    },
+    "sim": {
+      "title": "Tarjeta SIM",
+      "description": "Lo que informa la SIM y su bloqueo por PIN.",
+      "operator": "Operador en la SIM",
+      "smsc": "Centro de SMS",
+      "pin": "Bloqueo por PIN",
+      "pin_on": "Activado",
+      "pin_off": "Desactivado",
+      "state_locked": "Esperando el PIN",
+      "state_puk": "Bloqueada (PUK)",
+      "attempts": "Intentos restantes",
+      "attempts_value": "{{pin}} PIN · {{puk}} PUK",
+      "auto_unlock": "Desbloquear tras reiniciar",
+      "auto_on": "PIN guardado en el módem",
+      "auto_off": "Introducir manualmente",
+      "auto_stopped": "Detenido: se rechazó el PIN guardado",
+      "puk_hint": "La SIM está bloqueada. Desbloquéala con su código PUK en un teléfono y vuelve a colocarla.",
+      "last_try_hint": "Solo queda un intento de PIN. Introduce el PIN en un teléfono para que un error no bloquee la SIM.",
+      "unknown_hint": "El módem no informó de cuántos intentos de PIN quedan, por lo que aquí los cambios de PIN están desactivados.",
+      "unlock_hint": "La SIM espera su PIN; internet está desactivado hasta que se introduzca.",
+      "on_hint": "Introduce el PIN actual para desactivarlo, o elige Cambiar PIN.",
+      "off_hint": "Sin PIN, cualquiera que se lleve la SIM puede usarla. Introduce el PIN de la SIM para activar el bloqueo.",
+      "current_pin": "PIN actual",
+      "pin_placeholder": "PIN de la SIM",
+      "new_pin": "PIN nuevo",
+      "remember": "Desbloquear automáticamente tras reiniciar",
+      "unlock": "Desbloquear",
+      "cancel": "Cancelar",
+      "change": "Cambiar PIN",
+      "turn_off": "Desactivar PIN",
+      "turn_on": "Activar PIN",
+      "forget": "Olvidar PIN guardado",
+      "toast": {
+        "enable": "PIN de la SIM activado.",
+        "disable": "PIN de la SIM desactivado.",
+        "change": "PIN de la SIM cambiado.",
+        "unlock": "SIM desbloqueada.",
+        "forget": "PIN guardado eliminado del módem."
+      },
+      "errors": {
+        "load_failed": "No se pudo leer la SIM",
+        "failed": "No se pudo cambiar el PIN de la SIM.",
+        "wrong_pin": "PIN incorrecto. Intentos restantes: {{n}}.",
+        "invalid_pin": "El PIN debe tener de 4 a 8 dígitos.",
+        "retries_unknown": "El módem no informó de cuántos intentos quedan.",
+        "last_attempt": "Solo queda un intento; introduce el PIN en un teléfono.",
+        "sim_puk": "La SIM está bloqueada y necesita su PUK.",
+        "already_enabled": "El PIN de la SIM ya está activado.",
+        "already_disabled": "El PIN de la SIM ya está desactivado.",
+        "pin_off": "Activa primero el PIN de la SIM.",
+        "not_locked": "La SIM no está esperando su PIN."
+      }
+    },
+    "snapshot": {
+      "refresh": "Actualizar",
+      "failed": "No se pudo leer ahora mismo"
+    },
+    "blocked": {
+      "title": "Bloqueado desde internet",
+      "description": "Paquetes de internet que el módem descartó desde la última vez que se aplicaron sus reglas de cortafuegos.",
+      "none": "Nada bloqueado hasta ahora",
+      "total": "Total de paquetes",
+      "port": "{{proto}} puerto {{port}}",
+      "ping": "Pings (modo sigiloso)",
+      "lan6": "IPv6 no solicitado hacia tus dispositivos"
+    },
+    "conns": {
+      "title": "Quién habla con quién",
+      "description": "Conexiones abiertas ahora mismo a través del módem, por la dirección que las abrió.",
+      "none": "Sin conexiones abiertas",
+      "unavailable": "La lista de conexiones no está disponible en este módem",
+      "count": "Conexiones: {{n}}"
+    }
+  },
+  "activityLog": {
+    "page": {
+      "title": "Registro de actividad",
+      "description": "Quién inició sesión y qué se cambió, desde qué dirección.",
+      "refresh": "Actualizar",
+      "retry": "Reintentar"
+    },
+    "filter": {
+      "all": "Todo",
+      "logins": "Inicios de sesión",
+      "changes": "Cambios",
+      "label": "Mostrar"
+    },
+    "card": {
+      "title": "Actividad reciente",
+      "description": "Se conservan las {{max}} entradas más recientes. Un cambio repetido en menos de 5 minutos se muestra una sola vez."
+    },
+    "errors": {
+      "load_failed": "No se pudo cargar el registro",
+      "clear_failed": "No se pudo borrar el registro"
+    },
+    "toast": {
+      "cleared": "Registro de actividad borrado"
+    },
+    "empty": "Aún no hay nada registrado.",
+    "login": {
+      "ok": "Sesión iniciada",
+      "failed": "Contraseña incorrecta",
+      "locked": "Inicio de sesión bloqueado tras demasiadas contraseñas incorrectas"
+    },
+    "logout": "Sesión cerrada",
+    "area": {
+      "cellular": "Celular",
+      "network": "Red local",
+      "monitoring": "Monitorización",
+      "system": "Sistema",
+      "at_cmd": "Comando AT",
+      "auth": "Cuenta",
+      "profiles": "Perfiles",
+      "scenarios": "Escenarios",
+      "bands": "Bloqueo de bandas",
+      "tower": "Bloqueo de torre",
+      "frequency": "Bloqueo de frecuencia",
+      "settings": "Configuración",
+      "vpn": "VPN",
+      "other": "Otros"
+    },
+    "failed_count": "{{n}} inicios de sesión fallidos en el registro",
+    "alert_hint": "Recibe un mensaje por cada inicio de sesión:",
+    "alert_link": "Alertas",
+    "clear": "Borrar registro",
+    "confirm": {
+      "title": "¿Borrar el registro de actividad?",
+      "description": "Se eliminan todas las entradas. El propio borrado queda registrado.",
+      "cancel": "Cancelar"
+    }
+  },
+  "resources": {
+    "page": {
+      "title": "Recursos",
+      "description": "Cuán ocupados están el procesador, la memoria y la flash del módem, y qué programas los usan.",
+      "refresh": "Actualizar",
+      "retry": "Reintentar"
+    },
+    "errors": {
+      "load_failed": "No se pudieron leer los recursos del módem"
+    },
+    "now": {
+      "title": "Ahora mismo",
+      "description": "Se actualiza cada 5 segundos mientras esta página está abierta.",
+      "cpu": "Procesador",
+      "busy": "Ocupado · {{pct}} %",
+      "memory": "Memoria",
+      "available": "Disponible",
+      "load": "Carga (1 · 5 · 15 min)",
+      "processes": "Procesos",
+      "uptime": "En funcionamiento desde hace"
+    },
+    "uptime_dh": "{{d}} d {{h}} h",
+    "uptime_hm": "{{h}} h {{m}} min",
+    "flash": {
+      "title": "Almacenamiento",
+      "description": "Espacio usado en la flash del módem, donde se guardan la configuración y el historial.",
+      "none": "No se pudo leer el almacenamiento."
+    },
+    "procs": {
+      "title": "Programas",
+      "description": "Los 15 programas que más tiempo de procesador usan, y después memoria.",
+      "name": "Programa",
+      "cpu": "CPU",
+      "memory": "Memoria",
+      "first_read": "El uso del procesador aparece tras la próxima actualización."
+    }
+  },
+  "outages": {
+    "page": {
+      "title": "Cortes",
+      "description": "Con qué frecuencia se cortó internet, durante cuánto tiempo, a qué horas y en qué celdas.",
+      "refresh": "Actualizar",
+      "retry": "Reintentar"
+    },
+    "errors": {
+      "load_failed": "No se pudo cargar el registro de cortes"
+    },
+    "range": {
+      "7": "7 días",
+      "30": "30 días",
+      "90": "90 días",
+      "label": "Periodo"
+    },
+    "none": "Sin cortes en este periodo.",
+    "dur_s": "{{n}} s",
+    "dur_m": "{{n}} min",
+    "dur_hm": "{{h}} h {{m}} min",
+    "summary": {
+      "title": "Disponibilidad",
+      "description": "Porcentaje de los últimos {{days}} días en que internet estuvo accesible. El recuento comenzó con esta versión.",
+      "available": "Internet activo",
+      "ongoing": "Sin conexión desde {{time}}",
+      "count": "Cortes",
+      "downtime": "Tiempo total sin conexión",
+      "longest": "Corte más largo"
+    },
+    "hours": {
+      "title": "Por hora del día",
+      "description": "Tiempo sin conexión según la hora en que empezó cada corte, en hora local.",
+      "bar": "{{h}}:00 · {{n}} cortes · {{dur}}",
+      "worst": "La mayor parte del tiempo sin conexión empieza entre las {{from}}:00 y las {{to}}:00."
+    },
+    "cells": {
+      "title": "Por celda",
+      "description": "Las celdas en las que estaba el módem cuando se cortó internet.",
+      "unknown": "Celda desconocida",
+      "value": "{{n}} × · {{dur}}"
+    },
+    "recent": {
+      "title": "Últimos cortes",
+      "description": "Los 20 más recientes, del más nuevo al más antiguo."
+    },
+    "cause": {
+      "modem": "El módem no responde",
+      "sim": "Sin tarjeta SIM",
+      "no_network": "No se encontró red",
+      "not_registered": "La red rechazó el registro",
+      "weak_signal": "Señal débil",
+      "interference": "Interferencia",
+      "data_session": "Señal correcta, sesión de datos perdida"
+    }
+  },
+  "netDiagnostics": {
+    "page": {
+      "title": "Diagnóstico de red",
+      "description": "Prueba desde el módem la accesibilidad, el enrutamiento, la resolución de nombres y el tamaño de paquete."
+    },
+    "empty": "Aún no se ha ejecutado ninguna prueba.",
+    "other_running": "Se está ejecutando otra prueba.",
+    "running": "Ejecutando…",
+    "host": "Host",
+    "ping": {
+      "title": "Ping",
+      "description": "Comprueba si un host responde y con qué rapidez.",
+      "run": "Ejecutar ping",
+      "count": "Cantidad",
+      "no_reply": "Sin respuesta",
+      "some_lost": "Se perdieron algunos paquetes",
+      "all_replied": "Se recibieron todas las respuestas",
+      "replies": "Respuestas",
+      "replies_value": "{{received}} de {{sent}}",
+      "loss": "Pérdida de paquetes",
+      "min": "Más rápida",
+      "avg": "Promedio",
+      "max": "Más lenta"
+    },
+    "trace": {
+      "title": "Ruta",
+      "description": "Muestra cada salto en el camino hacia un host.",
+      "run": "Trazar ruta",
+      "max_hops": "Saltos máx.",
+      "reached": "Destino alcanzado",
+      "not_reached": "Destino no alcanzado",
+      "no_hops": "Ningún salto respondió.",
+      "hops_label": "Saltos",
+      "no_reply": "sin respuesta"
+    },
+    "dns": {
+      "title": "Consulta DNS",
+      "description": "Resuelve un nombre en sus direcciones.",
+      "run": "Consultar",
+      "name": "Nombre",
+      "server": "Servidor",
+      "server_default": "Predeterminado",
+      "resolved": "Resuelto",
+      "no_addresses": "No se encontraron direcciones"
+    },
+    "mtu": {
+      "title": "Paquete más grande (MTU)",
+      "description": "Encuentra el paquete más grande que pasa sin fragmentarse.",
+      "run": "Medir",
+      "largest": "Paquete más grande",
+      "bytes": "{{n}} bytes",
+      "measured": "Medido",
+      "unknown": "No se pudo medir"
+    },
+    "toast": {
+      "failed": "La prueba no se completó."
+    },
+    "errors": {
+      "invalid_host": "Ese nombre o dirección no es válido.",
+      "failed": "No se pudo ejecutar la prueba.",
+      "unsupported": "Esta prueba no está disponible en este módem.",
+      "busy": "Ya se está ejecutando otra prueba.",
+      "network": "No se pudo conectar con el módem."
+    }
+  }
+}

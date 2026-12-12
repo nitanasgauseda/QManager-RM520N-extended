@@ -62,7 +62,7 @@ LP_PACK_FORMAT_SUPPORTED=1
 # the design doc — without this pin, manifest_url would be a blind-SSRF
 # vector letting an authenticated caller point the worker at any URL.
 # Matches lib/i18n/language-pack-manifest.ts DEFAULT_MANIFEST_URL's host+path.
-LP_MANIFEST_URL_PREFIX="https://github.com/dr-dolomite/QManager-RM520N/releases/download/"
+LP_MANIFEST_URL_PREFIX="https://github.com/nitanasgauseda/QManager-RM520N-extended/releases/download/"
 
 # Hard ceiling on a single pack's declared size_bytes. /usrdata is a shared
 # 123.7 MB partition (~97 MB free) contended by Entware/certs/other packs —

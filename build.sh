@@ -51,6 +51,10 @@ mkdir -p "$STAGING_DIR"
 
 step "Copying frontend build output..."
 cp -r "$OUT_DIR" "$STAGING_DIR/out"
+# Downloadable packs (folders with _pack.json) come from the language-packs release, not the tarball.
+for meta in "$STAGING_DIR"/out/locales/*/_pack.json; do
+  [ -f "$meta" ] && rm -rf "$(dirname "$meta")"
+done
 
 step "Copying backend scripts..."
 mkdir -p "$STAGING_DIR/scripts"
