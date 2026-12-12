@@ -3061,5 +3061,80 @@
       "tx_note": "Menos es un enlace más fácil. Cerca de 23 dBm el módem está a máxima potencia y la subida se resiente.",
       "not_reported": "No informado."
     }
+  },
+  "band_finder": {
+    "title": "Buscador de bandas",
+    "description": "Mide la velocidad de combinaciones de bandas según un horario y encuentra la más rápida.",
+    "state": {
+      "running": "En curso",
+      "scheduled": "Programado",
+      "off": "Apagado"
+    },
+    "enable_label": "Prueba automática",
+    "consequence": "La conexión se corta brevemente durante la prueba y cada ejecución consume varios GB de datos.",
+    "off": "No",
+    "on": "Sí",
+    "mode_label": "Cuando encuentra una configuración más rápida",
+    "mode_report": "Solo informar",
+    "mode_apply": "Aplicar la mejor",
+    "mode_report_consequence": "Tras la prueba se restauran tus bloqueos de banda actuales.",
+    "mode_apply_consequence": "La configuración más rápida se fija si supera a la actual en un 15% o más.",
+    "schedule_label": "Horario",
+    "day_label": "Día",
+    "hour_label": "Hora",
+    "every_day": "Todos los días",
+    "progress": {
+      "step": "Paso {{step}} de {{total}}",
+      "starting": "Iniciando…"
+    },
+    "last_run": "Última ejecución",
+    "never_run": "Todavía no se ha ejecutado ninguna prueba.",
+    "run_status": {
+      "done": "Terminada",
+      "skipped": "Omitida",
+      "failed": "Fallida",
+      "stopped": "Detenida"
+    },
+    "result": {
+      "fastest": "Más rápida",
+      "applied": "Aplicada",
+      "download": "Descarga",
+      "upload": "Subida",
+      "ping": "{{ms}} ms",
+      "no_connection": "Sin conexión",
+      "no_winner": "Ninguna configuración fue al menos un 15% más rápida que la actual."
+    },
+    "unsaved": "Cambios sin guardar",
+    "next_run": "Próxima prueba: {{when}}",
+    "discard": "Descartar",
+    "stop": "Detener",
+    "run_now": "Ejecutar ahora",
+    "run_blocked_dirty": "Guarda o descarta tus cambios primero.",
+    "save": "Guardar",
+    "blocked_clean": "No hay cambios que guardar",
+    "confirm": {
+      "title": "¿Ejecutar el buscador de bandas ahora?",
+      "description": "Tu conexión se cortará brevemente varias veces durante unos 15 minutos y la prueba consumirá varios GB de datos.",
+      "cancel": "Cancelar"
+    },
+    "load_failed": "No se pudo cargar el buscador de bandas.",
+    "retry": "Reintentar",
+    "toast": {
+      "not_started": "El buscador de bandas no se inició.",
+      "done_no_winner": "Buscador de bandas terminado. Tu configuración actual sigue siendo la mejor.",
+      "done_applied": "Buscador de bandas terminado; se aplicó la configuración más rápida.",
+      "done_found": "Buscador de bandas terminado; encontró una configuración más rápida.",
+      "run_skipped": "El buscador de bandas omitió esta ejecución.",
+      "run_failed": "El buscador de bandas falló. Se restauraron las bandas originales.",
+      "saved": "Ajustes del buscador de bandas guardados.",
+      "save_failed": "No se pudieron guardar los ajustes del buscador de bandas.",
+      "started": "Buscador de bandas iniciado.",
+      "start_failed": "No se pudo iniciar el buscador de bandas.",
+      "stopped": "Buscador de bandas detenido.",
+      "stop_failed": "No se pudo detener el buscador de bandas."
+    },
+    "cand_current": "Configuración actual",
+    "cand_without": "Sin B{{band}}",
+    "cand_nr_only": "Solo 5G n{{band}}"
   }
 }

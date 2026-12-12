@@ -324,6 +324,9 @@ check_locked() {
     # Config restore re-registers bands/APN; no recovery tier may fire meanwhile.
     pid_is "$(cat /tmp/qmanager_config_restore.pid 2>/dev/null)" qmanager_config_restore && return 0
 
+    # Band finder trial switches bands on purpose; it restores them itself.
+    pid_is "$(cat /tmp/qmanager_band_finder.pid 2>/dev/null)" qmanager_band_finder && return 0
+
     # Profile apply in progress
     if [ -f "$PROFILE_APPLY_PID" ]; then
         local pid

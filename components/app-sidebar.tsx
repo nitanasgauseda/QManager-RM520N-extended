@@ -164,6 +164,7 @@ const navSystem: NavItem[] = [
       { t_key: "languages", url: "/system-settings/languages" },
       { t_key: "device_access", url: "/system-settings/device-access" },
       { t_key: "remote_access", url: "/system-settings/remote-access" },
+      { t_key: "home_assistant", url: "/system-settings/home-assistant" },
       { t_key: "adaptive_polling", url: "/system-settings/adaptive-polling" },
       {
         t_key: "system_health_check",

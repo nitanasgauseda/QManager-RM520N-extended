@@ -2,7 +2,7 @@
 . /usr/lib/qmanager/cgi_base.sh
 # insights.sh — settings and live status for the data-plan limit, temperature alerts and signal history.
 #   GET                                     config + /tmp/qmanager_insights.json status
-#   POST save {data_limit:{...}, temperature:{...}, history:{...}}
+#   POST save {data_limit:{...}, temperature:{...}, history:{...}, weather?: bool}
 # The poller (insights.sh) applies changes on its next cycle via a reload flag.
 
 qlog_init "cgi_insights"
@@ -40,7 +40,8 @@ if [ "$REQUEST_METHOD" = "GET" ]; then
             history: {
                 enabled: ($c.history.enabled != false),
                 days: ($c.history.days // 30)
-            }
+            },
+            weather: ($c.weather == true)
         },
         status: $s
     }'
@@ -64,6 +65,7 @@ dl_en=$(p '.data_limit.enabled'); dl_gb=$(p '.data_limit.limit_gb'); dl_day=$(p 
 dl_warn=$(p '.data_limit.warn_pct'); dl_used=$(p '.data_limit.used_gb')
 t_en=$(p '.temperature.enabled'); t_c=$(p '.temperature.alert_c')
 h_en=$(p '.history.enabled'); h_days=$(p '.history.days')
+w_en=$(p '.weather')
 
 bool "$dl_en" || { cgi_error "invalid_enabled" "data_limit.enabled must be a boolean"; exit 0; }
 int_in "$dl_gb" 0 100000 || { cgi_error "invalid_limit" "limit_gb must be 0-100000"; exit 0; }
@@ -74,6 +76,12 @@ bool "$t_en" || { cgi_error "invalid_enabled" "temperature.enabled must be a boo
 int_in "$t_c" 50 100 || { cgi_error "invalid_temperature" "alert_c must be 50-100"; exit 0; }
 bool "$h_en" || { cgi_error "invalid_enabled" "history.enabled must be a boolean"; exit 0; }
 int_in "$h_days" 1 90 || { cgi_error "invalid_days" "history.days must be 1-90"; exit 0; }
+# weather is optional so older clients keep the stored value.
+w_arg=null
+if [ -n "$w_en" ]; then
+    bool "$w_en" || { cgi_error "invalid_enabled" "weather must be a boolean"; exit 0; }
+    w_arg="$w_en"
+fi
 
 # Optional "used so far this cycle" in GB with up to 2 decimals; stored as whole MB.
 used_mb=""
@@ -88,12 +96,13 @@ fi
 now=$(date +%s)
 if ! conf_json | jq -c \
     --argjson dl_en "$dl_en" --argjson dl_gb "$dl_gb" --argjson dl_day "$dl_day" --argjson dl_warn "$dl_warn" \
-    --argjson t_en "$t_en" --argjson t_c "$t_c" --argjson h_en "$h_en" --argjson h_days "$h_days" \
+    --argjson t_en "$t_en" --argjson t_c "$t_c" --argjson h_en "$h_en" --argjson h_days "$h_days" --argjson w_arg "$w_arg" \
     --arg used_mb "$used_mb" --argjson now "$now" '
     .data_limit = ((.data_limit // {}) + {enabled: $dl_en, limit_gb: $dl_gb, billing_day: $dl_day, warn_pct: $dl_warn})
     | (if $used_mb != "" then .data_limit += {used_mb: ($used_mb | tonumber), set_at: $now} else . end)
     | .temperature = {enabled: $t_en, alert_c: $t_c}
-    | .history = {enabled: $h_en, days: $h_days}' > "${CONF}.tmp" 2>/dev/null; then
+    | .history = {enabled: $h_en, days: $h_days}
+    | (if $w_arg != null then .weather = $w_arg else . end)' > "${CONF}.tmp" 2>/dev/null; then
     rm -f "${CONF}.tmp"
     cgi_error "write_failed" "Could not save"
     exit 0

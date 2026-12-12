@@ -3,13 +3,14 @@
 import { useMemo, useState, type ReactNode } from "react";
 import Link from "next/link";
 import { useTranslation } from "react-i18next";
-import { Bar, BarChart, CartesianGrid, Line, LineChart, XAxis, YAxis } from "recharts";
+import { Bar, BarChart, CartesianGrid, ComposedChart, Line, XAxis, YAxis } from "recharts";
 import {
   ActivityIcon,
   AlertCircleIcon,
   ArrowRightIcon,
   CheckIcon,
   CircleDotIcon,
+  CloudRainIcon,
   LightbulbIcon,
   RefreshCwIcon,
 } from "lucide-react";
@@ -23,8 +24,18 @@ import { SegmentedField, SEGMENTED } from "@/components/ui/segmented-field";
 import { Skeleton } from "@/components/ui/skeleton";
 import { Tag } from "@/components/ui/tag";
 import { useChartSeriesMotion } from "@/hooks/use-chart-motion";
-import { useLongHistory, type HistoryCell, type HistoryHour, type HistoryRange, type LongHistory } from "@/hooks/use-insights";
+import {
+  useLongHistory,
+  type HistoryCell,
+  type HistoryHour,
+  type HistoryPointRaw,
+  type HistoryRange,
+  type LongHistory,
+} from "@/hooks/use-insights";
 import { cn } from "@/lib/utils";
+
+import { WeatherCard } from "./weather-card";
+import { PRECIP_AXIS_FLOOR_MM, PRECIP_FILL, PRECIP_OPACITY } from "./weather-shapes";
 
 const K = "longHistory";
 const CARD = "@container/card gap-5 rounded-card border-0 bg-surface py-6 shadow-sm";
@@ -62,6 +73,25 @@ function fmtBytes(b: number) {
   return `${(b / 1073741824).toFixed(2)} GB`;
 }
 
+type ChartPoint = HistoryPointRaw & { precip?: number };
+
+/** Each signal point takes the nearest hourly rain sample within an hour; null when there is no weather to draw. */
+function attachPrecip(data: LongHistory): ChartPoint[] | null {
+  const w = data.weather;
+  if (!w || w.status !== "ok") return null;
+  const samples = w.points
+    .filter((p) => typeof p.precip === "number")
+    .map((p) => ({ t: p.t > 1e12 ? p.t / 1000 : p.t, mm: p.precip as number }))
+    .sort((a, b) => a.t - b.t);
+  if (samples.length === 0) return null;
+  let j = 0;
+  return data.points.map((p) => {
+    while (j + 1 < samples.length && Math.abs(samples[j + 1].t - p.t) <= Math.abs(samples[j].t - p.t)) j++;
+    const s = samples[j];
+    return Math.abs(s.t - p.t) <= 3600 ? { ...p, precip: s.mm } : p;
+  });
+}
+
 /** Signal over time: one chart per metric so dBm and dB never share an axis. */
 function MetricChart({
   data,
@@ -69,27 +99,36 @@ function MetricChart({
   series,
   unit,
   ariaLabel,
+  precip,
 }: {
   data: LongHistory;
   range: HistoryRange;
   series: { key: keyof LongHistory["points"][number]; label: string; color: string }[];
   unit: string;
   ariaLabel: string;
+  /** Points carrying rain, to draw as bars behind the lines. */
+  precip?: ChartPoint[] | null;
 }) {
-  const { i18n } = useTranslation("common");
+  const { t, i18n } = useTranslation("common");
   const motion = useChartSeriesMotion();
   const present = series.filter((s) => data.points.some((p) => typeof p[s.key] === "number"));
-  const config = useMemo(
-    () => Object.fromEntries(present.map((s) => [s.key, { label: s.label, color: s.color }])) satisfies ChartConfig,
-    [present],
+  const rainLabel = t("signalWeather.precip_legend");
+  const config = useMemo<ChartConfig>(
+    () => ({
+      ...Object.fromEntries(present.map((s) => [s.key, { label: s.label, color: s.color }])),
+      ...(precip ? { precip: { label: rainLabel, color: PRECIP_FILL } } : {}),
+    }),
+    [present, precip, rainLabel],
   );
   if (present.length === 0) return null;
   const fmt = tickFormatter(range, i18n.language);
+  const points: ChartPoint[] = precip ?? data.points;
+  const rainMax = precip ? Math.max(PRECIP_AXIS_FLOOR_MM, ...precip.map((p) => p.precip ?? 0)) : 0;
   return (
     <div className="flex flex-col gap-2">
       <div className="relative h-48" role="img" aria-label={ariaLabel}>
         <ChartContainer config={config} className={cn("absolute inset-0 aspect-auto", TICK_INK)}>
-          <LineChart data={data.points} margin={{ top: 8, right: 12, bottom: 0, left: 0 }}>
+          <ComposedChart data={points} margin={{ top: 8, right: 12, bottom: 0, left: 0 }}>
             <CartesianGrid vertical={false} />
             <XAxis
               dataKey="t"
@@ -103,6 +142,7 @@ function MetricChart({
               minTickGap={28}
             />
             <YAxis
+              yAxisId="main"
               width={44}
               tickLine={false}
               axisLine={false}
@@ -110,6 +150,7 @@ function MetricChart({
               domain={["auto", "auto"]}
               allowDecimals={false}
             />
+            {precip ? <YAxis yAxisId="precip" orientation="right" hide domain={[0, rainMax]} /> : null}
             <ChartTooltip
               content={
                 <ChartTooltipContent
@@ -121,16 +162,27 @@ function MetricChart({
                     <div className="flex w-full items-center justify-between gap-4">
                       <span className="text-on-surface-variant">{config[name as string]?.label ?? name}</span>
                       <span className="font-semibold tabular-nums">
-                        {value} {unit}
+                        {value} {name === "precip" ? "mm" : unit}
                       </span>
                     </div>
                   )}
                 />
               }
             />
+            {precip ? (
+              <Bar
+                yAxisId="precip"
+                dataKey="precip"
+                fill={PRECIP_FILL}
+                fillOpacity={PRECIP_OPACITY}
+                radius={[2, 2, 0, 0]}
+                {...motion}
+              />
+            ) : null}
             {present.map((s) => (
               <Line
                 key={s.key}
+                yAxisId="main"
                 dataKey={s.key}
                 type="monotone"
                 stroke={`var(--color-${s.key})`}
@@ -140,7 +192,7 @@ function MetricChart({
                 {...motion}
               />
             ))}
-          </LineChart>
+          </ComposedChart>
         </ChartContainer>
       </div>
       <div className="text-on-surface-variant flex flex-wrap items-center gap-4 text-xs font-medium">
@@ -150,6 +202,12 @@ function MetricChart({
             {s.label}
           </span>
         ))}
+        {precip ? (
+          <span className="inline-flex items-center gap-1.5">
+            <CloudRainIcon className="size-3.5" aria-hidden />
+            {rainLabel}
+          </span>
+        ) : null}
         <span>{unit}</span>
       </div>
     </div>
@@ -539,6 +597,7 @@ export default function SignalHistoryComponent() {
   );
 
   const empty = data && data.points.length === 0;
+  const precip = useMemo(() => (data ? attachPrecip(data) : null), [data]);
   const totals = data
     ? data.points.reduce((a, p) => ({ rx: a.rx + p.rx_bytes, tx: a.tx + p.tx_bytes }), { rx: 0, tx: 0 })
     : null;
@@ -582,6 +641,7 @@ export default function SignalHistoryComponent() {
                     data={data}
                     range={range}
                     unit="dBm"
+                    precip={precip}
                     ariaLabel={t(`${K}.signal.rsrp_aria`)}
                     series={[
                       { key: "lrsrp", label: "LTE RSRP", color: "var(--chart-lte)" },
@@ -592,6 +652,7 @@ export default function SignalHistoryComponent() {
                     data={data}
                     range={range}
                     unit="dB"
+                    precip={precip}
                     ariaLabel={t(`${K}.signal.sinr_aria`)}
                     series={[
                       { key: "lsinr", label: "LTE SINR", color: "var(--chart-lte)" },
@@ -707,6 +768,8 @@ export default function SignalHistoryComponent() {
           </OptionalChartsCard>
         </div>
       ) : null}
+
+      {!(h.error && !data) ? <WeatherCard history={data} onSaved={() => void h.refresh()} /> : null}
 
       {!empty && !(h.error && !data) ? <SpeedByHourCard data={data} locale={i18n.language} /> : null}
 

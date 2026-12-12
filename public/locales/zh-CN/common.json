@@ -2758,5 +2758,37 @@
       "busy": "另一项测试已在运行。",
       "network": "无法连接到调制解调器。"
     }
+  },
+  "signalWeather": {
+    "title": "天气与信号",
+    "description": "比较家中位置在雨天和晴天时的信号。",
+    "toggle_label": "记录天气",
+    "off": "关",
+    "on": "开",
+    "off_note": "开启后每小时记录天气，查看降雨对信号的影响。",
+    "no_location_title": "未设置家庭位置",
+    "no_location": "天气功能需要您的家庭位置。",
+    "no_location_link": "在基站地图中设置",
+    "empty_title": "降雨数据不足",
+    "empty": "此范围内至少有 3 小时降雨后才会显示对比。",
+    "summary": "雨天：SINR {{sinr_wet}} dB 对比 {{sinr_dry}} dB，下载 {{dl_wet}} 对比 {{dl_dry}} Mbps。",
+    "rain": "雨天",
+    "dry": "晴天",
+    "row": {
+      "sinr": "SINR",
+      "download": "下载",
+      "hours": "观测时长"
+    },
+    "db": "{{v}} dB",
+    "mbps": "{{v}} Mbps",
+    "hours_v": "{{v}} 小时",
+    "load_failed": "无法加载天气设置。",
+    "retry": "重试",
+    "toast": {
+      "on": "已开启天气记录。",
+      "off": "已关闭天气记录。",
+      "failed": "无法更改天气记录设置。"
+    },
+    "precip_legend": "降水量（毫米）"
   }
 }

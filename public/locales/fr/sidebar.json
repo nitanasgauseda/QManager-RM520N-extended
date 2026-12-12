@@ -72,7 +72,8 @@
     "esim": "eSIM",
     "network_diagnostics": "Diagnostics",
     "remote_access": "Accès à distance",
-    "link_check": "Vérification de la liaison"
+    "link_check": "Vérification de la liaison",
+    "home_assistant": "Home Assistant"
   },
   "header": {
     "role": "Admin"

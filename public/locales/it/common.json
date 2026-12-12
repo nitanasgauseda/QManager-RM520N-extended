@@ -2758,5 +2758,37 @@
       "busy": "È già in corso un altro test.",
       "network": "Impossibile raggiungere il modem."
     }
+  },
+  "signalWeather": {
+    "title": "Meteo e segnale",
+    "description": "Confronta il segnale con pioggia e con tempo asciutto presso la tua posizione di casa.",
+    "toggle_label": "Registra il meteo",
+    "off": "Off",
+    "on": "On",
+    "off_note": "Attivalo per registrare il meteo ogni ora e vedere come la pioggia influisce sul segnale.",
+    "no_location_title": "Nessuna posizione di casa",
+    "no_location": "Il meteo richiede la posizione di casa.",
+    "no_location_link": "Impostala nella Mappa celle",
+    "empty_title": "Pioggia ancora insufficiente",
+    "empty": "Il confronto compare dopo almeno 3 ore di pioggia in questo intervallo.",
+    "summary": "Con pioggia: SINR {{sinr_wet}} dB contro {{sinr_dry}} dB, download {{dl_wet}} contro {{dl_dry}} Mbps.",
+    "rain": "Pioggia",
+    "dry": "Asciutto",
+    "row": {
+      "sinr": "SINR",
+      "download": "Download",
+      "hours": "Tempo osservato"
+    },
+    "db": "{{v}} dB",
+    "mbps": "{{v}} Mbps",
+    "hours_v": "{{v}} h",
+    "load_failed": "Impossibile caricare l'impostazione meteo.",
+    "retry": "Riprova",
+    "toast": {
+      "on": "Registrazione meteo attivata.",
+      "off": "Registrazione meteo disattivata.",
+      "failed": "Impossibile modificare la registrazione meteo."
+    },
+    "precip_legend": "Precipitazioni (mm)"
   }
 }

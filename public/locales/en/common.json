@@ -2758,5 +2758,37 @@
       "busy": "Another test is already running.",
       "network": "The modem could not be reached."
     }
+  },
+  "signalWeather": {
+    "title": "Weather and signal",
+    "description": "Compares your signal in rain and in dry weather at your home location.",
+    "toggle_label": "Record weather",
+    "off": "Off",
+    "on": "On",
+    "off_note": "Turn this on to log hourly weather and see how rain affects your signal.",
+    "no_location_title": "No home location",
+    "no_location": "Weather needs your home position.",
+    "no_location_link": "Set it on Tower Map",
+    "empty_title": "Not enough rain yet",
+    "empty": "A comparison appears after at least 3 rainy hours in this range.",
+    "summary": "In rain: SINR {{sinr_wet}} dB vs {{sinr_dry}} dB, download {{dl_wet}} vs {{dl_dry}} Mbps.",
+    "rain": "Rain",
+    "dry": "Dry",
+    "row": {
+      "sinr": "SINR",
+      "download": "Download",
+      "hours": "Time observed"
+    },
+    "db": "{{v}} dB",
+    "mbps": "{{v}} Mbps",
+    "hours_v": "{{v}} h",
+    "load_failed": "Could not load the weather setting.",
+    "retry": "Retry",
+    "toast": {
+      "on": "Weather recording turned on.",
+      "off": "Weather recording turned off.",
+      "failed": "Could not change weather recording."
+    },
+    "precip_legend": "Precipitation (mm)"
   }
 }

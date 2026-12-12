@@ -2758,5 +2758,37 @@
       "busy": "另一項測試已在執行。",
       "network": "無法連線到數據機。"
     }
+  },
+  "signalWeather": {
+    "title": "天氣與訊號",
+    "description": "比較住家位置在雨天和晴天時的訊號。",
+    "toggle_label": "記錄天氣",
+    "off": "關",
+    "on": "開",
+    "off_note": "開啟後每小時記錄天氣，查看降雨對訊號的影響。",
+    "no_location_title": "未設定住家位置",
+    "no_location": "天氣功能需要您的住家位置。",
+    "no_location_link": "在基地台地圖中設定",
+    "empty_title": "降雨資料不足",
+    "empty": "此範圍內至少有 3 小時降雨後才會顯示比較。",
+    "summary": "雨天：SINR {{sinr_wet}} dB 對比 {{sinr_dry}} dB，下載 {{dl_wet}} 對比 {{dl_dry}} Mbps。",
+    "rain": "雨天",
+    "dry": "晴天",
+    "row": {
+      "sinr": "SINR",
+      "download": "下載",
+      "hours": "觀測時長"
+    },
+    "db": "{{v}} dB",
+    "mbps": "{{v}} Mbps",
+    "hours_v": "{{v}} 小時",
+    "load_failed": "無法載入天氣設定。",
+    "retry": "重試",
+    "toast": {
+      "on": "已開啟天氣記錄。",
+      "off": "已關閉天氣記錄。",
+      "failed": "無法變更天氣記錄設定。"
+    },
+    "precip_legend": "降水量（毫米）"
   }
 }

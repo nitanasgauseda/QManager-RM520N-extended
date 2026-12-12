@@ -27,6 +27,7 @@ import {
   type BandCategory,
 } from "@/types/band-locking";
 
+import BandFinderCard from "./band-finder-card";
 import BandGridCard from "./band-grid-card";
 import BandStatusCard from "./band-status-card";
 import { categoryCardId } from "./shapes";
@@ -321,6 +322,10 @@ const BandLockingComponent = () => {
               />
             </motion.div>
           ))}
+        </motion.div>
+
+        <motion.div variants={staggerItem}>
+          <BandFinderCard />
         </motion.div>
       </motion.div>
     </div>

@@ -2758,5 +2758,37 @@
       "busy": "Un autre test est déjà en cours.",
       "network": "Le modem n'a pas pu être joint."
     }
+  },
+  "signalWeather": {
+    "title": "Météo et signal",
+    "description": "Compare votre signal sous la pluie et par temps sec à l'emplacement de votre domicile.",
+    "toggle_label": "Enregistrer la météo",
+    "off": "Non",
+    "on": "Oui",
+    "off_note": "Activez-la pour relever la météo chaque heure et voir l'effet de la pluie sur votre signal.",
+    "no_location_title": "Aucun domicile défini",
+    "no_location": "La météo a besoin de la position de votre domicile.",
+    "no_location_link": "Définissez-la sur la carte des antennes",
+    "empty_title": "Pas encore assez de pluie",
+    "empty": "La comparaison apparaît après au moins 3 heures de pluie sur cette période.",
+    "summary": "Sous la pluie : SINR {{sinr_wet}} dB contre {{sinr_dry}} dB, réception {{dl_wet}} contre {{dl_dry}} Mbit/s.",
+    "rain": "Pluie",
+    "dry": "Sec",
+    "row": {
+      "sinr": "SINR",
+      "download": "Réception",
+      "hours": "Durée observée"
+    },
+    "db": "{{v}} dB",
+    "mbps": "{{v}} Mbit/s",
+    "hours_v": "{{v}} h",
+    "load_failed": "Impossible de charger le réglage météo.",
+    "retry": "Réessayer",
+    "toast": {
+      "on": "Enregistrement de la météo activé.",
+      "off": "Enregistrement de la météo désactivé.",
+      "failed": "Impossible de modifier l'enregistrement de la météo."
+    },
+    "precip_legend": "Précipitations (mm)"
   }
 }

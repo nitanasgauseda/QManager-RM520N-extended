@@ -72,7 +72,8 @@
     "esim": "eSIM",
     "network_diagnostics": "诊断",
     "remote_access": "远程访问",
-    "link_check": "链路检查"
+    "link_check": "链路检查",
+    "home_assistant": "Home Assistant"
   },
   "header": {
     "role": "管理员"

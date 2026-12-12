@@ -1328,5 +1328,85 @@
       "busy": "Another certificate request is running.",
       "network": "The modem could not be reached."
     }
+  },
+  "home_assistant": {
+    "page": {
+      "title": "Home Assistant",
+      "description": "Send modem readings to Home Assistant over MQTT, or let Prometheus scrape them."
+    },
+    "off": "Off",
+    "on": "On",
+    "mqtt": {
+      "title": "MQTT",
+      "description": "Publishes signal, traffic and temperature to your MQTT broker.",
+      "status": "Status",
+      "state": {
+        "ok": "Publishing",
+        "error": "Error",
+        "no_client": "No client",
+        "off": "Off"
+      },
+      "last_ok": "Last published",
+      "last_failed": "The last publish failed.",
+      "no_client": "No MQTT client is installed on the modem.",
+      "install": "Install client",
+      "enable_label": "Publish to MQTT",
+      "host": "Broker address",
+      "host_required": "Enter the broker address.",
+      "port": "Port",
+      "port_error": "Use a port from 1 to 65535.",
+      "username": "Username",
+      "optional": "Optional",
+      "password": "Password",
+      "password_saved": "Saved — type to replace",
+      "topic": "Base topic",
+      "topic_error": "Letters, digits, - _ and / only.",
+      "interval": "Publish every",
+      "interval_error": "Use 30 to 600 seconds.",
+      "seconds": "s",
+      "discovery": "Home Assistant discovery",
+      "discovery_hint": "Home Assistant adds the modem and its sensors automatically, with no YAML.",
+      "test": "Send test",
+      "installing": "Installing…"
+    },
+    "prometheus": {
+      "title": "Prometheus",
+      "description": "Exposes the same readings as a metrics endpoint for Prometheus.",
+      "enable_label": "Metrics endpoint",
+      "enable_consequence": "Readable by anyone on the network who has the token.",
+      "token": "Access token",
+      "token_set": "Set",
+      "token_none": "Not set",
+      "url": "Scrape URL",
+      "copy_url": "Copy scrape URL",
+      "copy_token": "Copy token",
+      "token_once": "Copy it now. It will not be shown again.",
+      "token_hint": "Send it as a Bearer token in the Authorization header, or add ?token= to the URL.",
+      "new_token": "Generate token",
+      "replace_token": "Replace token",
+      "replace_title": "Replace the access token?",
+      "replace_description": "The current token stops working at once. Update your Prometheus config with the new one.",
+      "needs_token": "Generate a token so Prometheus can read the metrics."
+    },
+    "never": "Never",
+    "unsaved": "Unsaved changes",
+    "save": "Save",
+    "blocked_clean": "No changes to save",
+    "load_failed": "Could not load the Home Assistant settings.",
+    "retry": "Retry",
+    "toast": {
+      "mqtt_saved": "MQTT settings saved.",
+      "save_failed": "Could not save the settings.",
+      "test_ok": "Test message published.",
+      "test_failed": "The test message was not published.",
+      "installed": "MQTT client installed.",
+      "install_failed": "Could not install the MQTT client.",
+      "prometheus_saved": "Prometheus settings saved.",
+      "token_created": "New access token created.",
+      "token_failed": "Could not create an access token.",
+      "copied": "Copied to the clipboard.",
+      "copy_failed": "Could not copy.",
+      "install_started": "MQTT client install started."
+    }
   }
 }

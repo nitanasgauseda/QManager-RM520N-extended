@@ -72,7 +72,8 @@
     "esim": "eSIM",
     "network_diagnostics": "Diagnostik",
     "remote_access": "Akses Jarak Jauh",
-    "link_check": "Cek Koneksi"
+    "link_check": "Cek Koneksi",
+    "home_assistant": "Home Assistant"
   },
   "header": {
     "role": "Admin"

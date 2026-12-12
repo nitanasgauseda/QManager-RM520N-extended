@@ -1328,5 +1328,85 @@
       "busy": "另一个证书请求正在进行。",
       "network": "无法连接到调制解调器。"
     }
+  },
+  "home_assistant": {
+    "page": {
+      "title": "Home Assistant",
+      "description": "通过 MQTT 将调制解调器数据发送到 Home Assistant，或供 Prometheus 采集。"
+    },
+    "off": "关",
+    "on": "开",
+    "mqtt": {
+      "title": "MQTT",
+      "description": "将信号、流量和温度发布到您的 MQTT 代理。",
+      "status": "状态",
+      "state": {
+        "ok": "发布中",
+        "error": "错误",
+        "no_client": "无客户端",
+        "off": "已关闭"
+      },
+      "last_ok": "上次发布",
+      "last_failed": "上次发布失败。",
+      "no_client": "调制解调器上未安装 MQTT 客户端。",
+      "install": "安装客户端",
+      "enable_label": "发布到 MQTT",
+      "host": "代理地址",
+      "host_required": "请输入代理地址。",
+      "port": "端口",
+      "port_error": "请使用 1 到 65535 之间的端口。",
+      "username": "用户名",
+      "optional": "可选",
+      "password": "密码",
+      "password_saved": "已保存，输入即可替换",
+      "topic": "基础主题",
+      "topic_error": "只能使用字母、数字、- _ 和 /。",
+      "interval": "发布间隔",
+      "interval_error": "请使用 30 到 600 秒。",
+      "seconds": "秒",
+      "discovery": "Home Assistant 自动发现",
+      "discovery_hint": "Home Assistant 会自动添加调制解调器及其传感器，无需编写 YAML。",
+      "test": "发送测试",
+      "installing": "正在安装…"
+    },
+    "prometheus": {
+      "title": "Prometheus",
+      "description": "以指标端点的形式向 Prometheus 提供相同的数据。",
+      "enable_label": "指标端点",
+      "enable_consequence": "网络中持有令牌的任何人都可以读取。",
+      "token": "访问令牌",
+      "token_set": "已设置",
+      "token_none": "未设置",
+      "url": "采集地址",
+      "copy_url": "复制采集地址",
+      "copy_token": "复制令牌",
+      "token_once": "请立即复制，之后不会再显示。",
+      "token_hint": "在 Authorization 请求头中以 Bearer 令牌发送，或在地址后添加 ?token=。",
+      "new_token": "生成令牌",
+      "replace_token": "更换令牌",
+      "replace_title": "更换访问令牌？",
+      "replace_description": "当前令牌将立即失效。请用新令牌更新 Prometheus 配置。",
+      "needs_token": "请生成令牌，以便 Prometheus 读取指标。"
+    },
+    "never": "从未",
+    "unsaved": "有未保存的更改",
+    "save": "保存",
+    "blocked_clean": "没有需要保存的更改",
+    "load_failed": "无法加载 Home Assistant 设置。",
+    "retry": "重试",
+    "toast": {
+      "mqtt_saved": "MQTT 设置已保存。",
+      "save_failed": "无法保存设置。",
+      "test_ok": "测试消息已发布。",
+      "test_failed": "测试消息未能发布。",
+      "installed": "MQTT 客户端已安装。",
+      "install_failed": "无法安装 MQTT 客户端。",
+      "prometheus_saved": "Prometheus 设置已保存。",
+      "token_created": "已创建新的访问令牌。",
+      "token_failed": "无法创建访问令牌。",
+      "copied": "已复制到剪贴板。",
+      "copy_failed": "无法复制。",
+      "install_started": "已开始安装 MQTT 客户端。"
+    }
   }
 }

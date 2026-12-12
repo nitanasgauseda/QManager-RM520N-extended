@@ -13,6 +13,8 @@ export interface InsightsConfig {
   data_limit: { enabled: boolean; limit_gb: number; billing_day: number; warn_pct: number };
   temperature: { enabled: boolean; alert_c: number };
   history: { enabled: boolean; days: number };
+  /** Hourly weather logging; absent on a backend that predates it. */
+  weather?: boolean;
 }
 
 export interface InsightsStatus {
@@ -38,6 +40,7 @@ export interface InsightsSave {
   data_limit: InsightsConfig["data_limit"] & { used_gb?: string };
   temperature: InsightsConfig["temperature"];
   history: InsightsConfig["history"];
+  weather?: boolean;
 }
 
 export interface InsightsResult extends MutationResult {
@@ -153,6 +156,34 @@ export interface HistoryHour {
   avg_mcs?: number;
 }
 
+/** One hourly weather sample; `t` is epoch milliseconds. */
+export interface WeatherPoint {
+  t: number;
+  temp?: number;
+  precip?: number;
+  rain?: number;
+  snow?: number;
+  cloud?: number;
+  wind?: number;
+  hum?: number;
+}
+
+export interface WeatherImpact {
+  wet_hours: number;
+  dry_hours: number;
+  sinr_wet: number | null;
+  sinr_dry: number | null;
+  dl_wet_mbps: number | null;
+  dl_dry_mbps: number | null;
+}
+
+export interface WeatherBlock {
+  enabled: boolean;
+  status: "ok" | "off" | "no_location";
+  points: WeatherPoint[];
+  impact: WeatherImpact | null;
+}
+
 export interface LongHistory {
   range: HistoryRange;
   bucket_s: number;
@@ -163,6 +194,8 @@ export interface LongHistory {
   bytes_stored: number;
   /** Absent from backends older than the speed-by-hour table. */
   hours?: HistoryHour[];
+  /** Absent from backends older than weather logging. */
+  weather?: WeatherBlock;
 }
 
 export function useLongHistory(range: HistoryRange) {

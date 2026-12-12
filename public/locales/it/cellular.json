@@ -3061,5 +3061,80 @@
       "tx_note": "Più bassa è, più facile è il collegamento. Vicino a 23 dBm il modem è a piena potenza e l'upload ne soffre.",
       "not_reported": "Non riportato."
     }
+  },
+  "band_finder": {
+    "title": "Ricerca bande",
+    "description": "Misura la velocità delle combinazioni di bande secondo un programma e trova la più veloce.",
+    "state": {
+      "running": "In corso",
+      "scheduled": "Programmato",
+      "off": "Spento"
+    },
+    "enable_label": "Test automatico",
+    "consequence": "La connessione cade brevemente durante il test e ogni esecuzione consuma diversi GB di dati.",
+    "off": "Off",
+    "on": "On",
+    "mode_label": "Quando trova una configurazione più veloce",
+    "mode_report": "Solo rapporto",
+    "mode_apply": "Applica la migliore",
+    "mode_report_consequence": "Al termine del test vengono ripristinati i blocchi di banda attuali.",
+    "mode_apply_consequence": "La configurazione più veloce viene bloccata se supera l'attuale di almeno il 15%.",
+    "schedule_label": "Programma",
+    "day_label": "Giorno",
+    "hour_label": "Ora",
+    "every_day": "Ogni giorno",
+    "progress": {
+      "step": "Passo {{step}} di {{total}}",
+      "starting": "Avvio…"
+    },
+    "last_run": "Ultima esecuzione",
+    "never_run": "Nessun test eseguito finora.",
+    "run_status": {
+      "done": "Completato",
+      "skipped": "Saltato",
+      "failed": "Non riuscito",
+      "stopped": "Interrotto"
+    },
+    "result": {
+      "fastest": "Più veloce",
+      "applied": "Applicato",
+      "download": "Download",
+      "upload": "Upload",
+      "ping": "{{ms}} ms",
+      "no_connection": "Nessuna connessione",
+      "no_winner": "Nessuna configurazione era almeno il 15% più veloce di quella attuale."
+    },
+    "unsaved": "Modifiche non salvate",
+    "next_run": "Prossimo test: {{when}}",
+    "discard": "Annulla modifiche",
+    "stop": "Interrompi",
+    "run_now": "Esegui ora",
+    "run_blocked_dirty": "Prima salva o annulla le modifiche.",
+    "save": "Salva",
+    "blocked_clean": "Nessuna modifica da salvare",
+    "confirm": {
+      "title": "Eseguire ora la ricerca bande?",
+      "description": "La connessione cadrà brevemente più volte nei prossimi 15 minuti circa e il test consumerà diversi GB di dati.",
+      "cancel": "Annulla"
+    },
+    "load_failed": "Impossibile caricare la ricerca bande.",
+    "retry": "Riprova",
+    "toast": {
+      "not_started": "La ricerca bande non è partita.",
+      "done_no_winner": "Ricerca bande completata. La configurazione attuale resta la migliore.",
+      "done_applied": "Ricerca bande completata, configurazione più veloce applicata.",
+      "done_found": "Ricerca bande completata, trovata una configurazione più veloce.",
+      "run_skipped": "La ricerca bande ha saltato questa esecuzione.",
+      "run_failed": "Ricerca bande non riuscita. Le bande originali sono state ripristinate.",
+      "saved": "Impostazioni della ricerca bande salvate.",
+      "save_failed": "Impossibile salvare le impostazioni della ricerca bande.",
+      "started": "Ricerca bande avviata.",
+      "start_failed": "Impossibile avviare la ricerca bande.",
+      "stopped": "Ricerca bande interrotta.",
+      "stop_failed": "Impossibile interrompere la ricerca bande."
+    },
+    "cand_current": "Configurazione attuale",
+    "cand_without": "Senza B{{band}}",
+    "cand_nr_only": "Solo 5G n{{band}}"
   }
 }

@@ -1328,5 +1328,85 @@
       "busy": "Permintaan sertifikat lain sedang berjalan.",
       "network": "Modem tidak dapat dijangkau."
     }
+  },
+  "home_assistant": {
+    "page": {
+      "title": "Home Assistant",
+      "description": "Kirim data modem ke Home Assistant melalui MQTT, atau biarkan Prometheus mengambilnya."
+    },
+    "off": "Mati",
+    "on": "Nyala",
+    "mqtt": {
+      "title": "MQTT",
+      "description": "Menerbitkan sinyal, lalu lintas, dan suhu ke broker MQTT Anda.",
+      "status": "Status",
+      "state": {
+        "ok": "Menerbitkan",
+        "error": "Galat",
+        "no_client": "Tanpa klien",
+        "off": "Mati"
+      },
+      "last_ok": "Terakhir diterbitkan",
+      "last_failed": "Penerbitan terakhir gagal.",
+      "no_client": "Belum ada klien MQTT yang terpasang di modem.",
+      "install": "Pasang klien",
+      "enable_label": "Terbitkan ke MQTT",
+      "host": "Alamat broker",
+      "host_required": "Masukkan alamat broker.",
+      "port": "Port",
+      "port_error": "Gunakan port 1 sampai 65535.",
+      "username": "Nama pengguna",
+      "optional": "Opsional",
+      "password": "Kata sandi",
+      "password_saved": "Tersimpan, ketik untuk mengganti",
+      "topic": "Topik dasar",
+      "topic_error": "Hanya huruf, angka, - _ dan /.",
+      "interval": "Terbitkan setiap",
+      "interval_error": "Gunakan 30 sampai 600 detik.",
+      "seconds": "dtk",
+      "discovery": "Penemuan Home Assistant",
+      "discovery_hint": "Home Assistant menambahkan modem dan sensornya secara otomatis, tanpa YAML.",
+      "test": "Kirim tes",
+      "installing": "Memasang…"
+    },
+    "prometheus": {
+      "title": "Prometheus",
+      "description": "Menyediakan data yang sama sebagai endpoint metrik untuk Prometheus.",
+      "enable_label": "Endpoint metrik",
+      "enable_consequence": "Dapat dibaca siapa pun di jaringan yang memiliki token.",
+      "token": "Token akses",
+      "token_set": "Sudah diatur",
+      "token_none": "Belum diatur",
+      "url": "URL pengambilan",
+      "copy_url": "Salin URL pengambilan",
+      "copy_token": "Salin token",
+      "token_once": "Salin sekarang. Token tidak akan ditampilkan lagi.",
+      "token_hint": "Kirim sebagai token Bearer di header Authorization, atau tambahkan ?token= ke URL.",
+      "new_token": "Buat token",
+      "replace_token": "Ganti token",
+      "replace_title": "Ganti token akses?",
+      "replace_description": "Token saat ini langsung berhenti berfungsi. Perbarui konfigurasi Prometheus dengan token baru.",
+      "needs_token": "Buat token agar Prometheus dapat membaca metrik."
+    },
+    "never": "Belum pernah",
+    "unsaved": "Ada perubahan belum disimpan",
+    "save": "Simpan",
+    "blocked_clean": "Tidak ada perubahan untuk disimpan",
+    "load_failed": "Tidak dapat memuat pengaturan Home Assistant.",
+    "retry": "Coba lagi",
+    "toast": {
+      "mqtt_saved": "Pengaturan MQTT disimpan.",
+      "save_failed": "Tidak dapat menyimpan pengaturan.",
+      "test_ok": "Pesan tes diterbitkan.",
+      "test_failed": "Pesan tes tidak diterbitkan.",
+      "installed": "Klien MQTT terpasang.",
+      "install_failed": "Tidak dapat memasang klien MQTT.",
+      "prometheus_saved": "Pengaturan Prometheus disimpan.",
+      "token_created": "Token akses baru dibuat.",
+      "token_failed": "Tidak dapat membuat token akses.",
+      "copied": "Disalin ke papan klip.",
+      "copy_failed": "Tidak dapat menyalin.",
+      "install_started": "Pemasangan klien MQTT dimulai."
+    }
   }
 }

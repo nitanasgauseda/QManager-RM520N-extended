@@ -265,3 +265,97 @@ export const categoryShortKey = (c: BandCategory) =>
 
 /** The DOM id a rail row scrolls to. */
 export const categoryCardId = (c: BandCategory) => `band-locking-card-${c}`;
+
+// -----------------------------------------------------------------------------
+// Band finder card
+// -----------------------------------------------------------------------------
+
+/** Full-width band: settings beside the last result once the card is wide. */
+export const FINDER_BODY = "grid gap-5 @4xl/card:grid-cols-2 @4xl/card:items-start";
+export const FINDER_COLUMN = "flex min-w-0 flex-col gap-5";
+
+/** The settings group: one `surface-container` step, fields one step above it. */
+export const FINDER_GROUP = "flex flex-col gap-0.5 rounded-tile bg-surface-container p-1.5";
+
+/** One setting row; the control sits beside the label once the card is wide enough. */
+export const FINDER_ROW = {
+  ROOT: "flex min-h-[4.5rem] flex-col gap-3 rounded-field px-4 py-3.5 @xl/card:flex-row @xl/card:items-center @xl/card:gap-4",
+  TEXT: "flex min-w-0 flex-1 flex-col gap-1",
+  LABEL: "text-[0.9375rem] font-semibold",
+  CONSEQUENCE: "text-on-surface-variant text-[0.78125rem] leading-relaxed text-pretty",
+  CONTROL: "flex flex-none flex-wrap items-center gap-2 @xl/card:ml-auto",
+} as const;
+
+/** Day and hour selects; widths fixed so the row does not jump between locales. */
+export const FINDER_SELECT = {
+  DAY: "w-40",
+  HOUR: "w-32",
+} as const;
+
+/** The live progress line while a run is in flight. */
+export const FINDER_PROGRESS = {
+  ROOT: "flex min-h-14 items-center gap-3 rounded-field bg-surface-container px-4 py-3",
+  TEXT: "flex min-w-0 flex-1 flex-col gap-0.5",
+  STEP: "text-[0.8125rem] font-semibold tabular-nums",
+  LABEL: "truncate text-on-surface-variant text-xs",
+  DOTS: "flex flex-none items-center gap-1",
+  DOT: "size-1.5 rounded-pill transition-[background-color] duration-[var(--duration-standard)] ease-[var(--ease-standard)]",
+  DOT_DONE: "bg-primary",
+  DOT_TODO: "bg-surface-container-high",
+} as const;
+
+/** Section label over the last result, with its date and verdict on the right edge. */
+export const FINDER_SECTION = {
+  HEAD: "flex min-h-[1.375rem] flex-wrap items-center gap-x-3 gap-y-1 px-1",
+  LABEL: "text-on-surface-variant mr-auto text-xs font-semibold",
+  WHEN: "text-on-surface-variant text-xs tabular-nums",
+  REASON: "text-on-surface-variant px-1 text-[0.8125rem] leading-relaxed text-pretty",
+} as const;
+
+/** One candidate receipt row: label and bands on the left, DL/UL/ping on the right. */
+export const FINDER_RESULT = {
+  STACK: "flex flex-col gap-[0.3125rem]",
+  ROW: "flex min-h-14 items-center justify-between gap-4 rounded-field bg-surface-container px-4 py-2.5",
+  TEXT: "flex min-w-0 flex-col gap-0.5",
+  NAME_LINE: "flex min-w-0 flex-wrap items-center gap-2",
+  NAME: "truncate text-[0.8125rem] font-semibold",
+  BANDS: "truncate text-on-surface-variant text-xs tabular-nums",
+  FIGURES: "flex flex-none flex-wrap items-center justify-end gap-x-3 gap-y-0.5 text-[0.8125rem] font-semibold tabular-nums",
+  DL: "inline-flex items-center gap-0.5 text-downlink-on-surface",
+  UL: "inline-flex items-center gap-0.5 text-uplink-on-surface",
+  PING: "text-on-surface-variant",
+  UNIT: "text-on-surface-variant text-xs font-medium",
+} as const;
+
+export const FINDER_GLYPH = { ARROW: 14, PROGRESS: 20 } as const;
+
+/** Skeleton slivers worn inside the real `FINDER_ROW.ROOT` and `FINDER_RESULT.ROW`. */
+export const FINDER_SKELETON = {
+  LABEL: "h-[1.375rem] w-40 rounded-inline",
+  CONSEQUENCE: "h-5 w-full max-w-72 rounded-inline",
+  CONTROL: "h-[2.625rem] w-44 rounded-pill",
+  ROW_TEXT: "h-4 w-32 rounded-inline",
+  ROW_FIGURES: "h-4 w-36 rounded-inline",
+  ACTION: "h-[2.625rem] w-32 rounded-pill",
+} as const;
+
+/** The verdict chip for a finished run; every state carries its own glyph. */
+export const FINDER_RUN_BADGE: Record<
+  "done" | "skipped" | "failed" | "stopped",
+  { variant: BadgeVariant; glyph: MaterialSymbolName }
+> = {
+  done: { variant: "success", glyph: "check_circle" },
+  skipped: { variant: "warning", glyph: "do_not_disturb_on" },
+  failed: { variant: "destructive", glyph: "error" },
+  stopped: { variant: "muted", glyph: "block" },
+};
+
+/** The header chip: what the finder is doing now. */
+export const FINDER_STATE_BADGE: Record<
+  "running" | "scheduled" | "off",
+  { variant: BadgeVariant; glyph: MaterialSymbolName; spin?: boolean }
+> = {
+  running: { variant: "info", glyph: "progress_activity", spin: true },
+  scheduled: { variant: "info", glyph: "schedule" },
+  off: { variant: "muted", glyph: "event_busy" },
+};

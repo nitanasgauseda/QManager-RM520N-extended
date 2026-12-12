@@ -2758,5 +2758,37 @@
       "busy": "Pengujian lain sudah berjalan.",
       "network": "Modem tidak dapat dijangkau."
     }
+  },
+  "signalWeather": {
+    "title": "Cuaca dan sinyal",
+    "description": "Membandingkan sinyal saat hujan dan cuaca kering di lokasi rumah Anda.",
+    "toggle_label": "Catat cuaca",
+    "off": "Mati",
+    "on": "Nyala",
+    "off_note": "Nyalakan untuk mencatat cuaca setiap jam dan melihat pengaruh hujan pada sinyal.",
+    "no_location_title": "Lokasi rumah belum diatur",
+    "no_location": "Fitur cuaca memerlukan posisi rumah Anda.",
+    "no_location_link": "Atur di Peta Menara",
+    "empty_title": "Data hujan belum cukup",
+    "empty": "Perbandingan muncul setelah minimal 3 jam hujan dalam rentang ini.",
+    "summary": "Saat hujan: SINR {{sinr_wet}} dB vs {{sinr_dry}} dB, unduh {{dl_wet}} vs {{dl_dry}} Mbps.",
+    "rain": "Hujan",
+    "dry": "Kering",
+    "row": {
+      "sinr": "SINR",
+      "download": "Unduh",
+      "hours": "Waktu teramati"
+    },
+    "db": "{{v}} dB",
+    "mbps": "{{v}} Mbps",
+    "hours_v": "{{v}} jam",
+    "load_failed": "Tidak dapat memuat pengaturan cuaca.",
+    "retry": "Coba lagi",
+    "toast": {
+      "on": "Pencatatan cuaca dinyalakan.",
+      "off": "Pencatatan cuaca dimatikan.",
+      "failed": "Tidak dapat mengubah pencatatan cuaca."
+    },
+    "precip_legend": "Curah hujan (mm)"
   }
 }

@@ -265,6 +265,9 @@ rm -rf /usrdata/qmanager/dnsguard
 # Remote access: acme.sh home, certificate job unit and runtime files (certs/ goes with the web server below).
 rm -rf /usrdata/qmanager/acme
 rm -f /run/systemd/system/qmanager-cert.service /tmp/qmanager_ddns.json /tmp/qmanager_cert.json /tmp/qmanager_diag.lock
+# Band finder, Home Assistant / Prometheus and weather state.
+rm -f /etc/qmanager/band_finder*.json /etc/qmanager/homeauto.json /tmp/qmanager_band_finder* /tmp/qmanager_homeauto*
+rm -f /etc/qmanager-secrets/mqtt_password /etc/qmanager-secrets/metrics_token /usrdata/qmanager/sighist/weather.csv
 
 # Scenario schedule timer teardown — this .timer is armed live at runtime
 # by qmanager_scenario_schedule_arm (see the profile Connection Scenario

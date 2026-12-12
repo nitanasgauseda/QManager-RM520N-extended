@@ -3061,5 +3061,80 @@
       "tx_note": "Lower is an easier link. Near 23 dBm the modem is at full power and upload suffers.",
       "not_reported": "Not reported."
     }
+  },
+  "band_finder": {
+    "title": "Band finder",
+    "description": "Speed-tests band combinations on a schedule and finds the fastest.",
+    "state": {
+      "running": "Running",
+      "scheduled": "Scheduled",
+      "off": "Off"
+    },
+    "enable_label": "Automatic test",
+    "consequence": "The connection drops briefly during the test, and each run uses several GB of data.",
+    "off": "Off",
+    "on": "On",
+    "mode_label": "When a faster setup is found",
+    "mode_report": "Report only",
+    "mode_apply": "Apply best",
+    "mode_report_consequence": "Your current band locks are restored after the test.",
+    "mode_apply_consequence": "The fastest setup is locked in if it beats the current one by 15% or more.",
+    "schedule_label": "Schedule",
+    "day_label": "Day",
+    "hour_label": "Time",
+    "every_day": "Every day",
+    "progress": {
+      "step": "Step {{step}} of {{total}}",
+      "starting": "Starting…"
+    },
+    "last_run": "Last run",
+    "never_run": "No test has run yet.",
+    "run_status": {
+      "done": "Finished",
+      "skipped": "Skipped",
+      "failed": "Failed",
+      "stopped": "Stopped"
+    },
+    "result": {
+      "fastest": "Fastest",
+      "applied": "Applied",
+      "download": "Download",
+      "upload": "Upload",
+      "ping": "{{ms}} ms",
+      "no_connection": "No connection",
+      "no_winner": "Nothing was at least 15% faster than your current setup."
+    },
+    "unsaved": "Unsaved changes",
+    "next_run": "Next test: {{when}}",
+    "discard": "Discard",
+    "stop": "Stop",
+    "run_now": "Run now",
+    "run_blocked_dirty": "Save or discard your changes first.",
+    "save": "Save",
+    "blocked_clean": "No changes to save",
+    "confirm": {
+      "title": "Run the band finder now?",
+      "description": "Your connection drops briefly several times over the next 15 minutes or so, and the test uses several GB of data.",
+      "cancel": "Cancel"
+    },
+    "load_failed": "Could not load the band finder.",
+    "retry": "Retry",
+    "toast": {
+      "not_started": "The band finder did not start.",
+      "done_no_winner": "Band finder finished. Your current setup is still the best.",
+      "done_applied": "Band finder finished and applied the fastest setup.",
+      "done_found": "Band finder finished and found a faster setup.",
+      "run_skipped": "The band finder skipped this run.",
+      "run_failed": "The band finder failed. Your original bands were restored.",
+      "saved": "Band finder settings saved.",
+      "save_failed": "Could not save the band finder settings.",
+      "started": "Band finder started.",
+      "start_failed": "Could not start the band finder.",
+      "stopped": "Band finder stopped.",
+      "stop_failed": "Could not stop the band finder."
+    },
+    "cand_current": "Current setup",
+    "cand_without": "Without B{{band}}",
+    "cand_nr_only": "5G n{{band}} only"
   }
 }

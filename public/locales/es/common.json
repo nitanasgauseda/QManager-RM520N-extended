@@ -2758,5 +2758,37 @@
       "busy": "Ya se está ejecutando otra prueba.",
       "network": "No se pudo conectar con el módem."
     }
+  },
+  "signalWeather": {
+    "title": "Clima y señal",
+    "description": "Compara tu señal con lluvia y con tiempo seco en la ubicación de tu casa.",
+    "toggle_label": "Registrar el clima",
+    "off": "No",
+    "on": "Sí",
+    "off_note": "Actívalo para registrar el clima cada hora y ver cómo afecta la lluvia a tu señal.",
+    "no_location_title": "Sin ubicación de casa",
+    "no_location": "El clima necesita la posición de tu casa.",
+    "no_location_link": "Defínela en el Mapa de antenas",
+    "empty_title": "Aún no hay suficiente lluvia",
+    "empty": "La comparación aparece tras al menos 3 horas de lluvia en este periodo.",
+    "summary": "Con lluvia: SINR {{sinr_wet}} dB frente a {{sinr_dry}} dB, descarga {{dl_wet}} frente a {{dl_dry}} Mbps.",
+    "rain": "Lluvia",
+    "dry": "Seco",
+    "row": {
+      "sinr": "SINR",
+      "download": "Descarga",
+      "hours": "Tiempo observado"
+    },
+    "db": "{{v}} dB",
+    "mbps": "{{v}} Mbps",
+    "hours_v": "{{v}} h",
+    "load_failed": "No se pudo cargar el ajuste del clima.",
+    "retry": "Reintentar",
+    "toast": {
+      "on": "Registro del clima activado.",
+      "off": "Registro del clima desactivado.",
+      "failed": "No se pudo cambiar el registro del clima."
+    },
+    "precip_legend": "Precipitación (mm)"
   }
 }

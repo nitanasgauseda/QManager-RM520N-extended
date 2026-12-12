@@ -1328,5 +1328,85 @@
       "busy": "Hay otra solicitud de certificado en curso.",
       "network": "No se pudo conectar con el módem."
     }
+  },
+  "home_assistant": {
+    "page": {
+      "title": "Home Assistant",
+      "description": "Envía las lecturas del módem a Home Assistant por MQTT o deja que Prometheus las recoja."
+    },
+    "off": "No",
+    "on": "Sí",
+    "mqtt": {
+      "title": "MQTT",
+      "description": "Publica la señal, el tráfico y la temperatura en tu bróker MQTT.",
+      "status": "Estado",
+      "state": {
+        "ok": "Publicando",
+        "error": "Error",
+        "no_client": "Sin cliente",
+        "off": "Apagado"
+      },
+      "last_ok": "Última publicación",
+      "last_failed": "La última publicación falló.",
+      "no_client": "No hay ningún cliente MQTT instalado en el módem.",
+      "install": "Instalar cliente",
+      "enable_label": "Publicar en MQTT",
+      "host": "Dirección del bróker",
+      "host_required": "Introduce la dirección del bróker.",
+      "port": "Puerto",
+      "port_error": "Usa un puerto de 1 a 65535.",
+      "username": "Usuario",
+      "optional": "Opcional",
+      "password": "Contraseña",
+      "password_saved": "Guardada; escribe para reemplazarla",
+      "topic": "Tema base",
+      "topic_error": "Solo letras, dígitos, - _ y /.",
+      "interval": "Publicar cada",
+      "interval_error": "Usa de 30 a 600 segundos.",
+      "seconds": "s",
+      "discovery": "Descubrimiento de Home Assistant",
+      "discovery_hint": "Home Assistant añade el módem y sus sensores automáticamente, sin YAML.",
+      "test": "Enviar prueba",
+      "installing": "Instalando…"
+    },
+    "prometheus": {
+      "title": "Prometheus",
+      "description": "Expone las mismas lecturas como un endpoint de métricas para Prometheus.",
+      "enable_label": "Endpoint de métricas",
+      "enable_consequence": "Lo puede leer cualquiera en la red que tenga el token.",
+      "token": "Token de acceso",
+      "token_set": "Definido",
+      "token_none": "Sin definir",
+      "url": "URL de recolección",
+      "copy_url": "Copiar la URL de recolección",
+      "copy_token": "Copiar el token",
+      "token_once": "Cópialo ahora. No se volverá a mostrar.",
+      "token_hint": "Envíalo como token Bearer en la cabecera Authorization o añade ?token= a la URL.",
+      "new_token": "Generar token",
+      "replace_token": "Reemplazar token",
+      "replace_title": "¿Reemplazar el token de acceso?",
+      "replace_description": "El token actual deja de funcionar al instante. Actualiza tu configuración de Prometheus con el nuevo.",
+      "needs_token": "Genera un token para que Prometheus pueda leer las métricas."
+    },
+    "never": "Nunca",
+    "unsaved": "Cambios sin guardar",
+    "save": "Guardar",
+    "blocked_clean": "No hay cambios que guardar",
+    "load_failed": "No se pudieron cargar los ajustes de Home Assistant.",
+    "retry": "Reintentar",
+    "toast": {
+      "mqtt_saved": "Ajustes de MQTT guardados.",
+      "save_failed": "No se pudieron guardar los ajustes.",
+      "test_ok": "Mensaje de prueba publicado.",
+      "test_failed": "El mensaje de prueba no se publicó.",
+      "installed": "Cliente MQTT instalado.",
+      "install_failed": "No se pudo instalar el cliente MQTT.",
+      "prometheus_saved": "Ajustes de Prometheus guardados.",
+      "token_created": "Nuevo token de acceso creado.",
+      "token_failed": "No se pudo crear el token de acceso.",
+      "copied": "Copiado al portapapeles.",
+      "copy_failed": "No se pudo copiar.",
+      "install_started": "Instalación del cliente MQTT iniciada."
+    }
   }
 }

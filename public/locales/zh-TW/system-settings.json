@@ -1328,5 +1328,85 @@
       "busy": "另一個憑證要求正在進行。",
       "network": "無法連線到數據機。"
     }
+  },
+  "home_assistant": {
+    "page": {
+      "title": "Home Assistant",
+      "description": "透過 MQTT 將數據機資料傳送到 Home Assistant，或供 Prometheus 擷取。"
+    },
+    "off": "關",
+    "on": "開",
+    "mqtt": {
+      "title": "MQTT",
+      "description": "將訊號、流量和溫度發布到您的 MQTT 代理。",
+      "status": "狀態",
+      "state": {
+        "ok": "發布中",
+        "error": "錯誤",
+        "no_client": "無用戶端",
+        "off": "已關閉"
+      },
+      "last_ok": "上次發布",
+      "last_failed": "上次發布失敗。",
+      "no_client": "數據機上未安裝 MQTT 用戶端。",
+      "install": "安裝用戶端",
+      "enable_label": "發布到 MQTT",
+      "host": "代理位址",
+      "host_required": "請輸入代理位址。",
+      "port": "連接埠",
+      "port_error": "請使用 1 到 65535 之間的連接埠。",
+      "username": "使用者名稱",
+      "optional": "選填",
+      "password": "密碼",
+      "password_saved": "已儲存，輸入即可取代",
+      "topic": "基礎主題",
+      "topic_error": "只能使用字母、數字、- _ 和 /。",
+      "interval": "發布間隔",
+      "interval_error": "請使用 30 到 600 秒。",
+      "seconds": "秒",
+      "discovery": "Home Assistant 自動探索",
+      "discovery_hint": "Home Assistant 會自動新增數據機及其感測器，無需撰寫 YAML。",
+      "test": "傳送測試",
+      "installing": "正在安裝…"
+    },
+    "prometheus": {
+      "title": "Prometheus",
+      "description": "以指標端點的形式向 Prometheus 提供相同的資料。",
+      "enable_label": "指標端點",
+      "enable_consequence": "網路中持有權杖的任何人都可以讀取。",
+      "token": "存取權杖",
+      "token_set": "已設定",
+      "token_none": "未設定",
+      "url": "擷取位址",
+      "copy_url": "複製擷取位址",
+      "copy_token": "複製權杖",
+      "token_once": "請立即複製，之後不會再顯示。",
+      "token_hint": "在 Authorization 標頭中以 Bearer 權杖傳送，或在位址後加上 ?token=。",
+      "new_token": "產生權杖",
+      "replace_token": "更換權杖",
+      "replace_title": "更換存取權杖？",
+      "replace_description": "目前的權杖會立即失效。請用新權杖更新 Prometheus 設定。",
+      "needs_token": "請產生權杖，以便 Prometheus 讀取指標。"
+    },
+    "never": "從未",
+    "unsaved": "有未儲存的變更",
+    "save": "儲存",
+    "blocked_clean": "沒有需要儲存的變更",
+    "load_failed": "無法載入 Home Assistant 設定。",
+    "retry": "重試",
+    "toast": {
+      "mqtt_saved": "MQTT 設定已儲存。",
+      "save_failed": "無法儲存設定。",
+      "test_ok": "測試訊息已發布。",
+      "test_failed": "測試訊息未能發布。",
+      "installed": "MQTT 用戶端已安裝。",
+      "install_failed": "無法安裝 MQTT 用戶端。",
+      "prometheus_saved": "Prometheus 設定已儲存。",
+      "token_created": "已建立新的存取權杖。",
+      "token_failed": "無法建立存取權杖。",
+      "copied": "已複製到剪貼簿。",
+      "copy_failed": "無法複製。",
+      "install_started": "已開始安裝 MQTT 用戶端。"
+    }
   }
 }

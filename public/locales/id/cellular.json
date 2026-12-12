@@ -3061,5 +3061,80 @@
       "tx_note": "Lebih rendah berarti tautan lebih mudah. Mendekati 23 dBm modem bekerja pada daya penuh dan unggahan menurun.",
       "not_reported": "Tidak dilaporkan."
     }
+  },
+  "band_finder": {
+    "title": "Pencari band",
+    "description": "Menguji kecepatan kombinasi band sesuai jadwal dan menemukan yang tercepat.",
+    "state": {
+      "running": "Berjalan",
+      "scheduled": "Terjadwal",
+      "off": "Mati"
+    },
+    "enable_label": "Tes otomatis",
+    "consequence": "Koneksi terputus sebentar selama tes, dan setiap putaran memakai beberapa GB data.",
+    "off": "Mati",
+    "on": "Nyala",
+    "mode_label": "Saat pengaturan yang lebih cepat ditemukan",
+    "mode_report": "Hanya laporkan",
+    "mode_apply": "Terapkan terbaik",
+    "mode_report_consequence": "Kunci band Anda saat ini dipulihkan setelah tes.",
+    "mode_apply_consequence": "Pengaturan tercepat dikunci jika 15% atau lebih cepat dari yang sekarang.",
+    "schedule_label": "Jadwal",
+    "day_label": "Hari",
+    "hour_label": "Jam",
+    "every_day": "Setiap hari",
+    "progress": {
+      "step": "Langkah {{step}} dari {{total}}",
+      "starting": "Memulai…"
+    },
+    "last_run": "Putaran terakhir",
+    "never_run": "Belum ada tes yang dijalankan.",
+    "run_status": {
+      "done": "Selesai",
+      "skipped": "Dilewati",
+      "failed": "Gagal",
+      "stopped": "Dihentikan"
+    },
+    "result": {
+      "fastest": "Tercepat",
+      "applied": "Diterapkan",
+      "download": "Unduh",
+      "upload": "Unggah",
+      "ping": "{{ms}} md",
+      "no_connection": "Tidak ada koneksi",
+      "no_winner": "Tidak ada yang minimal 15% lebih cepat dari pengaturan Anda saat ini."
+    },
+    "unsaved": "Ada perubahan belum disimpan",
+    "next_run": "Tes berikutnya: {{when}}",
+    "discard": "Buang",
+    "stop": "Hentikan",
+    "run_now": "Jalankan sekarang",
+    "run_blocked_dirty": "Simpan atau buang perubahan Anda terlebih dahulu.",
+    "save": "Simpan",
+    "blocked_clean": "Tidak ada perubahan untuk disimpan",
+    "confirm": {
+      "title": "Jalankan pencari band sekarang?",
+      "description": "Koneksi Anda akan terputus sebentar beberapa kali dalam sekitar 15 menit ke depan, dan tes memakai beberapa GB data.",
+      "cancel": "Batal"
+    },
+    "load_failed": "Tidak dapat memuat pencari band.",
+    "retry": "Coba lagi",
+    "toast": {
+      "not_started": "Pencari band tidak dimulai.",
+      "done_no_winner": "Pencari band selesai. Pengaturan Anda saat ini tetap yang terbaik.",
+      "done_applied": "Pencari band selesai dan menerapkan pengaturan tercepat.",
+      "done_found": "Pencari band selesai dan menemukan pengaturan yang lebih cepat.",
+      "run_skipped": "Pencari band melewati putaran ini.",
+      "run_failed": "Pencari band gagal. Band semula telah dipulihkan.",
+      "saved": "Pengaturan pencari band disimpan.",
+      "save_failed": "Tidak dapat menyimpan pengaturan pencari band.",
+      "started": "Pencari band dimulai.",
+      "start_failed": "Tidak dapat memulai pencari band.",
+      "stopped": "Pencari band dihentikan.",
+      "stop_failed": "Tidak dapat menghentikan pencari band."
+    },
+    "cand_current": "Pengaturan saat ini",
+    "cand_without": "Tanpa B{{band}}",
+    "cand_nr_only": "Hanya 5G n{{band}}"
   }
 }

@@ -3,6 +3,7 @@
 # signal_history.sh — long-term signal history (written by insights.sh in the poller).
 #   GET ?range=24h|7d|30d  -> bucketed series + per-cell statistics for the band advisor
 # BusyBox 1.31 awk reads "NAME (" as a function call: never put a variable before "(".
+# "weather" (insights.json weather=true): hourly samples plus wet-vs-dry impact; see docs/reference/weather.md.
 
 qlog_init "cgi_signal_history"
 cgi_headers
@@ -10,6 +11,9 @@ cgi_handle_options
 
 HIST_DIR="${QM_SIGHIST_DIR:-/usrdata/qmanager/sighist}"
 BUF="${QM_SIGHIST_BUF:-/tmp/qmanager_sighist_buf.csv}"
+WX_CSV="${QM_WEATHER_CSV:-$HIST_DIR/weather.csv}"
+INS_CONF="${QM_INSIGHTS_CONFIG:-/etc/qmanager/insights.json}"
+TOWER_CONF="${QM_TOWER_CONFIG:-/etc/qmanager/tower_map.json}"
 
 [ "$REQUEST_METHOD" = "GET" ] || { cgi_method_not_allowed; exit 0; }
 
@@ -45,9 +49,65 @@ for f in "$HIST_DIR"/d*.csv; do
     bytes_stored=$((bytes_stored + sz))
 done
 
+# Weather overlay. Status: off (setting), no_location (no home on the Tower Map), ok.
+wx_enabled=false; wx_status=off; wx_points='[]'; wx_impact=null
+if [ -f "$INS_CONF" ] && [ "$(jq -r '.weather == true' "$INS_CONF" 2>/dev/null)" = true ]; then
+    wx_enabled=true; wx_status=no_location
+    [ -f "$TOWER_CONF" ] && [ "$(jq -r '(.home.lat | type) == "number" and (.home.lon | type) == "number"' "$TOWER_CONF" 2>/dev/null)" = true ] && wx_status=ok
+fi
+if [ "$wx_status" = ok ] && [ -s "$WX_CSV" ]; then
+    wx_points=$(awk -F, -v start="$start" -v now="$now" '
+        function dec(v) { return v ~ /^-?[0-9]+(\.[0-9]+)?$/ }
+        function put(k, v) { if (dec(v)) printf ",\"%s\":%s", k, v + 0; else printf ",\"%s\":null", k }
+        $1 ~ /^[0-9]+$/ && $1 + 0 >= start + 0 && $1 + 0 <= now + 0 {
+            printf "{\"t\":%s000", $1
+            put("temp", $2); put("hum", $3); put("precip", $4); put("rain", $5); put("snow", $6); put("cloud", $7); put("wind", $8)
+            printf "}\n"
+        }' "$WX_CSV" | jq -s -c '.' 2>/dev/null)
+    [ -n "$wx_points" ] || wx_points='[]'
+    # Wet = nearest weather sample within 60 min has precip >= 0.2 mm; SINR is LTE (else NR), download counts busy minutes (>= 5 MB).
+    [ "$#" -gt 0 ] && wx_impact=$(cat "$@" 2>/dev/null | awk -F, -v start="$start" -v wf="$WX_CSV" '
+        function num(v) { return v ~ /^-?[0-9]+$/ }
+        BEGIN {
+            n = 0
+            while ((getline line < wf) > 0) {
+                split(line, a, ",")
+                if (a[1] ~ /^[0-9]+$/ && a[4] ~ /^[0-9]+(\.[0-9]+)?$/) { n++; wt[n] = a[1] + 0; wp[n] = a[4] + 0 }
+            }
+            close(wf)
+        }
+        n > 0 && $1 ~ /^[0-9]+$/ && $1 + 0 >= start + 0 {
+            t = $1 + 0
+            lo = 1; hi = n
+            while (lo < hi) { mid = int((lo + hi) / 2); if (wt[mid] < t) lo = mid + 1; else hi = mid }
+            best = lo
+            if (lo > 1 && t - wt[lo - 1] <= wt[lo] - t) best = lo - 1
+            d = t - wt[best]; if (d < 0) d = -d
+            if (d > 3600) next
+            c = (wp[best] >= 0.2) ? "w" : "d"
+            mins[c]++
+            sv = ""
+            if (num($8)) sv = $8; else if (num($12)) sv = $12
+            if (sv != "") { ss[c] += sv; sn[c]++ }
+            if (num($14) && $14 + 0 >= 5000000) { bs[c] += $14; bn[c]++ }
+        }
+        END {
+            if (mins["w"] < 180) { print "null"; exit }
+            printf "{\"wet_hours\":%d,\"dry_hours\":%d", int(mins["w"] / 60 + 0.5), int(mins["d"] / 60 + 0.5)
+            if (sn["w"]) printf ",\"sinr_wet\":%.1f", ss["w"] / sn["w"]; else printf ",\"sinr_wet\":null"
+            if (sn["d"]) printf ",\"sinr_dry\":%.1f", ss["d"] / sn["d"]; else printf ",\"sinr_dry\":null"
+            if (bn["w"]) printf ",\"dl_wet_mbps\":%.2f", bs["w"] * 8 / (bn["w"] * 60) / 1000000; else printf ",\"dl_wet_mbps\":null"
+            if (bn["d"]) printf ",\"dl_dry_mbps\":%.2f", bs["d"] * 8 / (bn["d"] * 60) / 1000000; else printf ",\"dl_dry_mbps\":null"
+            printf "}\n"
+        }' | jq -c '.' 2>/dev/null)
+    [ -n "$wx_impact" ] || wx_impact=null
+fi
+weather=$(jq -n -c --argjson e "$wx_enabled" --arg s "$wx_status" --argjson p "$wx_points" --argjson i "$wx_impact" \
+    '{enabled: $e, status: $s, points: $p, impact: $i}')
+
 if [ "$#" -eq 0 ]; then
-    jq -n --arg r "$range" --argjson b "$bucket" --argjson d "$days_stored" \
-        '{success: true, range: $r, bucket_s: $b, points: [], cells: [], minutes: 0, days_stored: $d, bytes_stored: 0}'
+    jq -n --arg r "$range" --argjson b "$bucket" --argjson d "$days_stored" --argjson wx "$weather" \
+        '{success: true, range: $r, bucket_s: $b, points: [], cells: [], minutes: 0, days_stored: $d, bytes_stored: 0, weather: $wx}'
     exit 0
 fi
 
@@ -131,4 +191,5 @@ case "$minutes" in ''|*[!0-9]*) minutes=0 ;; esac
 
 jq -n --arg r "$range" --argjson b "$bucket" --argjson p "$points" --argjson c "$cells" \
     --argjson m "$minutes" --argjson d "$days_stored" --argjson bytes "$bytes_stored" --argjson hrs "$hours" \
-    '{success: true, range: $r, bucket_s: $b, points: $p, cells: $c, minutes: $m, days_stored: $d, bytes_stored: $bytes, hours: $hrs}'
+    --argjson wx "$weather" \
+    '{success: true, range: $r, bucket_s: $b, points: $p, cells: $c, minutes: $m, days_stored: $d, bytes_stored: $bytes, hours: $hrs, weather: $wx}'

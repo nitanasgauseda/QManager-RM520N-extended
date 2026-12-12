@@ -1,0 +1,64 @@
+#!/bin/sh
+# qmanager_homeauto — root helper for Home Assistant MQTT (sudoers grants the bare path).
+#   mqtt-test      publish discovery + state once with the saved config, prints {"success":..,"state":..,"error":..}
+#   mqtt-install   install the MQTT client from Entware in the background (progress: /tmp/qmanager_homeauto_install.json)
+#   install-run    internal: the install job itself
+# See docs/reference/home-assistant.md.
+
+PATH=/opt/bin:/opt/sbin:/usr/bin:/usr/sbin:/bin:/sbin
+export PATH
+umask 022
+
+[ -n "${SUDO_USER:-}" ] && for _v in $(env | sed -n 's/^\(HA_[A-Z_]*\|WX_[A-Z_]*\|QM_[A-Z_]*\)=.*/\1/p'); do unset "$_v"; done
+
+INSTALL_STATUS="/tmp/qmanager_homeauto_install.json"
+PKG="mosquitto-client-nossl"
+
+. /usr/lib/qmanager/homeauto.sh
+
+install_status() {  # <running|done|failed>
+    printf '{"state":"%s","pid":%s}\n' "$1" "$$" > "$INSTALL_STATUS.tmp" && chmod 644 "$INSTALL_STATUS.tmp" \
+        && mv -f "$INSTALL_STATUS.tmp" "$INSTALL_STATUS"
+}
+
+install_busy() {
+    local pid
+    [ -f "$INSTALL_STATUS" ] || return 1
+    [ "$(jq -r '.state' "$INSTALL_STATUS" 2>/dev/null)" = running ] || return 1
+    pid=$(jq -r '.pid // 0' "$INSTALL_STATUS" 2>/dev/null)
+    case "$pid" in ''|*[!0-9]*|0) return 1 ;; esac
+    [ -d "/proc/$pid" ]
+}
+
+case "$1" in
+    mqtt-test)
+        ha_load
+        [ -z "$_ha_cfgerr" ] || { _ha_res_state=error; _ha_res_err="$_ha_cfgerr"; }
+        [ -n "$_ha_cfgerr" ] || ha_publish
+        [ -n "$_ha_res_state" ] || _ha_res_state=error
+        jq -n -c --arg s "$_ha_res_state" --arg e "$_ha_res_err" '{success: ($s == "ok"), state: $s, error: $e}'
+        ;;
+    mqtt-install)
+        if [ "$(ha_client)" = mosquitto ]; then
+            echo '{"success":true,"state":"done"}'
+            exit 0
+        fi
+        install_busy && { echo '{"success":false,"error":"busy"}'; exit 0; }
+        install_status running
+        ( setsid /usr/bin/qmanager_homeauto install-run </dev/null >/dev/null 2>&1 & ) 2>/dev/null \
+            || ( /usr/bin/qmanager_homeauto install-run </dev/null >/dev/null 2>&1 & )
+        echo '{"success":true,"state":"running"}'
+        ;;
+    install-run)
+        install_status running
+        opkg update >/dev/null 2>&1
+        opkg install "$PKG" >/dev/null 2>&1
+        if command -v mosquitto_pub >/dev/null 2>&1; then
+            install_status done
+        else
+            install_status failed
+        fi
+        touch "$HA_RELOAD" 2>/dev/null
+        ;;
+    *) echo '{"success":false,"error":"unknown_verb"}'; exit 64 ;;
+esac
