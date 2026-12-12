@@ -36,6 +36,7 @@ jobs:
           set -e
           for meta in public/locales/*/_pack.json; do
             code=$(basename "$(dirname "$meta")")
+            case " en zh-CN zh-TW it id " in *" $code "*) continue ;; esac  # bundled in the app
             echo "::group::$code"
             bun run lang publish "$code"
             echo "::endgroup::"
