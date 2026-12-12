@@ -42,3 +42,16 @@ jobs:
             echo "::endgroup::"
           done
           cat language-packs/manifest.json
+
+      - name: Remove pack files the manifest no longer lists
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          keep=$(jq -r '.packs[].url | split("/") | last' language-packs/manifest.json)
+          gh api "repos/$GITHUB_REPOSITORY/releases/tags/language-packs" --jq '.assets[] | "\(.id) \(.name)"' |
+          while read -r id name; do
+            [ "$name" = manifest.json ] && continue
+            printf '%s\n' "$keep" | grep -qxF "${name%.sha256}" && continue
+            echo "delete $name"
+            gh api -X DELETE "repos/$GITHUB_REPOSITORY/releases/assets/$id"
+          done
