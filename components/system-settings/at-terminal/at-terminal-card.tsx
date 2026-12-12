@@ -45,6 +45,7 @@ import {
   GAME_COMMAND,
   MAX_HISTORY,
   STORAGE_KEY,
+  appendCommand,
   exportStamp,
   formatExport,
   generateId,
@@ -326,7 +327,10 @@ export default function ATTerminalCard() {
             </Badge>
           ) : (
             <>
-              <CommandsPopover onSelect={setInput} inputRef={inputRef} />
+              <CommandsPopover
+                onSelect={(cmd) => setInput((cur) => appendCommand(cur, cmd))}
+                inputRef={inputRef}
+              />
               <Button
                 type="button"
                 variant="ghost"

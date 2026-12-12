@@ -146,6 +146,13 @@ export function matchWarning(command: string): WarningKey | null {
 
 export const GAME_COMMAND = "AT+GAME";
 
+/** Chain a picked preset onto the typed line as one compound `AT+A;+B` command. */
+export function appendCommand(current: string, picked: string): string {
+  const base = current.replace(/[\s;]+$/, "").trim();
+  if (!base) return picked;
+  return `${base};${picked.replace(/^AT/i, "")}`;
+}
+
 // -----------------------------------------------------------------------------
 // Following the foot of the transcript
 // -----------------------------------------------------------------------------
