@@ -3136,5 +3136,148 @@
     "cand_current": "Pengaturan saat ini",
     "cand_without": "Tanpa B{{band}}",
     "cand_nr_only": "Hanya 5G n{{band}}"
+  },
+  "gps": {
+    "page": {
+      "title": "GPS",
+      "description": "Posisi, satelit, dan gangguan dari penerima GNSS modem."
+    },
+    "on": "Aktif",
+    "off": "Mati",
+    "save": "Simpan",
+    "discard": "Buang",
+    "cancel": "Batal",
+    "retry": "Coba lagi",
+    "unsaved": "Perubahan belum disimpan",
+    "blocked_clean": "Tidak ada yang perlu disimpan",
+    "blocked_invalid": "Perbaiki dulu kolom yang ditandai",
+    "load_failed": "Tidak dapat memuat status GPS",
+    "stale": "Tidak diperbarui",
+    "fix": {
+      "starting": "Memulai",
+      "none": "Mencari",
+      "2d": "Fix 2D",
+      "3d": "Fix 3D"
+    },
+    "receiver": {
+      "title": "GPS",
+      "description": "Fix penerima dan apa yang terlihat saat ini.",
+      "power_label": "Penerima GPS",
+      "off_note": "GPS mati. Nyalakan untuk posisi, satelit, dan pemeriksaan gangguan.",
+      "no_fix": "Belum ada fix. Di dalam ruangan, modem biasanya perlu berada dekat jendela.",
+      "satellites": "Satelit dipakai",
+      "satellites_value": "{{used}} dari {{view}}",
+      "signal": "Sinyal rata-rata",
+      "position": "Posisi",
+      "copy_position": "Salin posisi",
+      "altitude": "Ketinggian",
+      "accuracy": "Akurasi (HDOP)",
+      "hdop_hint_label": "Tentang HDOP",
+      "hdop_hint": "Seberapa besar susunan satelit membatasi akurasi. Di bawah 2 bagus; di atas 5 posisinya kasar.",
+      "speed": "Kecepatan",
+      "time_sync_label": "Setel jam dari GPS"
+    },
+    "clock": {
+      "off": "Jam tidak disetel dari GPS.",
+      "synced": "Jam disetel dari GPS pada {{when}}.",
+      "matches": "Jam sesuai dengan waktu GPS.",
+      "offset": "Jam berbeda {{s}} detik dari waktu GPS.",
+      "waiting": "Jam diperiksa setelah ada fix 3D."
+    },
+    "satellites": {
+      "title": "Satelit",
+      "description": "Satelit yang terlihat dan kekuatan sinyalnya.",
+      "off": "Nyalakan GPS untuk melihat satelit.",
+      "empty_title": "Tidak ada satelit terlihat",
+      "empty_hint": "Di dalam ruangan, dekatkan modem ke jendela.",
+      "list_label": "Sinyal per satelit",
+      "snr_value": "{{v}} dB-Hz"
+    },
+    "interference": {
+      "title": "Gangguan",
+      "description": "Memantau jamming dan spoofing GPS terhadap sinyal normal di lokasi ini.",
+      "state": {
+        "ok": "Bersih",
+        "degraded": "Menurun",
+        "jammed": "Diganggu",
+        "spoofed": "Dipalsukan",
+        "unknown": "Mempelajari"
+      },
+      "off": "Pemeriksaan gangguan berjalan saat GPS aktif.",
+      "learning": "Mempelajari sinyal normal di sini. Pemeriksaan dimulai setelah 6 jam data.",
+      "since": "Sejak {{when}}",
+      "recent": "Perubahan terbaru",
+      "empty": "Belum ada perubahan gangguan tercatat.",
+      "event_after": "{{prev}} selama {{duration}}",
+      "event_reading": "{{cn0}} dB-Hz, {{sats}} satelit",
+      "alerts_label": "Peringatan gangguan"
+    },
+    "location": {
+      "title": "Lokasi",
+      "description": "Posisi rumah untuk Peta Menara dan geofence.",
+      "home": "Rumah",
+      "not_set": "Belum disetel",
+      "no_home": "Disetel otomatis setelah 30 fix bagus, atau pakai posisi GPS sekarang.",
+      "needs_gps": "Memerlukan GPS aktif.",
+      "use_gps": "Pakai posisi GPS sebagai rumah",
+      "tower_map": "Peta Menara",
+      "geofence_label": "Peringatan geofence",
+      "radius_label": "Radius",
+      "radius_invalid": "Masukkan bilangan bulat dari {{min}} sampai {{max}}.",
+      "geofence_needs_home": "Geofence memerlukan lokasi rumah.",
+      "confirm_title": "Pakai posisi GPS sebagai rumah?",
+      "confirm_description": "Mengganti lokasi rumah dengan rata-rata fix GPS terbaru. Peta Menara juga memakainya."
+    },
+    "track": {
+      "title": "Jejak",
+      "description": "Posisi dan sinyal yang dicatat saat modem bergerak.",
+      "logging_label": "Pencatatan jejak",
+      "logging_note": "Mencatat tiap 10 detik di atas 5 km/h. Hari yang lebih dari 30 hari dihapus.",
+      "needs_gps": "Pencatatan juga memerlukan GPS aktif.",
+      "empty_title": "Belum ada perjalanan tercatat",
+      "empty_hint": "Hari muncul di sini setelah pencatatan aktif dan modem bergerak.",
+      "day_label": "Hari",
+      "clear_day": "Hapus hari",
+      "points": "Titik: {{n}}",
+      "load_failed": "Tidak dapat memuat hari ini",
+      "no_points": "Tidak ada titik untuk hari ini",
+      "map_label": "Peta jejak",
+      "legend": "RSRP",
+      "quality": {
+        "excellent": "Sangat baik",
+        "good": "Baik",
+        "fair": "Cukup",
+        "poor": "Lemah",
+        "bad": "Buruk",
+        "none": "Tanpa sinyal"
+      },
+      "confirm_title": "Hapus jejak hari ini?",
+      "confirm_description": "Jejak untuk {{day}} akan dihapus. Tindakan ini tidak bisa dibatalkan."
+    },
+    "unit": {
+      "seconds": "{{n}} dtk",
+      "minutes": "{{n}} mnt",
+      "hours": "{{n}} jam",
+      "days": "{{n}} hr"
+    },
+    "toast": {
+      "turned_on": "GPS dinyalakan.",
+      "turned_off": "GPS dimatikan.",
+      "turn_on_failed": "Tidak dapat menyalakan GPS.",
+      "turn_off_failed": "Tidak dapat mematikan GPS.",
+      "time_sync_saved": "Pengaturan jam disimpan.",
+      "alerts_on": "Peringatan gangguan dinyalakan.",
+      "alerts_off": "Peringatan gangguan dimatikan.",
+      "geofence_saved": "Geofence disimpan.",
+      "track_on": "Pencatatan jejak dinyalakan.",
+      "track_off": "Pencatatan jejak dimatikan.",
+      "save_failed": "Tidak dapat menyimpan pengaturan GPS.",
+      "home_set": "Lokasi rumah disetel dari GPS.",
+      "home_failed": "Tidak dapat menyetel lokasi rumah.",
+      "position_copied": "Posisi disalin.",
+      "copy_failed": "Tidak dapat menyalin posisi.",
+      "track_cleared": "Jejak untuk {{day}} dihapus.",
+      "track_clear_failed": "Tidak dapat menghapus jejak."
+    }
   }
 }

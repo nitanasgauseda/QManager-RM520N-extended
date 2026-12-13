@@ -313,7 +313,8 @@ if [ "$REQUEST_METHOD" = "GET" ]; then
                 roaming: { sms: true, email: true, discord: true, telegram: true },
                 ip_change: { sms: true, email: true, discord: true, telegram: true },
                 monthly_report: { sms: true, email: true, discord: true, telegram: true },
-                router: { sms: true, email: true, discord: true, telegram: true }
+                router: { sms: true, email: true, discord: true, telegram: true },
+                gnss: { sms: true, email: true, discord: true, telegram: true }
             },
             reboots: $reboots
         }'

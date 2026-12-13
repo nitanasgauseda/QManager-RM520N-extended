@@ -713,6 +713,9 @@
         },
         "router": {
           "name": "Routeur sans réponse"
+        },
+        "gnss": {
+          "name": "Interférences GPS"
         }
       },
       "reason": {

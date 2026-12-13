@@ -265,6 +265,8 @@ rm -rf /usrdata/qmanager/dnsguard
 # Remote access: acme.sh home, certificate job unit and runtime files (certs/ goes with the web server below).
 rm -rf /usrdata/qmanager/acme
 rm -f /run/systemd/system/qmanager-cert.service /tmp/qmanager_ddns.json /tmp/qmanager_cert.json /tmp/qmanager_diag.lock
+# GPS state, baseline, events and tracks.
+rm -rf /etc/qmanager/gnss.json /usrdata/qmanager/gnss_baseline.json /usrdata/qmanager/gnss_events.log /usrdata/qmanager/gnss_home_auto /usrdata/qmanager/gnss_track /tmp/qmanager_gnss*
 # Band finder, Home Assistant / Prometheus and weather state.
 rm -f /etc/qmanager/band_finder*.json /etc/qmanager/homeauto.json /tmp/qmanager_band_finder* /tmp/qmanager_homeauto*
 rm -f /etc/qmanager-secrets/mqtt_password /etc/qmanager-secrets/metrics_token /usrdata/qmanager/sighist/weather.csv

@@ -532,7 +532,7 @@ else
     watch_check() { :; }
 fi
 
-# Band finder schedule and Home Assistant / MQTT publishing (optional, time-gated).
+# Band finder schedule, Home Assistant / MQTT publishing and GPS sampling (optional, time-gated).
 if [ -f /usr/lib/qmanager/band_finder.sh ]; then
     . /usr/lib/qmanager/band_finder.sh
 else
@@ -542,6 +542,11 @@ if [ -f /usr/lib/qmanager/homeauto.sh ]; then
     . /usr/lib/qmanager/homeauto.sh
 else
     homeauto_tick() { :; }
+fi
+if [ -f /usr/lib/qmanager/gnss.sh ]; then
+    . /usr/lib/qmanager/gnss.sh
+else
+    gnss_tick() { :; }
 fi
 
 # DNS Privacy watchdog: gives LAN clients the carrier DNS back if the forwarder dies (optional).
@@ -2834,6 +2839,7 @@ poll_cycle() {
     watch_check
     band_finder_tick
     homeauto_tick
+    gnss_tick
     write_cache
 
     cycle_count=$((cycle_count + 1))

@@ -1,0 +1,66 @@
+#!/bin/sh
+# qmanager_gnss — root helper for the GPS page (sudoers grants the bare path).
+#   on                 start the receiver and record it in the config
+#   off                stop the receiver and record it in the config
+#   set-home           write the averaged GPS position as the tower-map home
+#   clear-track <date> delete one day's track (YYYY-MM-DD)
+# See docs/reference/gnss.md.
+
+PATH=/opt/bin:/opt/sbin:/usr/bin:/usr/sbin:/bin:/sbin:$PATH
+export PATH
+umask 022
+
+[ -n "${SUDO_USER:-}" ] && for _v in $(env | sed -n 's/^\(GN_[A-Z_]*\|CG_[A-Z_]*\|QM_[A-Z_]*\)=.*/\1/p'); do unset "$_v"; done
+
+[ -f /usr/lib/qmanager/qlog.sh ] && . /usr/lib/qmanager/qlog.sh
+command -v qlog_init >/dev/null 2>&1 || { qlog_init() { :; }; qlog_info() { :; }; qlog_warn() { :; }; qlog_error() { :; }; qlog_debug() { :; }; }
+qlog_init "gnss"
+EVENTS_FILE="${EVENTS_FILE:-/tmp/qmanager_events.json}"
+MAX_EVENTS=300
+if [ -f /usr/lib/qmanager/events.sh ]; then . /usr/lib/qmanager/events.sh; else append_event() { :; }; fi
+. /usr/lib/qmanager/gnss.sh
+
+fail() { printf '{"success":false,"error":"%s"}\n' "$1"; exit 1; }
+
+case "$1" in
+    on)
+        gnss_start || fail start_failed
+        gnss_config | jq -c '.enabled = true' | gnss_config_write || fail write_failed
+        echo '{"success":true}'
+        ;;
+    off)
+        gnss_config | jq -c '.enabled = false' | gnss_config_write || fail write_failed
+        if gnss_stop; then
+            rm -f "$GN_STATUS" "$GN_CFGTXT" "$GN_FIXES" 2>/dev/null
+            echo '{"success":true,"stopped":true}'
+        else
+            echo '{"success":true,"stopped":false}'
+        fi
+        ;;
+    set-home)
+        read -r up _ < "$GN_UPTIME" 2>/dev/null
+        up="${up%%.*}"
+        case "$up" in ''|*[!0-9]*) fail no_fix ;; esac
+        last=$(tail -n 1 "$GN_FIXES" 2>/dev/null | awk '{ print $1 }')
+        case "$last" in ''|*[!0-9]*) fail no_fix ;; esac
+        [ $((up - last)) -le 120 ] || fail no_fix
+        m=$(tail -n 30 "$GN_FIXES" 2>/dev/null | awk '{ a += $2; o += $3 } END { if (NR >= 6) printf "%d %.6f %.6f", NR, a / NR, o / NR }')
+        [ -n "$m" ] || fail no_fix
+        set -- $m
+        gnss_home_write "$2" "$3" || fail write_failed
+        : > "$GN_RELOAD" 2>/dev/null
+        append_event gnss "Home position set from GPS ($2, $3)" info
+        jq -n -c --argjson a "$2" --argjson o "$3" --argjson n "$1" '{success: true, lat: $a, lon: $o, fixes: $n}'
+        ;;
+    clear-track)
+        case "$2" in [0-9][0-9][0-9][0-9]-[0-9][0-9]-[0-9][0-9]) ;; *) fail invalid_date ;; esac
+        f="$GN_TRACK_DIR/$2.csv"
+        [ -f "$f" ] && [ ! -L "$f" ] || fail not_found
+        rm -f "$f" || fail failed
+        echo '{"success":true}'
+        ;;
+    *)
+        echo '{"success":false,"error":"unknown_verb"}'
+        exit 64
+        ;;
+esac

@@ -3136,5 +3136,148 @@
     "cand_current": "目前設定",
     "cand_without": "不含 B{{band}}",
     "cand_nr_only": "僅 5G n{{band}}"
+  },
+  "gps": {
+    "page": {
+      "title": "GPS",
+      "description": "來自模組 GNSS 接收器的位置、衛星與干擾資訊。"
+    },
+    "on": "開",
+    "off": "關",
+    "save": "儲存",
+    "discard": "捨棄",
+    "cancel": "取消",
+    "retry": "重試",
+    "unsaved": "有未儲存的變更",
+    "blocked_clean": "沒有需要儲存的內容",
+    "blocked_invalid": "請先修正標示的欄位",
+    "load_failed": "無法載入 GPS 狀態",
+    "stale": "未在更新",
+    "fix": {
+      "starting": "正在啟動",
+      "none": "正在搜尋",
+      "2d": "2D 定位",
+      "3d": "3D 定位"
+    },
+    "receiver": {
+      "title": "GPS",
+      "description": "接收器目前的定位狀態與可見衛星。",
+      "power_label": "GPS 接收器",
+      "off_note": "GPS 已關閉。開啟後可查看位置、衛星與干擾偵測。",
+      "no_fix": "尚未定位。在室內，模組通常需要靠近窗戶。",
+      "satellites": "已用衛星",
+      "satellites_value": "{{used}} / {{view}}",
+      "signal": "平均訊號",
+      "position": "位置",
+      "copy_position": "複製位置",
+      "altitude": "海拔",
+      "accuracy": "精度（HDOP）",
+      "hdop_hint_label": "關於 HDOP",
+      "hdop_hint": "衛星分布對精度的限制程度。低於 2 為良好；高於 5 時位置較粗略。",
+      "speed": "速度",
+      "time_sync_label": "以 GPS 校正時鐘"
+    },
+    "clock": {
+      "off": "時鐘未使用 GPS 校正。",
+      "synced": "時鐘已於 {{when}} 依 GPS 校正。",
+      "matches": "時鐘與 GPS 時間一致。",
+      "offset": "時鐘與 GPS 時間相差 {{s}} 秒。",
+      "waiting": "取得 3D 定位後將檢查時鐘。"
+    },
+    "satellites": {
+      "title": "衛星",
+      "description": "可見衛星及其訊號強度。",
+      "off": "開啟 GPS 以查看衛星。",
+      "empty_title": "沒有可見衛星",
+      "empty_hint": "在室內，請將模組移近窗戶。",
+      "list_label": "各衛星訊號",
+      "snr_value": "{{v}} dB-Hz"
+    },
+    "interference": {
+      "title": "干擾",
+      "description": "對照此處的正常訊號，監測 GPS 干擾與欺騙。",
+      "state": {
+        "ok": "正常",
+        "degraded": "下降",
+        "jammed": "受干擾",
+        "spoofed": "遭欺騙",
+        "unknown": "學習中"
+      },
+      "off": "干擾偵測僅在 GPS 開啟時執行。",
+      "learning": "正在學習此處的正常訊號。累積 6 小時資料後開始偵測。",
+      "since": "自 {{when}} 起",
+      "recent": "最近變化",
+      "empty": "沒有記錄到干擾變化。",
+      "event_after": "{{prev}}持續 {{duration}}",
+      "event_reading": "{{cn0}} dB-Hz，{{sats}} 顆衛星",
+      "alerts_label": "干擾警報"
+    },
+    "location": {
+      "title": "位置",
+      "description": "用於基地台地圖與地理圍欄的住家位置。",
+      "home": "住家",
+      "not_set": "未設定",
+      "no_home": "取得 30 次良好定位後自動設定，也可立即使用 GPS 位置。",
+      "needs_gps": "需要開啟 GPS。",
+      "use_gps": "將 GPS 位置設為住家",
+      "tower_map": "基地台地圖",
+      "geofence_label": "地理圍欄警報",
+      "radius_label": "半徑",
+      "radius_invalid": "請輸入 {{min}} 到 {{max}} 之間的整數。",
+      "geofence_needs_home": "地理圍欄需要先設定住家位置。",
+      "confirm_title": "將 GPS 位置設為住家？",
+      "confirm_description": "以最近幾次 GPS 定位的平均值取代住家位置。基地台地圖也會使用它。"
+    },
+    "track": {
+      "title": "軌跡",
+      "description": "模組移動時記錄的位置與訊號。",
+      "logging_label": "軌跡記錄",
+      "logging_note": "速度超過 5 km/h 時每 10 秒記錄一次。超過 30 天的記錄會被刪除。",
+      "needs_gps": "記錄還需要開啟 GPS。",
+      "empty_title": "沒有軌跡記錄",
+      "empty_hint": "開啟記錄並移動模組後，日期會顯示在這裡。",
+      "day_label": "日期",
+      "clear_day": "刪除當天",
+      "points": "點數：{{n}}",
+      "load_failed": "無法載入這一天",
+      "no_points": "這一天沒有記錄點",
+      "map_label": "軌跡地圖",
+      "legend": "RSRP",
+      "quality": {
+        "excellent": "極佳",
+        "good": "良好",
+        "fair": "普通",
+        "poor": "較差",
+        "bad": "很差",
+        "none": "無訊號"
+      },
+      "confirm_title": "刪除這一天的軌跡？",
+      "confirm_description": "{{day}} 的軌跡將被刪除，且無法復原。"
+    },
+    "unit": {
+      "seconds": "{{n}} 秒",
+      "minutes": "{{n}} 分鐘",
+      "hours": "{{n}} 小時",
+      "days": "{{n}} 天"
+    },
+    "toast": {
+      "turned_on": "GPS 已開啟。",
+      "turned_off": "GPS 已關閉。",
+      "turn_on_failed": "無法開啟 GPS。",
+      "turn_off_failed": "無法關閉 GPS。",
+      "time_sync_saved": "時鐘設定已儲存。",
+      "alerts_on": "干擾警報已開啟。",
+      "alerts_off": "干擾警報已關閉。",
+      "geofence_saved": "地理圍欄已儲存。",
+      "track_on": "軌跡記錄已開啟。",
+      "track_off": "軌跡記錄已關閉。",
+      "save_failed": "無法儲存 GPS 設定。",
+      "home_set": "已依 GPS 設定住家位置。",
+      "home_failed": "無法設定住家位置。",
+      "position_copied": "位置已複製。",
+      "copy_failed": "無法複製位置。",
+      "track_cleared": "{{day}} 的軌跡已刪除。",
+      "track_clear_failed": "無法刪除軌跡。"
+    }
   }
 }

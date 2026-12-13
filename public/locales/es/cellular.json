@@ -3136,5 +3136,148 @@
     "cand_current": "Configuración actual",
     "cand_without": "Sin B{{band}}",
     "cand_nr_only": "Solo 5G n{{band}}"
+  },
+  "gps": {
+    "page": {
+      "title": "GPS",
+      "description": "Posición, satélites e interferencias del receptor GNSS del módem."
+    },
+    "on": "Sí",
+    "off": "No",
+    "save": "Guardar",
+    "discard": "Descartar",
+    "cancel": "Cancelar",
+    "retry": "Reintentar",
+    "unsaved": "Cambios sin guardar",
+    "blocked_clean": "Nada que guardar",
+    "blocked_invalid": "Corrige primero el campo marcado",
+    "load_failed": "No se pudo cargar el estado del GPS",
+    "stale": "Sin actualizar",
+    "fix": {
+      "starting": "Iniciando",
+      "none": "Buscando",
+      "2d": "Fijación 2D",
+      "3d": "Fijación 3D"
+    },
+    "receiver": {
+      "title": "GPS",
+      "description": "La fijación del receptor y lo que ve ahora mismo.",
+      "power_label": "Receptor GPS",
+      "off_note": "El GPS está apagado. Actívalo para ver posición, satélites y comprobación de interferencias.",
+      "no_fix": "Aún sin fijación. En interiores, el módem suele necesitar estar junto a una ventana.",
+      "satellites": "Satélites usados",
+      "satellites_value": "{{used}} de {{view}}",
+      "signal": "Señal media",
+      "position": "Posición",
+      "copy_position": "Copiar posición",
+      "altitude": "Altitud",
+      "accuracy": "Precisión (HDOP)",
+      "hdop_hint_label": "Acerca de HDOP",
+      "hdop_hint": "Cuánto limita la disposición de los satélites la precisión. Por debajo de 2 es buena; por encima de 5 la posición es aproximada.",
+      "speed": "Velocidad",
+      "time_sync_label": "Ajustar el reloj con GPS"
+    },
+    "clock": {
+      "off": "El reloj no se ajusta con GPS.",
+      "synced": "Reloj ajustado con GPS el {{when}}.",
+      "matches": "El reloj coincide con la hora GPS.",
+      "offset": "El reloj difiere de la hora GPS en {{s}} s.",
+      "waiting": "El reloj se comprueba cuando hay una fijación 3D."
+    },
+    "satellites": {
+      "title": "Satélites",
+      "description": "Satélites visibles y la intensidad de su señal.",
+      "off": "Activa el GPS para ver los satélites.",
+      "empty_title": "Ningún satélite visible",
+      "empty_hint": "En interiores, acerca el módem a una ventana.",
+      "list_label": "Señal por satélite",
+      "snr_value": "{{v}} dB-Hz"
+    },
+    "interference": {
+      "title": "Interferencias",
+      "description": "Vigila el bloqueo y la suplantación del GPS frente a la señal normal de este lugar.",
+      "state": {
+        "ok": "Limpio",
+        "degraded": "Degradado",
+        "jammed": "Bloqueado",
+        "spoofed": "Suplantado",
+        "unknown": "Aprendiendo"
+      },
+      "off": "La comprobación de interferencias funciona con el GPS activado.",
+      "learning": "Aprendiendo la señal normal de este lugar. Las comprobaciones empiezan tras 6 horas de datos.",
+      "since": "Desde {{when}}",
+      "recent": "Cambios recientes",
+      "empty": "No hay cambios de interferencia registrados.",
+      "event_after": "{{prev}} durante {{duration}}",
+      "event_reading": "{{cn0}} dB-Hz, {{sats}} satélites",
+      "alerts_label": "Alertas de bloqueo"
+    },
+    "location": {
+      "title": "Ubicación",
+      "description": "Posición de casa para el Mapa de torres y la geovalla.",
+      "home": "Casa",
+      "not_set": "Sin definir",
+      "no_home": "Se define sola tras 30 fijaciones buenas, o usa ahora la posición GPS.",
+      "needs_gps": "Requiere el GPS activado.",
+      "use_gps": "Usar la posición GPS como casa",
+      "tower_map": "Mapa de torres",
+      "geofence_label": "Alerta de geovalla",
+      "radius_label": "Radio",
+      "radius_invalid": "Introduce un número entero de {{min}} a {{max}}.",
+      "geofence_needs_home": "La geovalla necesita una ubicación de casa.",
+      "confirm_title": "¿Usar la posición GPS como casa?",
+      "confirm_description": "Sustituye la ubicación de casa por la media de las fijaciones GPS recientes. El Mapa de torres también la usa."
+    },
+    "track": {
+      "title": "Recorrido",
+      "description": "Posición y señal registradas mientras el módem está en movimiento.",
+      "logging_label": "Registro de recorrido",
+      "logging_note": "Registra cada 10 s por encima de 5 km/h. Los días de más de 30 se borran.",
+      "needs_gps": "El registro también requiere el GPS activado.",
+      "empty_title": "No hay viajes registrados",
+      "empty_hint": "Los días aparecen aquí cuando el registro está activo y el módem se mueve.",
+      "day_label": "Día",
+      "clear_day": "Borrar día",
+      "points": "Puntos: {{n}}",
+      "load_failed": "No se pudo cargar este día",
+      "no_points": "No hay puntos para este día",
+      "map_label": "Mapa del recorrido",
+      "legend": "RSRP",
+      "quality": {
+        "excellent": "Excelente",
+        "good": "Buena",
+        "fair": "Aceptable",
+        "poor": "Débil",
+        "bad": "Mala",
+        "none": "Sin señal"
+      },
+      "confirm_title": "¿Borrar el recorrido de este día?",
+      "confirm_description": "Se borrará el recorrido del {{day}}. No se puede deshacer."
+    },
+    "unit": {
+      "seconds": "{{n}} s",
+      "minutes": "{{n}} min",
+      "hours": "{{n}} h",
+      "days": "{{n}} d"
+    },
+    "toast": {
+      "turned_on": "GPS activado.",
+      "turned_off": "GPS apagado.",
+      "turn_on_failed": "No se pudo activar el GPS.",
+      "turn_off_failed": "No se pudo apagar el GPS.",
+      "time_sync_saved": "Ajuste del reloj guardado.",
+      "alerts_on": "Alertas de bloqueo activadas.",
+      "alerts_off": "Alertas de bloqueo desactivadas.",
+      "geofence_saved": "Geovalla guardada.",
+      "track_on": "Registro de recorrido activado.",
+      "track_off": "Registro de recorrido desactivado.",
+      "save_failed": "No se pudieron guardar los ajustes del GPS.",
+      "home_set": "Ubicación de casa definida desde el GPS.",
+      "home_failed": "No se pudo definir la ubicación de casa.",
+      "position_copied": "Posición copiada.",
+      "copy_failed": "No se pudo copiar la posición.",
+      "track_cleared": "Recorrido del {{day}} borrado.",
+      "track_clear_failed": "No se pudo borrar el recorrido."
+    }
   }
 }

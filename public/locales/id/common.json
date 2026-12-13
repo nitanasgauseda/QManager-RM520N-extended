@@ -927,6 +927,9 @@
         },
         "router": {
           "name": "Router tidak merespons"
+        },
+        "gnss": {
+          "name": "Gangguan GPS"
         }
       },
       "loading": "Memuat cakupan",

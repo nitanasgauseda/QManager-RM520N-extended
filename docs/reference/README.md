@@ -50,6 +50,7 @@ This file is the **router**. One row per reference doc, and each row lists only 
 | [cell-guard.md](cell-guard.md) | `/monitoring/cell-guard`, `cell_guard.sh`, `cell_guard_check`, `cg_legacy_rat`, `_cg_check_jam`, `jam_guard`, `suspicious_cell` / `new_cell` events, `qmanager_rayhunter_mgr`, `qmanager-rayhunter.service`, `/usrdata/rayhunter/` | RM520N |
 | [link-check.md](link-check.md) | `/cellular/link-check`, `cellular/link_check.sh`, `nr5g_mimo_info`, `lte_mimo_info`, `lte_ambr`, MIMO streams under load | RM520N |
 | [remote-access.md](remote-access.md) | `/system-settings/remote-access`, `network/remote_access.sh`, `qmanager_remote_mgr`, `ddns.sh`, `_wt_check_remote`, `ddns.json`, `cert.json`, `ddns_token`, acme.sh | RM520N |
+| [gnss.md](gnss.md) | Cellular → GPS page, `cellular/gnss.sh`, `qmanager_gnss`, `gnss.sh`, `gnss_tick`, `gnss*.json`, `/tmp/qmanager_gnss*`, `_cg_gps_time`, alert event `gnss` | RM520N |
 | [band-finder.md](band-finder.md) | Band Locking → band finder card, `bands/finder.sh`, `qmanager_band_finder`, `band_finder.sh`, `band_finder_tick`, `band_finder*.json` | RM520N |
 | [home-assistant.md](home-assistant.md) | `/system-settings/home-assistant`, `system/homeauto.sh`, `public/metrics.sh`, `qmanager_homeauto`, `homeauto.sh`, `homeauto_tick`, `homeauto.json`, MQTT and metrics keys | RM520N |
 | [weather.md](weather.md) | Signal History weather toggle and rain card, `weather.sh`, `weather_tick`, `weather.csv`, `insights.json` `weather`, `signal_history.sh` `weather` | RM520N |

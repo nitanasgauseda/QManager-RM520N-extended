@@ -12,6 +12,7 @@ _CELL_GUARD_LOADED=1
 : "${CG_SINCE:=/etc/qmanager/cell_guard_since}"
 : "${CG_TOWER_DIR:=/etc/qmanager/towers}"
 : "${CG_TOWER_CONF:=/etc/qmanager/tower_map.json}"
+: "${CG_GNSS:=/tmp/qmanager_gnss.json}"
 : "${CG_STATUS:=/tmp/qmanager_cell_guard.json}"
 : "${CG_RAYHUNTER_URL:=http://127.0.0.1:8686}"
 : "${CG_SMS_SEEN:=/etc/qmanager/cell_guard_sms_seen}"
@@ -589,32 +590,46 @@ _cg_sms_finding() {
 }
 
 # A fake base station can send its own network time. Every 30 min the cell's UTC time (AT+QLTS=1) is
-# compared with the Date header of an HTTPS reply; more than 5 min apart is a finding.
+# compared with GPS time (fresh 3D fix) or else the Date header of an HTTPS reply; more than 5 min apart is a finding.
 _cg_nitz_next=0; _cg_nitz_said=-100000
 _cg_epoch() {  # "YYYY MM DD hh:mm:ss" -> epoch (BusyBox date parses only this form)
     date -u -d "$1-$2-$3 $4" +%s 2>/dev/null
 }
+# GPS time now (epoch) from a 3D fix updated under 60 s ago (<uptime> given); empty otherwise.
+_cg_gps_time() {
+    local now="$1" g age
+    g=$(jq -r 'select(.fix == "3d" and (.utc | type) == "number" and (.updated | type) == "number") | "\(.utc) \(.updated)"' "$CG_GNSS" 2>/dev/null)
+    [ -n "$g" ] || return 0
+    set -- $g
+    age=$((now - $2))
+    [ "$age" -ge 0 ] && [ "$age" -lt 60 ] && printf '%s' $(($1 + age))
+}
 _cg_check_nitz() {
-    local up net web d m y t mon
+    local up net web d m y t mon ref="the internet time"
     up=$(_cg_up); case "$up" in ''|*[!0-9]*) return 0 ;; esac
     [ "$up" -ge "$_cg_nitz_next" ] || return 0
     _cg_nitz_next=$((up + 1800))
-    [ "${conn_internet_available:-}" = "true" ] || return 0
+    web=$(_cg_gps_time "$up")
+    [ -n "$web" ] || [ "${conn_internet_available:-}" = "true" ] || return 0
     net=$(QCMD_QUIET=1 qcmd 'AT+QLTS=1' 2>/dev/null | tr -d '\r' | sed -n 's/^+QLTS: "\([0-9]*\)\/\([0-9]*\)\/\([0-9]*\),\([0-9:]*\).*/\1 \2 \3 \4/p' | head -n1)
     [ -n "$net" ] || return 0
     set -- $net; net=$(_cg_epoch "$1" "$2" "$3" "$4")
-    web=$(curl -sI --max-time 8 https://github.com 2>/dev/null | tr -d '\r' | sed -n 's/^[Dd]ate: [A-Za-z]*, \([0-9]*\) \([A-Za-z]*\) \([0-9]*\) \([0-9:]*\) GMT/\1 \2 \3 \4/p' | head -n1)
-    [ -n "$web" ] || return 0
-    set -- $web; d=$1; m=$2; y=$3; t=$4
-    mon=$(echo "JanFebMarAprMayJunJulAugSepOctNovDec" | awk -v m="$m" '{ i = index($0, m); if (i) printf "%02d", (i + 2) / 3 }')
-    [ -n "$mon" ] || return 0
-    web=$(_cg_epoch "$y" "$mon" "$(printf '%02d' "${d#0}")" "$t")
+    if [ -n "$web" ]; then
+        ref="the GPS time"
+    else
+        web=$(curl -sI --max-time 8 https://github.com 2>/dev/null | tr -d '\r' | sed -n 's/^[Dd]ate: [A-Za-z]*, \([0-9]*\) \([A-Za-z]*\) \([0-9]*\) \([0-9:]*\) GMT/\1 \2 \3 \4/p' | head -n1)
+        [ -n "$web" ] || return 0
+        set -- $web; d=$1; m=$2; y=$3; t=$4
+        mon=$(echo "JanFebMarAprMayJunJulAugSepOctNovDec" | awk -v m="$m" '{ i = index($0, m); if (i) printf "%02d", (i + 2) / 3 }')
+        [ -n "$mon" ] || return 0
+        web=$(_cg_epoch "$y" "$mon" "$(printf '%02d' "${d#0}")" "$t")
+    fi
     case "$net$web" in *[!0-9]*|'') return 0 ;; esac
     d=$((net - web)); d=${d#-}
     [ "$d" -gt 300 ] || return 0
     [ $((up - _cg_nitz_said)) -ge 21600 ] || return 0
     _cg_nitz_said="$up"
-    _cg_finding "The cell's network time is $((d / 60)) min off the internet time. A fake base station can send a false time."
+    _cg_finding "The cell's network time is $((d / 60)) min off $ref. A fake base station can send a false time."
 }
 
 # Called once per poll cycle, after detect_events.

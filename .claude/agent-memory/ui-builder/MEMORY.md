@@ -38,3 +38,4 @@
 - [A fetch shim must handle URL objects](reference-fetch-shim-must-handle-url-objects.md) — Next's RSC fetch passes a URL; `input.url` throws, forcing a hard reload that drops the shim
 - [Shared status store carries a shim payload across soft nav](reference-shared-status-store-carries-shim-payload.md) — partial fake fetch_data crashes the next route; hard-reload + counting-only shim for nav checks
 - [The i18next singleton is uninitialized here](reference-i18next-singleton-is-uninitialized.md) — RM551E `i18next.t()` in hooks renders empty strings; use useTranslation + tRef
+- [Locale pack EOL differs per branch](reference-locale-eol-differs-per-branch.md) — eu-edition packs are LF; detect EOL per file before any round-trip guard

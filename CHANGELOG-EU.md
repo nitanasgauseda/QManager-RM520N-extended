@@ -6,6 +6,8 @@ Install: copy `qmanager.tar.gz` to the modem, then `cd /tmp && tar xzf qmanager.
 
 ## ✨ New Features
 
+- **GPS.** New **Cellular → GPS** page (off by default): fix and satellites, clock from GPS after reboot, jamming and spoofing detector with alerts, home location and geofence, drive track map; Cell Guard checks network time against GPS.
+- **Software Update picks the newest version by number.** eu.10 and later were hidden behind eu.9 by GitHub's text ordering.
 - **Band finder (off by default).** **Cellular → Band Locking** tests up to six band combinations with speed tests on a schedule and reports or applies the fastest; original bands are always restored first.
 - **Weather vs signal.** **Monitoring → Signal History** can show rain over the signal charts and compare signal and speed in rain vs dry weather (Open-Meteo).
 - **Home Assistant and Prometheus.** New **System Settings → Home Assistant** page: MQTT publishing with Home Assistant discovery, and a token-protected Prometheus metrics address.

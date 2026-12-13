@@ -3136,5 +3136,148 @@
     "cand_current": "Current setup",
     "cand_without": "Without B{{band}}",
     "cand_nr_only": "5G n{{band}} only"
+  },
+  "gps": {
+    "page": {
+      "title": "GPS",
+      "description": "Position, satellites and interference from the modem's GNSS receiver."
+    },
+    "on": "On",
+    "off": "Off",
+    "save": "Save",
+    "discard": "Discard",
+    "cancel": "Cancel",
+    "retry": "Retry",
+    "unsaved": "Unsaved changes",
+    "blocked_clean": "Nothing to save",
+    "blocked_invalid": "Fix the highlighted field first",
+    "load_failed": "Could not load GPS status",
+    "stale": "Not updating",
+    "fix": {
+      "starting": "Starting",
+      "none": "Searching",
+      "2d": "2D fix",
+      "3d": "3D fix"
+    },
+    "receiver": {
+      "title": "GPS",
+      "description": "The receiver's fix and what it sees right now.",
+      "power_label": "GPS receiver",
+      "off_note": "GPS is off. Turn it on for position, satellites and interference checks.",
+      "no_fix": "No fix yet. Indoors, the modem usually needs to sit near a window.",
+      "satellites": "Satellites used",
+      "satellites_value": "{{used}} of {{view}}",
+      "signal": "Average signal",
+      "position": "Position",
+      "copy_position": "Copy position",
+      "altitude": "Altitude",
+      "accuracy": "Accuracy (HDOP)",
+      "hdop_hint_label": "About HDOP",
+      "hdop_hint": "How much the satellites' layout limits accuracy. Below 2 is good; above 5 the position is rough.",
+      "speed": "Speed",
+      "time_sync_label": "Set clock from GPS"
+    },
+    "clock": {
+      "off": "The clock is not set from GPS.",
+      "synced": "Clock set from GPS at {{when}}.",
+      "matches": "The clock matches GPS time.",
+      "offset": "The clock differs from GPS time by {{s}} s.",
+      "waiting": "The clock is checked once there is a 3D fix."
+    },
+    "satellites": {
+      "title": "Satellites",
+      "description": "Satellites in view and their signal strength.",
+      "off": "Turn GPS on to see satellites.",
+      "empty_title": "No satellites in view",
+      "empty_hint": "Indoors, move the modem closer to a window.",
+      "list_label": "Signal per satellite",
+      "snr_value": "{{v}} dB-Hz"
+    },
+    "interference": {
+      "title": "Interference",
+      "description": "Watches for GPS jamming and spoofing against this spot's normal signal.",
+      "state": {
+        "ok": "Clear",
+        "degraded": "Degraded",
+        "jammed": "Jammed",
+        "spoofed": "Spoofed",
+        "unknown": "Learning"
+      },
+      "off": "Interference checks run while GPS is on.",
+      "learning": "Learning the normal signal here. Checks start after 6 hours of data.",
+      "since": "Since {{when}}",
+      "recent": "Recent changes",
+      "empty": "No interference changes recorded.",
+      "event_after": "{{prev}} for {{duration}}",
+      "event_reading": "{{cn0}} dB-Hz, {{sats}} satellites",
+      "alerts_label": "Jamming alerts"
+    },
+    "location": {
+      "title": "Location",
+      "description": "Home position for the Tower Map and the geofence.",
+      "home": "Home",
+      "not_set": "Not set",
+      "no_home": "Set automatically after 30 good fixes, or use the GPS position now.",
+      "needs_gps": "Needs GPS on.",
+      "use_gps": "Use GPS position as home",
+      "tower_map": "Tower Map",
+      "geofence_label": "Geofence alert",
+      "radius_label": "Radius",
+      "radius_invalid": "Enter a whole number from {{min}} to {{max}}.",
+      "geofence_needs_home": "The geofence needs a home location.",
+      "confirm_title": "Use GPS position as home?",
+      "confirm_description": "Replaces the home location with the average of recent GPS fixes. The Tower Map uses it too."
+    },
+    "track": {
+      "title": "Track",
+      "description": "Position and signal logged while the modem is on the move.",
+      "logging_label": "Track logging",
+      "logging_note": "Logs every 10 s above 5 km/h. Days older than 30 are deleted.",
+      "needs_gps": "Logging also needs GPS on.",
+      "empty_title": "No trips logged",
+      "empty_hint": "Days appear here once logging is on and the modem moves.",
+      "day_label": "Day",
+      "clear_day": "Delete day",
+      "points": "Points: {{n}}",
+      "load_failed": "Could not load this day",
+      "no_points": "No points for this day",
+      "map_label": "Track map",
+      "legend": "RSRP",
+      "quality": {
+        "excellent": "Excellent",
+        "good": "Good",
+        "fair": "Fair",
+        "poor": "Poor",
+        "bad": "Bad",
+        "none": "No signal"
+      },
+      "confirm_title": "Delete this day's track?",
+      "confirm_description": "The track for {{day}} is deleted. This cannot be undone."
+    },
+    "unit": {
+      "seconds": "{{n}} s",
+      "minutes": "{{n}} min",
+      "hours": "{{n}} h",
+      "days": "{{n}} d"
+    },
+    "toast": {
+      "turned_on": "GPS turned on.",
+      "turned_off": "GPS turned off.",
+      "turn_on_failed": "Could not turn GPS on.",
+      "turn_off_failed": "Could not turn GPS off.",
+      "time_sync_saved": "Clock setting saved.",
+      "alerts_on": "Jamming alerts turned on.",
+      "alerts_off": "Jamming alerts turned off.",
+      "geofence_saved": "Geofence saved.",
+      "track_on": "Track logging turned on.",
+      "track_off": "Track logging turned off.",
+      "save_failed": "Could not save the GPS settings.",
+      "home_set": "Home location set from GPS.",
+      "home_failed": "Could not set the home location.",
+      "position_copied": "Position copied.",
+      "copy_failed": "Could not copy the position.",
+      "track_cleared": "Track for {{day}} deleted.",
+      "track_clear_failed": "Could not delete the track."
+    }
   }
 }

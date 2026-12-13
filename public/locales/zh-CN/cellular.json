@@ -3136,5 +3136,148 @@
     "cand_current": "当前设置",
     "cand_without": "不含 B{{band}}",
     "cand_nr_only": "仅 5G n{{band}}"
+  },
+  "gps": {
+    "page": {
+      "title": "GPS",
+      "description": "来自模块 GNSS 接收器的位置、卫星和干扰信息。"
+    },
+    "on": "开",
+    "off": "关",
+    "save": "保存",
+    "discard": "放弃",
+    "cancel": "取消",
+    "retry": "重试",
+    "unsaved": "有未保存的更改",
+    "blocked_clean": "没有需要保存的内容",
+    "blocked_invalid": "请先修正标出的字段",
+    "load_failed": "无法加载 GPS 状态",
+    "stale": "未在更新",
+    "fix": {
+      "starting": "正在启动",
+      "none": "正在搜索",
+      "2d": "2D 定位",
+      "3d": "3D 定位"
+    },
+    "receiver": {
+      "title": "GPS",
+      "description": "接收器当前的定位状态和可见卫星。",
+      "power_label": "GPS 接收器",
+      "off_note": "GPS 已关闭。开启后可查看位置、卫星和干扰检测。",
+      "no_fix": "尚未定位。在室内，模块通常需要靠近窗户。",
+      "satellites": "已用卫星",
+      "satellites_value": "{{used}} / {{view}}",
+      "signal": "平均信号",
+      "position": "位置",
+      "copy_position": "复制位置",
+      "altitude": "海拔",
+      "accuracy": "精度（HDOP）",
+      "hdop_hint_label": "关于 HDOP",
+      "hdop_hint": "卫星分布对精度的限制程度。低于 2 为良好；高于 5 时位置较粗略。",
+      "speed": "速度",
+      "time_sync_label": "用 GPS 校准时钟"
+    },
+    "clock": {
+      "off": "时钟未使用 GPS 校准。",
+      "synced": "时钟已于 {{when}} 按 GPS 校准。",
+      "matches": "时钟与 GPS 时间一致。",
+      "offset": "时钟与 GPS 时间相差 {{s}} 秒。",
+      "waiting": "取得 3D 定位后将检查时钟。"
+    },
+    "satellites": {
+      "title": "卫星",
+      "description": "可见卫星及其信号强度。",
+      "off": "开启 GPS 以查看卫星。",
+      "empty_title": "没有可见卫星",
+      "empty_hint": "在室内，请将模块移近窗户。",
+      "list_label": "各卫星信号",
+      "snr_value": "{{v}} dB-Hz"
+    },
+    "interference": {
+      "title": "干扰",
+      "description": "对照此处的正常信号，监测 GPS 干扰和欺骗。",
+      "state": {
+        "ok": "正常",
+        "degraded": "下降",
+        "jammed": "受干扰",
+        "spoofed": "被欺骗",
+        "unknown": "学习中"
+      },
+      "off": "干扰检测仅在 GPS 开启时运行。",
+      "learning": "正在学习此处的正常信号。积累 6 小时数据后开始检测。",
+      "since": "自 {{when}} 起",
+      "recent": "最近变化",
+      "empty": "没有记录到干扰变化。",
+      "event_after": "{{prev}}持续 {{duration}}",
+      "event_reading": "{{cn0}} dB-Hz，{{sats}} 颗卫星",
+      "alerts_label": "干扰告警"
+    },
+    "location": {
+      "title": "位置",
+      "description": "用于基站地图和地理围栏的家庭位置。",
+      "home": "家",
+      "not_set": "未设置",
+      "no_home": "获得 30 次良好定位后自动设置，也可立即使用 GPS 位置。",
+      "needs_gps": "需要开启 GPS。",
+      "use_gps": "将 GPS 位置设为家",
+      "tower_map": "基站地图",
+      "geofence_label": "地理围栏告警",
+      "radius_label": "半径",
+      "radius_invalid": "请输入 {{min}} 到 {{max}} 之间的整数。",
+      "geofence_needs_home": "地理围栏需要先设置家庭位置。",
+      "confirm_title": "将 GPS 位置设为家？",
+      "confirm_description": "用最近几次 GPS 定位的平均值替换家庭位置。基站地图也会使用它。"
+    },
+    "track": {
+      "title": "轨迹",
+      "description": "模块移动时记录的位置和信号。",
+      "logging_label": "轨迹记录",
+      "logging_note": "速度超过 5 km/h 时每 10 秒记录一次。超过 30 天的记录会被删除。",
+      "needs_gps": "记录还需要开启 GPS。",
+      "empty_title": "没有轨迹记录",
+      "empty_hint": "开启记录并移动模块后，日期会显示在这里。",
+      "day_label": "日期",
+      "clear_day": "删除当天",
+      "points": "点数：{{n}}",
+      "load_failed": "无法加载这一天",
+      "no_points": "这一天没有记录点",
+      "map_label": "轨迹地图",
+      "legend": "RSRP",
+      "quality": {
+        "excellent": "极好",
+        "good": "良好",
+        "fair": "一般",
+        "poor": "较差",
+        "bad": "很差",
+        "none": "无信号"
+      },
+      "confirm_title": "删除这一天的轨迹？",
+      "confirm_description": "{{day}} 的轨迹将被删除，且无法恢复。"
+    },
+    "unit": {
+      "seconds": "{{n}} 秒",
+      "minutes": "{{n}} 分钟",
+      "hours": "{{n}} 小时",
+      "days": "{{n}} 天"
+    },
+    "toast": {
+      "turned_on": "GPS 已开启。",
+      "turned_off": "GPS 已关闭。",
+      "turn_on_failed": "无法开启 GPS。",
+      "turn_off_failed": "无法关闭 GPS。",
+      "time_sync_saved": "时钟设置已保存。",
+      "alerts_on": "干扰告警已开启。",
+      "alerts_off": "干扰告警已关闭。",
+      "geofence_saved": "地理围栏已保存。",
+      "track_on": "轨迹记录已开启。",
+      "track_off": "轨迹记录已关闭。",
+      "save_failed": "无法保存 GPS 设置。",
+      "home_set": "已按 GPS 设置家庭位置。",
+      "home_failed": "无法设置家庭位置。",
+      "position_copied": "位置已复制。",
+      "copy_failed": "无法复制位置。",
+      "track_cleared": "{{day}} 的轨迹已删除。",
+      "track_clear_failed": "无法删除轨迹。"
+    }
   }
 }

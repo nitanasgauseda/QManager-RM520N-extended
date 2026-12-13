@@ -927,6 +927,9 @@
         },
         "router": {
           "name": "Router che non risponde"
+        },
+        "gnss": {
+          "name": "Interferenza GPS"
         }
       },
       "loading": "Caricamento della copertura…",

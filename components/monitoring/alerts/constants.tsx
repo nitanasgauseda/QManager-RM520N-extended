@@ -17,6 +17,7 @@ import {
   ThermometerIcon,
   ShieldAlertIcon,
   WifiIcon,
+  SatelliteIcon,
   WifiOffIcon,
   type LucideIcon,
 } from "lucide-react";
@@ -42,6 +43,7 @@ export const EVENT_GLYPH: Record<AlertEventKey, LucideIcon> = {
   ip_change: GlobeIcon,
   monthly_report: CalendarDaysIcon,
   router: RouterIcon,
+  gnss: SatelliteIcon,
 };
 
 export const channelNameKey = (channel: AlertChannel) =>

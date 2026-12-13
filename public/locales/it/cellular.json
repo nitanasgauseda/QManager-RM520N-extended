@@ -3136,5 +3136,148 @@
     "cand_current": "Configurazione attuale",
     "cand_without": "Senza B{{band}}",
     "cand_nr_only": "Solo 5G n{{band}}"
+  },
+  "gps": {
+    "page": {
+      "title": "GPS",
+      "description": "Posizione, satelliti e interferenze dal ricevitore GNSS del modem."
+    },
+    "on": "Attivo",
+    "off": "Spento",
+    "save": "Salva",
+    "discard": "Annulla modifiche",
+    "cancel": "Annulla",
+    "retry": "Riprova",
+    "unsaved": "Modifiche non salvate",
+    "blocked_clean": "Niente da salvare",
+    "blocked_invalid": "Correggi prima il campo evidenziato",
+    "load_failed": "Impossibile caricare lo stato del GPS",
+    "stale": "Non aggiornato",
+    "fix": {
+      "starting": "Avvio",
+      "none": "Ricerca",
+      "2d": "Fix 2D",
+      "3d": "Fix 3D"
+    },
+    "receiver": {
+      "title": "GPS",
+      "description": "Il fix del ricevitore e ciò che vede in questo momento.",
+      "power_label": "Ricevitore GPS",
+      "off_note": "Il GPS è spento. Attivalo per posizione, satelliti e controllo delle interferenze.",
+      "no_fix": "Ancora nessun fix. In casa il modem di solito deve stare vicino a una finestra.",
+      "satellites": "Satelliti usati",
+      "satellites_value": "{{used}} su {{view}}",
+      "signal": "Segnale medio",
+      "position": "Posizione",
+      "copy_position": "Copia la posizione",
+      "altitude": "Altitudine",
+      "accuracy": "Precisione (HDOP)",
+      "hdop_hint_label": "Informazioni su HDOP",
+      "hdop_hint": "Quanto la disposizione dei satelliti limita la precisione. Sotto 2 è buona; sopra 5 la posizione è approssimativa.",
+      "speed": "Velocità",
+      "time_sync_label": "Regola l'orologio dal GPS"
+    },
+    "clock": {
+      "off": "L'orologio non viene regolato dal GPS.",
+      "synced": "Orologio regolato dal GPS alle {{when}}.",
+      "matches": "L'orologio coincide con l'ora GPS.",
+      "offset": "L'orologio differisce dall'ora GPS di {{s}} s.",
+      "waiting": "L'orologio viene controllato appena c'è un fix 3D."
+    },
+    "satellites": {
+      "title": "Satelliti",
+      "description": "Satelliti visibili e intensità del loro segnale.",
+      "off": "Attiva il GPS per vedere i satelliti.",
+      "empty_title": "Nessun satellite visibile",
+      "empty_hint": "In casa, avvicina il modem a una finestra.",
+      "list_label": "Segnale per satellite",
+      "snr_value": "{{v}} dB-Hz"
+    },
+    "interference": {
+      "title": "Interferenze",
+      "description": "Rileva disturbo e falsificazione del GPS rispetto al segnale normale di questo punto.",
+      "state": {
+        "ok": "Pulito",
+        "degraded": "Degradato",
+        "jammed": "Disturbato",
+        "spoofed": "Falsificato",
+        "unknown": "Apprendimento"
+      },
+      "off": "I controlli sulle interferenze funzionano con il GPS attivo.",
+      "learning": "Sto imparando il segnale normale di questo punto. I controlli partono dopo 6 ore di dati.",
+      "since": "Dal {{when}}",
+      "recent": "Cambiamenti recenti",
+      "empty": "Nessun cambiamento di interferenza registrato.",
+      "event_after": "{{prev}} per {{duration}}",
+      "event_reading": "{{cn0}} dB-Hz, {{sats}} satelliti",
+      "alerts_label": "Avvisi di disturbo"
+    },
+    "location": {
+      "title": "Posizione di casa",
+      "description": "Posizione di casa per la Mappa celle e il geofence.",
+      "home": "Casa",
+      "not_set": "Non impostata",
+      "no_home": "Si imposta da sola dopo 30 fix buoni, oppure usa subito la posizione GPS.",
+      "needs_gps": "Richiede il GPS attivo.",
+      "use_gps": "Usa la posizione GPS come casa",
+      "tower_map": "Mappa celle",
+      "geofence_label": "Avviso geofence",
+      "radius_label": "Raggio",
+      "radius_invalid": "Inserisci un numero intero da {{min}} a {{max}}.",
+      "geofence_needs_home": "Il geofence richiede una posizione di casa.",
+      "confirm_title": "Usare la posizione GPS come casa?",
+      "confirm_description": "Sostituisce la posizione di casa con la media dei fix GPS recenti. La usa anche la Mappa celle."
+    },
+    "track": {
+      "title": "Percorso",
+      "description": "Posizione e segnale registrati mentre il modem è in movimento.",
+      "logging_label": "Registrazione percorso",
+      "logging_note": "Registra ogni 10 s sopra i 5 km/h. I giorni più vecchi di 30 vengono eliminati.",
+      "needs_gps": "La registrazione richiede anche il GPS attivo.",
+      "empty_title": "Nessun percorso registrato",
+      "empty_hint": "I giorni compaiono qui quando la registrazione è attiva e il modem si sposta.",
+      "day_label": "Giorno",
+      "clear_day": "Elimina giorno",
+      "points": "Punti: {{n}}",
+      "load_failed": "Impossibile caricare questo giorno",
+      "no_points": "Nessun punto per questo giorno",
+      "map_label": "Mappa del percorso",
+      "legend": "RSRP",
+      "quality": {
+        "excellent": "Ottimo",
+        "good": "Buono",
+        "fair": "Discreto",
+        "poor": "Scarso",
+        "bad": "Pessimo",
+        "none": "Nessun segnale"
+      },
+      "confirm_title": "Eliminare il percorso di questo giorno?",
+      "confirm_description": "Il percorso del {{day}} viene eliminato. Non si può annullare."
+    },
+    "unit": {
+      "seconds": "{{n}} s",
+      "minutes": "{{n}} min",
+      "hours": "{{n}} h",
+      "days": "{{n}} g"
+    },
+    "toast": {
+      "turned_on": "GPS attivato.",
+      "turned_off": "GPS spento.",
+      "turn_on_failed": "Impossibile attivare il GPS.",
+      "turn_off_failed": "Impossibile spegnere il GPS.",
+      "time_sync_saved": "Impostazione dell'orologio salvata.",
+      "alerts_on": "Avvisi di disturbo attivati.",
+      "alerts_off": "Avvisi di disturbo disattivati.",
+      "geofence_saved": "Geofence salvato.",
+      "track_on": "Registrazione percorso attivata.",
+      "track_off": "Registrazione percorso disattivata.",
+      "save_failed": "Impossibile salvare le impostazioni GPS.",
+      "home_set": "Posizione di casa impostata dal GPS.",
+      "home_failed": "Impossibile impostare la posizione di casa.",
+      "position_copied": "Posizione copiata.",
+      "copy_failed": "Impossibile copiare la posizione.",
+      "track_cleared": "Percorso del {{day}} eliminato.",
+      "track_clear_failed": "Impossibile eliminare il percorso."
+    }
   }
 }
