@@ -6,6 +6,7 @@ Install: copy `qmanager.tar.gz` to the modem, then `cd /tmp && tar xzf qmanager.
 
 ## ✨ New Features
 
+- **Home location source.** **Cellular → GPS → Location** shows whether the home came from GPS or was marked on Tower Map.
 - **GPS.** New **Cellular → GPS** page (off by default): fix and satellites, clock from GPS after reboot, jamming and spoofing detector with alerts, home location and geofence, drive track map; Cell Guard checks network time against GPS.
 - **Software Update picks the newest version by number.** eu.10 and later were hidden behind eu.9 by GitHub's text ordering.
 - **Band finder (off by default).** **Cellular → Band Locking** tests up to six band combinations with speed tests on a schedule and reports or applies the fastest; original bands are always restored first.

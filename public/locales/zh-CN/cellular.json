@@ -3226,7 +3226,10 @@
       "radius_invalid": "请输入 {{min}} 到 {{max}} 之间的整数。",
       "geofence_needs_home": "地理围栏需要先设置家庭位置。",
       "confirm_title": "将 GPS 位置设为家？",
-      "confirm_description": "用最近几次 GPS 定位的平均值替换家庭位置。基站地图也会使用它。"
+      "confirm_description": "用最近几次 GPS 定位的平均值替换家庭位置。基站地图也会使用它。",
+      "source": "来源",
+      "source_gps": "GPS",
+      "source_map": "在基站地图上标记"
     },
     "track": {
       "title": "轨迹",

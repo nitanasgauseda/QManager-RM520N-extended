@@ -3226,7 +3226,10 @@
       "radius_invalid": "Introduce un número entero de {{min}} a {{max}}.",
       "geofence_needs_home": "La geovalla necesita una ubicación de casa.",
       "confirm_title": "¿Usar la posición GPS como casa?",
-      "confirm_description": "Sustituye la ubicación de casa por la media de las fijaciones GPS recientes. El Mapa de torres también la usa."
+      "confirm_description": "Sustituye la ubicación de casa por la media de las fijaciones GPS recientes. El Mapa de torres también la usa.",
+      "source": "Origen",
+      "source_gps": "GPS",
+      "source_map": "Marcada en el mapa de torres"
     },
     "track": {
       "title": "Recorrido",

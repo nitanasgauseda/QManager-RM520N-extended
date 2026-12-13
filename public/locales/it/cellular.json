@@ -3226,7 +3226,10 @@
       "radius_invalid": "Inserisci un numero intero da {{min}} a {{max}}.",
       "geofence_needs_home": "Il geofence richiede una posizione di casa.",
       "confirm_title": "Usare la posizione GPS come casa?",
-      "confirm_description": "Sostituisce la posizione di casa con la media dei fix GPS recenti. La usa anche la Mappa celle."
+      "confirm_description": "Sostituisce la posizione di casa con la media dei fix GPS recenti. La usa anche la Mappa celle.",
+      "source": "Origine",
+      "source_gps": "GPS",
+      "source_map": "Segnata su Tower Map"
     },
     "track": {
       "title": "Percorso",

@@ -60,6 +60,7 @@ if [ "$REQUEST_METHOD" = "GET" ]; then
     events=$(tail -n 50 "$GN_EVENTS" 2>/dev/null | jq -c -R -n '[inputs | try fromjson catch empty] | reverse' 2>/dev/null)
     [ -n "$events" ] || events='[]'
     home=$(gnss_home)
+    hsrc=$(jq -r '.home.source // "map"' "$GN_TOWER_CONF" 2>/dev/null)
     days=$(for f in "$GN_TRACK_DIR"/*.csv; do
         [ -f "$f" ] || continue
         n="${f##*/}"; n="${n%.csv}"
@@ -67,9 +68,9 @@ if [ "$REQUEST_METHOD" = "GET" ]; then
     done | sort -r)
     gc=""
     [ -s "$GN_CFGTXT" ] && gc=$(head -n 1 "$GN_CFGTXT" 2>/dev/null | tr -d '\r')
-    jq -n -c --argjson c "$cfg" --argjson s "$status" --argjson e "$events" --arg h "$home" --arg d "$days" --arg g "$gc" \
+    jq -n -c --argjson c "$cfg" --argjson s "$status" --argjson e "$events" --arg h "$home" --arg hs "${hsrc:-map}" --arg d "$days" --arg g "$gc" \
         '{success: true, config: $c, status: $s, events: $e,
-          home: (if $h == "" then null else ($h | split(" ") | map(tonumber) | {lat: .[0], lon: .[1]}) end),
+          home: (if $h == "" then null else ($h | split(" ") | map(tonumber) | {lat: .[0], lon: .[1], source: (if $hs == "gps" then "gps" else "map" end)}) end),
           track_days: ($d | split("\n") | map(select(. != ""))),
           gnssconfig: (if $g == "" then null else $g end)}' 2>/dev/null \
         || cgi_error "failed" "Could not read the state"

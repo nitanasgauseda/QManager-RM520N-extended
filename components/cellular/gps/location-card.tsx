@@ -103,6 +103,14 @@ export function LocationCard({
               )}
             </span>
           </div>
+          {home ? (
+            <div className={RECEIPT.ROW}>
+              <span className={RECEIPT.KEY}>{t(`${K}.location.source`)}</span>
+              <span className={RECEIPT.VALUE}>
+                {home.source === "gps" ? t(`${K}.location.source_gps`) : t(`${K}.location.source_map`)}
+              </span>
+            </div>
+          ) : null}
         </div>
         {!home ? <p className={NOTE}>{t(`${K}.location.no_home`)}</p> : null}
         {!on ? <p className={NOTE}>{t(`${K}.location.needs_gps`)}</p> : null}

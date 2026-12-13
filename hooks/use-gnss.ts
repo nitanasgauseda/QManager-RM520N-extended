@@ -68,6 +68,8 @@ export interface GnssEvent {
 export interface GnssHome {
   lat: number;
   lon: number;
+  /** Where the home came from: averaged GPS fixes, or a point marked on Tower Map. */
+  source: "gps" | "map";
 }
 
 export interface GnssState {
@@ -193,7 +195,7 @@ function parseHome(raw: unknown): GnssHome | null {
   if (!h) return null;
   const lat = num(h.lat);
   const lon = num(h.lon);
-  return lat === null || lon === null ? null : { lat, lon };
+  return lat === null || lon === null ? null : { lat, lon, source: h.source === "gps" ? "gps" : "map" };
 }
 
 function usePageVisible(): boolean {

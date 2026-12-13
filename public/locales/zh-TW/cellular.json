@@ -3226,7 +3226,10 @@
       "radius_invalid": "請輸入 {{min}} 到 {{max}} 之間的整數。",
       "geofence_needs_home": "地理圍欄需要先設定住家位置。",
       "confirm_title": "將 GPS 位置設為住家？",
-      "confirm_description": "以最近幾次 GPS 定位的平均值取代住家位置。基地台地圖也會使用它。"
+      "confirm_description": "以最近幾次 GPS 定位的平均值取代住家位置。基地台地圖也會使用它。",
+      "source": "來源",
+      "source_gps": "GPS",
+      "source_map": "在基地台地圖上標記"
     },
     "track": {
       "title": "軌跡",

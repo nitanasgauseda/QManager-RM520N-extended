@@ -3226,7 +3226,10 @@
       "radius_invalid": "Saisissez un nombre entier de {{min}} à {{max}}.",
       "geofence_needs_home": "Le géorepérage nécessite un domicile.",
       "confirm_title": "Utiliser la position GPS comme domicile ?",
-      "confirm_description": "Remplace le domicile par la moyenne des fix GPS récents. La carte des antennes l'utilise aussi."
+      "confirm_description": "Remplace le domicile par la moyenne des fix GPS récents. La carte des antennes l'utilise aussi.",
+      "source": "Source",
+      "source_gps": "GPS",
+      "source_map": "Marquée sur la carte des antennes"
     },
     "track": {
       "title": "Trajet",

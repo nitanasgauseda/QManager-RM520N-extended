@@ -3226,7 +3226,10 @@
       "radius_invalid": "Masukkan bilangan bulat dari {{min}} sampai {{max}}.",
       "geofence_needs_home": "Geofence memerlukan lokasi rumah.",
       "confirm_title": "Pakai posisi GPS sebagai rumah?",
-      "confirm_description": "Mengganti lokasi rumah dengan rata-rata fix GPS terbaru. Peta Menara juga memakainya."
+      "confirm_description": "Mengganti lokasi rumah dengan rata-rata fix GPS terbaru. Peta Menara juga memakainya.",
+      "source": "Sumber",
+      "source_gps": "GPS",
+      "source_map": "Ditandai di Tower Map"
     },
     "track": {
       "title": "Jejak",

@@ -3226,7 +3226,10 @@
       "radius_invalid": "Enter a whole number from {{min}} to {{max}}.",
       "geofence_needs_home": "The geofence needs a home location.",
       "confirm_title": "Use GPS position as home?",
-      "confirm_description": "Replaces the home location with the average of recent GPS fixes. The Tower Map uses it too."
+      "confirm_description": "Replaces the home location with the average of recent GPS fixes. The Tower Map uses it too.",
+      "source": "Source",
+      "source_gps": "GPS",
+      "source_map": "Marked on Tower Map"
     },
     "track": {
       "title": "Track",
