@@ -146,9 +146,9 @@ fi
 # --- Parse latest version ----------------------------------------------------
 
 if [ "$include_prerelease" = "1" ]; then
-    filter='[ .[] | select(.tag_name | startswith("v")) ] | .[0]'
+    filter='def vkey: ltrimstr("v") | split("-eu.") as $p | ($p[0] | split(".") | map(tonumber? // 0)) + [(($p[1] // "0") | tonumber? // 0)]; [ .[] | select(.tag_name | startswith("v")) ] | sort_by(.tag_name | vkey) | reverse | .[0]'
 else
-    filter='[ .[] | select(.prerelease == false and (.tag_name | startswith("v"))) ] | .[0]'
+    filter='def vkey: ltrimstr("v") | split("-eu.") as $p | ($p[0] | split(".") | map(tonumber? // 0)) + [(($p[1] // "0") | tonumber? // 0)]; [ .[] | select(.prerelease == false and (.tag_name | startswith("v"))) ] | sort_by(.tag_name | vkey) | reverse | .[0]'
 fi
 
 latest_tag=$(jq -r "$filter | .tag_name // empty" "$tmp_body")

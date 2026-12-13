@@ -196,9 +196,9 @@ if [ "$REQUEST_METHOD" = "GET" ]; then
 
     # Filter by pre-release preference
     if [ "$include_prerelease" = "1" ]; then
-        release_filter='[ .[] | select(.tag_name | startswith("v")) ] | .[0]'
+        release_filter='def vkey: ltrimstr("v") | split("-eu.") as $p | ($p[0] | split(".") | map(tonumber? // 0)) + [(($p[1] // "0") | tonumber? // 0)]; [ .[] | select(.tag_name | startswith("v")) ] | sort_by(.tag_name | vkey) | reverse | .[0]'
     else
-        release_filter='[ .[] | select(.prerelease == false and (.tag_name | startswith("v"))) ] | .[0]'
+        release_filter='def vkey: ltrimstr("v") | split("-eu.") as $p | ($p[0] | split(".") | map(tonumber? // 0)) + [(($p[1] // "0") | tonumber? // 0)]; [ .[] | select(.prerelease == false and (.tag_name | startswith("v"))) ] | sort_by(.tag_name | vkey) | reverse | .[0]'
     fi
 
     # Extract release info
@@ -237,7 +237,7 @@ if [ "$REQUEST_METHOD" = "GET" ]; then
     # Build available_versions list from API response
     available_versions=$(echo "$api_response" | jq \
         --arg cv "$current_version" \
-        '[ .[] | {
+        'def vkey: ltrimstr("v") | split("-eu.") as $p | ($p[0] | split(".") | map(tonumber? // 0)) + [(($p[1] // "0") | tonumber? // 0)]; [ .[] | select(.tag_name | startswith("v")) ] | sort_by(.tag_name | vkey) | reverse | [ .[] | {
             tag: .tag_name,
             has_assets: ((.assets | length) > 0),
             asset_size: (if (.assets | length) > 0 then
