@@ -467,7 +467,34 @@
     "toast_mtu_error": "無法套用 MTU。",
     "toast_mtu_disable_error": "無法關閉自訂 MTU。",
     "mtu_load_error": "無法讀取 MTU 設定。",
-    "ttl_load_error": "無法讀取 TTL 設定。"
+    "ttl_load_error": "無法讀取 TTL 設定。",
+    "mask": {
+      "group": "網路分享偽裝",
+      "terms_label": "關於電信業者條款",
+      "terms": "部分方案禁止網路分享或隱藏分享，因此偽裝可能違反電信業者條款。",
+      "tcp_ts": {
+        "label": "移除 TCP 時間戳記",
+        "consequence": "隱藏每個用戶端的時鐘，它可能暴露多台裝置共用連線。"
+      },
+      "mss": {
+        "label": "MSS 鉗制",
+        "consequence": "{{min}}–{{max}} 位元組。留空則保留各用戶端自己的值。"
+      },
+      "unsupported": "此模組的防火牆不支援此功能。",
+      "errors": {
+        "mss_range": "MSS 必須介於 {{min}} 和 {{max}} 之間，留空則關閉。"
+      },
+      "verify": {
+        "active": "偽裝正在作用於轉送流量",
+        "idle": "尚未看到轉送流量",
+        "offload": "開啟 IP 直通時，模組的硬體卸載可能會繞過這些規則。"
+      },
+      "toast_applied": "網路分享偽裝已套用。",
+      "toast_cleared": "網路分享偽裝已關閉。",
+      "toast_error": "無法套用網路分享偽裝。",
+      "toast_both_error": "無法套用 TTL 或網路分享偽裝。",
+      "toast_all_applied": "TTL 和網路分享偽裝已套用。"
+    }
   },
   "ipPassthrough": {
     "page": {
@@ -930,6 +957,12 @@
         },
         "gnss": {
           "name": "GPS 干擾"
+        },
+        "integrity": {
+          "name": "檔案完整性"
+        },
+        "security_audit": {
+          "name": "安全稽核"
         }
       },
       "loading": "正在載入涵蓋範圍",
@@ -2347,7 +2380,18 @@
       "reachable_carrier": "在電信業者網路內開放",
       "block": "關閉",
       "unblock": "重新開放",
-      "note": "關閉連接埠只影響行動網路端。區域網路裝置與 Tailscale 仍可存取。"
+      "note": "關閉連接埠只影響行動網路端。區域網路裝置與 Tailscale 仍可存取。",
+      "open_count_one": "行動網路側有 {{count}} 項服務開放。",
+      "open_count_other": "行動網路側有 {{count}} 項服務開放。",
+      "close_all": "關閉所有開放的連接埠",
+      "close_all_title_one": "關閉 {{count}} 個開放的連接埠？",
+      "close_all_title_other": "關閉 {{count}} 個開放的連接埠？",
+      "close_all_body": "它們仍可從您的網路和 Tailscale 存取。您可以在這裡逐一重新開放。",
+      "close_all_done_one": "已對網際網路關閉 {{count}} 個連接埠。",
+      "close_all_done_other": "已對網際網路關閉 {{count}} 個連接埠。",
+      "close_all_partial_one": "已關閉 {{count}} 個；{{skipped}} 個因達到規則上限而未關閉。",
+      "close_all_partial_other": "已關閉 {{count}} 個；{{skipped}} 個因達到規則上限而未關閉。",
+      "close_all_limit": "QManager 已關閉可關閉的最大連接埠數 32 個。"
     },
     "device": {
       "title": "裝置設定",
@@ -2472,7 +2516,23 @@
       "id_no_sa": "此 SIM 卡尚未為獨立組網 5G 做好準備。在 4G 上，用戶號碼始終可以被以未加密方式請求。",
       "remote_title": "傳送給 SIM 卡的指令",
       "remote_on": "此 SIM 卡接受透過簡訊傳送的指令。電信業者用它進行更新，這也是 SIM 卡攻擊的途徑。Cell Guard 會回報此類簡訊。",
-      "remote_off": "此 SIM 卡不接受透過簡訊傳送的指令。"
+      "remote_off": "此 SIM 卡不接受透過簡訊傳送的指令。",
+      "tls_title": "加密連線",
+      "tls_hint_label": "關於 TLS 測試",
+      "tls_hint": "與六個知名網站建立安全連線，並檢查其憑證的簽發者。",
+      "tls": {
+        "idle": "檢查途中是否有設備攔截加密連線。",
+        "clean": "所有測試的網站都提供了模組信任的憑證。",
+        "untrusted": "某個網站提供了模組不信任的憑證，這強烈表示加密流量被攔截。",
+        "changed": "某個網站的憑證現在由與上次不同的機構簽發。",
+        "partial": "部分網站無法連線，因此結果不完整。",
+        "no_openssl": "此測試需要 OpenSSL，但模組上未安裝。"
+      },
+      "tls_verdict": {
+        "untrusted": "不受信任",
+        "changed": "簽發者已變",
+        "error": "無法連線"
+      }
     },
     "sim": {
       "title": "SIM 卡",
@@ -2546,6 +2606,111 @@
       "none": "沒有開啟的連線",
       "unavailable": "此數據機無法提供連線清單",
       "count": "連線：{{n}}"
+    },
+    "integrity": {
+      "title": "檔案完整性",
+      "description": "監視系統、帳戶和啟動檔案的變化。",
+      "load_failed": "無法讀取完整性監視器",
+      "retry": "重試",
+      "daily": "每日檢查",
+      "hour": "檢查時間",
+      "baseline": "基準",
+      "files": "監視的檔案",
+      "no_baseline": "尚無",
+      "last_check": "上次檢查",
+      "updates_label": "關於 QManager 更新",
+      "updates_hint": "QManager 更新會被自動辨識，其檔案不會被計為變化。",
+      "running": "正在檢查檔案…",
+      "running_pct": "正在檢查檔案… {{pct}}%",
+      "verdict": {
+        "unchecked": "尚未檢查",
+        "clean": "無變化",
+        "entware": "僅 Entware 有變化",
+        "critical": "帳戶或啟動項有變化",
+        "changed_one": "{{count}} 個檔案有變化",
+        "changed_other": "{{count}} 個檔案有變化"
+      },
+      "qmanager_updated": "已辨識 QManager 更新",
+      "text": {
+        "off": "開啟每日檢查以記錄基準。",
+        "unchecked": "首次檢查將在設定時間執行，也可點擊「立即檢查」。",
+        "clean": "所有監視的檔案都與基準一致。",
+        "entware": "只有 Entware 套件有變化，通常是安裝或升級所致。",
+        "critical": "帳戶或啟動檔案有變化。如果不是您更改的，可能是其他人所為。",
+        "changed": "系統檔案自基準以來有變化。如果是您所做的更改，請接受。"
+      },
+      "changes_label_one": "自基準以來 {{count}} 處變化",
+      "changes_label_other": "自基準以來 {{count}} 處變化",
+      "accept": "接受變化",
+      "group": {
+        "system": "系統",
+        "accounts": "帳戶",
+        "startup": "啟動",
+        "qmanager": "QManager",
+        "entware": "Entware"
+      },
+      "what": {
+        "content": "內容",
+        "mode": "權限",
+        "owner": "擁有者",
+        "size": "大小",
+        "link": "連結目標"
+      },
+      "kind": {
+        "added": "新增",
+        "removed": "已刪除",
+        "changed": "已更改"
+      },
+      "more_one": "另有 {{count}} 項未顯示",
+      "more_other": "另有 {{count}} 項未顯示",
+      "unsaved_one": "{{count}} 項未儲存的變更",
+      "unsaved_other": "{{count}} 項未儲存的變更",
+      "discard": "捨棄",
+      "check_now": "立即檢查",
+      "save": "儲存",
+      "accept_title": "接受這些變化？",
+      "accept_body_one": "目前的檔案將成為新的基準，列出的 {{count}} 處變化將不再回報。",
+      "accept_body_other": "目前的檔案將成為新的基準，列出的 {{count}} 處變化將不再回報。",
+      "accept_confirm": "接受變化",
+      "toast_save_failed": "無法儲存完整性設定。",
+      "toast_saved_on": "每日完整性檢查已設為 {{time}}。",
+      "toast_saved_off": "每日完整性檢查已關閉。",
+      "toast_check_started": "完整性檢查已開始。",
+      "toast_check_failed": "無法開始完整性檢查。",
+      "toast_accepted": "變化已作為新基準接受。",
+      "toast_accept_failed": "無法接受這些變化。",
+      "running_baseline": "正在記錄基準…"
+    },
+    "weekly": {
+      "title": "每週稽核",
+      "description": "重新執行電信業者測試和暴露檢查，發現新問題時發出警報。",
+      "load_failed": "無法讀取稽核排程。",
+      "enabled": "每週執行",
+      "day": "日期",
+      "hour": "時間",
+      "history": "最近執行",
+      "history_empty": "尚未執行過稽核。",
+      "all_clear": "一切正常",
+      "test": {
+        "header": "標頭",
+        "dns": "DNS",
+        "content": "頁面修改",
+        "ports": "被封鎖的連接埠",
+        "tls": "TLS",
+        "exposure": "開放的連接埠"
+      },
+      "running": "稽核執行中…",
+      "unsaved_one": "{{count}} 項未儲存的變更",
+      "unsaved_other": "{{count}} 項未儲存的變更",
+      "discard": "捨棄",
+      "run_now": "立即執行完整稽核",
+      "save": "儲存",
+      "toast_save_failed": "無法儲存稽核排程。",
+      "toast_saved_on": "每週稽核已設為{{day}} {{time}}。",
+      "toast_saved_off": "每週稽核已關閉。",
+      "toast_started": "完整稽核已開始。",
+      "toast_run_failed": "無法開始稽核。",
+      "running_step": "稽核執行中，第 {{step}} 步，共 {{total}} 步"
     }
   },
   "activityLog": {

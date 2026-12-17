@@ -1,14 +1,15 @@
 # /lib/systemd/system/qmanager-ttl.service
 [Unit]
-Description=QManager TTL/HL Rules Persistence
+Description=QManager TTL/HL and Tether Mask Rules Persistence
 After=network.target qmanager-setup.service
-ConditionPathExists=/etc/qmanager/ttl_state
+ConditionPathExists=|/etc/qmanager/ttl_state
+ConditionPathExists=|/etc/qmanager/tether_mask
 
 [Service]
 Type=oneshot
 RemainAfterExit=yes
 ExecStartPre=/bin/sleep 5
-ExecStart=/bin/sh -c '. /usr/lib/qmanager/platform.sh && . /usr/lib/qmanager/ttl_state.sh && set -- $(ttl_state_read_persisted) && ttl_state_apply "$1" "$2" && logger -t qmanager_ttl "Applied TTL=$1 HL=$2"'
+ExecStart=/bin/sh -c '. /usr/lib/qmanager/platform.sh && . /usr/lib/qmanager/ttl_state.sh && . /usr/lib/qmanager/tether_mask.sh || exit 1; rc=0; if [ -f /etc/qmanager/ttl_state ]; then set -- $(ttl_state_read_persisted) && ttl_state_apply "$1" "$2" && logger -t qmanager_ttl "Applied TTL=$1 HL=$2" || rc=1; fi; tether_mask_apply_persisted || rc=1; exit $rc'
 
 [Install]
 WantedBy=multi-user.target

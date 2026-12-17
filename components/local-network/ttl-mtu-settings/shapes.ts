@@ -431,3 +431,17 @@ export const ACTION_HEIGHT = "h-[2.625rem]";
 
 /** The `CardFoot` ghost Discard's hover fill; its shape is `size="action"`. */
 export const DISCARD = "hover:bg-surface-container";
+
+// ─── Tethering masking (inside the TTL card) ─────────────────────────────────
+
+/** Label over the masking group; the group itself reuses `ROW_GROUP` and `ROW`. */
+export const GROUP_LABEL = "text-on-surface-variant flex items-center gap-1.5 px-1 pt-1 text-xs font-semibold";
+/** The verification line under the masking group. */
+export const VERIFY = "flex flex-wrap items-center gap-2 px-1";
+export const VERIFY_TEXT = "text-on-surface-variant text-xs text-pretty";
+/** Rows per group, shared by the loaded card and its skeleton. */
+export const TTL_ROWS = 3;
+export const MASK_ROWS = 2;
+/** The MSS bounds `tether_mask.sh` enforces. */
+export const MSS_MIN = 1200;
+export const MSS_MAX = 1460;

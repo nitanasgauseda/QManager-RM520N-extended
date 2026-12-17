@@ -34,6 +34,7 @@ export interface SecurityReport {
 }
 
 export type SecurityResult = { ok: true } | { ok: false; code: string };
+export type BlockAllResult = { ok: true; closed: number; skipped: number } | { ok: false; code: string };
 
 export function useSecurityCheck() {
   const [report, setReport] = useState<SecurityReport | null>(null);
@@ -109,7 +110,28 @@ export function useSecurityCheck() {
     [run],
   );
 
-  return { report, isLoading, error, busy, run, setBlocked, setPrivacy };
+  // Closes every port the check lists as open; the backend caps QManager's rules at 32.
+  const blockAll = useCallback(async (): Promise<BlockAllResult> => {
+    setBusy("block_all");
+    try {
+      const res = await authFetch(CGI, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ action: "block_all" }),
+      });
+      const json = await res.json();
+      await run();
+      if (!json?.success) return { ok: false, code: typeof json?.error === "string" ? json.error : "failed" };
+      const n = (v: unknown) => (typeof v === "number" ? v : Array.isArray(v) ? v.length : 0);
+      return { ok: true, closed: n(json.closed ?? json.blocked), skipped: n(json.skipped) };
+    } catch {
+      return { ok: false, code: "failed" };
+    } finally {
+      if (mounted.current) setBusy(null);
+    }
+  }, [run]);
+
+  return { report, isLoading, error, busy, run, setBlocked, setPrivacy, blockAll };
 }
 
 // --- Activity log -----------------------------------------------------------------

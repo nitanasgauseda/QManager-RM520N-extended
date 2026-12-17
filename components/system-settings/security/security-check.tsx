@@ -8,6 +8,7 @@ import {
   AlertCircleIcon,
   CheckCircle2Icon,
   CheckIcon,
+  CircleMinusIcon,
   CopyIcon,
   GlobeIcon,
   InfoIcon,
@@ -27,6 +28,18 @@ import { Skeleton } from "@/components/ui/skeleton";
 import { Tag } from "@/components/ui/tag";
 import { useSecurityCheck, type SecurityPort, type SecurityReport } from "@/hooks/use-security-check";
 import { useOperatorAudit, type PathTestAction } from "@/hooks/use-operator-audit";
+import { IntegrityCard } from "@/components/system-settings/security/integrity-card";
+import { WeeklyAuditCard } from "@/components/system-settings/security/weekly-audit-card";
+import {
+  AlertDialog,
+  AlertDialogAction,
+  AlertDialogCancel,
+  AlertDialogContent,
+  AlertDialogDescription,
+  AlertDialogFooter,
+  AlertDialogHeader,
+  AlertDialogTitle,
+} from "@/components/ui/alert-dialog";
 import { SimCardCard } from "@/components/system-settings/security/sim-card";
 import { BlockedCard, ConnectionsCard } from "@/components/system-settings/security/net-snapshot";
 import { useWatch } from "@/hooks/use-watch";
@@ -78,6 +91,16 @@ function PortsCard({ r, api }: { r: SecurityReport; api: ReturnType<typeof useSe
     groups.set(k, [...(groups.get(k) ?? []), p]);
   }
   const rows = [...groups.values()].sort((a, b) => a[0].port - b[0].port);
+  const openCount = rows.filter((ps) => ps.some((x) => portSeverity(x) !== "ok")).length;
+  const [confirmAll, setConfirmAll] = useState(false);
+
+  const closeAll = async () => {
+    const res = await api.blockAll();
+    setConfirmAll(false);
+    if (!res.ok) toast.error(t(res.code === "too_many" ? `${K}.ports.close_all_limit` : `${K}.errors.save_failed`));
+    else if (res.skipped > 0) toast.error(t(`${K}.ports.close_all_partial`, { count: res.closed, skipped: res.skipped }));
+    else toast.success(t(`${K}.ports.close_all_done`, { count: res.closed }));
+  };
 
   const toggle = async (p: SecurityPort, block: boolean) => {
     const res = await api.setBlocked(p, block);
@@ -180,8 +203,45 @@ function PortsCard({ r, api }: { r: SecurityReport; api: ReturnType<typeof useSe
             );
           })
         )}
+        {openCount > 1 ? (
+          <div className="flex flex-wrap items-center justify-between gap-2 px-1 pt-2">
+            <span className="text-on-surface-variant text-sm">{t(`${K}.ports.open_count`, { count: openCount })}</span>
+            <Button type="button" variant="tonal-neutral" size="sm" disabled={api.busy !== null} onClick={() => setConfirmAll(true)}>
+              {api.busy === "block_all" ? (
+                <Loader2Icon className="size-3.5 motion-safe:animate-spin" aria-hidden />
+              ) : (
+                <LockIcon className="size-3.5" aria-hidden />
+              )}
+              {t(`${K}.ports.close_all`)}
+            </Button>
+          </div>
+        ) : null}
         <p className="text-on-surface-variant px-1 pt-2 text-sm text-pretty">{t(`${K}.ports.note`)}</p>
       </CardContent>
+      <AlertDialog open={confirmAll} onOpenChange={setConfirmAll}>
+        <AlertDialogContent>
+          <AlertDialogHeader>
+            <AlertDialogTitle>{t(`${K}.ports.close_all_title`, { count: openCount })}</AlertDialogTitle>
+            <AlertDialogDescription>{t(`${K}.ports.close_all_body`)}</AlertDialogDescription>
+          </AlertDialogHeader>
+          <AlertDialogFooter>
+            <AlertDialogCancel size="action" disabled={api.busy === "block_all"}>
+              {t("actions.cancel")}
+            </AlertDialogCancel>
+            <AlertDialogAction
+              size="action"
+              disabled={api.busy === "block_all"}
+              onClick={(e) => {
+                e.preventDefault();
+                void closeAll();
+              }}
+            >
+              {api.busy === "block_all" ? <Loader2Icon className="size-4 motion-safe:animate-spin" aria-hidden /> : null}
+              {t(`${K}.ports.close_all`)}
+            </AlertDialogAction>
+          </AlertDialogFooter>
+        </AlertDialogContent>
+      </AlertDialog>
     </Card>
   );
 }
@@ -337,9 +397,8 @@ function RunTestButton({ busy, done, onRun }: { busy: boolean; done: boolean; on
   );
 }
 
-function OperatorCard() {
+function OperatorCard({ a }: { a: ReturnType<typeof useOperatorAudit> }) {
   const { t } = useTranslation("common");
-  const a = useOperatorAudit();
   const O = `${K}.operator`;
   const sim = a.sim;
   const verdict = a.test?.result ?? null;
@@ -356,6 +415,23 @@ function OperatorCard() {
   };
   const state = (done: boolean, found: boolean) => (!done ? "idle" : found ? "found" : "clean");
   const dnsBusy = a.running.has("dns_test");
+  const onTls = async () => {
+    const r = await a.runTlsTest();
+    if (!r.ok) toast.error(t(`${O}.test_failed`));
+  };
+  const tlsBad = (a.tls?.hosts ?? []).filter((h) => h.verdict !== "ok");
+  const tlsState =
+    a.tls === null
+      ? "idle"
+      : a.tls.status === "no_openssl"
+        ? "no_openssl"
+        : tlsBad.some((h) => h.verdict === "untrusted")
+          ? "untrusted"
+          : tlsBad.some((h) => h.verdict === "changed")
+            ? "changed"
+            : tlsBad.length > 0
+              ? "partial"
+              : "clean";
   const blocked = a.ports?.blocked ?? [];
 
   return (
@@ -427,6 +503,37 @@ function OperatorCard() {
             </ul>
           ) : null}
           <RunTestButton busy={a.running.has("ports_test")} done={a.ports !== null} onRun={() => void onPathTest("ports_test")} />
+        </DeviceRow>
+        <DeviceRow
+          ok={tlsState === "clean"}
+          info={tlsState === "idle" || tlsState === "no_openssl" || tlsState === "partial"}
+          title={t(`${O}.tls_title`)}
+          hint={<HintIcon label={t(`${O}.tls_hint_label`)}>{t(`${O}.tls_hint`)}</HintIcon>}
+          text={t(`${O}.tls.${tlsState}`)}
+        >
+          {tlsBad.length > 0 ? (
+            <ul className="flex flex-col gap-1">
+              {tlsBad.map((h) => (
+                <li key={h.host} className="flex flex-wrap items-center gap-x-2 gap-y-1 text-sm">
+                  <span className="font-mono text-xs">{h.host}</span>
+                  <Badge variant={h.verdict === "untrusted" ? "destructive" : h.verdict === "changed" ? "warning" : "muted"}>
+                    {h.verdict === "untrusted" ? (
+                      <ShieldAlertIcon className="size-3" aria-hidden />
+                    ) : h.verdict === "changed" ? (
+                      <TriangleAlertIcon className="size-3" aria-hidden />
+                    ) : (
+                      <CircleMinusIcon className="size-3" aria-hidden />
+                    )}
+                    {t(`${O}.tls_verdict.${h.verdict}`)}
+                  </Badge>
+                  {h.issuer ? <span className="text-on-surface-variant min-w-0 truncate text-xs">{h.issuer}</span> : null}
+                </li>
+              ))}
+            </ul>
+          ) : null}
+          {tlsState !== "no_openssl" ? (
+            <RunTestButton busy={a.running.has("tls_test")} done={a.tls !== null} onRun={() => void onTls()} />
+          ) : null}
         </DeviceRow>
         {!sim ? (
           a.failed ? (
@@ -679,6 +786,7 @@ function PrivacyCard({ r, api }: { r: SecurityReport; api: ReturnType<typeof use
 export default function SecurityCheckComponent() {
   const { t, i18n } = useTranslation("common");
   const api = useSecurityCheck();
+  const audit = useOperatorAudit();
   const r = api.report;
   const [rechecking, setRechecking] = useState(false);
 
@@ -732,7 +840,13 @@ export default function SecurityCheckComponent() {
             </Button>
           </CardContent>
         </Card>
-      ) : (
+      ) : null}
+      {!api.isLoading && !r ? (
+        // The integrity monitor does not depend on the firewall read, so it stays reachable.
+        <div className="grid grid-cols-1 items-start gap-5 *:min-w-0 @3xl/main:grid-cols-2">
+          <IntegrityCard />
+        </div>
+      ) : !r ? null : (
         <>
           <div className="bg-surface flex flex-wrap items-center gap-3 rounded-card px-5 py-4 shadow-sm">
             {failing > 0 ? (
@@ -761,11 +875,13 @@ export default function SecurityCheckComponent() {
               <PrivacyCard r={r} api={api} />
               <BlockedCard />
               <ConnectionsCard />
+              <IntegrityCard />
             </div>
             <div className="flex flex-col gap-5">
               <DeviceCard r={r} />
               <PublicIpCard />
-              <OperatorCard />
+              <OperatorCard a={audit} />
+              <WeeklyAuditCard a={audit} />
               <SimCardCard />
             </div>
           </div>

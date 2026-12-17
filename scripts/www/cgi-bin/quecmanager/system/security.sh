@@ -4,6 +4,7 @@
 #   GET                                 run the checks (on demand only; nothing runs in the background)
 #   POST block_port {proto, port}       close a port to the cellular side (IPv4 + IPv6, rmnet+ only)
 #   POST unblock_port {proto, port}
+#   POST block_all                      close every port the GET lists as open (shares wan_block.conf, 32 at most)
 #   POST set_privacy {stealth, lan_ipv6}   hide the modem from scans; turn IPv6 off for the LAN
 # See docs/reference/security-check.md.
 
@@ -11,27 +12,14 @@ qlog_init "cgi_security"
 cgi_headers
 cgi_handle_options
 
-WAN_CONF="${QM_WAN_BLOCK_CONF:-/etc/qmanager/wan_block.conf}"
-FW_EVAL="${QM_FW_EVAL:-/usr/lib/qmanager/fw_eval.awk}"
-EU_FW="${QM_EU_FW:-/usr/bin/qmanager_eu_fw}"
+. /usr/lib/qmanager/operator_audit_lib.sh
 IPT="${QM_IPTABLES:-/usr/sbin/iptables}"
 IP6T="${QM_IP6TABLES:-/usr/sbin/ip6tables}"
-NETSTAT_CMD="${QM_NETSTAT:-netstat -ltun}"
-IP_ADDR_CMD="${QM_IP_ADDR:-ip addr show}"
 MAX_BLOCKED=32
 STEALTH_FLAG="${QM_STEALTH_FLAG:-/etc/qmanager/wan_stealth}"
 LAN6_FLAG="${QM_LAN6_OFF_FLAG:-/etc/qmanager/lan_ipv6_off}"
 
-service_name() {
-    case "$1/$2" in
-        tcp/22) echo ssh ;; tcp/23) echo telnet ;; tcp/80) echo web ;; tcp/443) echo web_https ;;
-        */53) echo dns ;; tcp/7681) echo console ;; tcp/8686) echo rayhunter ;; tcp/8838) echo bridge_monitor ;;
-        tcp/5555) echo adb ;; tcp/21) echo ftp ;; */5335) echo dns_privacy ;; udp/1900) echo upnp ;;
-        *) echo other ;;
-    esac
-}
-
-is_blocked_by_us() { grep -qx "$1 $2" "$WAN_CONF" 2>/dev/null; }
+is_blocked_by_us() { oa_blocked_by_us "$@"; }
 
 if [ "$REQUEST_METHOD" = "POST" ]; then
     cgi_read_post
@@ -48,6 +36,38 @@ if [ "$REQUEST_METHOD" = "POST" ]; then
         svc_restart qmanager_firewall || { cgi_error "apply_failed" "Saved, but the firewall could not be reloaded"; exit 0; }
         qlog_info "privacy: stealth=$st lan_ipv6=$l6"
         cgi_success
+        exit 0
+    fi
+    if [ "$action" = "block_all" ]; then
+        work=$(mktemp -d /tmp/qmanager_sec.XXXXXX 2>/dev/null) || { cgi_error "write_failed" "No temp space"; exit 0; }
+        trap 'rm -rf "$work"' EXIT
+        oa_exposure_scan "$work"
+        [ "$OA_FW_OK" = "true" ] || { cgi_error "fw_unreadable" "The firewall rules could not be read"; exit 0; }
+        touch "$WAN_CONF" 2>/dev/null
+        have=$(grep -c . "$WAN_CONF" 2>/dev/null)
+        : > "$work/closed"; : > "$work/already"; : > "$work/skipped"
+        oa_open_ports "$work" > "$work/open"
+        while read -r proto port; do
+            [ -n "$port" ] || continue
+            if is_blocked_by_us "$proto" "$port"; then echo "$proto $port" >> "$work/already"
+            elif [ "$have" -ge "$MAX_BLOCKED" ]; then echo "$proto $port" >> "$work/skipped"
+            else echo "$proto $port" >> "$work/closed"; have=$((have + 1)); fi
+        done < "$work/open"
+        if [ -s "$work/closed" ]; then
+            { cat "$WAN_CONF"; cat "$work/closed"; } > "$WAN_CONF.tmp" 2>/dev/null && mv "$WAN_CONF.tmp" "$WAN_CONF" \
+                || { cgi_error "write_failed" "Could not save"; exit 0; }
+        elif [ -s "$work/skipped" ]; then
+            cgi_error "too_many" "At most $MAX_BLOCKED ports"; exit 0
+        fi
+        if [ -s "$work/closed" ] || [ -s "$work/already" ]; then
+            svc_restart qmanager_firewall || { cgi_error "apply_failed" "Saved, but the firewall could not be reloaded"; exit 0; }
+        fi
+        qlog_info "wan block_all: closed $(grep -c . "$work/closed") skipped $(grep -c . "$work/skipped")"
+        for f in closed already skipped; do
+            jq -R -s -c 'split("\n") | map(select(length > 0) | split(" ") | {proto: .[0], port: (.[1] | tonumber)})' "$work/$f" > "$work/$f.json"
+        done
+        jq -n -c --slurpfile c "$work/closed.json" --slurpfile a "$work/already.json" --slurpfile s "$work/skipped.json" --argjson max "$MAX_BLOCKED" \
+            '{success: true, closed: $c[0], already: $a[0], skipped: $s[0], limit: $max}'
         exit 0
     fi
     proto=$(printf '%s' "$POST_DATA" | jq -r '.proto // empty' 2>/dev/null)
@@ -78,71 +98,8 @@ fi
 work=$(mktemp -d /tmp/qmanager_sec.XXXXXX 2>/dev/null) || { cgi_error "write_failed" "No temp space"; exit 0; }
 trap 'rm -rf "$work"' EXIT
 
-# --- Cellular interface and its addresses
-$IP_ADDR_CMD 2>/dev/null | awk '
-    /^[0-9]+: / { name = $2; sub(/:$/, "", name); sub(/@.*/, "", name); next }
-    name ~ /^rmnet/ && $1 == "inet" { split($2, a, "/"); print "4 " name " " a[1] }
-    name ~ /^rmnet/ && $1 == "inet6" && $0 ~ /scope global/ { split($2, a, "/"); print "6 " name " " a[1] }' > "$work/wan"
-wan4_if=$(awk '$1 == 4 { print $2; exit }' "$work/wan"); wan4=$(awk '$1 == 4 { print $3; exit }' "$work/wan")
-wan6_if=$(awk '$1 == 6 { print $2; exit }' "$work/wan"); wan6=$(awk '$1 == 6 { print $3; exit }' "$work/wan")
-# Carrier-grade NAT or private IPv4: unsolicited traffic from the internet cannot arrive over IPv4.
-v4_public=false
-case "$wan4" in
-    '') ;;
-    10.*|192.168.*|100.6[4-9].*|100.[7-9][0-9].*|100.1[01][0-9].*|100.12[0-7].*|172.1[6-9].*|172.2[0-9].*|172.3[01].*) ;;
-    *) v4_public=true ;;
-esac
-v6_public=false; [ -n "$wan6" ] && v6_public=true
-
-# --- Firewall rules (read through the root helper; raw iptables is not granted to www-data)
-$_SUDO ${_SUDO:+-n} "$EU_FW" dump4 > "$work/ipt4" 2>/dev/null </dev/null || : > "$work/ipt4"
-$_SUDO ${_SUDO:+-n} "$EU_FW" dump6 > "$work/ipt6" 2>/dev/null </dev/null || : > "$work/ipt6"
-fw_ok=true; [ -s "$work/ipt4" ] || fw_ok=false
-
-# --- Listening sockets bound to every address or to the cellular address
-$NETSTAT_CMD 2>/dev/null | awk -v w4="$wan4" -v w6="$wan6" '
-    $1 ~ /^(tcp|udp)6?$/ {
-        local = $4; n = split(local, parts, ":"); port = parts[n]
-        addr = substr(local, 1, length(local) - length(port) - 1)
-        proto = $1; fam = 4
-        if (proto ~ /6$/) { proto = substr(proto, 1, 3); fam = 6 }
-        if (addr == "::" || addr == "" || addr == "*") { fam = 6; any = 1 }
-        else if (addr == "0.0.0.0") { fam = 4; any = 1 }
-        else if (addr == w4) { fam = 4; any = 0 }
-        else if (addr == w6) { fam = 6; any = 0 }
-        else next
-        if (proto == "udp" && (port == 67 || port == 68 || port == 546 || port == 547)) next
-        k = proto " " port " " fam
-        if (!(k in seen)) { seen[k] = 1; print k }
-    }' | sort -u > "$work/listen"
-
-# On Linux a [::] socket also takes IPv4 unless it is v6-only; check both families for it.
-awk '$3 == 6 { print $1, $2, 4 } { print }' "$work/listen" | sort -u > "$work/check"
-
-: > "$work/ports.ndjson"
-while read -r proto port fam; do
-    [ -n "$port" ] || continue
-    if [ "$fam" = "4" ]; then
-        [ -n "$wan4" ] || continue
-        v=$(awk -v iface="$wan4_if" -v proto="$proto" -v port="$port" -v wanip="$wan4" -f "$FW_EVAL" "$work/ipt4" 2>/dev/null)
-        public=$v4_public
-    else
-        [ -n "$wan6" ] || continue
-        if [ -s "$work/ipt6" ]; then
-            v=$(awk -v iface="$wan6_if" -v proto="$proto" -v port="$port" -v wanip="$wan6" -f "$FW_EVAL" "$work/ipt6" 2>/dev/null)
-        else
-            v="ACCEPT uncertain"
-        fi
-        public=$v6_public
-    fi
-    case "$v" in ACCEPT*) open=true ;; *) open=false ;; esac
-    case "$v" in *uncertain*) unc=true ;; *) unc=false ;; esac
-    ours=false; is_blocked_by_us "$proto" "$port" && ours=true
-    jq -n -c --arg p "$proto" --argjson port "$port" --argjson fam "$fam" --arg svc "$(service_name "$proto" "$port")" \
-        --argjson open "$open" --argjson unc "$unc" --argjson pub "$public" --argjson ours "$ours" \
-        '{proto: $p, port: $port, family: $fam, service: $svc, open: $open, uncertain: $unc, public: $pub, blocked_by_qmanager: $ours}' \
-        >> "$work/ports.ndjson"
-done < "$work/check"
+oa_exposure_scan "$work"
+wan4="$OA_WAN4"; wan6="$OA_WAN6"; v4_public="$OA_V4_PUBLIC"; v6_public="$OA_V6_PUBLIC"; fw_ok="$OA_FW_OK"
 
 # --- Device settings
 adb="unknown"

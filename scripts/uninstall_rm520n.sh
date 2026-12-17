@@ -265,6 +265,19 @@ rm -rf /usrdata/qmanager/dnsguard
 # Remote access: acme.sh home, certificate job unit and runtime files (certs/ goes with the web server below).
 rm -rf /usrdata/qmanager/acme
 rm -f /run/systemd/system/qmanager-cert.service /tmp/qmanager_ddns.json /tmp/qmanager_cert.json /tmp/qmanager_diag.lock
+# Tethering mask rules and state.
+rm -f /etc/qmanager/tether_mask /etc/qmanager/tether_mask.tmp 2>/dev/null || true
+for _ipt in iptables ip6tables; do
+    command -v "$_ipt" >/dev/null 2>&1 || continue
+    while "$_ipt" -w 5 -t mangle -D POSTROUTING -o rmnet+ -p tcp --tcp-flags SYN SYN -j TCPOPTSTRIP --strip-options timestamp 2>/dev/null; do :; done
+    for _m in $("$_ipt" -w 5 -t mangle -S POSTROUTING 2>/dev/null | sed -n 's/.*TCPMSS --set-mss \([0-9]*\).*/\1/p'); do
+        while "$_ipt" -w 5 -t mangle -D POSTROUTING -o rmnet+ -p tcp --tcp-flags SYN,RST SYN -j TCPMSS --set-mss "$_m" 2>/dev/null; do :; done
+    done
+done
+# File integrity monitor.
+rm -rf /etc/qmanager/integrity.json /usrdata/qmanager/integrity /tmp/qmanager_integrity*
+# Weekly security audit state and history.
+rm -f /etc/qmanager/secaudit.json /etc/qmanager/secaudit_state.json /usrdata/qmanager/secaudit_history.ndjson /usrdata/qmanager/secaudit_alert.txt /tmp/qmanager_secaudit*
 # GPS state, baseline, events and tracks.
 rm -rf /etc/qmanager/gnss.json /usrdata/qmanager/gnss_baseline.json /usrdata/qmanager/gnss_events.log /usrdata/qmanager/gnss_home_auto /usrdata/qmanager/gnss_track /tmp/qmanager_gnss*
 # Band finder, Home Assistant / Prometheus and weather state.

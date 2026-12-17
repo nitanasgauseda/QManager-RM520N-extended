@@ -6,97 +6,60 @@
 #   POST dns_test           DNS interception (query to an address that runs no DNS) and error-page redirection
 #   POST content_test       the same page over HTTP and HTTPS; a different HTTP body means it was changed on the way
 #   POST ports_test         outbound TCP ports that are blocked (connects to a host that listens on every port)
+#   POST tls_test           TLS certificate chain and issuer of six well-known sites (interception check)
+#   POST schedule_save      weekly audit schedule {enabled, day 0-6, hour 0-23}
+#   POST run_all            start the full audit now (root worker, detached)
+#   GET also returns schedule, history (newest first, 12), running, progress
 # See docs/reference/operator-audit.md.
 
 qlog_init "cgi_operator_audit"
 cgi_headers
 cgi_handle_options
 
-ECHO_URLS="${QM_ECHO_URLS:-http://httpbin.org/headers http://postman-echo.com/headers}"
-UA="QManager-check"
+. /usr/lib/qmanager/secaudit.sh
+. /usr/lib/qmanager/operator_audit_lib.sh
+HELPER="${SAU_HELPER:-/usr/bin/qmanager_secaudit}"
 
-# Headers the request itself or the echo services' own load balancers add.
-EXPECTED='^(host|user-agent|accept|accept-encoding|connection|content-length|x-amzn-trace-id|x-forwarded-proto|x-forwarded-port|x-forwarded-host|x-request-start)$'
-IDENTITY='msisdn|imsi|imei|^x-up-|x-acr|uidh|^x-wap-|subscriber|x-nokia|x-network-info|tm_user|^x-vf-|calling-line|x-subno|x-h3g'
-PROXY='^(via|forwarded|x-forwarded-for|x-proxy-id|x-bluecoat-via|proxy-connection|x-cache|x-squid)'
-
-fetch() {
-    if command -v curl >/dev/null 2>&1; then
-        curl -s --max-time 12 -A "$UA" -H 'Accept: */*' "$1" 2>/dev/null
-    else
-        wget -q -T 12 -U "$UA" --header 'Accept: */*' -O - "$1" 2>/dev/null
-    fi
+# run_test <function> — the test's JSON plus success, or test_failed with its message.
+run_test() {
+    local out
+    out=$("$1") || { cgi_error "test_failed" "$out"; exit 0; }
+    printf '%s' "$out" | jq -c '{success: true} + .'
+    exit 0
 }
 
 if [ "$REQUEST_METHOD" = "POST" ]; then
     cgi_read_post
     action=$(printf '%s' "$POST_DATA" | jq -r '.action // empty' 2>/dev/null)
     case "$action" in
-        header_test) ;;
-        dns_test)
-            # 203.0.113.1 is a documentation address: any answer from it was produced by something on the path.
-            intercepted=false
-            nslookup example.com 203.0.113.1 2>/dev/null | awk '/^Name:/ { n = 1 } n && /^Address/ { f = 1 } END { exit !f }' && intercepted=true
-            label="qm-nx-$(date +%s)-$$"
-            nx_redirect=false
-            nslookup "$label.com" 2>/dev/null | awk '/^Name:/ { n = 1 } n && /^Address/ { f = 1 } END { exit !f }' && nx_redirect=true
-            printf '{"success":true,"intercepted":%s,"nx_redirect":%s}\n' "$intercepted" "$nx_redirect"
+        header_test) run_test oa_header_test ;;
+        dns_test) run_test oa_dns_test ;;
+        content_test) run_test oa_content_test ;;
+        ports_test) run_test oa_ports_test ;;
+        tls_test) run_test oa_tls_test ;;
+        schedule_save)
+            cfg=$(printf '%s' "$POST_DATA" | jq -c '
+                if (.enabled | type) == "boolean"
+                   and (.day | type) == "number" and .day >= 0 and .day <= 6 and .day == (.day | floor)
+                   and (.hour | type) == "number" and .hour >= 0 and .hour <= 23 and .hour == (.hour | floor)
+                then {enabled, day, hour} else empty end' 2>/dev/null)
+            [ -n "$cfg" ] || { cgi_error "invalid_config" "Invalid schedule"; exit 0; }
+            printf '%s\n' "$cfg" > "$SAU_CONFIG.tmp" && mv -f "$SAU_CONFIG.tmp" "$SAU_CONFIG" \
+                || { cgi_error "failed" "Could not save"; exit 0; }
+            jq -n -c --argjson c "$cfg" '{success: true, schedule: $c}'
             exit 0 ;;
-        content_test)
-            url="${QM_CONTENT_URL:-httpbin.org/html}"
-            h1=$(fetch "http://$url" | sha256sum | cut -d' ' -f1)
-            h2=$(curl -s --max-time 12 -A "$UA" "https://$url" 2>/dev/null | sha256sum | cut -d' ' -f1)
-            empty=$(printf '' | sha256sum | cut -d' ' -f1)
-            [ "$h1" != "$empty" ] && [ "$h2" != "$empty" ] || { cgi_error "test_failed" "The test page could not be fetched"; exit 0; }
-            changed=false; [ "$h1" = "$h2" ] || changed=true
-            printf '{"success":true,"changed":%s}\n' "$changed"
-            exit 0 ;;
-        ports_test)
-            host="${QM_PORTS_HOST:-portquiz.net}"
-            dir=$(mktemp -d 2>/dev/null) || { cgi_error "test_failed" "No temp space"; exit 0; }
-            for pt in 21 22 25 53 80 110 143 443 465 587 993 995 1194 1723 3389 5060 8080 8443; do
-                ( curl -s -o /dev/null --connect-timeout 5 --max-time 6 "http://$host:$pt/" 2>/dev/null; rc=$?
-                  case "$rc" in 7|28) echo blocked ;; *) echo open ;; esac > "$dir/$pt" ) &
-            done
-            wait
-            ref=$(cat "$dir/80" 2>/dev/null)
-            [ "$ref" = open ] || { rm -rf "$dir"; cgi_error "test_failed" "The test host could not be reached"; exit 0; }
-            blocked=$(for f in "$dir"/*; do [ "$(cat "$f")" = blocked ] && basename "$f"; done | sort -n | tr '\n' ' ')
-            rm -rf "$dir"
-            printf '%s' "$blocked" | jq -R -c '{success: true, tested: [21,22,25,53,80,110,143,443,465,587,993,995,1194,1723,3389,5060,8080,8443], blocked: (split(" ") | map(select(length > 0) | tonumber))}'
+        run_all)
+            r=$($_SUDO ${_SUDO:+-n} "$HELPER" run </dev/null 2>/dev/null)
+            printf '%s' "$r" | jq -e '.success != null' >/dev/null 2>&1 && printf '%s\n' "$r" || cgi_error "failed" "Could not start the audit"
             exit 0 ;;
         *) cgi_error "unknown_action" "Unknown action"; exit 0 ;;
     esac
-    body=""
-    for u in $ECHO_URLS; do
-        body=$(fetch "$u")
-        printf '%s' "$body" | jq -e '.headers | type == "object"' >/dev/null 2>&1 && break
-        body=""
-    done
-    [ -n "$body" ] || { cgi_error "test_failed" "The test server could not be reached"; exit 0; }
-    # Classified with grep, not jq regex: the modem's jq may be built without it.
-    names=$(printf '%s' "$body" | jq -r '.headers | keys[]' 2>/dev/null | tr 'A-Z' 'a-z' | tr -cd 'a-z0-9_\n-' | cut -c1-60)
-    [ -n "$names" ] || { cgi_error "test_failed" "The test server sent an unreadable answer"; exit 0; }
-    got_ua=$(printf '%s' "$body" | jq -r '.headers | to_entries[] | select(.key | ascii_downcase == "user-agent") | .value' 2>/dev/null | head -n1)
-    extra=$(printf '%s\n' "$names" | grep -Ev "$EXPECTED" | head -n 20)
-    result="clean"
-    if printf '%s\n' "$extra" | grep -Eq "$IDENTITY"; then result="identity"
-    elif printf '%s\n' "$extra" | grep -Eq "$PROXY"; then result="proxy"
-    elif [ "$got_ua" != "$UA" ]; then result="modified"
-    elif [ -n "$extra" ]; then result="unexpected"
-    fi
-    printf '%s\n' "$extra" | jq -R . | jq -sc --arg r "$result" '{success: true, result: $r, headers: map(select(length > 0))}'
-    exit 0
 fi
 
 [ "$REQUEST_METHOD" = "GET" ] || cgi_method_not_allowed
 
 # EF_UST (6F38): bit n-1 of the table is service n (3GPP TS 31.102 §4.2.8).
 ust=$(qcmd 'AT+CRSM=176,28472,0,0,0' 2>/dev/null | tr -d '\r' | sed -n 's/^+CRSM: *144,0,"\([0-9A-Fa-f]*\)".*/\1/p' | head -n1)
-if [ -z "$ust" ]; then
-    jq -n '{success: true, sim: {readable: false}}'
-    exit 0
-fi
 
 svc() {
     awk -v h="$ust" -v n="$1" 'BEGIN {
@@ -109,10 +72,11 @@ svc() {
     }'
 }
 
-jq -n --argjson dl "$(svc 28)" --argjson cb "$(svc 29)" --argjson cc "$(svc 30)" --argjson mo "$(svc 31)" \
-    --argjson sa "$(svc 122)" --argjson priv "$(svc 124)" --argjson suci "$(svc 125)" '{
-    success: true,
-    sim: {
+if [ -z "$ust" ]; then
+    sim='{"readable":false}'
+else
+    sim=$(jq -n --argjson dl "$(svc 28)" --argjson cb "$(svc 29)" --argjson cc "$(svc 30)" --argjson mo "$(svc 31)" \
+        --argjson sa "$(svc 122)" --argjson priv "$(svc 124)" --argjson suci "$(svc 125)" -c '{
         readable: true,
         sms_download: $dl,
         cb_download: $cb,
@@ -121,5 +85,15 @@ jq -n --argjson dl "$(svc 28)" --argjson cb "$(svc 29)" --argjson cc "$(svc 30)"
         sa_ready: $sa,
         id_privacy: $priv,
         id_privacy_in_sim: $suci
-    }
-}'
+    }')
+fi
+
+running=false; progress=null
+if secaudit_running; then
+    running=true
+    p=$(jq -c '.' "$SAU_PROGRESS" 2>/dev/null); [ -n "$p" ] && progress="$p"
+fi
+
+jq -n --argjson sim "$sim" --argjson sch "$(secaudit_config)" --argjson hist "$(secaudit_history 12)" \
+    --argjson run "$running" --argjson prog "$progress" \
+    '{success: true, sim: $sim, schedule: $sch, history: $hist, running: $run, progress: $prog}'

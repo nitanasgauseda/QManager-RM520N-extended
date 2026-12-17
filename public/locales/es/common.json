@@ -467,7 +467,34 @@
     "toast_mtu_error": "No se pudo aplicar el MTU.",
     "toast_mtu_disable_error": "No se pudo desactivar el MTU personalizado.",
     "mtu_load_error": "No se pudo leer la configuración del MTU.",
-    "ttl_load_error": "No se pudo leer la configuración del TTL."
+    "ttl_load_error": "No se pudo leer la configuración del TTL.",
+    "mask": {
+      "group": "Enmascaramiento del tethering",
+      "terms_label": "Sobre las condiciones del operador",
+      "terms": "Algunos planes prohíben el tethering u ocultarlo, así que el enmascaramiento puede incumplir las condiciones del operador.",
+      "tcp_ts": {
+        "label": "Quitar marcas de tiempo TCP",
+        "consequence": "Oculta el reloj de cada cliente, que puede revelar que varios dispositivos comparten la conexión."
+      },
+      "mss": {
+        "label": "Limitar MSS",
+        "consequence": "{{min}}–{{max}} bytes. Déjalo vacío para mantener el valor de cada cliente."
+      },
+      "unsupported": "El cortafuegos de este módem no lo admite.",
+      "errors": {
+        "mss_range": "El MSS debe estar entre {{min}} y {{max}}, o vacío para desactivarlo."
+      },
+      "verify": {
+        "active": "El enmascaramiento actúa sobre el tráfico reenviado",
+        "idle": "Aún no se ha visto tráfico reenviado",
+        "offload": "Con IP Passthrough, la aceleración por hardware del módem puede saltarse estas reglas."
+      },
+      "toast_applied": "Enmascaramiento del tethering aplicado.",
+      "toast_cleared": "Enmascaramiento del tethering desactivado.",
+      "toast_error": "No se pudo aplicar el enmascaramiento del tethering.",
+      "toast_both_error": "No se pudo aplicar el TTL ni el enmascaramiento del tethering.",
+      "toast_all_applied": "TTL y enmascaramiento del tethering aplicados."
+    }
   },
   "ipPassthrough": {
     "page": {
@@ -716,6 +743,12 @@
         },
         "gnss": {
           "name": "Interferencia GPS"
+        },
+        "integrity": {
+          "name": "Integridad de archivos"
+        },
+        "security_audit": {
+          "name": "Auditoría de seguridad"
         }
       },
       "reason": {
@@ -2347,7 +2380,18 @@
       "reachable_carrier": "Abierto dentro de la red del operador",
       "block": "Cerrar",
       "unblock": "Abrir de nuevo",
-      "note": "Cerrar un puerto solo afecta al lado celular. Los dispositivos de tu red y Tailscale conservan el acceso."
+      "note": "Cerrar un puerto solo afecta al lado celular. Los dispositivos de tu red y Tailscale conservan el acceso.",
+      "open_count_one": "{{count}} servicio está abierto en el lado celular.",
+      "open_count_other": "{{count}} servicios están abiertos en el lado celular.",
+      "close_all": "Cerrar todos los puertos abiertos",
+      "close_all_title_one": "¿Cerrar {{count}} puerto abierto?",
+      "close_all_title_other": "¿Cerrar {{count}} puertos abiertos?",
+      "close_all_body": "Siguen accesibles desde tu red y Tailscale. Puedes volver a abrir cada uno aquí.",
+      "close_all_done_one": "{{count}} puerto cerrado a internet.",
+      "close_all_done_other": "{{count}} puertos cerrados a internet.",
+      "close_all_partial_one": "{{count}} cerrado; {{skipped}} sin cerrar porque se alcanzó el límite de reglas.",
+      "close_all_partial_other": "{{count}} cerrados; {{skipped}} sin cerrar porque se alcanzó el límite de reglas.",
+      "close_all_limit": "QManager ya cierra el máximo de puertos posible, 32."
     },
     "device": {
       "title": "Ajustes del dispositivo",
@@ -2472,7 +2516,23 @@
       "id_no_sa": "Esta SIM no está preparada para 5G independiente. En 4G el número de abonado siempre puede solicitarse sin cifrar.",
       "remote_title": "Comandos enviados a la SIM",
       "remote_on": "Esta SIM acepta comandos enviados por SMS. Los operadores lo usan para actualizaciones, y también es la vía por la que llegan los ataques a la SIM. Cell Guard informa de estos mensajes.",
-      "remote_off": "Esta SIM no acepta comandos enviados por SMS."
+      "remote_off": "Esta SIM no acepta comandos enviados por SMS.",
+      "tls_title": "Conexiones cifradas",
+      "tls_hint_label": "Sobre la prueba TLS",
+      "tls_hint": "Abre conexiones seguras con seis sitios conocidos y comprueba quién firmó sus certificados.",
+      "tls": {
+        "idle": "Comprueba si algo en el camino intercepta las conexiones cifradas.",
+        "clean": "Todos los sitios probados presentaron un certificado en el que el módem confía.",
+        "untrusted": "Un sitio presentó un certificado en el que el módem no confía, una señal clara de que el tráfico cifrado se intercepta.",
+        "changed": "El certificado de un sitio ahora lo firma una organización distinta de la última vez.",
+        "partial": "Algunos sitios no respondieron, así que el resultado está incompleto.",
+        "no_openssl": "Esta prueba necesita OpenSSL, que no está instalado en el módem."
+      },
+      "tls_verdict": {
+        "untrusted": "No fiable",
+        "changed": "Emisor cambiado",
+        "error": "Inaccesible"
+      }
     },
     "sim": {
       "title": "Tarjeta SIM",
@@ -2546,6 +2606,111 @@
       "none": "Sin conexiones abiertas",
       "unavailable": "La lista de conexiones no está disponible en este módem",
       "count": "Conexiones: {{n}}"
+    },
+    "integrity": {
+      "title": "Integridad de archivos",
+      "description": "Vigila cambios en archivos del sistema, de cuentas y de arranque.",
+      "load_failed": "No se pudo leer el monitor de integridad",
+      "retry": "Reintentar",
+      "daily": "Comprobación diaria",
+      "hour": "Hora de comprobación",
+      "baseline": "Referencia",
+      "files": "Archivos vigilados",
+      "no_baseline": "Aún no",
+      "last_check": "Última comprobación",
+      "updates_label": "Sobre las actualizaciones de QManager",
+      "updates_hint": "Las actualizaciones de QManager se reconocen automáticamente, así que sus archivos nunca cuentan como cambios.",
+      "running": "Comprobando archivos…",
+      "running_pct": "Comprobando archivos… {{pct}}%",
+      "verdict": {
+        "unchecked": "Aún sin comprobar",
+        "clean": "Sin cambios",
+        "entware": "Solo cambió Entware",
+        "critical": "Cambiaron cuentas o arranque",
+        "changed_one": "{{count}} archivo cambiado",
+        "changed_other": "{{count}} archivos cambiados"
+      },
+      "qmanager_updated": "Actualización de QManager reconocida",
+      "text": {
+        "off": "Activa la comprobación diaria para registrar una referencia.",
+        "unchecked": "La primera comprobación se ejecuta a la hora fijada, o ahora con Comprobar ahora.",
+        "clean": "Todos los archivos vigilados coinciden con la referencia.",
+        "entware": "Solo cambiaron paquetes de Entware, normalmente por una instalación o actualización.",
+        "critical": "Cambiaron archivos de cuentas o de arranque. Si no los cambiaste tú, puede haberlo hecho otra persona.",
+        "changed": "Hay archivos del sistema que cambiaron desde la referencia. Acéptalos si los cambios son tuyos."
+      },
+      "changes_label_one": "{{count}} cambio desde la referencia",
+      "changes_label_other": "{{count}} cambios desde la referencia",
+      "accept": "Aceptar cambios",
+      "group": {
+        "system": "Sistema",
+        "accounts": "Cuentas",
+        "startup": "Arranque",
+        "qmanager": "QManager",
+        "entware": "Entware"
+      },
+      "what": {
+        "content": "contenido",
+        "mode": "permisos",
+        "owner": "propietario",
+        "size": "tamaño",
+        "link": "destino del enlace"
+      },
+      "kind": {
+        "added": "añadido",
+        "removed": "eliminado",
+        "changed": "modificado"
+      },
+      "more_one": "{{count}} más sin mostrar",
+      "more_other": "{{count}} más sin mostrar",
+      "unsaved_one": "{{count}} cambio sin guardar",
+      "unsaved_other": "{{count}} cambios sin guardar",
+      "discard": "Descartar",
+      "check_now": "Comprobar ahora",
+      "save": "Guardar",
+      "accept_title": "¿Aceptar estos cambios?",
+      "accept_body_one": "Los archivos actuales pasan a ser la nueva referencia y el {{count}} cambio listado deja de notificarse.",
+      "accept_body_other": "Los archivos actuales pasan a ser la nueva referencia y los {{count}} cambios listados dejan de notificarse.",
+      "accept_confirm": "Aceptar cambios",
+      "toast_save_failed": "No se pudieron guardar los ajustes de integridad.",
+      "toast_saved_on": "Comprobación de integridad diaria fijada a las {{time}}.",
+      "toast_saved_off": "Comprobación de integridad diaria desactivada.",
+      "toast_check_started": "Comprobación de integridad iniciada.",
+      "toast_check_failed": "No se pudo iniciar la comprobación de integridad.",
+      "toast_accepted": "Cambios aceptados como nueva referencia.",
+      "toast_accept_failed": "No se pudieron aceptar los cambios.",
+      "running_baseline": "Registrando la referencia…"
+    },
+    "weekly": {
+      "title": "Auditoría semanal",
+      "description": "Repite las pruebas del operador y la comprobación de exposición, y avisa de cualquier novedad.",
+      "load_failed": "No se pudo leer la programación de la auditoría.",
+      "enabled": "Ejecución semanal",
+      "day": "Día",
+      "hour": "Hora",
+      "history": "Ejecuciones recientes",
+      "history_empty": "Aún no se ha ejecutado ninguna auditoría.",
+      "all_clear": "Todo correcto",
+      "test": {
+        "header": "Cabeceras",
+        "dns": "DNS",
+        "content": "Páginas modificadas",
+        "ports": "Puertos bloqueados",
+        "tls": "TLS",
+        "exposure": "Puertos abiertos"
+      },
+      "running": "Auditoría en curso…",
+      "unsaved_one": "{{count}} cambio sin guardar",
+      "unsaved_other": "{{count}} cambios sin guardar",
+      "discard": "Descartar",
+      "run_now": "Ejecutar auditoría completa ahora",
+      "save": "Guardar",
+      "toast_save_failed": "No se pudo guardar la programación de la auditoría.",
+      "toast_saved_on": "Auditoría semanal fijada para el {{day}} a las {{time}}.",
+      "toast_saved_off": "Auditoría semanal desactivada.",
+      "toast_started": "Auditoría completa iniciada.",
+      "toast_run_failed": "No se pudo iniciar la auditoría.",
+      "running_step": "Auditoría en curso, paso {{step}} de {{total}}"
     }
   },
   "activityLog": {

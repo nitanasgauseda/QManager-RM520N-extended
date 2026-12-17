@@ -314,7 +314,11 @@ if [ "$REQUEST_METHOD" = "GET" ]; then
                 ip_change: { sms: true, email: true, discord: true, telegram: true },
                 monthly_report: { sms: true, email: true, discord: true, telegram: true },
                 router: { sms: true, email: true, discord: true, telegram: true },
-                gnss: { sms: true, email: true, discord: true, telegram: true }
+                gnss: { sms: true, email: true, discord: true, telegram: true },
+                integrity: { sms: true, email: true, discord: true, telegram: true },
+                security_audit: { sms: true, email: true, discord: true, telegram: true },
+                honeypot: { sms: true, email: true, discord: true, telegram: true },
+                stealth_sms: { sms: true, email: true, discord: true, telegram: true }
             },
             reboots: $reboots
         }'

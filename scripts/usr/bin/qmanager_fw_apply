@@ -18,6 +18,9 @@
 #   v6 mangle  -D|-I POSTROUTING -o rmnet+ -p ipv6-icmp --icmpv6-type T -j ACCEPT
 #              (T = ND 133-137 or MLD 130|131|132|143)
 #   v4 mangle  -D POSTROUTING -p udp --dport 443 -j DSCP --set-dscp 0x2e
+#   v4|v6 mangle  -vxnL POSTROUTING | -j TCPOPTSTRIP -h | -j TCPMSS -h
+#   v4|v6 mangle  -D|-I POSTROUTING -o rmnet+ -p tcp --tcp-flags SYN SYN -j TCPOPTSTRIP --strip-options timestamp
+#   v4|v6 mangle  -D|-I POSTROUTING -o rmnet+ -p tcp --tcp-flags SYN,RST SYN -j TCPMSS --set-mss M   (M = 1200-1460)
 #   v4 nat     -S PREROUTING | -L PREROUTING -n -v -x
 #   v4 nat     -D|-I PREROUTING <engine match | legacy match> -j REDIRECT --to-ports 989
 #   v4 filter  -S FORWARD
@@ -77,6 +80,16 @@ _num() {
     [ "$n" -ge 1 ] && [ "$n" -le 255 ] || _die "number"
 }
 
+# MSS 1200-1460 from the last argument (tether_mask.sh); four digits, no leading zero.
+_mss() {
+    n="$1"
+    case "$n" in
+        [1-9][0-9][0-9][0-9]) ;;
+        *) _die "number" ;;
+    esac
+    [ "$n" -ge 1200 ] && [ "$n" -le 1460 ] || _die "number"
+}
+
 # Last argument, and the shape with it removed (no spaces inside any argument).
 for _last in "$@"; do :; done
 shape="${rest% *}"
@@ -127,10 +140,27 @@ case "$FAM:$table:$rest" in
     4:mangle:"-D POSTROUTING -p udp --dport 443 -j DSCP --set-dscp 0x2e")
         exec "$BIN" -w 5 -t mangle -D POSTROUTING -p udp --dport 443 -j DSCP --set-dscp 0x2e
         ;;
+    4:mangle:"-vxnL POSTROUTING"|6:mangle:"-vxnL POSTROUTING")
+        exec "$BIN" -w 5 -t mangle -vxnL POSTROUTING
+        ;;
+    4:mangle:"-j TCPOPTSTRIP -h"|6:mangle:"-j TCPOPTSTRIP -h")
+        exec "$BIN" -w 5 -t mangle -j TCPOPTSTRIP -h
+        ;;
+    4:mangle:"-j TCPMSS -h"|6:mangle:"-j TCPMSS -h")
+        exec "$BIN" -w 5 -t mangle -j TCPMSS -h
+        ;;
+    4:mangle:"-D POSTROUTING -o rmnet+ -p tcp --tcp-flags SYN SYN -j TCPOPTSTRIP --strip-options timestamp"|6:mangle:"-D POSTROUTING -o rmnet+ -p tcp --tcp-flags SYN SYN -j TCPOPTSTRIP --strip-options timestamp")
+        exec "$BIN" -w 5 -t mangle -D POSTROUTING -o rmnet+ -p tcp --tcp-flags SYN SYN -j TCPOPTSTRIP --strip-options timestamp
+        ;;
+    4:mangle:"-I POSTROUTING -o rmnet+ -p tcp --tcp-flags SYN SYN -j TCPOPTSTRIP --strip-options timestamp"|6:mangle:"-I POSTROUTING -o rmnet+ -p tcp --tcp-flags SYN SYN -j TCPOPTSTRIP --strip-options timestamp")
+        exec "$BIN" -w 5 -t mangle -I POSTROUTING -o rmnet+ -p tcp --tcp-flags SYN SYN -j TCPOPTSTRIP --strip-options timestamp
+        ;;
     4:mangle:*)
         case "$shape" in
             "-D POSTROUTING -o rmnet+ -j TTL --ttl-set") _num "$_last"; exec "$BIN" -w 5 -t mangle -D POSTROUTING -o rmnet+ -j TTL --ttl-set "$n" ;;
             "-I POSTROUTING -o rmnet+ -j TTL --ttl-set") _num "$_last"; exec "$BIN" -w 5 -t mangle -I POSTROUTING -o rmnet+ -j TTL --ttl-set "$n" ;;
+            "-D POSTROUTING -o rmnet+ -p tcp --tcp-flags SYN,RST SYN -j TCPMSS --set-mss") _mss "$_last"; exec "$BIN" -w 5 -t mangle -D POSTROUTING -o rmnet+ -p tcp --tcp-flags SYN,RST SYN -j TCPMSS --set-mss "$n" ;;
+            "-I POSTROUTING -o rmnet+ -p tcp --tcp-flags SYN,RST SYN -j TCPMSS --set-mss") _mss "$_last"; exec "$BIN" -w 5 -t mangle -I POSTROUTING -o rmnet+ -p tcp --tcp-flags SYN,RST SYN -j TCPMSS --set-mss "$n" ;;
             *) _die "shape" ;;
         esac
         ;;
@@ -138,6 +168,8 @@ case "$FAM:$table:$rest" in
         case "$shape" in
             "-D POSTROUTING -o rmnet+ -j HL --hl-set") _num "$_last"; exec "$BIN" -w 5 -t mangle -D POSTROUTING -o rmnet+ -j HL --hl-set "$n" ;;
             "-I POSTROUTING -o rmnet+ -j HL --hl-set") _num "$_last"; exec "$BIN" -w 5 -t mangle -I POSTROUTING -o rmnet+ -j HL --hl-set "$n" ;;
+            "-D POSTROUTING -o rmnet+ -p tcp --tcp-flags SYN,RST SYN -j TCPMSS --set-mss") _mss "$_last"; exec "$BIN" -w 5 -t mangle -D POSTROUTING -o rmnet+ -p tcp --tcp-flags SYN,RST SYN -j TCPMSS --set-mss "$n" ;;
+            "-I POSTROUTING -o rmnet+ -p tcp --tcp-flags SYN,RST SYN -j TCPMSS --set-mss") _mss "$_last"; exec "$BIN" -w 5 -t mangle -I POSTROUTING -o rmnet+ -p tcp --tcp-flags SYN,RST SYN -j TCPMSS --set-mss "$n" ;;
             *) _die "shape" ;;
         esac
         ;;

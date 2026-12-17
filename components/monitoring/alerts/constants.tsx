@@ -18,6 +18,10 @@ import {
   ShieldAlertIcon,
   WifiIcon,
   SatelliteIcon,
+  FileCheckIcon,
+  ShieldCheckIcon,
+  BugIcon,
+  MessageSquareWarningIcon,
   WifiOffIcon,
   type LucideIcon,
 } from "lucide-react";
@@ -44,6 +48,10 @@ export const EVENT_GLYPH: Record<AlertEventKey, LucideIcon> = {
   monthly_report: CalendarDaysIcon,
   router: RouterIcon,
   gnss: SatelliteIcon,
+  integrity: FileCheckIcon,
+  security_audit: ShieldCheckIcon,
+  honeypot: BugIcon,
+  stealth_sms: MessageSquareWarningIcon,
 };
 
 export const channelNameKey = (channel: AlertChannel) =>

@@ -549,6 +549,40 @@ else
     gnss_tick() { :; }
 fi
 
+# File integrity monitor and weekly security audit (optional, time-gated).
+if [ -f /usr/lib/qmanager/integrity.sh ]; then
+    . /usr/lib/qmanager/integrity.sh
+else
+    integrity_tick() { :; }
+fi
+if [ -f /usr/lib/qmanager/secaudit.sh ]; then
+    . /usr/lib/qmanager/secaudit.sh
+else
+    secaudit_tick() { :; }
+fi
+
+# IP rotation, decoy traffic, honeypot and stealth SMS detector (optional, time-gated).
+if [ -f /usr/lib/qmanager/ip_rotate.sh ]; then
+    . /usr/lib/qmanager/ip_rotate.sh
+else
+    ip_rotate_tick() { :; }
+fi
+if [ -f /usr/lib/qmanager/chaff.sh ]; then
+    . /usr/lib/qmanager/chaff.sh
+else
+    chaff_tick() { :; }
+fi
+if [ -f /usr/lib/qmanager/honeypot.sh ]; then
+    . /usr/lib/qmanager/honeypot.sh
+else
+    honeypot_tick() { :; }
+fi
+if [ -f /usr/lib/qmanager/stealth_sms.sh ]; then
+    . /usr/lib/qmanager/stealth_sms.sh
+else
+    stealth_sms_tick() { :; }
+fi
+
 # DNS Privacy watchdog: gives LAN clients the carrier DNS back if the forwarder dies (optional).
 if [ -f /usr/lib/qmanager/dns_privacy.sh ]; then
     . /usr/lib/qmanager/dns_privacy.sh
@@ -2840,6 +2874,12 @@ poll_cycle() {
     band_finder_tick
     homeauto_tick
     gnss_tick
+    integrity_tick
+    secaudit_tick
+    ip_rotate_tick
+    chaff_tick
+    honeypot_tick
+    stealth_sms_tick
     write_cache
 
     cycle_count=$((cycle_count + 1))

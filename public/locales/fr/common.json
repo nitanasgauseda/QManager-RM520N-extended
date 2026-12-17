@@ -467,7 +467,34 @@
     "toast_mtu_error": "Impossible d'appliquer le MTU.",
     "toast_mtu_disable_error": "Impossible de désactiver le MTU personnalisé.",
     "mtu_load_error": "Impossible de lire les paramètres du MTU.",
-    "ttl_load_error": "Impossible de lire les paramètres du TTL."
+    "ttl_load_error": "Impossible de lire les paramètres du TTL.",
+    "mask": {
+      "group": "Masquage du partage de connexion",
+      "terms_label": "À propos des conditions de l'opérateur",
+      "terms": "Certains forfaits interdisent le partage de connexion ou sa dissimulation : le masquage peut enfreindre les conditions de l'opérateur.",
+      "tcp_ts": {
+        "label": "Retirer les horodatages TCP",
+        "consequence": "Masque l'horloge de chaque client, qui peut révéler que plusieurs appareils partagent la connexion."
+      },
+      "mss": {
+        "label": "Limitation du MSS",
+        "consequence": "{{min}}–{{max}} octets. Laissez vide pour garder la valeur de chaque client."
+      },
+      "unsupported": "Le pare-feu de ce modem ne le permet pas.",
+      "errors": {
+        "mss_range": "Le MSS doit être compris entre {{min}} et {{max}}, ou vide pour le désactiver."
+      },
+      "verify": {
+        "active": "Le masquage agit sur le trafic relayé",
+        "idle": "Aucun trafic relayé vu pour l'instant",
+        "offload": "Avec IP Passthrough, l'accélération matérielle du modem peut contourner ces règles."
+      },
+      "toast_applied": "Masquage du partage de connexion appliqué.",
+      "toast_cleared": "Masquage du partage de connexion désactivé.",
+      "toast_error": "Impossible d'appliquer le masquage du partage de connexion.",
+      "toast_both_error": "Impossible d'appliquer le TTL ou le masquage du partage de connexion.",
+      "toast_all_applied": "TTL et masquage du partage de connexion appliqués."
+    }
   },
   "ipPassthrough": {
     "page": {
@@ -716,6 +743,12 @@
         },
         "gnss": {
           "name": "Interférences GPS"
+        },
+        "integrity": {
+          "name": "Intégrité des fichiers"
+        },
+        "security_audit": {
+          "name": "Audit de sécurité"
         }
       },
       "reason": {
@@ -2347,7 +2380,18 @@
       "reachable_carrier": "Ouvert à l'intérieur du réseau de l'opérateur",
       "block": "Fermer",
       "unblock": "Rouvrir",
-      "note": "Fermer un port n'affecte que le côté cellulaire. Les appareils de votre réseau et Tailscale conservent l'accès."
+      "note": "Fermer un port n'affecte que le côté cellulaire. Les appareils de votre réseau et Tailscale conservent l'accès.",
+      "open_count_one": "{{count}} service est ouvert côté cellulaire.",
+      "open_count_other": "{{count}} services sont ouverts côté cellulaire.",
+      "close_all": "Fermer tous les ports ouverts",
+      "close_all_title_one": "Fermer {{count}} port ouvert ?",
+      "close_all_title_other": "Fermer {{count}} ports ouverts ?",
+      "close_all_body": "Ils restent accessibles depuis votre réseau et Tailscale. Vous pouvez rouvrir chacun d'eux ici.",
+      "close_all_done_one": "{{count}} port fermé à internet.",
+      "close_all_done_other": "{{count}} ports fermés à internet.",
+      "close_all_partial_one": "{{count}} fermé ; {{skipped}} non fermés car la limite de règles est atteinte.",
+      "close_all_partial_other": "{{count}} fermés ; {{skipped}} non fermés car la limite de règles est atteinte.",
+      "close_all_limit": "QManager ferme déjà le nombre maximal de ports, 32."
     },
     "device": {
       "title": "Paramètres de l'appareil",
@@ -2472,7 +2516,23 @@
       "id_no_sa": "Cette SIM n'est pas préparée pour la 5G autonome. En 4G, le numéro d'abonné peut toujours être demandé sans chiffrement.",
       "remote_title": "Commandes envoyées à la SIM",
       "remote_on": "Cette SIM accepte les commandes envoyées par SMS. Les opérateurs s'en servent pour les mises à jour, et c'est aussi ainsi que les attaques de SIM arrivent. Cell Guard signale ces messages.",
-      "remote_off": "Cette SIM n'accepte pas les commandes envoyées par SMS."
+      "remote_off": "Cette SIM n'accepte pas les commandes envoyées par SMS.",
+      "tls_title": "Connexions chiffrées",
+      "tls_hint_label": "À propos du test TLS",
+      "tls_hint": "Ouvre des connexions sécurisées vers six sites connus et vérifie qui a signé leurs certificats.",
+      "tls": {
+        "idle": "Vérifie si quelque chose sur le trajet intercepte les connexions chiffrées.",
+        "clean": "Chaque site testé a présenté un certificat auquel le modem fait confiance.",
+        "untrusted": "Un site a présenté un certificat auquel le modem ne fait pas confiance, signe fort d'une interception du trafic chiffré.",
+        "changed": "Le certificat d'un site est désormais signé par une autre organisation que la dernière fois.",
+        "partial": "Certains sites étaient injoignables, le résultat est donc incomplet.",
+        "no_openssl": "Ce test nécessite OpenSSL, qui n'est pas installé sur le modem."
+      },
+      "tls_verdict": {
+        "untrusted": "Non fiable",
+        "changed": "Émetteur changé",
+        "error": "Injoignable"
+      }
     },
     "sim": {
       "title": "Carte SIM",
@@ -2546,6 +2606,111 @@
       "none": "Aucune connexion ouverte",
       "unavailable": "La liste des connexions n'est pas disponible sur ce modem",
       "count": "Connexions : {{n}}"
+    },
+    "integrity": {
+      "title": "Intégrité des fichiers",
+      "description": "Surveille les modifications des fichiers système, des comptes et du démarrage.",
+      "load_failed": "Impossible de lire le moniteur d'intégrité",
+      "retry": "Réessayer",
+      "daily": "Vérification quotidienne",
+      "hour": "Heure de vérification",
+      "baseline": "Référence",
+      "files": "Fichiers surveillés",
+      "no_baseline": "Pas encore",
+      "last_check": "Dernière vérification",
+      "updates_label": "À propos des mises à jour de QManager",
+      "updates_hint": "Les mises à jour de QManager sont reconnues automatiquement : leurs fichiers ne comptent jamais comme des modifications.",
+      "running": "Vérification des fichiers…",
+      "running_pct": "Vérification des fichiers… {{pct}} %",
+      "verdict": {
+        "unchecked": "Pas encore vérifié",
+        "clean": "Aucune modification",
+        "entware": "Seul Entware a changé",
+        "critical": "Comptes ou démarrage modifiés",
+        "changed_one": "{{count}} fichier modifié",
+        "changed_other": "{{count}} fichiers modifiés"
+      },
+      "qmanager_updated": "Mise à jour de QManager reconnue",
+      "text": {
+        "off": "Activez la vérification quotidienne pour enregistrer une référence.",
+        "unchecked": "La première vérification a lieu à l'heure choisie, ou tout de suite avec Vérifier maintenant.",
+        "clean": "Tous les fichiers surveillés correspondent à la référence.",
+        "entware": "Seuls des paquets Entware ont changé, en général après une installation ou une mise à jour.",
+        "critical": "Des fichiers de comptes ou de démarrage ont changé. Si ce n'est pas vous, quelqu'un d'autre l'a peut-être fait.",
+        "changed": "Des fichiers système ont changé depuis la référence. Acceptez-les si ces modifications viennent de vous."
+      },
+      "changes_label_one": "{{count}} modification depuis la référence",
+      "changes_label_other": "{{count}} modifications depuis la référence",
+      "accept": "Accepter les modifications",
+      "group": {
+        "system": "Système",
+        "accounts": "Comptes",
+        "startup": "Démarrage",
+        "qmanager": "QManager",
+        "entware": "Entware"
+      },
+      "what": {
+        "content": "contenu",
+        "mode": "permissions",
+        "owner": "propriétaire",
+        "size": "taille",
+        "link": "cible du lien"
+      },
+      "kind": {
+        "added": "ajouté",
+        "removed": "supprimé",
+        "changed": "modifié"
+      },
+      "more_one": "{{count}} autre non affiché",
+      "more_other": "{{count}} autres non affichés",
+      "unsaved_one": "{{count}} modification non enregistrée",
+      "unsaved_other": "{{count}} modifications non enregistrées",
+      "discard": "Abandonner",
+      "check_now": "Vérifier maintenant",
+      "save": "Enregistrer",
+      "accept_title": "Accepter ces modifications ?",
+      "accept_body_one": "Les fichiers actuels deviennent la nouvelle référence et la {{count}} modification listée n'est plus signalée.",
+      "accept_body_other": "Les fichiers actuels deviennent la nouvelle référence et les {{count}} modifications listées ne sont plus signalées.",
+      "accept_confirm": "Accepter les modifications",
+      "toast_save_failed": "Impossible d'enregistrer les réglages d'intégrité.",
+      "toast_saved_on": "Vérification d'intégrité quotidienne réglée sur {{time}}.",
+      "toast_saved_off": "Vérification d'intégrité quotidienne désactivée.",
+      "toast_check_started": "Vérification d'intégrité lancée.",
+      "toast_check_failed": "Impossible de lancer la vérification d'intégrité.",
+      "toast_accepted": "Modifications acceptées comme nouvelle référence.",
+      "toast_accept_failed": "Impossible d'accepter les modifications.",
+      "running_baseline": "Enregistrement de la référence…"
+    },
+    "weekly": {
+      "title": "Audit hebdomadaire",
+      "description": "Relance les tests de l'opérateur et le contrôle d'exposition, et alerte sur toute nouveauté.",
+      "load_failed": "Impossible de lire la planification de l'audit.",
+      "enabled": "Exécution hebdomadaire",
+      "day": "Jour",
+      "hour": "Heure",
+      "history": "Exécutions récentes",
+      "history_empty": "Aucun audit n'a encore été exécuté.",
+      "all_clear": "Rien à signaler",
+      "test": {
+        "header": "En-têtes",
+        "dns": "DNS",
+        "content": "Pages modifiées",
+        "ports": "Ports bloqués",
+        "tls": "TLS",
+        "exposure": "Ports ouverts"
+      },
+      "running": "Audit en cours…",
+      "unsaved_one": "{{count}} modification non enregistrée",
+      "unsaved_other": "{{count}} modifications non enregistrées",
+      "discard": "Abandonner",
+      "run_now": "Lancer l'audit complet",
+      "save": "Enregistrer",
+      "toast_save_failed": "Impossible d'enregistrer la planification de l'audit.",
+      "toast_saved_on": "Audit hebdomadaire réglé sur {{day}} à {{time}}.",
+      "toast_saved_off": "Audit hebdomadaire désactivé.",
+      "toast_started": "Audit complet lancé.",
+      "toast_run_failed": "Impossible de lancer l'audit.",
+      "running_step": "Audit en cours, étape {{step}} sur {{total}}"
     }
   },
   "activityLog": {

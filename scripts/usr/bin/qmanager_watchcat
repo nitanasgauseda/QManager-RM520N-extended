@@ -327,6 +327,9 @@ check_locked() {
     # Band finder trial switches bands on purpose; it restores them itself.
     pid_is "$(cat /tmp/qmanager_band_finder.pid 2>/dev/null)" qmanager_band_finder && return 0
 
+    # New-public-IP rotation drops the data context on purpose.
+    pid_is "$(cat /tmp/qmanager_ip_rotate.pid 2>/dev/null)" qmanager_ip_rotate && return 0
+
     # Profile apply in progress
     if [ -f "$PROFILE_APPLY_PID" ]; then
         local pid

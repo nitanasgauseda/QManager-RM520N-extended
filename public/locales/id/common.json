@@ -467,7 +467,34 @@
     "toast_mtu_error": "Tidak dapat menerapkan MTU.",
     "toast_mtu_disable_error": "Tidak dapat mematikan MTU kustom.",
     "mtu_load_error": "Tidak dapat membaca pengaturan MTU.",
-    "ttl_load_error": "Tidak dapat membaca pengaturan TTL."
+    "ttl_load_error": "Tidak dapat membaca pengaturan TTL.",
+    "mask": {
+      "group": "Penyamaran tethering",
+      "terms_label": "Tentang ketentuan operator",
+      "terms": "Beberapa paket melarang tethering atau menyembunyikannya, jadi penyamaran dapat melanggar ketentuan operator.",
+      "tcp_ts": {
+        "label": "Hapus timestamp TCP",
+        "consequence": "Menyembunyikan jam setiap klien, yang dapat mengungkap beberapa perangkat berbagi koneksi."
+      },
+      "mss": {
+        "label": "Pembatasan MSS",
+        "consequence": "{{min}}–{{max}} byte. Kosongkan untuk mempertahankan nilai masing-masing klien."
+      },
+      "unsupported": "Firewall modem ini tidak mendukungnya.",
+      "errors": {
+        "mss_range": "MSS harus antara {{min}} dan {{max}}, atau kosong untuk mati."
+      },
+      "verify": {
+        "active": "Penyamaran aktif pada lalu lintas yang diteruskan",
+        "idle": "Belum terlihat lalu lintas yang diteruskan",
+        "offload": "Dengan Passthrough IP, offload perangkat keras modem dapat melewati aturan ini."
+      },
+      "toast_applied": "Penyamaran tethering diterapkan.",
+      "toast_cleared": "Penyamaran tethering dimatikan.",
+      "toast_error": "Penyamaran tethering tidak dapat diterapkan.",
+      "toast_both_error": "TTL atau penyamaran tethering tidak dapat diterapkan.",
+      "toast_all_applied": "TTL dan penyamaran tethering diterapkan."
+    }
   },
   "ipPassthrough": {
     "page": {
@@ -930,6 +957,12 @@
         },
         "gnss": {
           "name": "Gangguan GPS"
+        },
+        "integrity": {
+          "name": "Integritas berkas"
+        },
+        "security_audit": {
+          "name": "Audit keamanan"
         }
       },
       "loading": "Memuat cakupan",
@@ -2347,7 +2380,18 @@
       "reachable_carrier": "Terbuka di jaringan operator",
       "block": "Tutup",
       "unblock": "Buka lagi",
-      "note": "Menutup port hanya berlaku di sisi seluler. Perangkat di jaringan Anda dan Tailscale tetap punya akses."
+      "note": "Menutup port hanya berlaku di sisi seluler. Perangkat di jaringan Anda dan Tailscale tetap punya akses.",
+      "open_count_one": "{{count}} layanan terbuka di sisi seluler.",
+      "open_count_other": "{{count}} layanan terbuka di sisi seluler.",
+      "close_all": "Tutup semua port terbuka",
+      "close_all_title_one": "Tutup {{count}} port terbuka?",
+      "close_all_title_other": "Tutup {{count}} port terbuka?",
+      "close_all_body": "Port tetap dapat dijangkau dari jaringan Anda dan Tailscale. Anda bisa membukanya lagi satu per satu di sini.",
+      "close_all_done_one": "{{count}} port ditutup untuk internet.",
+      "close_all_done_other": "{{count}} port ditutup untuk internet.",
+      "close_all_partial_one": "{{count}} ditutup; {{skipped}} tidak ditutup karena batas aturan tercapai.",
+      "close_all_partial_other": "{{count}} ditutup; {{skipped}} tidak ditutup karena batas aturan tercapai.",
+      "close_all_limit": "QManager sudah menutup jumlah port maksimum, yaitu 32."
     },
     "device": {
       "title": "Pengaturan perangkat",
@@ -2472,7 +2516,23 @@
       "id_no_sa": "SIM ini belum disiapkan untuk 5G standalone. Di 4G nomor pelanggan selalu dapat diminta tanpa enkripsi.",
       "remote_title": "Perintah yang dikirim ke SIM",
       "remote_on": "SIM ini menerima perintah yang dikirim lewat SMS. Operator memakainya untuk pembaruan, dan ini juga jalur serangan SIM. Cell Guard melaporkan pesan seperti itu.",
-      "remote_off": "SIM ini tidak menerima perintah yang dikirim lewat SMS."
+      "remote_off": "SIM ini tidak menerima perintah yang dikirim lewat SMS.",
+      "tls_title": "Koneksi terenkripsi",
+      "tls_hint_label": "Tentang tes TLS",
+      "tls_hint": "Membuka koneksi aman ke enam situs terkenal dan memeriksa siapa yang menandatangani sertifikatnya.",
+      "tls": {
+        "idle": "Memeriksa apakah ada yang mencegat koneksi terenkripsi di tengah jalan.",
+        "clean": "Setiap situs yang diuji menunjukkan sertifikat yang dipercaya modem.",
+        "untrusted": "Sebuah situs menunjukkan sertifikat yang tidak dipercaya modem, tanda kuat bahwa lalu lintas terenkripsi dicegat.",
+        "changed": "Sertifikat sebuah situs kini ditandatangani organisasi yang berbeda dari sebelumnya.",
+        "partial": "Beberapa situs tidak dapat dijangkau, jadi hasilnya tidak lengkap.",
+        "no_openssl": "Tes ini memerlukan OpenSSL, yang tidak terpasang di modem."
+      },
+      "tls_verdict": {
+        "untrusted": "Tidak tepercaya",
+        "changed": "Penerbit berubah",
+        "error": "Tidak terjangkau"
+      }
     },
     "sim": {
       "title": "Kartu SIM",
@@ -2546,6 +2606,111 @@
       "none": "Tidak ada koneksi terbuka",
       "unavailable": "Daftar koneksi tidak tersedia di modem ini",
       "count": "Koneksi: {{n}}"
+    },
+    "integrity": {
+      "title": "Integritas berkas",
+      "description": "Memantau perubahan pada berkas sistem, akun, dan startup.",
+      "load_failed": "Pemantau integritas tidak dapat dibaca",
+      "retry": "Coba lagi",
+      "daily": "Pemeriksaan harian",
+      "hour": "Waktu pemeriksaan",
+      "baseline": "Acuan",
+      "files": "Berkas dipantau",
+      "no_baseline": "Belum ada",
+      "last_check": "Pemeriksaan terakhir",
+      "updates_label": "Tentang pembaruan QManager",
+      "updates_hint": "Pembaruan QManager dikenali otomatis, jadi berkasnya tidak pernah dihitung sebagai perubahan.",
+      "running": "Memeriksa berkas…",
+      "running_pct": "Memeriksa berkas… {{pct}}%",
+      "verdict": {
+        "unchecked": "Belum diperiksa",
+        "clean": "Tidak ada perubahan",
+        "entware": "Hanya Entware yang berubah",
+        "critical": "Akun atau startup berubah",
+        "changed_one": "{{count}} berkas berubah",
+        "changed_other": "{{count}} berkas berubah"
+      },
+      "qmanager_updated": "Pembaruan QManager dikenali",
+      "text": {
+        "off": "Aktifkan pemeriksaan harian untuk mencatat acuan.",
+        "unchecked": "Pemeriksaan pertama berjalan pada waktu yang diatur, atau sekarang dengan Periksa sekarang.",
+        "clean": "Semua berkas yang dipantau sama dengan acuan.",
+        "entware": "Hanya paket Entware yang berubah, biasanya karena pemasangan atau peningkatan.",
+        "critical": "Berkas akun atau startup berubah. Jika bukan Anda yang mengubahnya, mungkin orang lain.",
+        "changed": "Berkas sistem berubah sejak acuan. Terima jika perubahan itu milik Anda."
+      },
+      "changes_label_one": "{{count}} perubahan sejak acuan",
+      "changes_label_other": "{{count}} perubahan sejak acuan",
+      "accept": "Terima perubahan",
+      "group": {
+        "system": "Sistem",
+        "accounts": "Akun",
+        "startup": "Startup",
+        "qmanager": "QManager",
+        "entware": "Entware"
+      },
+      "what": {
+        "content": "isi",
+        "mode": "izin",
+        "owner": "pemilik",
+        "size": "ukuran",
+        "link": "tujuan tautan"
+      },
+      "kind": {
+        "added": "ditambahkan",
+        "removed": "dihapus",
+        "changed": "diubah"
+      },
+      "more_one": "{{count}} lainnya tidak ditampilkan",
+      "more_other": "{{count}} lainnya tidak ditampilkan",
+      "unsaved_one": "{{count}} perubahan belum disimpan",
+      "unsaved_other": "{{count}} perubahan belum disimpan",
+      "discard": "Buang",
+      "check_now": "Periksa sekarang",
+      "save": "Simpan",
+      "accept_title": "Terima perubahan ini?",
+      "accept_body_one": "Berkas saat ini menjadi acuan baru, dan {{count}} perubahan yang terdaftar tidak lagi dilaporkan.",
+      "accept_body_other": "Berkas saat ini menjadi acuan baru, dan {{count}} perubahan yang terdaftar tidak lagi dilaporkan.",
+      "accept_confirm": "Terima perubahan",
+      "toast_save_failed": "Pengaturan integritas tidak dapat disimpan.",
+      "toast_saved_on": "Pemeriksaan integritas harian diatur pukul {{time}}.",
+      "toast_saved_off": "Pemeriksaan integritas harian dimatikan.",
+      "toast_check_started": "Pemeriksaan integritas dimulai.",
+      "toast_check_failed": "Pemeriksaan integritas tidak dapat dimulai.",
+      "toast_accepted": "Perubahan diterima sebagai acuan baru.",
+      "toast_accept_failed": "Perubahan tidak dapat diterima.",
+      "running_baseline": "Mencatat acuan…"
+    },
+    "weekly": {
+      "title": "Audit mingguan",
+      "description": "Menjalankan ulang tes operator dan pemeriksaan paparan, lalu memberi peringatan untuk hal baru.",
+      "load_failed": "Jadwal audit tidak dapat dibaca.",
+      "enabled": "Jalankan mingguan",
+      "day": "Hari",
+      "hour": "Waktu",
+      "history": "Proses terbaru",
+      "history_empty": "Belum ada audit yang dijalankan.",
+      "all_clear": "Semua aman",
+      "test": {
+        "header": "Header",
+        "dns": "DNS",
+        "content": "Perubahan halaman",
+        "ports": "Port diblokir",
+        "tls": "TLS",
+        "exposure": "Port terbuka"
+      },
+      "running": "Audit berjalan…",
+      "unsaved_one": "{{count}} perubahan belum disimpan",
+      "unsaved_other": "{{count}} perubahan belum disimpan",
+      "discard": "Buang",
+      "run_now": "Jalankan audit lengkap sekarang",
+      "save": "Simpan",
+      "toast_save_failed": "Jadwal audit tidak dapat disimpan.",
+      "toast_saved_on": "Audit mingguan diatur pada {{day}} pukul {{time}}.",
+      "toast_saved_off": "Audit mingguan dimatikan.",
+      "toast_started": "Audit lengkap dimulai.",
+      "toast_run_failed": "Audit tidak dapat dimulai.",
+      "running_step": "Audit berjalan, langkah {{step}} dari {{total}}"
     }
   },
   "activityLog": {

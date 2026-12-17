@@ -467,7 +467,34 @@
     "toast_mtu_error": "Impossibile applicare la MTU.",
     "toast_mtu_disable_error": "Impossibile disattivare la MTU personalizzata.",
     "mtu_load_error": "Impossibile leggere le impostazioni MTU.",
-    "ttl_load_error": "Impossibile leggere le impostazioni TTL."
+    "ttl_load_error": "Impossibile leggere le impostazioni TTL.",
+    "mask": {
+      "group": "Mascheramento del tethering",
+      "terms_label": "Informazioni sulle condizioni dell'operatore",
+      "terms": "Alcuni piani vietano il tethering o il suo occultamento, quindi il mascheramento può violare le condizioni dell'operatore.",
+      "tcp_ts": {
+        "label": "Rimuovi i timestamp TCP",
+        "consequence": "Nasconde l'orologio di ogni client, che può rivelare più dispositivi sulla stessa connessione."
+      },
+      "mss": {
+        "label": "Limite MSS",
+        "consequence": "{{min}}–{{max}} byte. Lascia vuoto per mantenere il valore di ogni client."
+      },
+      "unsupported": "Il firewall di questo modem non lo supporta.",
+      "errors": {
+        "mss_range": "L'MSS deve essere tra {{min}} e {{max}}, oppure vuoto per disattivarlo."
+      },
+      "verify": {
+        "active": "Il mascheramento è attivo sul traffico inoltrato",
+        "idle": "Nessun traffico inoltrato rilevato finora",
+        "offload": "Con il Passthrough IP l'offload hardware del modem può aggirare queste regole."
+      },
+      "toast_applied": "Mascheramento del tethering applicato.",
+      "toast_cleared": "Mascheramento del tethering disattivato.",
+      "toast_error": "Impossibile applicare il mascheramento del tethering.",
+      "toast_both_error": "Impossibile applicare il TTL o il mascheramento del tethering.",
+      "toast_all_applied": "TTL e mascheramento del tethering applicati."
+    }
   },
   "ipPassthrough": {
     "page": {
@@ -930,6 +957,12 @@
         },
         "gnss": {
           "name": "Interferenza GPS"
+        },
+        "integrity": {
+          "name": "Integrità dei file"
+        },
+        "security_audit": {
+          "name": "Verifica di sicurezza"
         }
       },
       "loading": "Caricamento della copertura…",
@@ -2347,7 +2380,18 @@
       "reachable_carrier": "Aperto nella rete dell'operatore",
       "block": "Chiudi",
       "unblock": "Riapri",
-      "note": "Chiudere una porta riguarda solo il lato cellulare. I dispositivi della rete e Tailscale mantengono l'accesso."
+      "note": "Chiudere una porta riguarda solo il lato cellulare. I dispositivi della rete e Tailscale mantengono l'accesso.",
+      "open_count_one": "{{count}} servizio è aperto sul lato cellulare.",
+      "open_count_other": "{{count}} servizi sono aperti sul lato cellulare.",
+      "close_all": "Chiudi tutte le porte aperte",
+      "close_all_title_one": "Chiudere {{count}} porta aperta?",
+      "close_all_title_other": "Chiudere {{count}} porte aperte?",
+      "close_all_body": "Restano raggiungibili dalla tua rete e da Tailscale. Puoi riaprirle una per una qui.",
+      "close_all_done_one": "{{count}} porta chiusa verso internet.",
+      "close_all_done_other": "{{count}} porte chiuse verso internet.",
+      "close_all_partial_one": "{{count}} chiusa; {{skipped}} non chiuse perché è stato raggiunto il limite di regole.",
+      "close_all_partial_other": "{{count}} chiuse; {{skipped}} non chiuse perché è stato raggiunto il limite di regole.",
+      "close_all_limit": "QManager chiude già il numero massimo di porte, 32."
     },
     "device": {
       "title": "Impostazioni del dispositivo",
@@ -2472,7 +2516,23 @@
       "id_no_sa": "Questa SIM non è predisposta per il 5G standalone. Su 4G il numero abbonato può sempre essere richiesto non cifrato.",
       "remote_title": "Comandi inviati alla SIM",
       "remote_on": "Questa SIM accetta comandi inviati via SMS. Gli operatori li usano per gli aggiornamenti, ed è anche il canale degli attacchi alla SIM. Cell Guard segnala questi messaggi.",
-      "remote_off": "Questa SIM non accetta comandi inviati via SMS."
+      "remote_off": "Questa SIM non accetta comandi inviati via SMS.",
+      "tls_title": "Connessioni cifrate",
+      "tls_hint_label": "Informazioni sul test TLS",
+      "tls_hint": "Apre connessioni sicure verso sei siti noti e controlla chi ha firmato i loro certificati.",
+      "tls": {
+        "idle": "Controlla se qualcosa lungo il percorso intercetta le connessioni cifrate.",
+        "clean": "Ogni sito testato ha presentato un certificato di cui il modem si fida.",
+        "untrusted": "Un sito ha presentato un certificato di cui il modem non si fida: un forte indizio che il traffico cifrato viene intercettato.",
+        "changed": "Il certificato di un sito ora è firmato da un'organizzazione diversa dall'ultima volta.",
+        "partial": "Alcuni siti non erano raggiungibili, quindi il risultato è incompleto.",
+        "no_openssl": "Questo test richiede OpenSSL, che non è installato sul modem."
+      },
+      "tls_verdict": {
+        "untrusted": "Non attendibile",
+        "changed": "Emittente cambiato",
+        "error": "Non raggiungibile"
+      }
     },
     "sim": {
       "title": "Scheda SIM",
@@ -2546,6 +2606,111 @@
       "none": "Nessuna connessione aperta",
       "unavailable": "Elenco connessioni non disponibile su questo modem",
       "count": "Connessioni: {{n}}"
+    },
+    "integrity": {
+      "title": "Integrità dei file",
+      "description": "Controlla le modifiche a file di sistema, account e avvio.",
+      "load_failed": "Impossibile leggere il monitor di integrità",
+      "retry": "Riprova",
+      "daily": "Controllo giornaliero",
+      "hour": "Orario del controllo",
+      "baseline": "Riferimento",
+      "files": "File controllati",
+      "no_baseline": "Non ancora",
+      "last_check": "Ultimo controllo",
+      "updates_label": "Informazioni sugli aggiornamenti di QManager",
+      "updates_hint": "Gli aggiornamenti di QManager vengono riconosciuti automaticamente, quindi i loro file non contano mai come modifiche.",
+      "running": "Controllo dei file…",
+      "running_pct": "Controllo dei file… {{pct}}%",
+      "verdict": {
+        "unchecked": "Non ancora controllato",
+        "clean": "Nessuna modifica",
+        "entware": "Modificato solo Entware",
+        "critical": "Account o avvio modificati",
+        "changed_one": "{{count}} file modificato",
+        "changed_other": "{{count}} file modificati"
+      },
+      "qmanager_updated": "Aggiornamento di QManager riconosciuto",
+      "text": {
+        "off": "Attiva il controllo giornaliero per registrare un riferimento.",
+        "unchecked": "Il primo controllo parte all'orario impostato, oppure subito con Controlla ora.",
+        "clean": "Tutti i file controllati corrispondono al riferimento.",
+        "entware": "Sono cambiati solo pacchetti Entware, di solito per un'installazione o un aggiornamento.",
+        "critical": "Sono cambiati file di account o di avvio. Se non li hai modificati tu, potrebbe averlo fatto qualcun altro.",
+        "changed": "Alcuni file di sistema sono cambiati rispetto al riferimento. Accettali se le modifiche sono tue."
+      },
+      "changes_label_one": "{{count}} modifica dal riferimento",
+      "changes_label_other": "{{count}} modifiche dal riferimento",
+      "accept": "Accetta modifiche",
+      "group": {
+        "system": "Sistema",
+        "accounts": "Account",
+        "startup": "Avvio",
+        "qmanager": "QManager",
+        "entware": "Entware"
+      },
+      "what": {
+        "content": "contenuto",
+        "mode": "permessi",
+        "owner": "proprietario",
+        "size": "dimensione",
+        "link": "destinazione del collegamento"
+      },
+      "kind": {
+        "added": "aggiunto",
+        "removed": "rimosso",
+        "changed": "modificato"
+      },
+      "more_one": "altro {{count}} non mostrato",
+      "more_other": "altri {{count}} non mostrati",
+      "unsaved_one": "{{count}} modifica non salvata",
+      "unsaved_other": "{{count}} modifiche non salvate",
+      "discard": "Scarta",
+      "check_now": "Controlla ora",
+      "save": "Salva",
+      "accept_title": "Accettare queste modifiche?",
+      "accept_body_one": "I file attuali diventano il nuovo riferimento e la {{count}} modifica elencata non verrà più segnalata.",
+      "accept_body_other": "I file attuali diventano il nuovo riferimento e le {{count}} modifiche elencate non verranno più segnalate.",
+      "accept_confirm": "Accetta modifiche",
+      "toast_save_failed": "Impossibile salvare le impostazioni di integrità.",
+      "toast_saved_on": "Controllo di integrità giornaliero impostato alle {{time}}.",
+      "toast_saved_off": "Controllo di integrità giornaliero disattivato.",
+      "toast_check_started": "Controllo di integrità avviato.",
+      "toast_check_failed": "Impossibile avviare il controllo di integrità.",
+      "toast_accepted": "Modifiche accettate come nuovo riferimento.",
+      "toast_accept_failed": "Impossibile accettare le modifiche.",
+      "running_baseline": "Registrazione del riferimento…"
+    },
+    "weekly": {
+      "title": "Verifica settimanale",
+      "description": "Ripete i test sull'operatore e il controllo dell'esposizione, e avvisa di ogni novità.",
+      "load_failed": "Impossibile leggere la pianificazione della verifica.",
+      "enabled": "Esecuzione settimanale",
+      "day": "Giorno",
+      "hour": "Ora",
+      "history": "Esecuzioni recenti",
+      "history_empty": "Nessuna verifica eseguita finora.",
+      "all_clear": "Tutto a posto",
+      "test": {
+        "header": "Intestazioni",
+        "dns": "DNS",
+        "content": "Pagine modificate",
+        "ports": "Porte bloccate",
+        "tls": "TLS",
+        "exposure": "Porte aperte"
+      },
+      "running": "Verifica in corso…",
+      "unsaved_one": "{{count}} modifica non salvata",
+      "unsaved_other": "{{count}} modifiche non salvate",
+      "discard": "Scarta",
+      "run_now": "Esegui ora la verifica completa",
+      "save": "Salva",
+      "toast_save_failed": "Impossibile salvare la pianificazione della verifica.",
+      "toast_saved_on": "Verifica settimanale impostata per {{day}} alle {{time}}.",
+      "toast_saved_off": "Verifica settimanale disattivata.",
+      "toast_started": "Verifica completa avviata.",
+      "toast_run_failed": "Impossibile avviare la verifica.",
+      "running_step": "Verifica in corso, passo {{step}} di {{total}}"
     }
   },
   "activityLog": {

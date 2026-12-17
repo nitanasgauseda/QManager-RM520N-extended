@@ -6,14 +6,15 @@
 
 | Item | Value |
 |------|-------|
-| CGI | `system/security.sh` — GET runs the checks (on demand only), POST `block_port` / `unblock_port {proto, port}` |
-| Evaluator | `scripts/usr/lib/qmanager/fw_eval.awk` — walks `iptables -S` / `ip6tables -S` for a NEW packet on the cellular interface |
+| CGI | `system/security.sh` — GET runs the checks (on demand only), POST `block_port` / `unblock_port {proto, port}`, `block_all` |
+| Evaluator | `scripts/usr/lib/qmanager/fw_eval.awk` — walks `iptables -S` / `ip6tables -S` for a NEW packet on the cellular interface; `oa_exposure_scan` in `operator_audit_lib.sh` runs it for the GET, `block_all` and the weekly audit |
 | Port closes | `/etc/qmanager/wan_block.conf` (`tcp 22` per line, ≤32) → chain `QMANAGER_WAN` (`-i rmnet+ … -j DROP`, IPv4 and IPv6) built by `qmanager_firewall` |
 
 - Sockets come from `netstat -ltun`: only `0.0.0.0`, `::` or the cellular address count; DHCP (67/68/546/547) is skipped. A `::` socket is checked for both families.
 - The evaluator models `-i`, `-p`, `--dport(s)`, `-s/-d` (any-address only), `--state/--ctstate` (NEW), user chains, RETURN and policies; anything else marks the result `uncertain` and does not count as a match.
 - IPv4 inside carrier NAT (10/8, 100.64/10, 172.16/12, 192.168/16) is "open inside the carrier network" (warning), a public address is "open to the internet" (fail).
 - `qmanager_firewall` now also guards 80/443 with `ip6tables` (same trusted interfaces): before, a `[::]` web server was reachable over the carrier's public IPv6.
+- **`block_all`** (no arguments) runs the same scan and appends every open port (`open: true`, uncertain ones included, IPv4 and IPv6 merged into one `proto port`) to `wan_block.conf`, public ones first, then by protocol and port, up to the 32-line cap; the file is replaced through a temp file and the firewall reloaded. Reply `{success, closed[{proto,port}], already[], skipped[], limit}`: `already` are open ports that were already listed (the reload also covers them), `skipped` did not fit under the cap. Nothing fits = `too_many`; the firewall rules unreadable = `fw_unreadable`; nothing open = success with empty lists and no reload. It also closes ports opened on purpose, so the page confirms first.
 - ADB state is field 9 of `AT+QCFG="usbcfg"`; the page shows the same command with that field set to 0 but never sends it.
 
 

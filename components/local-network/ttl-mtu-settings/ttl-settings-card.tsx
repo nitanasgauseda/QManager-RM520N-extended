@@ -2,11 +2,13 @@
 
 import * as React from "react";
 import { useCallback, useId, useMemo, useState } from "react";
-import { CheckIcon } from "lucide-react";
+import { ActivityIcon, CheckIcon, TriangleAlertIcon } from "lucide-react";
 import { useTranslation } from "react-i18next";
 import { toast } from "sonner";
 
+import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
+import { HintIcon } from "@/components/ui/hint-icon";
 import { Input } from "@/components/ui/input";
 import {
   Card,
@@ -26,6 +28,7 @@ import { Skeleton } from "@/components/ui/skeleton";
 import { Tag } from "@/components/ui/tag";
 import { cn } from "@/lib/utils";
 import type { MutationResult } from "@/types/mutation-result";
+import type { TetherMaskData } from "@/hooks/use-tether-mask";
 
 import {
   ACTION_HEIGHT,
@@ -37,11 +40,18 @@ import {
   DISCARD,
   FIELD,
   FIELD_INVALID,
+  GROUP_LABEL,
+  MASK_ROWS,
+  MSS_MAX,
+  MSS_MIN,
   PROVENANCE,
   PROVENANCE_BLOCKED,
   ROW,
   ROW_GROUP,
+  TTL_ROWS,
   VALUE_NONE,
+  VERIFY,
+  VERIFY_TEXT,
 } from "./shapes";
 import { failureReason } from "./failure-reason";
 
@@ -118,6 +128,8 @@ const TTL_MAX = 255;
  */
 const ERR_VALUE_RANGE = `${K}.errors.value_range`;
 const ERR_NO_VALUE = `${K}.errors.no_value`;
+const ERR_MSS_RANGE = `${K}.mask.errors.mss_range`;
+const M = `${K}.mask`;
 
 /**
  * What this card is allowed to know about the TTL endpoint.
@@ -140,10 +152,14 @@ interface TtlDraft {
   enabled: boolean;
   ttl: string;
   hl: string;
+  /** Tethering masking: strip TCP timestamps. */
+  tcpTs: boolean;
+  /** Tethering masking: MSS clamp, "" = off. */
+  mss: string;
 }
 
 /** What the fields show before anything has been read. */
-const EMPTY_DRAFT: TtlDraft = { enabled: false, ttl: "", hl: "" };
+const EMPTY_DRAFT: TtlDraft = { enabled: false, ttl: "", hl: "", tcpTs: false, mss: "" };
 
 export interface TtlSettingsCardProps {
   /** The endpoint's reading. `null` while it has not answered. */
@@ -153,6 +169,10 @@ export interface TtlSettingsCardProps {
   /** True when an active SIM profile writes these two values. */
   isProfileControlled: boolean;
   onApply: (ttl: number, hl: number) => Promise<MutationResult>;
+  /** Tethering masking, read live; `null` when its endpoint did not answer. */
+  mask: TetherMaskData | null;
+  isMaskSaving: boolean;
+  onApplyMask: (tcpTs: boolean, mss: number) => Promise<MutationResult>;
 }
 
 /**
@@ -182,6 +202,9 @@ export function TtlSettingsCard({
   isSaving,
   isProfileControlled,
   onApply,
+  mask,
+  isMaskSaving,
+  onApplyMask,
 }: TtlSettingsCardProps) {
   const { t } = useTranslation("common");
   const { saved, markSaved } = useSaveFlash();
@@ -195,6 +218,8 @@ export function TtlSettingsCard({
   const hlId = useId();
   const ttlHintId = useId();
   const hlHintId = useId();
+  const mssId = useId();
+  const mssHintId = useId();
 
   // ---------------------------------------------------------------------------
   // Baseline + edits -> draft
@@ -206,6 +231,9 @@ export function TtlSettingsCard({
   const serverTtl = value?.ttl ?? null;
   const serverHl = value?.hl ?? null;
 
+  const serverTcpTs = mask?.tcpTs ?? null;
+  const serverMss = mask?.mss ?? null;
+
   const baseline = useMemo<TtlDraft | null>(
     () =>
       serverEnabled === null || serverTtl === null || serverHl === null
@@ -216,8 +244,10 @@ export function TtlSettingsCard({
             // empty field rather than as the number zero.
             ttl: serverTtl > 0 ? String(serverTtl) : "",
             hl: serverHl > 0 ? String(serverHl) : "",
+            tcpTs: serverTcpTs ?? false,
+            mss: serverMss !== null && serverMss > 0 ? String(serverMss) : "",
           },
-    [serverEnabled, serverTtl, serverHl],
+    [serverEnabled, serverTtl, serverHl, serverTcpTs, serverMss],
   );
 
   const [edits, setEdits] = useState<Partial<TtlDraft>>({});
@@ -235,7 +265,11 @@ export function TtlSettingsCard({
   const enabledDirty = baseline !== null && draft.enabled !== baseline.enabled;
   const ttlDirty = baseline !== null && draft.ttl !== baseline.ttl;
   const hlDirty = baseline !== null && draft.hl !== baseline.hl;
-  const dirtyCount = Number(enabledDirty) + Number(ttlDirty) + Number(hlDirty);
+  const ttlDirtyCount = Number(enabledDirty) + Number(ttlDirty) + Number(hlDirty);
+  const tsDirty = baseline !== null && mask !== null && draft.tcpTs !== baseline.tcpTs;
+  const mssDirty = baseline !== null && mask !== null && draft.mss.trim() !== baseline.mss;
+  const maskDirtyCount = Number(tsDirty) + Number(mssDirty);
+  const dirtyCount = ttlDirtyCount + maskDirtyCount;
 
   // ---------------------------------------------------------------------------
   // Validity
@@ -258,9 +292,24 @@ export function TtlSettingsCard({
   const nothingEntered =
     draft.enabled && draft.ttl.trim() === "" && draft.hl.trim() === "";
 
+  const mssParsed = parse(draft.mss);
+  const mssBad =
+    mssParsed !== null && (Number.isNaN(mssParsed) || mssParsed < MSS_MIN || mssParsed > MSS_MAX);
+
   // The one sentence that says why Apply is dead. `null` means it is not.
   const blockedKey =
-    ttlBad || hlBad ? ERR_VALUE_RANGE : nothingEntered ? ERR_NO_VALUE : null;
+    ttlBad || hlBad
+      ? ERR_VALUE_RANGE
+      : nothingEntered
+        ? ERR_NO_VALUE
+        : mssBad
+          ? ERR_MSS_RANGE
+          : null;
+  const blockedParams = useMemo(
+    () => (blockedKey === ERR_MSS_RANGE ? { min: MSS_MIN, max: MSS_MAX } : { min: TTL_MIN, max: TTL_MAX }),
+    [blockedKey],
+  );
+
 
   // Nothing was ever read, so there is nothing to change and no baseline to
   // change it against. The band above already says why.
@@ -268,7 +317,17 @@ export function TtlSettingsCard({
   const held = isProfileControlled || unread;
   const valuesHeld = held || !draft.enabled;
 
-  const canApply = !held && dirtyCount > 0 && blockedKey === null;
+  // Masking is not profile-managed, so a held TTL group leaves it writable.
+  const maskHeld = unread || mask === null;
+  const tsUnsupported = mask !== null && !mask.supported.tcpTs;
+  const mssUnsupported = mask !== null && !mask.supported.mss;
+  const isBusy = isSaving || isMaskSaving;
+
+  const canApply =
+    dirtyCount > 0 &&
+    blockedKey === null &&
+    (ttlDirtyCount === 0 || !held) &&
+    (maskDirtyCount === 0 || !maskHeld);
 
   // ---------------------------------------------------------------------------
   // Actions
@@ -287,7 +346,7 @@ export function TtlSettingsCard({
       // this path is reachable. It refuses OUT LOUD — the retired guard returned
       // silently, which is finding 17.
       if (blockedKey !== null) {
-        toast.error(t(blockedKey, { min: TTL_MIN, max: TTL_MAX }));
+        toast.error(t(blockedKey, blockedParams));
         return;
       }
       if (!canApply) return;
@@ -295,15 +354,35 @@ export function TtlSettingsCard({
       const nextTtl = draft.enabled && ttlParsed !== null ? ttlParsed : 0;
       const nextHl = draft.enabled && hlParsed !== null ? hlParsed : 0;
 
-      const result = await onApply(nextTtl, nextHl);
-      if (!result.ok) {
-        const title = t(`${K}.toast_ttl_error`);
-        toast.error(title, { description: failureReason(title, result.error) });
+      // blockedKey is null here, so a non-empty MSS is a valid integer.
+      const nextMss = draft.mss.trim() === "" ? 0 : Number(draft.mss.trim());
+
+      const ttlResult = ttlDirtyCount > 0 ? await onApply(nextTtl, nextHl) : null;
+      const maskResult =
+        maskDirtyCount > 0 ? await onApplyMask(draft.tcpTs, nextMss) : null;
+
+      // Partial failure is one error toast naming what failed.
+      const failed = [ttlResult, maskResult].filter((r) => r !== null && !r.ok);
+      if (failed.length > 0) {
+        const title =
+          failed.length === 2
+            ? t(`${M}.toast_both_error`)
+            : ttlResult !== null && !ttlResult.ok
+              ? t(`${K}.toast_ttl_error`)
+              : t(`${M}.toast_error`);
+        const reason = failed.length === 1 ? failed[0]!.error : null;
+        toast.error(title, { description: failureReason(title, reason) });
         return;
       }
 
       markSaved();
-      if (nextTtl > 0 || nextHl > 0) {
+      if (ttlResult !== null && maskResult !== null) {
+        toast.success(t(`${M}.toast_all_applied`));
+      } else if (maskResult !== null) {
+        toast.success(
+          draft.tcpTs || nextMss > 0 ? t(`${M}.toast_applied`) : t(`${M}.toast_cleared`),
+        );
+      } else if (nextTtl > 0 || nextHl > 0) {
         toast.success(
           t(`${K}.toast_ttl_applied`, {
             ttl: nextTtl > 0 ? nextTtl : VALUE_NONE,
@@ -316,11 +395,17 @@ export function TtlSettingsCard({
     },
     [
       blockedKey,
+      blockedParams,
       canApply,
       draft.enabled,
+      draft.tcpTs,
       ttlParsed,
       hlParsed,
+      draft.mss,
+      ttlDirtyCount,
+      maskDirtyCount,
       onApply,
+      onApplyMask,
       markSaved,
       t,
     ],
@@ -346,7 +431,18 @@ export function TtlSettingsCard({
               card promised `h-8 w-48` plus two `h-10` boxes against a form of a
               switch row and two 42px fields. */}
           <div className={ROW_GROUP}>
-            {Array.from({ length: 3 }).map((_, index) => (
+            {Array.from({ length: TTL_ROWS }).map((_, index) => (
+              <Skeleton
+                key={index}
+                className={cn(ROW.HEIGHT, "rounded-field")}
+              />
+            ))}
+          </div>
+          <div className={GROUP_LABEL}>
+            <Skeleton className="h-4 w-32 rounded-inline" />
+          </div>
+          <div className={ROW_GROUP}>
+            {Array.from({ length: MASK_ROWS }).map((_, index) => (
               <Skeleton
                 key={index}
                 className={cn(ROW.HEIGHT, "rounded-field")}
@@ -365,6 +461,26 @@ export function TtlSettingsCard({
       </Card>
     );
   }
+
+  // Verification: did any forwarded packet hit a rule that is live right now?
+  const ttlActive = (serverTtl ?? 0) > 0 || (serverHl ?? 0) > 0;
+  const anyActive = mask !== null && (mask.tcpTs || mask.mss > 0 || ttlActive);
+  const hits = mask
+    ? (mask.tcpTs ? (mask.counters.tcpTs ?? 0) : 0) +
+      (mask.mss > 0 ? (mask.counters.mss ?? 0) : 0) +
+      (ttlActive ? (mask.counters.ttl ?? 0) : 0)
+    : 0;
+
+  const tsConsequence = maskHeld
+    ? t(`${K}.rows.shared.consequence_unread`)
+    : tsUnsupported
+      ? t(`${M}.unsupported`)
+      : t(`${M}.tcp_ts.consequence`);
+  const mssConsequence = maskHeld
+    ? t(`${K}.rows.shared.consequence_unread`)
+    : mssUnsupported
+      ? t(`${M}.unsupported`)
+      : t(`${M}.mss.consequence`, { min: MSS_MIN, max: MSS_MAX });
 
   /** A value row's consequence: unread beats off beats the real sentence. */
   const valueConsequence = (active: string) =>
@@ -502,6 +618,92 @@ export function TtlSettingsCard({
             </div>
           </div>
 
+          <div className={GROUP_LABEL}>
+            {t(`${M}.group`)}
+            <HintIcon label={t(`${M}.terms_label`)}>{t(`${M}.terms`)}</HintIcon>
+          </div>
+          <div className={ROW_GROUP}>
+            {/* Strip TCP timestamps. */}
+            <div className={ROW.ROOT}>
+              <div className={cn(ROW.TEXT, (maskHeld || tsUnsupported) && ROW.HELD)}>
+                <span className={ROW.LABEL_LINE}>
+                  <span className={ROW.LABEL}>{t(`${M}.tcp_ts.label`)}</span>
+                  <DeltaChip
+                    from={t(baseline?.tcpTs ? `${K}.values.on` : `${K}.values.off`)}
+                    to={t(draft.tcpTs ? `${K}.values.on` : `${K}.values.off`)}
+                  />
+                </span>
+                <span className={ROW.CONSEQUENCE}>{tsConsequence}</span>
+              </div>
+              <div className={ROW.CONTROL}>
+                <SegmentedField
+                  value={draft.tcpTs ? "on" : "off"}
+                  onValueChange={(next) => setField("tcpTs", next === "on")}
+                  options={onOffOptions}
+                  ariaLabel={t(`${M}.tcp_ts.label`)}
+                  disabled={maskHeld || tsUnsupported}
+                  breakpoint="never"
+                  glyph={renderCheckGlyph}
+                />
+              </div>
+            </div>
+
+            {/* MSS clamp; empty means off. */}
+            <div className={ROW.ROOT}>
+              <div className={cn(ROW.TEXT, (maskHeld || mssUnsupported) && ROW.HELD)}>
+                <span className={ROW.LABEL_LINE}>
+                  <label htmlFor={mssId} className={ROW.LABEL}>
+                    {t(`${M}.mss.label`)}
+                  </label>
+                  <DeltaChip
+                    from={baseline === null || baseline.mss === "" ? t(`${K}.values.off`) : baseline.mss}
+                    to={draft.mss.trim() === "" ? t(`${K}.values.off`) : draft.mss.trim()}
+                  />
+                </span>
+                <span id={mssHintId} className={ROW.CONSEQUENCE}>
+                  {mssConsequence}
+                </span>
+              </div>
+              <div className={ROW.CONTROL}>
+                <Input
+                  host="container"
+                  id={mssId}
+                  type="number"
+                  inputMode="numeric"
+                  min={MSS_MIN}
+                  max={MSS_MAX}
+                  value={draft.mss}
+                  onChange={(event) => setField("mss", event.target.value)}
+                  disabled={maskHeld || mssUnsupported}
+                  aria-invalid={mssBad || undefined}
+                  aria-describedby={mssHintId}
+                  placeholder={t(`${K}.values.off`)}
+                  className={cn(FIELD, mssBad && FIELD_INVALID)}
+                />
+              </div>
+            </div>
+          </div>
+
+          {anyActive ? (
+            <div className={VERIFY}>
+              {hits > 0 ? (
+                <Badge variant="success">
+                  <ActivityIcon className="size-3" aria-hidden />
+                  {t(`${M}.verify.active`)}
+                </Badge>
+              ) : (
+                <>
+                  <Badge variant="warning">
+                    <TriangleAlertIcon className="size-3" aria-hidden />
+                    {t(`${M}.verify.idle`)}
+                  </Badge>
+                  {mask?.passthrough ? (
+                    <span className={VERIFY_TEXT}>{t(`${M}.verify.offload`)}</span>
+                  ) : null}
+                </>
+              )}
+            </div>
+          ) : null}
         </form>
       </CardContent>
       {/* Outside the form so `mt-auto` reaches the card edge; `form=` keeps Enter-to-submit.
@@ -512,7 +714,7 @@ export function TtlSettingsCard({
         status={
           blockedKey !== null ? (
             <span className={PROVENANCE_BLOCKED} role="alert">
-              {t(blockedKey, { min: TTL_MIN, max: TTL_MAX })}
+              {t(blockedKey, blockedParams)}
             </span>
           ) : dirtyCount > 0 ? (
             <span className={PROVENANCE}>
@@ -526,7 +728,7 @@ export function TtlSettingsCard({
               type="button"
               variant="ghost"
               onClick={handleDiscard}
-              disabled={isSaving || dirtyCount === 0}
+              disabled={isBusy || dirtyCount === 0}
               size="action"
               className={DISCARD}
             >
@@ -535,7 +737,7 @@ export function TtlSettingsCard({
             <SaveButton
               type="submit"
               form={formId}
-              isSaving={isSaving}
+              isSaving={isBusy}
               saved={saved}
               label={t("actions.apply")}
               disabled={!canApply}

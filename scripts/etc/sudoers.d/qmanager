@@ -181,3 +181,5 @@ www-data ALL=(root) NOPASSWD: /usr/bin/qmanager_remote_mgr
 www-data ALL=(root) NOPASSWD: /usr/bin/qmanager_band_finder
 www-data ALL=(root) NOPASSWD: /usr/bin/qmanager_homeauto
 www-data ALL=(root) NOPASSWD: /usr/bin/qmanager_gnss
+www-data ALL=(root) NOPASSWD: /usr/bin/qmanager_secaudit
+www-data ALL=(root) NOPASSWD: /usr/bin/qmanager_integrity

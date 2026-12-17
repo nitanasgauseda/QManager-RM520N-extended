@@ -11,6 +11,7 @@ import { staggerContainer, staggerItem } from "@/lib/motion";
 import { useMtuSettings } from "@/hooks/use-mtu-settings";
 import { useSimProfiles } from "@/hooks/use-sim-profiles";
 import { useTtlSettings } from "@/hooks/use-ttl-settings";
+import { useTetherMask } from "@/hooks/use-tether-mask";
 
 import { MtuSettingsCard } from "./mtu-settings-card";
 import { TtlMtuStrip } from "./ttl-mtu-strip";
@@ -91,6 +92,14 @@ const TTLandMTUSettingsComponent = () => {
   } = useMtuSettings();
 
   const {
+    data: maskData,
+    isLoading: maskLoading,
+    isSaving: maskSaving,
+    saveMask,
+    refresh: refreshMask,
+  } = useTetherMask();
+
+  const {
     activeProfileId,
     getProfile,
     isLoading: profilesLoading,
@@ -144,12 +153,13 @@ const TTLandMTUSettingsComponent = () => {
       ? "custom"
       : "default";
 
-  const isBusy = ttlSaving || mtuSaving;
+  const isBusy = ttlSaving || mtuSaving || maskSaving;
 
   const refreshBoth = useCallback(() => {
     refreshTtl();
     refreshMtu();
-  }, [refreshTtl, refreshMtu]);
+    void refreshMask();
+  }, [refreshTtl, refreshMtu, refreshMask]);
 
   // ---------------------------------------------------------------------------
   // Render
@@ -242,10 +252,13 @@ const TTLandMTUSettingsComponent = () => {
             // lands we do not know whether a profile owns TTL, and a card that
             // renders writable and then goes held a beat later has invited a
             // write it is about to refuse.
-            isLoading={ttlLoading || profilesLoading}
+            isLoading={ttlLoading || profilesLoading || maskLoading}
             isSaving={ttlSaving}
             isProfileControlled={isProfileControlled}
             onApply={saveTtlHl}
+            mask={maskData}
+            isMaskSaving={maskSaving}
+            onApplyMask={saveMask}
           />
 
           <MtuSettingsCard

@@ -467,7 +467,34 @@
     "toast_mtu_error": "Couldn't apply the MTU.",
     "toast_mtu_disable_error": "Couldn't turn off the custom MTU.",
     "mtu_load_error": "Couldn't read the MTU settings.",
-    "ttl_load_error": "Couldn't read the TTL settings."
+    "ttl_load_error": "Couldn't read the TTL settings.",
+    "mask": {
+      "group": "Tethering masking",
+      "terms_label": "About operator terms",
+      "terms": "Some plans forbid tethering or hiding it, so masking may break your operator's terms.",
+      "tcp_ts": {
+        "label": "Strip TCP timestamps",
+        "consequence": "Hides each client's clock, which can reveal that several devices share the connection."
+      },
+      "mss": {
+        "label": "MSS clamp",
+        "consequence": "{{min}}–{{max}} bytes. Leave empty to keep each client's own value."
+      },
+      "unsupported": "This modem's firewall cannot do this.",
+      "errors": {
+        "mss_range": "MSS must be between {{min}} and {{max}}, or empty for off."
+      },
+      "verify": {
+        "active": "Masking is active on forwarded traffic",
+        "idle": "No forwarded traffic seen yet",
+        "offload": "With IP Passthrough the modem's hardware offload may bypass these rules."
+      },
+      "toast_applied": "Tethering masking applied.",
+      "toast_cleared": "Tethering masking turned off.",
+      "toast_error": "Couldn't apply tethering masking.",
+      "toast_both_error": "Couldn't apply the TTL or tethering masking.",
+      "toast_all_applied": "TTL and tethering masking applied."
+    }
   },
   "ipPassthrough": {
     "page": {
@@ -716,6 +743,12 @@
         },
         "gnss": {
           "name": "GPS interference"
+        },
+        "integrity": {
+          "name": "File integrity"
+        },
+        "security_audit": {
+          "name": "Security audit"
         }
       },
       "reason": {
@@ -2347,7 +2380,18 @@
       "reachable_carrier": "Open inside the carrier network",
       "block": "Close",
       "unblock": "Open again",
-      "note": "Closing a port affects only the cellular side. Devices on your network and Tailscale keep access."
+      "note": "Closing a port affects only the cellular side. Devices on your network and Tailscale keep access.",
+      "open_count_one": "{{count}} service is open on the cellular side.",
+      "open_count_other": "{{count}} services are open on the cellular side.",
+      "close_all": "Close all open ports",
+      "close_all_title_one": "Close {{count}} open port?",
+      "close_all_title_other": "Close {{count}} open ports?",
+      "close_all_body": "They stay reachable from your network and Tailscale. You can open each one again here.",
+      "close_all_done_one": "{{count}} port closed to the internet.",
+      "close_all_done_other": "{{count}} ports closed to the internet.",
+      "close_all_partial_one": "{{count}} closed; {{skipped}} not closed because the rule limit was reached.",
+      "close_all_partial_other": "{{count}} closed; {{skipped}} not closed because the rule limit was reached.",
+      "close_all_limit": "QManager already closes the most ports it can, 32."
     },
     "device": {
       "title": "Device settings",
@@ -2472,7 +2516,23 @@
       "id_no_sa": "This SIM is not prepared for standalone 5G. On 4G the subscriber number can always be requested unencrypted.",
       "remote_title": "Commands sent to the SIM",
       "remote_on": "This SIM accepts commands sent by SMS. Operators use this for updates, and it is also how SIM attacks arrive. Cell Guard reports such messages.",
-      "remote_off": "This SIM does not accept commands sent by SMS."
+      "remote_off": "This SIM does not accept commands sent by SMS.",
+      "tls_title": "Encrypted connections",
+      "tls_hint_label": "About the TLS test",
+      "tls_hint": "Opens secure connections to six well-known sites and checks who signed their certificates.",
+      "tls": {
+        "idle": "Checks whether something on the way intercepts encrypted connections.",
+        "clean": "Every tested site presented a certificate the modem trusts.",
+        "untrusted": "A site presented a certificate the modem does not trust, a strong sign that encrypted traffic is intercepted.",
+        "changed": "A site's certificate is now signed by a different organisation than last time.",
+        "partial": "Some sites could not be reached, so the result is incomplete.",
+        "no_openssl": "This test needs OpenSSL, which is not installed on the modem."
+      },
+      "tls_verdict": {
+        "untrusted": "Untrusted",
+        "changed": "Issuer changed",
+        "error": "Unreachable"
+      }
     },
     "sim": {
       "title": "SIM card",
@@ -2546,6 +2606,111 @@
       "none": "No open connections",
       "unavailable": "Connection list is not available on this modem",
       "count": "Connections: {{n}}"
+    },
+    "integrity": {
+      "title": "File integrity",
+      "description": "Watches system, account and startup files for changes.",
+      "load_failed": "The integrity monitor could not be read",
+      "retry": "Try again",
+      "daily": "Daily check",
+      "hour": "Check at",
+      "baseline": "Baseline",
+      "files": "Files watched",
+      "no_baseline": "None yet",
+      "last_check": "Last check",
+      "updates_label": "About QManager updates",
+      "updates_hint": "QManager updates are recognised automatically, so their files never count as changes.",
+      "running": "Checking files…",
+      "running_pct": "Checking files… {{pct}}%",
+      "verdict": {
+        "unchecked": "Not checked yet",
+        "clean": "No changes",
+        "entware": "Only Entware changed",
+        "critical": "Accounts or startup changed",
+        "changed_one": "{{count}} file changed",
+        "changed_other": "{{count}} files changed"
+      },
+      "qmanager_updated": "QManager update recognised",
+      "text": {
+        "off": "Turn on the daily check to record a baseline.",
+        "unchecked": "The first check runs at the set time, or now with Check now.",
+        "clean": "Every watched file matches the baseline.",
+        "entware": "Only Entware packages changed, which usually means an install or upgrade.",
+        "critical": "Account or startup files changed. If you did not change them, someone else may have.",
+        "changed": "System files changed since the baseline. Accept them if the changes are yours."
+      },
+      "changes_label_one": "{{count}} change since the baseline",
+      "changes_label_other": "{{count}} changes since the baseline",
+      "accept": "Accept changes",
+      "group": {
+        "system": "System",
+        "accounts": "Accounts",
+        "startup": "Startup",
+        "qmanager": "QManager",
+        "entware": "Entware"
+      },
+      "what": {
+        "content": "content",
+        "mode": "permissions",
+        "owner": "owner",
+        "size": "size",
+        "link": "link target"
+      },
+      "kind": {
+        "added": "added",
+        "removed": "removed",
+        "changed": "changed"
+      },
+      "more_one": "{{count}} more not shown",
+      "more_other": "{{count}} more not shown",
+      "unsaved_one": "{{count}} unsaved change",
+      "unsaved_other": "{{count}} unsaved changes",
+      "discard": "Discard",
+      "check_now": "Check now",
+      "save": "Save",
+      "accept_title": "Accept these changes?",
+      "accept_body_one": "The current files become the new baseline, and the {{count}} listed change is no longer reported.",
+      "accept_body_other": "The current files become the new baseline, and the {{count}} listed changes are no longer reported.",
+      "accept_confirm": "Accept changes",
+      "toast_save_failed": "The integrity settings could not be saved.",
+      "toast_saved_on": "Daily integrity check set for {{time}}.",
+      "toast_saved_off": "Daily integrity check turned off.",
+      "toast_check_started": "Integrity check started.",
+      "toast_check_failed": "The integrity check could not start.",
+      "toast_accepted": "Changes accepted as the new baseline.",
+      "toast_accept_failed": "The changes could not be accepted.",
+      "running_baseline": "Recording the baseline…"
+    },
+    "weekly": {
+      "title": "Weekly audit",
+      "description": "Re-runs the operator tests and the exposure check, and alerts on anything new.",
+      "load_failed": "The audit schedule could not be read.",
+      "enabled": "Weekly run",
+      "day": "Day",
+      "hour": "Time",
+      "history": "Recent runs",
+      "history_empty": "No audit has run yet.",
+      "all_clear": "All clear",
+      "test": {
+        "header": "Headers",
+        "dns": "DNS",
+        "content": "Page changes",
+        "ports": "Blocked ports",
+        "tls": "TLS",
+        "exposure": "Open ports"
+      },
+      "running": "Audit running…",
+      "unsaved_one": "{{count}} unsaved change",
+      "unsaved_other": "{{count}} unsaved changes",
+      "discard": "Discard",
+      "run_now": "Run full audit now",
+      "save": "Save",
+      "toast_save_failed": "The audit schedule could not be saved.",
+      "toast_saved_on": "Weekly audit set for {{day}} at {{time}}.",
+      "toast_saved_off": "Weekly audit turned off.",
+      "toast_started": "Full audit started.",
+      "toast_run_failed": "The audit could not start.",
+      "running_step": "Audit running, step {{step}} of {{total}}"
     }
   },
   "activityLog": {

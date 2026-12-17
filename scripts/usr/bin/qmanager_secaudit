@@ -1,0 +1,135 @@
+#!/bin/sh
+# qmanager_secaudit — root worker for the weekly security audit (sudoers grants the bare path).
+#   run   start an audit in the background, returns at once
+#   job   internal: the audit itself
+# See docs/reference/operator-audit.md.
+
+PATH=/opt/bin:/opt/sbin:/usr/bin:/usr/sbin:/bin:/sbin:$PATH
+export PATH
+umask 022
+
+[ -n "${SUDO_USER:-}" ] && for _v in $(env | sed -n 's/^\(SAU_[A-Z_]*\|QM_[A-Z0-9_]*\|OA_[A-Z0-9_]*\|WAN_CONF\|FW_EVAL\|EU_FW\|NETSTAT_CMD\|IP_ADDR_CMD\)=.*/\1/p'); do unset "$_v"; done
+
+[ -f /usr/lib/qmanager/qlog.sh ] && . /usr/lib/qmanager/qlog.sh
+command -v qlog_init >/dev/null 2>&1 || { qlog_init() { :; }; qlog_info() { :; }; qlog_warn() { :; }; qlog_error() { :; }; qlog_debug() { :; }; }
+qlog_init "secaudit"
+[ -f /usr/lib/qmanager/platform.sh ] && . /usr/lib/qmanager/platform.sh
+command -v pid_is >/dev/null 2>&1 || pid_is() { [ -d "/proc/$1" ]; }
+. /usr/lib/qmanager/secaudit.sh
+. /usr/lib/qmanager/operator_audit_lib.sh
+
+SAU_TOTAL=6
+
+# New problems only: current verdicts minus what the previous run already showed. Prints the sentence, or nothing.
+# The first run has no previous line, so every present problem counts as new; blocked ports need a previous run.
+SAU_DIFF='
+def arr(x): if (x | type) == "array" then x else [] end;
+def hosts($r): $r.tls.hosts | if type == "object" then . else {} end;
+(if ($prev | type) == "object" then $prev.results else {} end) as $p
+| .results as $c
+| ([
+    ([hosts($c) | to_entries[] | select(.value.v == "untrusted" and hosts($p)[.key].v != "untrusted") | .key] as $u
+      | if ($u | length) > 0 then "TLS certificate not trusted for " + ($u | join(", ")) else empty end),
+    (if $c.dns.intercepted == true and $p.dns.intercepted != true then "DNS answers are being intercepted" else empty end),
+    (if $c.content.v == "changed" and $p.content.v != "changed" then "A web page was changed on the way" else empty end),
+    ((arr(if $c.header.v == "clean" or $c.header.v == "error" then [] else $c.header.names end) - arr($p.header.names)) as $h
+      | if ($h | length) > 0 then "Headers added on the way: " + ($h | join(", ")) else empty end),
+    (if $c.header.v == "modified" and $p.header.v != "modified" then "Requests are being modified on the way" else empty end),
+    ([hosts($c) | to_entries[] | select(.value.v == "changed" and hosts($p)[.key].v != "changed") | .key + " (now " + .value.o + ")"] as $x
+      | if ($x | length) > 0 then "TLS issuer changed for " + ($x | join(", ")) else empty end),
+    ((arr($c.exposure.open) - arr($p.exposure.open)) as $e
+      | if ($e | length) > 0 then "Newly open from the cellular side: " + ($e | join(", ")) else empty end),
+    (if $c.dns.nx_redirect == true and $p.dns.nx_redirect != true then "Mistyped addresses are redirected" else empty end),
+    ((if $p.ports.v == "ok" or $p.ports.v == "blocked" then arr($c.ports.blocked) - arr($p.ports.blocked) else [] end) as $b
+      | if ($b | length) > 0 then "Newly blocked ports: " + ($b | map(tostring) | join(", ")) else empty end)
+  ]) as $s
+| if ($s | length) == 0 then "" else "Security audit: " + ($s | join(". ")) + "." end'
+
+_progress() {  # <step> <label>
+    jq -n -c --argjson s "$1" --argjson t "$SAU_TOTAL" --arg l "$2" '{step: $s, total: $t, label: $l}' | _sau_write "$SAU_PROGRESS"
+}
+
+_claim() {
+    secaudit_running && [ "$(cat "$SAU_PID" 2>/dev/null)" != "$$" ] && return 1
+    printf '%s\n' "$$" > "$SAU_PID"
+}
+
+_cleanup() {
+    [ "$(cat "$SAU_PID" 2>/dev/null)" = "$$" ] && rm -f "$SAU_PID"
+    rm -f "$SAU_PROGRESS"
+    [ -n "$_work" ] && rm -rf "$_work"
+}
+
+# _compact <jq filter> <error object> <command...> — the command's JSON through the filter, or the error object.
+_compact() {
+    local filter="$1" err="$2" out r
+    shift 2
+    out=$("$@") || { printf '%s' "$err"; return 0; }
+    r=$(printf '%s' "$out" | jq -c "$filter" 2>/dev/null)
+    printf '%s' "${r:-$err}"
+}
+
+job() {
+    local now header dns content ports tls exposure line prev msg
+    _claim || exit 0
+    trap _cleanup EXIT
+    trap 'exit 1' INT TERM HUP
+    _work=$(mktemp -d /tmp/qmanager_secaudit.XXXXXX 2>/dev/null) || exit 1
+    mkdir -p "$SAU_DIR" 2>/dev/null
+    export HOME="${HOME:-/root}" TMPDIR="${TMPDIR:-/tmp}" LANG="${LANG:-C}" LC_ALL="${LC_ALL:-C}"
+
+    _progress 1 "Headers"
+    header=$(_compact '{v: .result, names: .headers}' '{"v":"error","names":[]}' oa_header_test)
+    _progress 2 "DNS"
+    dns=$(_compact '{v: (if .intercepted then "intercepted" elif .nx_redirect then "redirected" else "ok" end), intercepted, nx_redirect}' \
+        '{"v":"error","intercepted":false,"nx_redirect":false}' oa_dns_test)
+    _progress 3 "Page content"
+    content=$(_compact '{v: (if .changed then "changed" else "ok" end)}' '{"v":"error"}' oa_content_test)
+    _progress 4 "Ports"
+    ports=$(_compact '{v: (if (.blocked | length) > 0 then "blocked" else "ok" end), blocked}' '{"v":"error","blocked":[]}' oa_ports_test)
+    _progress 5 "TLS"
+    tls=$(_compact '{v: .result, hosts: (.hosts | map(select(.verdict != "unreachable")
+        | {key: .host, value: {v: .verdict, o: (if .issuer_o == "" then .issuer_cn else .issuer_o end), spki}}) | from_entries)}' \
+        '{"v":"error","hosts":{}}' oa_tls_test)
+    _progress 6 "Exposure"
+    oa_exposure_scan "$_work"
+    exposure=$(oa_exposure_summary "$_work")
+    [ -n "$exposure" ] || exposure='{"v":"unknown","open":[],"public":[]}'
+
+    now=$(date +%s)
+    line=$(jq -n -c --argjson t "$now" --argjson h "$header" --argjson d "$dns" --argjson c "$content" \
+        --argjson p "$ports" --argjson l "$tls" --argjson e "$exposure" \
+        '{t: $t, results: {header: $h, dns: $d, content: $c, ports: $p, tls: $l, exposure: $e}}') || exit 1
+
+    prev=$(tail -n 1 "$SAU_HISTORY" 2>/dev/null | jq -c 'try (if type == "object" then . else null end) catch null' 2>/dev/null)
+    [ -n "$prev" ] || prev=null
+    msg=$(printf '%s' "$line" | jq -r --argjson prev "$prev" "$SAU_DIFF" 2>/dev/null)
+
+    # Newest 51 old lines plus this one: the cap and the atomic replace in one step.
+    { tail -n $((SAU_HISTORY_MAX - 1)) "$SAU_HISTORY" 2>/dev/null; printf '%s\n' "$line"; } | _sau_write "$SAU_HISTORY" || exit 1
+    qlog_info "audit done: $([ -n "$msg" ] && echo new problems || echo nothing new)"
+    [ -z "$msg" ] || printf '%s\n' "$msg" | cut -c1-480 | _sau_write "$SAU_ALERT"
+}
+
+_work=""
+case "$1" in
+    run)
+        secaudit_running && { echo '{"success":false,"error":"already_running"}'; exit 1; }
+        [ -x "$0" ] || { echo '{"success":false,"error":"failed"}'; exit 1; }
+        if command -v setsid >/dev/null 2>&1; then
+            ( setsid "$0" job </dev/null >/dev/null 2>&1 & )
+        else
+            ( nohup "$0" job </dev/null >/dev/null 2>&1 & )
+        fi
+        i=0
+        while [ "$i" -lt 5 ]; do
+            sleep 1
+            secaudit_running && { echo '{"success":true}'; exit 0; }
+            i=$((i + 1))
+        done
+        echo '{"success":false,"error":"failed"}'
+        exit 1
+        ;;
+    job) job ;;
+    *) echo '{"success":false,"error":"unknown_verb"}'; exit 64 ;;
+esac

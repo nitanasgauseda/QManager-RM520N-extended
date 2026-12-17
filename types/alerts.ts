@@ -28,7 +28,11 @@ export type AlertEventKey =
   | "ip_change"
   | "monthly_report"
   | "router"
-  | "gnss";
+  | "gnss"
+  | "integrity"
+  | "security_audit"
+  | "honeypot"
+  | "stealth_sms";
 
 // ─── Channel transport state (identity + master enable) ──────────────────────
 
@@ -215,6 +219,10 @@ export const ALERT_EVENT_ORDER: AlertEventKey[] = [
   "monthly_report",
   "router",
   "gnss",
+  "integrity",
+  "security_audit",
+  "honeypot",
+  "stealth_sms",
 ];
 
 export const ALERT_CHANNEL_ORDER: AlertChannel[] = ["sms", "email", "telegram", "discord"];

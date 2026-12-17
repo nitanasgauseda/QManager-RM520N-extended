@@ -6,6 +6,7 @@ Install: copy `qmanager.tar.gz` to the modem, then `cd /tmp && tar xzf qmanager.
 
 ## ✨ New Features
 
+- **File integrity monitor, weekly security audit, HTTPS interception test, close-all-ports and tethering fingerprint masking** (all off by default).
 - **Home location source.** **Cellular → GPS → Location** shows whether the home came from GPS or was marked on Tower Map.
 - **GPS.** New **Cellular → GPS** page (off by default): fix and satellites, clock from GPS after reboot, jamming and spoofing detector with alerts, home location and geofence, drive track map; Cell Guard checks network time against GPS.
 - **Software Update picks the newest version by number.** eu.10 and later were hidden behind eu.9 by GitHub's text ordering.

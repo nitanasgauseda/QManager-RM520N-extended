@@ -467,7 +467,34 @@
     "toast_mtu_error": "无法应用 MTU。",
     "toast_mtu_disable_error": "无法关闭自定义 MTU。",
     "mtu_load_error": "无法读取 MTU 设置。",
-    "ttl_load_error": "无法读取 TTL 设置。"
+    "ttl_load_error": "无法读取 TTL 设置。",
+    "mask": {
+      "group": "共享网络伪装",
+      "terms_label": "关于运营商条款",
+      "terms": "部分套餐禁止共享网络或隐藏共享，因此伪装可能违反运营商条款。",
+      "tcp_ts": {
+        "label": "去除 TCP 时间戳",
+        "consequence": "隐藏每个客户端的时钟，它可能暴露多台设备共用连接。"
+      },
+      "mss": {
+        "label": "MSS 钳制",
+        "consequence": "{{min}}–{{max}} 字节。留空则保留各客户端自己的值。"
+      },
+      "unsupported": "此模组的防火墙不支持此功能。",
+      "errors": {
+        "mss_range": "MSS 必须介于 {{min}} 和 {{max}} 之间，留空则关闭。"
+      },
+      "verify": {
+        "active": "伪装正在作用于转发流量",
+        "idle": "尚未看到转发流量",
+        "offload": "开启 IP 直通时，模组的硬件卸载可能会绕过这些规则。"
+      },
+      "toast_applied": "共享网络伪装已应用。",
+      "toast_cleared": "共享网络伪装已关闭。",
+      "toast_error": "无法应用共享网络伪装。",
+      "toast_both_error": "无法应用 TTL 或共享网络伪装。",
+      "toast_all_applied": "TTL 和共享网络伪装已应用。"
+    }
   },
   "ipPassthrough": {
     "page": {
@@ -930,6 +957,12 @@
         },
         "gnss": {
           "name": "GPS 干扰"
+        },
+        "integrity": {
+          "name": "文件完整性"
+        },
+        "security_audit": {
+          "name": "安全审计"
         }
       },
       "loading": "正在加载覆盖范围",
@@ -2347,7 +2380,18 @@
       "reachable_carrier": "在运营商网络内开放",
       "block": "关闭",
       "unblock": "重新开放",
-      "note": "关闭端口只影响蜂窝侧。局域网设备和 Tailscale 仍可访问。"
+      "note": "关闭端口只影响蜂窝侧。局域网设备和 Tailscale 仍可访问。",
+      "open_count_one": "蜂窝网络侧有 {{count}} 项服务开放。",
+      "open_count_other": "蜂窝网络侧有 {{count}} 项服务开放。",
+      "close_all": "关闭所有开放的端口",
+      "close_all_title_one": "关闭 {{count}} 个开放的端口？",
+      "close_all_title_other": "关闭 {{count}} 个开放的端口？",
+      "close_all_body": "它们仍可从您的网络和 Tailscale 访问。您可以在这里逐个重新开放。",
+      "close_all_done_one": "已对互联网关闭 {{count}} 个端口。",
+      "close_all_done_other": "已对互联网关闭 {{count}} 个端口。",
+      "close_all_partial_one": "已关闭 {{count}} 个；{{skipped}} 个因达到规则上限而未关闭。",
+      "close_all_partial_other": "已关闭 {{count}} 个；{{skipped}} 个因达到规则上限而未关闭。",
+      "close_all_limit": "QManager 已关闭可关闭的最大端口数 32 个。"
     },
     "device": {
       "title": "设备设置",
@@ -2472,7 +2516,23 @@
       "id_no_sa": "此 SIM 卡未为独立组网 5G 做好准备。在 4G 上，用户号码始终可以被以未加密方式请求。",
       "remote_title": "发送给 SIM 卡的命令",
       "remote_on": "此 SIM 卡接受通过短信发送的命令。运营商用它进行更新，这也是 SIM 卡攻击的途径。Cell Guard 会报告此类短信。",
-      "remote_off": "此 SIM 卡不接受通过短信发送的命令。"
+      "remote_off": "此 SIM 卡不接受通过短信发送的命令。",
+      "tls_title": "加密连接",
+      "tls_hint_label": "关于 TLS 测试",
+      "tls_hint": "与六个知名网站建立安全连接，并检查其证书的签发者。",
+      "tls": {
+        "idle": "检查途中是否有设备拦截加密连接。",
+        "clean": "所有测试的网站都提供了模组信任的证书。",
+        "untrusted": "某个网站提供了模组不信任的证书，这强烈表明加密流量被拦截。",
+        "changed": "某个网站的证书现在由与上次不同的机构签发。",
+        "partial": "部分网站无法访问，因此结果不完整。",
+        "no_openssl": "此测试需要 OpenSSL，但模组上未安装。"
+      },
+      "tls_verdict": {
+        "untrusted": "不受信任",
+        "changed": "签发者已变",
+        "error": "无法访问"
+      }
     },
     "sim": {
       "title": "SIM 卡",
@@ -2546,6 +2606,111 @@
       "none": "没有打开的连接",
       "unavailable": "此调制解调器无法提供连接列表",
       "count": "连接：{{n}}"
+    },
+    "integrity": {
+      "title": "文件完整性",
+      "description": "监视系统、账户和启动文件的变化。",
+      "load_failed": "无法读取完整性监视器",
+      "retry": "重试",
+      "daily": "每日检查",
+      "hour": "检查时间",
+      "baseline": "基线",
+      "files": "监视的文件",
+      "no_baseline": "尚无",
+      "last_check": "上次检查",
+      "updates_label": "关于 QManager 更新",
+      "updates_hint": "QManager 更新会被自动识别，其文件不会被计为变化。",
+      "running": "正在检查文件…",
+      "running_pct": "正在检查文件… {{pct}}%",
+      "verdict": {
+        "unchecked": "尚未检查",
+        "clean": "无变化",
+        "entware": "仅 Entware 有变化",
+        "critical": "账户或启动项有变化",
+        "changed_one": "{{count}} 个文件有变化",
+        "changed_other": "{{count}} 个文件有变化"
+      },
+      "qmanager_updated": "已识别 QManager 更新",
+      "text": {
+        "off": "开启每日检查以记录基线。",
+        "unchecked": "首次检查将在设定时间运行，也可点击“立即检查”。",
+        "clean": "所有监视的文件都与基线一致。",
+        "entware": "只有 Entware 软件包有变化，通常是安装或升级所致。",
+        "critical": "账户或启动文件有变化。如果不是您更改的，可能是其他人所为。",
+        "changed": "系统文件自基线以来有变化。如果是您所做的更改，请接受。"
+      },
+      "changes_label_one": "自基线以来 {{count}} 处变化",
+      "changes_label_other": "自基线以来 {{count}} 处变化",
+      "accept": "接受变化",
+      "group": {
+        "system": "系统",
+        "accounts": "账户",
+        "startup": "启动",
+        "qmanager": "QManager",
+        "entware": "Entware"
+      },
+      "what": {
+        "content": "内容",
+        "mode": "权限",
+        "owner": "所有者",
+        "size": "大小",
+        "link": "链接目标"
+      },
+      "kind": {
+        "added": "新增",
+        "removed": "已删除",
+        "changed": "已更改"
+      },
+      "more_one": "另有 {{count}} 项未显示",
+      "more_other": "另有 {{count}} 项未显示",
+      "unsaved_one": "{{count}} 项未保存的更改",
+      "unsaved_other": "{{count}} 项未保存的更改",
+      "discard": "放弃",
+      "check_now": "立即检查",
+      "save": "保存",
+      "accept_title": "接受这些变化？",
+      "accept_body_one": "当前文件将成为新的基线，列出的 {{count}} 处变化将不再报告。",
+      "accept_body_other": "当前文件将成为新的基线，列出的 {{count}} 处变化将不再报告。",
+      "accept_confirm": "接受变化",
+      "toast_save_failed": "无法保存完整性设置。",
+      "toast_saved_on": "每日完整性检查已设为 {{time}}。",
+      "toast_saved_off": "每日完整性检查已关闭。",
+      "toast_check_started": "完整性检查已开始。",
+      "toast_check_failed": "无法开始完整性检查。",
+      "toast_accepted": "变化已作为新基线接受。",
+      "toast_accept_failed": "无法接受这些变化。",
+      "running_baseline": "正在记录基线…"
+    },
+    "weekly": {
+      "title": "每周审计",
+      "description": "重新运行运营商测试和暴露检查，发现新问题时发出警报。",
+      "load_failed": "无法读取审计计划。",
+      "enabled": "每周运行",
+      "day": "日期",
+      "hour": "时间",
+      "history": "最近运行",
+      "history_empty": "尚未运行过审计。",
+      "all_clear": "一切正常",
+      "test": {
+        "header": "标头",
+        "dns": "DNS",
+        "content": "页面修改",
+        "ports": "被封锁的端口",
+        "tls": "TLS",
+        "exposure": "开放的端口"
+      },
+      "running": "审计运行中…",
+      "unsaved_one": "{{count}} 项未保存的更改",
+      "unsaved_other": "{{count}} 项未保存的更改",
+      "discard": "放弃",
+      "run_now": "立即运行完整审计",
+      "save": "保存",
+      "toast_save_failed": "无法保存审计计划。",
+      "toast_saved_on": "每周审计已设为{{day}} {{time}}。",
+      "toast_saved_off": "每周审计已关闭。",
+      "toast_started": "完整审计已开始。",
+      "toast_run_failed": "无法开始审计。",
+      "running_step": "审计运行中，第 {{step}} 步，共 {{total}} 步"
     }
   },
   "activityLog": {

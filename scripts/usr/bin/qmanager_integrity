@@ -1,0 +1,213 @@
+#!/bin/sh
+# qmanager_integrity — root helper for the file integrity monitor (sudoers grants the bare path).
+#   enable     turn the monitor on and build the first baseline in the background
+#   disable    turn the monitor off and stop a running job
+#   baseline   rebuild the baseline from the files as they are now (background)
+#   check      compare the files with the baseline in the background; builds the baseline when there is none
+#   accept     make the files of the last check the new baseline (what the user reviewed, not a new scan)
+#   job <check|baseline>   internal: the run itself
+# See docs/reference/integrity.md.
+
+PATH=/opt/bin:/opt/sbin:/usr/bin:/usr/sbin:/bin:/sbin:$PATH
+export PATH
+umask 022
+
+[ -n "${SUDO_USER:-}" ] && for _v in $(env | sed -n 's/^\(IT_[A-Z_]*\)=.*/\1/p'); do unset "$_v"; done
+
+[ -f /usr/lib/qmanager/qlog.sh ] && . /usr/lib/qmanager/qlog.sh
+command -v qlog_init >/dev/null 2>&1 || { qlog_init() { :; }; qlog_info() { :; }; qlog_warn() { :; }; qlog_error() { :; }; qlog_debug() { :; }; }
+qlog_init "integrity"
+[ -f /usr/lib/qmanager/platform.sh ] && . /usr/lib/qmanager/platform.sh
+. /usr/lib/qmanager/integrity.sh
+
+fail() { printf '{"success":false,"error":"%s"}\n' "$1"; exit 1; }
+
+_it_kind=""
+_it_work=""
+_it_owner=0
+
+_it_ensure_dir() {
+    mkdir -p "$IT_DIR" 2>/dev/null && chmod 755 "$IT_DIR" 2>/dev/null
+}
+
+# Progress file for the CGI poll; <pct> is 0-100.
+_it_progress() {
+    printf '{"running":true,"kind":"%s","progress":%s}\n' "$_it_kind" "$1" | _it_write "$IT_PROGRESS"
+}
+
+_it_cleanup() {
+    [ -n "$_it_work" ] && rm -rf "$_it_work"
+    if [ "$_it_owner" = "1" ]; then
+        rm -f "$IT_PROGRESS" "$IT_PID"
+    fi
+}
+
+# Take the pid file exclusively (a stale one is replaced once), then drop the marker _it_start waits for.
+_it_claim() {
+    if ! ( set -C; printf '%s\n' "$$" > "$IT_PID" ) 2>/dev/null; then
+        _it_running && return 1
+        rm -f "$IT_PID"
+        ( set -C; printf '%s\n' "$$" > "$IT_PID" ) 2>/dev/null || return 1
+    fi
+    rm -f "$IT_PID.started"
+    ( set -C; : > "$IT_PID.started" ) 2>/dev/null
+    return 0
+}
+
+# Starts "job <kind>" in its own session and waits up to 5 s for it to claim the pid file; the marker
+# also covers a job that has already finished.
+_it_start() {
+    local i=0
+    [ -x "$0" ] || return 1
+    rm -f "$IT_PID.started"
+    if command -v setsid >/dev/null 2>&1; then
+        ( setsid "$0" job "$1" </dev/null >/dev/null 2>&1 & )
+    else
+        ( nohup "$0" job "$1" </dev/null >/dev/null 2>&1 & )
+    fi
+    while [ "$i" -lt 5 ]; do
+        sleep 1
+        { [ -e "$IT_PID.started" ] || _it_running; } && return 0
+        i=$((i + 1))
+    done
+    return 1
+}
+
+_it_set_enabled() {  # <true|false>
+    integrity_config | jq -c --argjson e "$1" '.enabled = $e' | _it_write "$IT_CONFIG"
+}
+
+_it_valid_baseline() { integrity_header "$IT_BASELINE" >/dev/null 2>&1; }
+
+_it_clear_state() { rm -f "$IT_CURRENT" "$IT_ALERT" "$IT_ALERTED"; }
+
+# The job. Writes the baseline (kind baseline) or the comparison (kind check) and hands off the alert.
+_it_job() {
+    local kind="$1" t0 t1 files iv bat bv old rebased=false fp prev
+    _it_kind="$kind"
+    _it_ensure_dir || exit 1
+    _it_claim || exit 0
+    _it_owner=1
+    trap _it_cleanup EXIT
+    trap '_it_stop=1' INT TERM
+    command -v renice >/dev/null 2>&1 && renice -n 19 -p $$ >/dev/null 2>&1
+    command -v ionice >/dev/null 2>&1 && ionice -c 3 -p $$ >/dev/null 2>&1
+    _it_work=$(mktemp -d /tmp/qmanager_integrity.XXXXXX 2>/dev/null) || exit 1
+    t0=$(date +%s)
+    _it_progress 0
+    if ! integrity_scan "$_it_work/cur" "$_it_work" || [ "$_it_stop" = "1" ]; then
+        qlog_warn "integrity: scan stopped or failed"
+        exit 1
+    fi
+    files=$(wc -l < "$_it_work/cur")
+    files=$((files + 0))
+    iv=$(integrity_version)
+
+    if [ "$kind" = "check" ] && ! _it_valid_baseline; then kind=baseline; fi
+
+    if [ "$kind" = "baseline" ]; then
+        t1=$(date +%s)
+        integrity_write_set "$IT_BASELINE" "$_it_work/cur" "$iv" "$t1" || exit 1
+        : > "$_it_work/diff"
+        integrity_result "$_it_work/diff" "$t1" $((t1 - t0)) "$files" "$t1" false | _it_write "$IT_LAST" || exit 1
+        _it_clear_state
+        qlog_info "integrity: baseline of $files files"
+        exit 0
+    fi
+
+    set -- $(integrity_header "$IT_BASELINE")
+    bat="$1"; bv="$3"
+    case "$bat" in ''|*[!0-9]*) bat=0 ;; esac
+    sed '/^#/d' "$IT_BASELINE" > "$_it_work/old"
+    if [ "$bv" != "$iv" ]; then
+        integrity_rebase_group "$_it_work/old" "$_it_work/cur" "$_it_work/rebased" || exit 1
+        integrity_write_set "$IT_BASELINE" "$_it_work/rebased" "$iv" "$bat" || exit 1
+        old="$_it_work/rebased"
+        rebased=true
+    else
+        old="$_it_work/old"
+    fi
+    _it_progress 95
+    integrity_diff "$old" "$_it_work/cur" "$_it_work/diff" || exit 1
+    t1=$(date +%s)
+    integrity_result "$_it_work/diff" "$t1" $((t1 - t0)) "$files" "$bat" "$rebased" | _it_write "$IT_LAST" || exit 1
+
+    if [ -s "$_it_work/diff" ]; then
+        integrity_write_set "$IT_CURRENT" "$_it_work/cur" "$iv" "$t1" || exit 1
+    else
+        rm -f "$IT_CURRENT"
+    fi
+
+    # One alert per distinct set of changes outside qmanager; it goes out through the poller.
+    awk -F'\t' '$4 != "qmanager"' "$_it_work/diff" > "$_it_work/out"
+    if [ -s "$_it_work/out" ]; then
+        fp=$(sha256sum < "$_it_work/out" | cut -d' ' -f1)
+        prev=$(cat "$IT_ALERTED" 2>/dev/null)
+        if [ "$fp" != "$prev" ] && [ "$(integrity_config | jq -r '.enabled')" = "true" ]; then
+            integrity_alert_text "$_it_work/out" | _it_write "$IT_ALERT" && printf '%s\n' "$fp" | _it_write "$IT_ALERTED"
+        fi
+    else
+        rm -f "$IT_ALERTED"
+    fi
+    qlog_info "integrity: checked $files files"
+    exit 0
+}
+
+case "$1" in
+    enable)
+        _it_ensure_dir || fail failed
+        _it_running && fail busy
+        _it_set_enabled true || fail write_failed
+        _it_start baseline || fail failed
+        echo '{"success":true,"started":true}'
+        ;;
+    disable)
+        _it_set_enabled false || fail write_failed
+        if _it_running; then
+            kill -TERM "$(cat "$IT_PID")" 2>/dev/null
+        fi
+        rm -f "$IT_ALERT"
+        echo '{"success":true}'
+        ;;
+    baseline)
+        _it_ensure_dir || fail failed
+        _it_running && fail busy
+        _it_start baseline || fail failed
+        echo '{"success":true,"started":true}'
+        ;;
+    check)
+        _it_ensure_dir || fail failed
+        if _it_running; then
+            echo '{"success":true,"started":false}'
+            exit 0
+        fi
+        if _it_valid_baseline; then k=check; else k=baseline; fi
+        _it_start "$k" || fail failed
+        printf '{"success":true,"started":true,"kind":"%s"}\n' "$k"
+        ;;
+    accept)
+        _it_running && fail busy
+        [ -f "$IT_CURRENT" ] && set -- $(integrity_header "$IT_CURRENT") || fail nothing_to_accept
+        [ -n "$1" ] || fail nothing_to_accept
+        _w=$(mktemp -d /tmp/qmanager_integrity.XXXXXX 2>/dev/null) || fail failed
+        _now=$(date +%s)
+        sed '/^#/d' "$IT_CURRENT" > "$_w/e"
+        integrity_write_set "$IT_BASELINE" "$_w/e" "$3" "$_now" || { rm -rf "$_w"; fail write_failed; }
+        rm -rf "$_w"
+        if [ -f "$IT_LAST" ]; then
+            jq -c --argjson now "$_now" '.added = [] | .removed = [] | .changed = []
+                | .counts = {added: 0, removed: 0, changed: 0}
+                | .groups = {accounts: 0, startup: 0, system: 0, qmanager: 0, entware: 0}
+                | .baseline_at = $now | .qmanager_updated = false' "$IT_LAST" 2>/dev/null | _it_write "$IT_LAST"
+        fi
+        _it_clear_state
+        echo '{"success":true}'
+        ;;
+    job)
+        case "$2" in check|baseline) _it_job "$2" ;; *) fail unknown_job ;; esac
+        ;;
+    *)
+        echo '{"success":false,"error":"unknown_verb"}'
+        exit 64
+        ;;
+esac
