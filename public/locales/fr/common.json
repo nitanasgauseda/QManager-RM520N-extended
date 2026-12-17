@@ -749,6 +749,12 @@
         },
         "security_audit": {
           "name": "Audit de sécurité"
+        },
+        "honeypot": {
+          "name": "Pot de miel"
+        },
+        "stealth_sms": {
+          "name": "SMS cachés"
         }
       },
       "reason": {
@@ -2711,6 +2717,57 @@
       "toast_started": "Audit complet lancé.",
       "toast_run_failed": "Impossible de lancer l'audit.",
       "running_step": "Audit en cours, étape {{step}} sur {{total}}"
+    },
+    "honeypot": {
+      "title": "Pot de miel",
+      "description": "De faux services de connexion côté mobile qui enregistrent qui frappe à la porte.",
+      "enable": "Pot de miel",
+      "ports": "Ports",
+      "autoban": "Bloquer les visiteurs répétés",
+      "ban_after": "Bloquer après",
+      "hits_one": "{{count}} tentative",
+      "hits_other": "{{count}} tentatives",
+      "no_ports": "Choisissez au moins un port.",
+      "state": {
+        "listening": "À l'écoute",
+        "stopped": "Arrêté",
+        "off": "Désactivé"
+      },
+      "scope": "Seules les connexions du réseau mobile l'atteignent. Votre LAN n'est pas touché.",
+      "total": "Tentatives",
+      "unique": "Sources",
+      "port_count": "Port {{port}} : {{count}}",
+      "top_users": "Identifiants fréquents",
+      "top_passwords": "Mots de passe fréquents",
+      "top_sources": "Sources principales",
+      "recent": "Tentatives récentes",
+      "empty": "Aucune tentative de connexion pour l'instant.",
+      "bans_one": "{{count}} adresse bloquée",
+      "bans_other": "{{count}} adresses bloquées",
+      "unban": "Débloquer",
+      "clear": "Vider le journal",
+      "clear_title": "Vider le journal du pot de miel ?",
+      "clear_body": "Toutes les tentatives enregistrées et les statistiques sont supprimées.",
+      "unsaved": "Modifications non enregistrées",
+      "discard": "Annuler",
+      "save": "Enregistrer",
+      "blocked_clean": "Aucune modification à enregistrer",
+      "load_failed": "Impossible de charger le pot de miel.",
+      "retry": "Réessayer",
+      "toast_saved_on": "Pot de miel enregistré.",
+      "toast_saved_off": "Pot de miel désactivé.",
+      "toast_save_failed": "Impossible d'enregistrer le pot de miel.",
+      "toast_unbanned": "{{ip}} débloquée.",
+      "toast_unban_failed": "Impossible de débloquer l'adresse.",
+      "toast_cleared": "Journal du pot de miel vidé.",
+      "toast_clear_failed": "Impossible de vider le journal.",
+      "passthrough": "Il ne capte les scans que si IP Passthrough est désactivé ; sinon c'est le routeur qui les reçoit.",
+      "skipped": {
+        "wan_blocked": "Port {{port}} : bloqué par le Contrôle de sécurité",
+        "web_ui": "Port {{port}} : utilisé par QManager",
+        "forwarded": "Port {{port}} : redirigé vers le routeur",
+        "other": "Port {{port}} : ignoré"
+      }
     }
   },
   "activityLog": {

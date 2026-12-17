@@ -16,6 +16,7 @@
 #   QMANAGER_WAN        ports closed on rmnet+ from System Settings -> Security (wan_block.conf)
 #   QMANAGER_STEALTH*   no ping answers, unreachables or probe RSTs on rmnet+ (wan_stealth)
 #   QMANAGER_LAN6*      no IPv6 for the LAN (lan_ipv6_off)
+#   QMANAGER_HP*        honeypot redirect, guard and ban chains, built by qmanager_honeypot (honeypot_on)
 # `ensure` re-applies everything when a hook is missing or one should be gone (watch.sh, every 120 s).
 #
 # Usage: qmanager_firewall {start|stop|restart|reload|watch|ensure}
@@ -76,6 +77,8 @@ ST_OUT="QMANAGER_STEALTH_OUT"
 LAN6_FLAG="${QM_LAN6_OFF_FLAG:-/etc/qmanager/lan_ipv6_off}"
 LAN6_FWD="QMANAGER_LAN6"
 LAN6_OUT="QMANAGER_LAN6_OUT"
+HP_FLAG="${QM_HP_FLAG:-/etc/qmanager/honeypot_on}"
+HP_BIN="${QM_HP_BIN:-/usr/bin/qmanager_honeypot}"
 
 use_input() {
     HOOK="INPUT"; HOOK_ARGS=""; CHAIN="QMANAGER_FW"; STAGE="QMANAGER_FW_NEW"
@@ -315,8 +318,12 @@ lan6_start() {
     _hook ip6tables OUTPUT "$LAN6_OUT" on
 }
 
-extras_start() { wan_start; stealth_start; lan6_start; }
-extras_stop() { wan_stop; stealth_stop; lan6_stop; }
+# The honeypot helper owns its chains; it leaves ports in wan_block.conf alone and works with stealth on.
+hp_start() { [ -x "$HP_BIN" ] && "$HP_BIN" rules; return 0; }
+hp_stop() { [ -x "$HP_BIN" ] && "$HP_BIN" rules-off; return 0; }
+
+extras_start() { wan_start; stealth_start; lan6_start; hp_start; }
+extras_stop() { wan_stop; stealth_stop; lan6_stop; hp_stop; }
 
 _hooked() { "$1" $W -C "$2" -j "$3" 2>/dev/null; }
 
@@ -342,6 +349,7 @@ do_ensure() {
             _hooked ip6tables FORWARD "$LAN6_FWD" && { do_start; return; }
         fi
     fi
+    if [ -f "$HP_FLAG" ] && [ -x "$HP_BIN" ] && ! "$HP_BIN" rules-check; then do_start; return; fi
     return 0
 }
 

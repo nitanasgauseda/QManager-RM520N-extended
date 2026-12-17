@@ -2477,6 +2477,72 @@
       "used_of_total": "{{used}} de {{total}}",
       "unavailable": "No disponible",
       "save_failed": "No se pudo guardar el almacenamiento de mensajes."
+    },
+    "hidden": {
+      "title": "Detector de SMS ocultos",
+      "description": "Revisa los mensajes guardados en busca de SMS silenciosos, flash y de actualización de SIM.",
+      "enable": "Detector",
+      "on": "Activado",
+      "off": "Desactivado",
+      "last_check": "Última revisión",
+      "verdict": {
+        "off": "Desactivado",
+        "running": "Revisando",
+        "never": "Sin revisar aún",
+        "clean": "Nada encontrado",
+        "flagged_one": "{{count}} encontrado",
+        "flagged_other": "{{count}} encontrados",
+        "busy": "Módem ocupado",
+        "error": "Revisión fallida"
+      },
+      "limits_label": "Lo que esta revisión no ve",
+      "limits": {
+        "consumed": "Los SMS silenciosos y de actualización de SIM suelen procesarse en el módem o la SIM antes de guardarse, así que un registro vacío no es prueba.",
+        "stored_only": "Solo se revisan mensajes guardados, cada 5 minutos; uno borrado antes no se ve.",
+        "no_body": "El texto de los mensajes nunca se registra."
+      },
+      "log_label_one": "{{count}} mensaje oculto",
+      "log_label_other": "{{count}} mensajes ocultos",
+      "unknown_sender": "Remitente desconocido",
+      "kind": {
+        "class0": "Flash",
+        "type0": "Silencioso (tipo 0)",
+        "replace": "Reemplazo",
+        "sim_download": "Actualización de SIM",
+        "wap_push": "WAP push",
+        "port": "Puerto de aplicación",
+        "mwi": "Aviso de buzón de voz",
+        "other": "Otro"
+      },
+      "port": "Puerto {{port}}",
+      "empty": "No se encontraron mensajes ocultos.",
+      "empty_off": "Activa el detector para revisar los mensajes guardados.",
+      "unsaved": "Cambio sin guardar",
+      "discard": "Descartar",
+      "save": "Guardar",
+      "blocked_clean": "No hay cambios que guardar",
+      "check_now": "Revisar ahora",
+      "clear": "Vaciar registro",
+      "clear_title": "¿Vaciar el registro de SMS ocultos?",
+      "clear_body": "Se borra la lista de mensajes marcados. Los mensajes siguen en esta página.",
+      "load_failed": "No se pudo cargar el detector.",
+      "retry": "Reintentar",
+      "status": {
+        "busy": "El módem estaba ocupado.",
+        "error": "El módem no respondió."
+      },
+      "toast": {
+        "saved_on": "Detector de SMS ocultos activado.",
+        "saved_off": "Detector de SMS ocultos desactivado.",
+        "save_failed": "No se pudo guardar el detector.",
+        "checked_one": "{{count}} mensaje guardado revisado.",
+        "checked_other": "{{count}} mensajes guardados revisados.",
+        "check_failed": "La revisión no terminó.",
+        "check_timeout": "La revisión aún no se ha ejecutado. Inténtalo en un minuto.",
+        "cleared": "Registro de SMS ocultos vaciado.",
+        "clear_failed": "No se pudo vaciar el registro."
+      },
+      "consequence": "Revisar marca como leídos los mensajes no leídos del módem."
     }
   },
   "tower_locking": {
@@ -3281,6 +3347,56 @@
       "copy_failed": "No se pudo copiar la posición.",
       "track_cleared": "Recorrido del {{day}} borrado.",
       "track_clear_failed": "No se pudo borrar el recorrido."
+    },
+    "operator": {
+      "title": "Lo que sabe el operador",
+      "description": "Dónde puede situarte la red a partir de tu celda de servicio y su temporización.",
+      "check": "Comprobar",
+      "refresh": "Actualizar",
+      "refresh_failed": "Falló la actualización",
+      "idle_title": "Mira tu posición como la ve el operador",
+      "idle_hint": "Lee una vez la celda de servicio, el avance de temporización y las vecinas. Nada se ejecuta en segundo plano.",
+      "map_label": "Mapa de lo que el operador puede deducir",
+      "legend": {
+        "serving": "Torre de servicio",
+        "ring": "Anillo de avance de temporización",
+        "neighbour": "Torre vecina",
+        "estimate": "Estimación del operador",
+        "truth_gps": "Tú (GPS)",
+        "truth_home": "Tú (casa)"
+      },
+      "no_tower_title": "La torre de servicio no tiene posición",
+      "no_tower_hint": "Añádela en el Mapa de torres para ver la estimación en el mapa.",
+      "serving_cell": "Celda de servicio",
+      "channel": "Canal",
+      "pci": "PCI {{n}}",
+      "earfcn": "EARFCN {{n}}",
+      "ta": "Avance de temporización",
+      "ring": "de {{min}} a {{max}}",
+      "no_ta": "No informado",
+      "neighbours": "Torres vecinas",
+      "located": "{{n}} de {{total}} ubicadas",
+      "none_measured": "Ninguna medida",
+      "estimate": "Estimación del operador",
+      "within": "a menos de {{d}}",
+      "method": {
+        "ta_ring": "por temporización",
+        "ta_ring+neighbours": "por temporización y vecinas",
+        "tower_only": "solo la torre"
+      },
+      "no_estimate": "Datos insuficientes",
+      "error": "Desvío",
+      "vs_gps": "de tu posición GPS",
+      "vs_home": "de tu casa",
+      "no_truth": "Sin posición GPS ni casa definida",
+      "note": "Los operadores también registran cada celda que usas, así que esto es lo mínimo que saben.",
+      "m": "{{n}} m",
+      "km": "{{n}} km",
+      "errors": {
+        "no_status": "El módem aún no ha informado.",
+        "no_serving_cell": "El módem aún no tiene celda de servicio.",
+        "failed": "No se pudo leer la celda de servicio."
+      }
     }
   }
 }

@@ -74,7 +74,8 @@
     "network_diagnostics": "诊断",
     "remote_access": "远程访问",
     "link_check": "链路检查",
-    "home_assistant": "Home Assistant"
+    "home_assistant": "Home Assistant",
+    "privacy": "隐私"
   },
   "header": {
     "role": "管理员"

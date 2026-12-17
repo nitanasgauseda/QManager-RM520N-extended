@@ -2477,6 +2477,72 @@
       "used_of_total": "{{used}} of {{total}}",
       "unavailable": "Unavailable",
       "save_failed": "Couldn't save message storage."
+    },
+    "hidden": {
+      "title": "Hidden SMS detector",
+      "description": "Checks stored messages for silent, flash and SIM-update SMS.",
+      "enable": "Detector",
+      "on": "On",
+      "off": "Off",
+      "last_check": "Last check",
+      "verdict": {
+        "off": "Off",
+        "running": "Checking",
+        "never": "Not checked yet",
+        "clean": "Nothing found",
+        "flagged_one": "{{count}} found",
+        "flagged_other": "{{count}} found",
+        "busy": "Modem busy",
+        "error": "Check failed"
+      },
+      "limits_label": "What this check cannot see",
+      "limits": {
+        "consumed": "Silent and SIM-update SMS are often handled by the modem or SIM before they are stored, so an empty log is not proof.",
+        "stored_only": "Only stored messages are checked, every 5 minutes; one deleted before then is not seen.",
+        "no_body": "Message text is never logged."
+      },
+      "log_label_one": "{{count}} hidden message",
+      "log_label_other": "{{count}} hidden messages",
+      "unknown_sender": "Unknown sender",
+      "kind": {
+        "class0": "Flash",
+        "type0": "Silent (type 0)",
+        "replace": "Replace",
+        "sim_download": "SIM update",
+        "wap_push": "WAP push",
+        "port": "App port",
+        "mwi": "Voicemail indicator",
+        "other": "Other"
+      },
+      "port": "Port {{port}}",
+      "empty": "No hidden messages found.",
+      "empty_off": "Turn the detector on to check stored messages.",
+      "unsaved": "Unsaved change",
+      "discard": "Discard",
+      "save": "Save",
+      "blocked_clean": "No changes to save",
+      "check_now": "Check now",
+      "clear": "Clear log",
+      "clear_title": "Clear the hidden SMS log?",
+      "clear_body": "The list of flagged messages is deleted. The messages stay on this page.",
+      "load_failed": "Could not load the detector.",
+      "retry": "Retry",
+      "status": {
+        "busy": "The modem was busy.",
+        "error": "The modem did not answer."
+      },
+      "toast": {
+        "saved_on": "Hidden SMS detector turned on.",
+        "saved_off": "Hidden SMS detector turned off.",
+        "save_failed": "Could not save the detector.",
+        "checked_one": "Checked {{count}} stored message.",
+        "checked_other": "Checked {{count}} stored messages.",
+        "check_failed": "The check did not finish.",
+        "check_timeout": "The check has not run yet. Try again in a minute.",
+        "cleared": "Hidden SMS log cleared.",
+        "clear_failed": "Could not clear the log."
+      },
+      "consequence": "Checking marks unread messages on the modem as read."
     }
   },
   "tower_locking": {
@@ -3281,6 +3347,56 @@
       "copy_failed": "Could not copy the position.",
       "track_cleared": "Track for {{day}} deleted.",
       "track_clear_failed": "Could not delete the track."
+    },
+    "operator": {
+      "title": "What the operator knows",
+      "description": "Where the network can place you from your serving cell and its timing.",
+      "check": "Check",
+      "refresh": "Refresh",
+      "refresh_failed": "Refresh failed",
+      "idle_title": "See your position as the operator sees it",
+      "idle_hint": "Reads the serving cell, timing advance and neighbours once. Nothing runs in the background.",
+      "map_label": "Map of what the operator can work out",
+      "legend": {
+        "serving": "Serving tower",
+        "ring": "Timing advance ring",
+        "neighbour": "Neighbour tower",
+        "estimate": "Operator estimate",
+        "truth_gps": "You (GPS)",
+        "truth_home": "You (home)"
+      },
+      "no_tower_title": "The serving tower has no position",
+      "no_tower_hint": "Add it on Tower Map to see the estimate on a map.",
+      "serving_cell": "Serving cell",
+      "channel": "Channel",
+      "pci": "PCI {{n}}",
+      "earfcn": "EARFCN {{n}}",
+      "ta": "Timing advance",
+      "ring": "{{min}} to {{max}}",
+      "no_ta": "Not reported",
+      "neighbours": "Neighbour towers",
+      "located": "{{n}} of {{total}} located",
+      "none_measured": "None measured",
+      "estimate": "Operator estimate",
+      "within": "within {{d}}",
+      "method": {
+        "ta_ring": "from timing",
+        "ta_ring+neighbours": "from timing and neighbours",
+        "tower_only": "tower only"
+      },
+      "no_estimate": "Not enough data",
+      "error": "Off by",
+      "vs_gps": "from your GPS fix",
+      "vs_home": "from your home",
+      "no_truth": "No GPS fix or home set",
+      "note": "Operators also keep a record of every cell you use, so this is the least they know.",
+      "m": "{{n}} m",
+      "km": "{{n}} km",
+      "errors": {
+        "no_status": "The modem has not reported yet.",
+        "no_serving_cell": "The modem has no serving cell yet.",
+        "failed": "Could not read the serving cell."
+      }
     }
   }
 }

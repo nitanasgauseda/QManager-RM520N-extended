@@ -2477,6 +2477,72 @@
       "used_of_total": "{{used}} / {{total}}",
       "unavailable": "無法使用",
       "save_failed": "無法儲存簡訊儲存位置。"
+    },
+    "hidden": {
+      "title": "隱藏簡訊偵測",
+      "description": "檢查已儲存的訊息中是否有靜默簡訊、快閃簡訊和 SIM 更新簡訊。",
+      "enable": "偵測",
+      "on": "開",
+      "off": "關",
+      "last_check": "上次檢查",
+      "verdict": {
+        "off": "關",
+        "running": "正在檢查",
+        "never": "尚未檢查",
+        "clean": "未發現",
+        "flagged_one": "發現 {{count}} 則",
+        "flagged_other": "發現 {{count}} 則",
+        "busy": "調變解調器忙碌",
+        "error": "檢查失敗"
+      },
+      "limits_label": "此檢查無法發現的內容",
+      "limits": {
+        "consumed": "靜默簡訊和 SIM 更新簡訊常在儲存前就被調變解調器或 SIM 處理，所以記錄為空並不能證明沒有收到。",
+        "stored_only": "只檢查已儲存的訊息，每 5 分鐘一次；在此之前被刪除的訊息不會被發現。",
+        "no_body": "不會記錄訊息內文。"
+      },
+      "log_label_one": "{{count}} 則隱藏訊息",
+      "log_label_other": "{{count}} 則隱藏訊息",
+      "unknown_sender": "未知寄件者",
+      "kind": {
+        "class0": "快閃簡訊",
+        "type0": "靜默（類型 0）",
+        "replace": "取代",
+        "sim_download": "SIM 更新",
+        "wap_push": "WAP 推播",
+        "port": "應用程式連接埠",
+        "mwi": "語音信箱提示",
+        "other": "其他"
+      },
+      "port": "連接埠 {{port}}",
+      "empty": "未發現隱藏訊息。",
+      "empty_off": "開啟偵測以檢查已儲存的訊息。",
+      "unsaved": "有未儲存的變更",
+      "discard": "捨棄",
+      "save": "儲存",
+      "blocked_clean": "沒有要儲存的變更",
+      "check_now": "立即檢查",
+      "clear": "清除記錄",
+      "clear_title": "清除隱藏簡訊記錄？",
+      "clear_body": "已標記訊息的清單將被刪除，訊息本身仍保留在此頁面。",
+      "load_failed": "無法載入偵測。",
+      "retry": "重試",
+      "status": {
+        "busy": "調變解調器忙碌中。",
+        "error": "調變解調器沒有回應。"
+      },
+      "toast": {
+        "saved_on": "隱藏簡訊偵測已開啟。",
+        "saved_off": "隱藏簡訊偵測已關閉。",
+        "save_failed": "無法儲存偵測設定。",
+        "checked_one": "已檢查 {{count}} 則儲存的訊息。",
+        "checked_other": "已檢查 {{count}} 則儲存的訊息。",
+        "check_failed": "檢查未完成。",
+        "check_timeout": "檢查尚未執行。請一分鐘後再試。",
+        "cleared": "隱藏簡訊記錄已清除。",
+        "clear_failed": "無法清除記錄。"
+      },
+      "consequence": "檢查會把調變解調器上的未讀訊息標為已讀。"
     }
   },
   "tower_locking": {
@@ -3281,6 +3347,56 @@
       "copy_failed": "無法複製位置。",
       "track_cleared": "{{day}} 的軌跡已刪除。",
       "track_clear_failed": "無法刪除軌跡。"
+    },
+    "operator": {
+      "title": "電信業者掌握的位置",
+      "description": "網路能根據服務細胞及其定時把你定位到哪裡。",
+      "check": "檢查",
+      "refresh": "重新整理",
+      "refresh_failed": "重新整理失敗",
+      "idle_title": "以電信業者的角度查看你的位置",
+      "idle_hint": "讀取一次服務細胞、定時提前量和鄰近細胞，不會在背景執行。",
+      "map_label": "電信業者可推算位置的地圖",
+      "legend": {
+        "serving": "服務基地台",
+        "ring": "定時提前量環",
+        "neighbour": "鄰近基地台",
+        "estimate": "電信業者估計",
+        "truth_gps": "你（GPS）",
+        "truth_home": "你（住家）"
+      },
+      "no_tower_title": "服務基地台沒有位置",
+      "no_tower_hint": "在基地台地圖中加入它，即可在地圖上查看估計位置。",
+      "serving_cell": "服務細胞",
+      "channel": "頻道",
+      "pci": "PCI {{n}}",
+      "earfcn": "EARFCN {{n}}",
+      "ta": "定時提前量",
+      "ring": "{{min}} 至 {{max}}",
+      "no_ta": "未回報",
+      "neighbours": "鄰近基地台",
+      "located": "已定位 {{n}}/{{total}}",
+      "none_measured": "未測到",
+      "estimate": "電信業者估計",
+      "within": "誤差 {{d}} 以內",
+      "method": {
+        "ta_ring": "根據定時",
+        "ta_ring+neighbours": "根據定時和鄰近細胞",
+        "tower_only": "僅基地台位置"
+      },
+      "no_estimate": "資料不足",
+      "error": "偏差",
+      "vs_gps": "相對你的 GPS 定位",
+      "vs_home": "相對你的住家",
+      "no_truth": "沒有 GPS 定位或住家位置",
+      "note": "電信業者也會記錄你使用過的每個細胞，所以這只是他們掌握資訊的下限。",
+      "m": "{{n}} 公尺",
+      "km": "{{n}} 公里",
+      "errors": {
+        "no_status": "調變解調器尚未回報。",
+        "no_serving_cell": "調變解調器尚無服務細胞。",
+        "failed": "無法讀取服務細胞。"
+      }
     }
   }
 }

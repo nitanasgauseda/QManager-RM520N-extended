@@ -749,6 +749,12 @@
         },
         "security_audit": {
           "name": "Security audit"
+        },
+        "honeypot": {
+          "name": "Honeypot"
+        },
+        "stealth_sms": {
+          "name": "Hidden SMS"
         }
       },
       "reason": {
@@ -2711,6 +2717,57 @@
       "toast_started": "Full audit started.",
       "toast_run_failed": "The audit could not start.",
       "running_step": "Audit running, step {{step}} of {{total}}"
+    },
+    "honeypot": {
+      "title": "Honeypot",
+      "description": "Fake login services on the mobile side that record who knocks.",
+      "enable": "Honeypot",
+      "ports": "Ports",
+      "autoban": "Block repeat visitors",
+      "ban_after": "Block after",
+      "hits_one": "{{count}} hit",
+      "hits_other": "{{count}} hits",
+      "no_ports": "Pick at least one port.",
+      "state": {
+        "listening": "Listening",
+        "stopped": "Not running",
+        "off": "Off"
+      },
+      "scope": "Only connections from the mobile network reach it. Your LAN is untouched.",
+      "total": "Hits",
+      "unique": "Sources",
+      "port_count": "Port {{port}}: {{count}}",
+      "top_users": "Top usernames",
+      "top_passwords": "Top passwords",
+      "top_sources": "Top sources",
+      "recent": "Recent hits",
+      "empty": "No connection attempts yet.",
+      "bans_one": "{{count}} blocked address",
+      "bans_other": "{{count}} blocked addresses",
+      "unban": "Unblock",
+      "clear": "Clear log",
+      "clear_title": "Clear the honeypot log?",
+      "clear_body": "All recorded hits and statistics are deleted.",
+      "unsaved": "Unsaved changes",
+      "discard": "Discard",
+      "save": "Save",
+      "blocked_clean": "No changes to save",
+      "load_failed": "Could not load the honeypot.",
+      "retry": "Retry",
+      "toast_saved_on": "Honeypot saved.",
+      "toast_saved_off": "Honeypot turned off.",
+      "toast_save_failed": "Could not save the honeypot.",
+      "toast_unbanned": "{{ip}} unblocked.",
+      "toast_unban_failed": "Could not unblock the address.",
+      "toast_cleared": "Honeypot log cleared.",
+      "toast_clear_failed": "Could not clear the log.",
+      "passthrough": "It only catches scans while IP Passthrough is off; with it on, the router receives them.",
+      "skipped": {
+        "wan_blocked": "Port {{port}}: blocked by Security Check",
+        "web_ui": "Port {{port}}: used by QManager",
+        "forwarded": "Port {{port}}: forwarded to the router",
+        "other": "Port {{port}}: skipped"
+      }
     }
   },
   "activityLog": {

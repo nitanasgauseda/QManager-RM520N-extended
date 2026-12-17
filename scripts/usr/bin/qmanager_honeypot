@@ -1,0 +1,229 @@
+#!/bin/sh
+# qmanager_honeypot — root helper for the cellular honeypot (sudoers grants the bare path).
+#   start          (re)start the listeners and the QMANAGER_HP rules from the config
+#   stop           remove the rules and stop the listeners
+#   unban <addr>   drop one address from the ban list and the chain
+#   clear          empty the hit log, the counters and the 24 h hit records (bans stay)
+#   rules | rules-off | rules-check | run   internal: qmanager_firewall, the supervisor
+# See docs/reference/honeypot.md.
+
+PATH=/opt/bin:/opt/sbin:/usr/bin:/usr/sbin:/bin:/sbin:$PATH
+export PATH
+umask 022
+
+[ -n "${SUDO_USER:-}" ] && for _v in $(env | sed -n 's/^\(HP_[A-Z_]*\|QM_[A-Z_]*\|TCP[A-Z_]*\)=.*/\1/p'); do unset "$_v"; done
+
+[ -f /usr/lib/qmanager/qlog.sh ] && . /usr/lib/qmanager/qlog.sh
+command -v qlog_init >/dev/null 2>&1 || { qlog_init() { :; }; qlog_info() { :; }; qlog_warn() { :; }; qlog_error() { :; }; qlog_debug() { :; }; }
+qlog_init "honeypot"
+. /usr/lib/qmanager/honeypot.sh
+
+SELF="$0"
+fail() { printf '{"success":false,"error":"%s"}\n' "$1"; exit 1; }
+_alive() { [ -n "$1" ] && [ -d "/proc/$1" ]; }
+
+# hp_applet <name> — the command that runs an applet: the name itself, or "busybox <name>".
+hp_applet() {
+    if command -v "$1" >/dev/null 2>&1; then printf '%s' "$1"; return 0; fi
+    command -v busybox >/dev/null 2>&1 && busybox --list 2>/dev/null | grep -qx "$1" && { printf 'busybox %s' "$1"; return 0; }
+    return 1
+}
+
+# Listener programs this system has, best first: "tcpsvd|<cmd>", then "nc|<cmd>" when nc has -ll and -e.
+hp_modes() {
+    local c
+    c=$(hp_applet tcpsvd) && printf 'tcpsvd|%s\n' "$c"
+    c=$(hp_applet nc) && $c --help 2>&1 | grep -q -- '-e PROG' && printf 'nc|%s\n' "$c"
+    return 0
+}
+
+# _spawn <mode> <cmd> <local port> — one listener in the background; its pid is left in LPID.
+_spawn() {
+    case "$1" in
+        tcpsvd) $2 -E -c "$HP_MAXCONN" -C 2 0 "$3" /bin/sh "$HP_HANDLER" "$3" </dev/null >/dev/null 2>&1 & ;;
+        nc) $2 -ll -p "$3" -e /bin/sh "$HP_HANDLER" "$3" </dev/null >/dev/null 2>&1 & ;;
+        *) return 1 ;;
+    esac
+    LPID=$!
+}
+
+# Supervisor: one listener per planned port, restarted when it dies, until it is told to stop.
+_run() {
+    local mode cmd lp pid list="" new w
+    IFS='|' read -r mode cmd < "$HP_RUN/plan" || exit 1
+    printf '%s\n' "$$" > "$HP_PID" && chmod 644 "$HP_PID"
+    _sup_stop() {
+        for w in $list; do kill "${w#*:}" 2>/dev/null; done
+        rm -f "$HP_PID" "$HP_RUN/listeners"
+        exit 0
+    }
+    trap _sup_stop TERM INT
+    while read -r _ lp _; do
+        case "$lp" in ''|*[!0-9]*) continue ;; esac
+        _spawn "$mode" "$cmd" "$lp"
+        list="$list $lp:$LPID"
+    done < "$HP_RUN/ports"
+    printf '%s\n' "$list" > "$HP_RUN/listeners"
+    while :; do
+        sleep 3 &
+        wait $!
+        new=""
+        for w in $list; do
+            lp="${w%%:*}"; pid="${w#*:}"
+            if ! _alive "$pid"; then
+                _spawn "$mode" "$cmd" "$lp"
+                pid="$LPID"
+            fi
+            new="$new $lp:$pid"
+        done
+        list="$new"
+        printf '%s\n' "$list" > "$HP_RUN/listeners"
+    done
+}
+
+# Stops the supervisor, then any listener it left behind.
+_kill_supervisor() {
+    local pid="" w n=0 list=""
+    read -r pid 2>/dev/null < "$HP_PID"
+    read -r list 2>/dev/null < "$HP_RUN/listeners"
+    if _alive "$pid"; then
+        kill "$pid" 2>/dev/null
+        while _alive "$pid" && [ "$n" -lt 5 ]; do sleep 1; n=$((n + 1)); done
+        _alive "$pid" && kill -9 "$pid" 2>/dev/null
+    fi
+    for w in $list; do _alive "${w#*:}" && kill "${w#*:}" 2>/dev/null; done
+    rm -f "$HP_PID" "$HP_RUN/listeners"
+    return 0
+}
+
+_stop_all() {
+    hp_rules_off
+    _kill_supervisor
+    rm -f "$HP_PORTS" "$HP_FLAG" "$HP_STATE" "$HP_RUN/plan" "$HP_RUN/ports"
+    rmdir "$HP_RUN/slots" "$HP_RUN" 2>/dev/null
+    return 0
+}
+
+_json_active() {
+    printf '%s' "$1" | jq -R -s -c 'split("\n") | map(select(length > 0) | split(" ")
+        | {port: (.[0] | tonumber), local: (.[1] | tonumber), proto: .[2], v6: (.[3] == "6")})' 2>/dev/null
+}
+
+_json_skipped() {
+    printf '%s' "$1" | jq -R -s -c 'split("\n") | map(select(length > 0) | split(" ")
+        | {port: (.[0] | tonumber), reason: .[1]})' 2>/dev/null
+}
+
+# Waits up to 6 s for the planned listeners; _confirmed gets "P LP proto v6" lines, the rest go to _hp_skip.
+_confirm() {
+    local w=0 all p lp proto v
+    while [ "$w" -lt 6 ]; do
+        all=1
+        while read -r p lp proto; do
+            [ -n "$lp" ] && { hp_listening "$lp" || all=0; }
+        done < "$HP_RUN/ports"
+        [ "$all" = 1 ] && break
+        sleep 1
+        w=$((w + 1))
+    done
+    _confirmed=""
+    while read -r p lp proto; do
+        [ -n "$lp" ] || continue
+        if ! hp_listening "$lp"; then
+            _hp_skip="${_hp_skip}${p} listener_failed
+"
+            continue
+        fi
+        v=-
+        hp_listening "$lp" 6 && v=6
+        _confirmed="${_confirmed}${p} ${lp} ${proto} ${v}
+"
+    done < "$HP_RUN/ports"
+}
+
+_start() {
+    local p lp proto entry mode cmd v6out out pid planned=""
+    _stop_all
+    hp_plan
+    mkdir -p "$HP_RUN/slots" && chmod 755 "$HP_RUN" "$HP_RUN/slots"
+    # A local port that something else already listens on is left alone.
+    while read -r p lp proto; do
+        [ -n "$lp" ] || continue
+        if hp_listening "$lp"; then
+            _hp_skip="${_hp_skip}${p} lp_busy
+"
+        else
+            planned="${planned}${p} ${lp} ${proto}
+"
+        fi
+    done <<EOF
+$_hp_ok
+EOF
+    if [ -z "$planned" ]; then
+        : > "$HP_FAIL"
+        out=$(jq -n -c --argjson s "$(_json_skipped "$_hp_skip")" '{success: true, running: false, mode: null, active: [], skipped: $s, v6: false}')
+        printf '%s\n' "$out" | _hp_write "$HP_STATE"
+        printf '{"success":false,"error":"no_ports","skipped":%s}\n' "$(_json_skipped "$_hp_skip")"
+        return 1
+    fi
+    printf '%s' "$planned" > "$HP_RUN/ports"
+    iptables -w 5 -t nat -S PREROUTING >/dev/null 2>&1 || { : > "$HP_FAIL"; fail no_nat; }
+    _confirmed=""
+    while IFS= read -r entry; do
+        [ -n "$entry" ] || continue
+        mode="${entry%%|*}"; cmd="${entry#*|}"
+        printf '%s|%s\n' "$mode" "$cmd" > "$HP_RUN/plan"
+        ( setsid "$SELF" run </dev/null >/dev/null 2>&1 9>&- & )
+        _confirm
+        [ -n "$_confirmed" ] && break
+        _kill_supervisor
+    done <<EOF
+$(hp_modes)
+EOF
+    [ -f "$HP_RUN/plan" ] || { : > "$HP_FAIL"; fail no_listener; }
+    if [ -z "$_confirmed" ]; then
+        : > "$HP_FAIL"
+        fail listener_failed
+    fi
+    printf '%s' "$_confirmed" > "$HP_PORTS"
+    chmod 644 "$HP_PORTS"
+    v6out=$(hp_rules_on) || { _stop_all; : > "$HP_FAIL"; fail rules_failed; }
+    : > "$HP_FLAG"; chmod 644 "$HP_FLAG"
+    rm -f "$HP_FAIL"
+    pid=""
+    read -r pid 2>/dev/null < "$HP_PID"
+    out=$(jq -n -c --arg m "$mode" --argjson pid "${pid:-0}" --argjson a "$(_json_active "$_confirmed")" \
+        --argjson s "$(_json_skipped "$_hp_skip")" --argjson v6 "$([ "$v6out" = yes ] && echo true || echo false)" --argjson t "$(date +%s)" \
+        '{success: true, running: true, mode: $m, pid: $pid, active: $a, skipped: $s, v6: $v6, started: $t}')
+    printf '%s\n' "$out" | _hp_write "$HP_STATE"
+    printf '%s\n' "$out"
+    return 0
+}
+
+case "${1:-}" in
+    start) hp_locked "$HP_LOCK" _start ;;
+    stop)
+        hp_locked "$HP_LOCK" _stop_all
+        rm -f "$HP_FAIL"
+        echo '{"success":true}'
+        ;;
+    unban)
+        hp_valid_ip "${2:-}" || fail invalid_address
+        was=false
+        jq -e --arg ip "$2" 'any(.[]; .ip == $ip)' "$HP_BANS" >/dev/null 2>&1 && was=true
+        hp_ban_del "$2" || fail failed
+        printf '{"success":true,"removed":%s}\n' "$was"
+        ;;
+    clear)
+        hp_dlocked sh -c ': > "$1"; rm -f "$2" "$3"' sh "$HP_LOG" "$HP_STATS" "$HP_HITS" || fail failed
+        echo '{"success":true}'
+        ;;
+    rules) hp_locked "$HP_LOCK" hp_rules_on >/dev/null ;;
+    rules-off) hp_locked "$HP_LOCK" hp_rules_off ;;
+    rules-check) hp_rules_check ;;
+    run) _run ;;
+    *)
+        echo '{"success":false,"error":"unknown_verb"}'
+        exit 64
+        ;;
+esac

@@ -963,6 +963,12 @@
         },
         "security_audit": {
           "name": "安全稽核"
+        },
+        "honeypot": {
+          "name": "蜜罐"
+        },
+        "stealth_sms": {
+          "name": "隱藏簡訊"
         }
       },
       "loading": "正在載入涵蓋範圍",
@@ -2711,6 +2717,57 @@
       "toast_started": "完整稽核已開始。",
       "toast_run_failed": "無法開始稽核。",
       "running_step": "稽核執行中，第 {{step}} 步，共 {{total}} 步"
+    },
+    "honeypot": {
+      "title": "蜜罐",
+      "description": "在行動網路一側提供偽造的登入服務，記錄誰來敲門。",
+      "enable": "蜜罐",
+      "ports": "連接埠",
+      "autoban": "封鎖重複造訪者",
+      "ban_after": "封鎖條件",
+      "hits_one": "{{count}} 次造訪",
+      "hits_other": "{{count}} 次造訪",
+      "no_ports": "請至少選擇一個連接埠。",
+      "state": {
+        "listening": "正在監聽",
+        "stopped": "未執行",
+        "off": "關"
+      },
+      "scope": "只有來自行動網路的連線會到達它，你的區域網路不受影響。",
+      "total": "造訪次數",
+      "unique": "來源數",
+      "port_count": "連接埠 {{port}}：{{count}}",
+      "top_users": "常見使用者名稱",
+      "top_passwords": "常見密碼",
+      "top_sources": "主要來源",
+      "recent": "最近造訪",
+      "empty": "尚無連線嘗試。",
+      "bans_one": "{{count}} 個已封鎖位址",
+      "bans_other": "{{count}} 個已封鎖位址",
+      "unban": "解除封鎖",
+      "clear": "清除記錄",
+      "clear_title": "清除蜜罐記錄？",
+      "clear_body": "所有記錄的造訪和統計都將被刪除。",
+      "unsaved": "有未儲存的變更",
+      "discard": "捨棄",
+      "save": "儲存",
+      "blocked_clean": "沒有要儲存的變更",
+      "load_failed": "無法載入蜜罐。",
+      "retry": "重試",
+      "toast_saved_on": "蜜罐已儲存。",
+      "toast_saved_off": "蜜罐已關閉。",
+      "toast_save_failed": "無法儲存蜜罐。",
+      "toast_unbanned": "已解除封鎖 {{ip}}。",
+      "toast_unban_failed": "無法解除封鎖該位址。",
+      "toast_cleared": "蜜罐記錄已清除。",
+      "toast_clear_failed": "無法清除記錄。",
+      "passthrough": "僅在 IP 直通關閉時能捕捉掃描；開啟時這些連線會到達路由器。",
+      "skipped": {
+        "wan_blocked": "連接埠 {{port}}：已被安全檢查封鎖",
+        "web_ui": "連接埠 {{port}}：被 QManager 使用",
+        "forwarded": "連接埠 {{port}}：已轉送到路由器",
+        "other": "連接埠 {{port}}：已略過"
+      }
     }
   },
   "activityLog": {

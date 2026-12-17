@@ -34,3 +34,30 @@ export const HISTORY_ROW =
 export const HISTORY_DATE = "shrink-0 whitespace-nowrap text-[0.8125rem] font-semibold tabular-nums";
 export const HISTORY_CHIPS = "flex flex-wrap items-center gap-1.5 @lg/card:justify-end";
 export const HISTORY_SKELETON_ROWS = 3;
+
+/** Honeypot: port toggle chips, two-up stats, top lists and hit rows. */
+export const HP = {
+  CHIPS: "flex flex-wrap items-center justify-end gap-1.5",
+  CHIP: "h-9 gap-1.5 px-3.5 text-[0.8125rem] font-semibold tabular-nums",
+  CHIP_ON: "bg-primary text-primary-foreground hover:bg-primary/90",
+  CHIP_OFF: "bg-surface-container-high text-on-surface-variant hover:bg-surface-container-high",
+  PAIR: "grid gap-[0.3125rem] @lg/card:grid-cols-2 @lg/card:gap-x-3",
+  PORTS: "flex flex-wrap items-center gap-1.5 px-1 pt-1",
+  TOP_ROW: "flex h-8 items-center justify-between gap-3 rounded-field bg-surface-container px-3",
+  TOP_VALUE: "min-w-0 truncate font-mono text-xs",
+  TOP_COUNT: "text-on-surface-variant shrink-0 text-xs font-semibold tabular-nums",
+  LIST: "flex max-h-80 flex-col gap-[0.3125rem] overflow-y-auto pr-1",
+  HIT_ROW:
+    "flex flex-col gap-1 rounded-field bg-surface-container px-4 py-2 @xl/card:flex-row @xl/card:items-center @xl/card:justify-between @xl/card:gap-4",
+  HIT_LEFT: "flex min-w-0 items-center gap-3",
+  HIT_TIME: "shrink-0 whitespace-nowrap text-xs font-semibold tabular-nums",
+  HIT_SRC: "min-w-0 truncate font-mono text-xs",
+  HIT_RIGHT: "flex min-w-0 items-center gap-2 @xl/card:justify-end",
+  HIT_DETAIL: "min-w-0 truncate font-mono text-xs text-on-surface-variant",
+  BAN_ROW: "flex min-h-10 items-center justify-between gap-3 rounded-field bg-surface-container py-1 pl-4 pr-1.5",
+  EMPTY: "rounded-field bg-surface-container px-4 py-3 text-on-surface-variant text-[0.8125rem]",
+  WARN: "flex items-start gap-1.5 px-1 text-warning-on-surface text-[0.8125rem] leading-relaxed text-pretty",
+} as const;
+/** Recent hits drawn before the list scrolls; the CGI sends 50. */
+export const HP_RECENT = 50;
+export const HP_TOP = 5;

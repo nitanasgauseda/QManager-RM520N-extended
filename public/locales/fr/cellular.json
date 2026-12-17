@@ -2477,6 +2477,72 @@
       "used_of_total": "{{used}} sur {{total}}",
       "unavailable": "Indisponible",
       "save_failed": "Impossible d'enregistrer le stockage des messages."
+    },
+    "hidden": {
+      "title": "Détecteur de SMS cachés",
+      "description": "Vérifie les messages enregistrés à la recherche de SMS silencieux, flash et de mise à jour SIM.",
+      "enable": "Détecteur",
+      "on": "Activé",
+      "off": "Désactivé",
+      "last_check": "Dernière vérification",
+      "verdict": {
+        "off": "Désactivé",
+        "running": "Vérification",
+        "never": "Pas encore vérifié",
+        "clean": "Rien trouvé",
+        "flagged_one": "{{count}} trouvé",
+        "flagged_other": "{{count}} trouvés",
+        "busy": "Modem occupé",
+        "error": "Échec de la vérification"
+      },
+      "limits_label": "Ce que cette vérification ne voit pas",
+      "limits": {
+        "consumed": "Les SMS silencieux et de mise à jour SIM sont souvent traités par le modem ou la SIM avant d'être enregistrés : un journal vide n'est donc pas une preuve.",
+        "stored_only": "Seuls les messages enregistrés sont vérifiés, toutes les 5 minutes ; un message supprimé avant n'est pas vu.",
+        "no_body": "Le texte des messages n'est jamais journalisé."
+      },
+      "log_label_one": "{{count}} message caché",
+      "log_label_other": "{{count}} messages cachés",
+      "unknown_sender": "Expéditeur inconnu",
+      "kind": {
+        "class0": "Flash",
+        "type0": "Silencieux (type 0)",
+        "replace": "Remplacement",
+        "sim_download": "Mise à jour SIM",
+        "wap_push": "WAP push",
+        "port": "Port d'application",
+        "mwi": "Indicateur de messagerie vocale",
+        "other": "Autre"
+      },
+      "port": "Port {{port}}",
+      "empty": "Aucun message caché trouvé.",
+      "empty_off": "Activez le détecteur pour vérifier les messages enregistrés.",
+      "unsaved": "Modification non enregistrée",
+      "discard": "Annuler",
+      "save": "Enregistrer",
+      "blocked_clean": "Aucune modification à enregistrer",
+      "check_now": "Vérifier maintenant",
+      "clear": "Vider le journal",
+      "clear_title": "Vider le journal des SMS cachés ?",
+      "clear_body": "La liste des messages signalés est supprimée. Les messages restent sur cette page.",
+      "load_failed": "Impossible de charger le détecteur.",
+      "retry": "Réessayer",
+      "status": {
+        "busy": "Le modem était occupé.",
+        "error": "Le modem n'a pas répondu."
+      },
+      "toast": {
+        "saved_on": "Détecteur de SMS cachés activé.",
+        "saved_off": "Détecteur de SMS cachés désactivé.",
+        "save_failed": "Impossible d'enregistrer le détecteur.",
+        "checked_one": "{{count}} message enregistré vérifié.",
+        "checked_other": "{{count}} messages enregistrés vérifiés.",
+        "check_failed": "La vérification ne s'est pas terminée.",
+        "check_timeout": "La vérification n'a pas encore eu lieu. Réessayez dans une minute.",
+        "cleared": "Journal des SMS cachés vidé.",
+        "clear_failed": "Impossible de vider le journal."
+      },
+      "consequence": "La vérification marque comme lus les messages non lus du modem."
     }
   },
   "tower_locking": {
@@ -3281,6 +3347,56 @@
       "copy_failed": "Impossible de copier la position.",
       "track_cleared": "Trajet du {{day}} supprimé.",
       "track_clear_failed": "Impossible de supprimer le trajet."
+    },
+    "operator": {
+      "title": "Ce que sait l'opérateur",
+      "description": "Où le réseau peut vous situer à partir de votre cellule de service et de son avance temporelle.",
+      "check": "Vérifier",
+      "refresh": "Actualiser",
+      "refresh_failed": "Échec de l'actualisation",
+      "idle_title": "Voyez votre position comme la voit l'opérateur",
+      "idle_hint": "Lit une fois la cellule de service, l'avance de synchronisation et les voisines. Rien ne tourne en arrière-plan.",
+      "map_label": "Carte de ce que l'opérateur peut déduire",
+      "legend": {
+        "serving": "Tour de service",
+        "ring": "Anneau d'avance de synchronisation",
+        "neighbour": "Tour voisine",
+        "estimate": "Estimation de l'opérateur",
+        "truth_gps": "Vous (GPS)",
+        "truth_home": "Vous (domicile)"
+      },
+      "no_tower_title": "La tour de service n'a pas de position",
+      "no_tower_hint": "Ajoutez-la sur la Carte des tours pour voir l'estimation sur une carte.",
+      "serving_cell": "Cellule de service",
+      "channel": "Canal",
+      "pci": "PCI {{n}}",
+      "earfcn": "EARFCN {{n}}",
+      "ta": "Avance de synchronisation",
+      "ring": "de {{min}} à {{max}}",
+      "no_ta": "Non signalé",
+      "neighbours": "Tours voisines",
+      "located": "{{n}} sur {{total}} localisées",
+      "none_measured": "Aucune mesurée",
+      "estimate": "Estimation de l'opérateur",
+      "within": "à {{d}} près",
+      "method": {
+        "ta_ring": "par l'avance temporelle",
+        "ta_ring+neighbours": "par l'avance et les voisines",
+        "tower_only": "tour seule"
+      },
+      "no_estimate": "Données insuffisantes",
+      "error": "Écart",
+      "vs_gps": "par rapport à votre GPS",
+      "vs_home": "par rapport à votre domicile",
+      "no_truth": "Pas de position GPS ni de domicile",
+      "note": "Les opérateurs enregistrent aussi chaque cellule que vous utilisez : c'est donc le minimum qu'ils savent.",
+      "m": "{{n}} m",
+      "km": "{{n}} km",
+      "errors": {
+        "no_status": "Le modem n'a pas encore transmis de données.",
+        "no_serving_cell": "Le modem n'a pas encore de cellule de service.",
+        "failed": "Impossible de lire la cellule de service."
+      }
     }
   }
 }

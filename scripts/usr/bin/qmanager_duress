@@ -1,0 +1,304 @@
+#!/bin/sh
+# qmanager_duress — root helper for the duress password (sudoers grants the bare path).
+#   set-hash   store the duress password read from stdin (8+ characters, not the main one)
+#   clear      remove the stored password and the fired marker, switch duress off
+#   verify     check a password read from stdin; on a match start `trigger` detached
+#   status     {hash_set, fired_at}
+#   trigger    the wipe: key-store secrets, remote access, Tailscale, SSH keys, Telegram, optional airplane mode
+# Silent by design: no qlog line, no event, no alert. See docs/reference/duress.md.
+
+PATH=/opt/bin:/opt/sbin:/usr/bin:/usr/sbin:/bin:/sbin
+export PATH
+umask 077
+
+[ -n "${SUDO_USER:-}" ] && for _v in $(env | sed -n 's/^\(DU_[A-Z_]*\)=.*/\1/p'); do unset "$_v"; done
+
+: "${DU_LIB:=/usr/lib/qmanager}"
+: "${DU_CONFIG:=/etc/qmanager/duress.json}"
+: "${DU_FIRED:=/etc/qmanager-secrets/duress_fired}"
+: "${DU_AUTH:=/etc/qmanager/auth.json}"
+: "${DU_HASH:=/etc/qmanager-secrets/duress_hash}"
+: "${DU_KEYSTORE:=/usr/bin/qmanager_secret_set}"
+: "${DU_DDNS:=/etc/qmanager/ddns.json}"
+: "${DU_DDNS_TOKEN:=/etc/qmanager-secrets/ddns_token}"
+: "${DU_CERT:=/etc/qmanager/cert.json}"
+: "${DU_REMOTE_MGR:=/usr/bin/qmanager_remote_mgr}"
+: "${DU_ACME_HOME:=/usrdata/qmanager/acme}"
+: "${DU_WATCH_RELOAD:=/tmp/qmanager_watch_reload}"
+: "${DU_TS_BIN:=/usrdata/tailscale/tailscale}"
+: "${DU_TG_CONFIG:=/etc/qmanager/telegram_alerts.json}"
+: "${DU_TG_TOKEN:=/etc/qmanager-secrets/telegram_bot_token}"
+: "${DU_ROOT_KEYS:=/root/.ssh/authorized_keys}"
+# root's home is moved to /usrdata/root on this platform.
+: "${DU_ROOT_KEYS2:=/usrdata/root/.ssh/authorized_keys}"
+: "${DU_HOMES:=/home}"
+: "${DU_GO:=/run/qmanager_duress.go}"
+: "${DU_LOCK:=/run/qmanager_duress.lock}"
+: "${DU_TS_WAIT:=20}"
+
+fail() { printf '{"success":false,"error":"%s"}\n' "$1"; exit "${2:-1}"; }
+
+# _du_put <dest> <mode> [owner] — stdin replaces <dest> atomically; a symlink at <dest> is replaced, never followed.
+_du_put() {
+    local t
+    t=$(mktemp "$1.XXXXXX" 2>/dev/null) || return 1
+    if cat > "$t" && [ -s "$t" ] && chmod "$2" "$t" && { [ -z "$3" ] || chown "$3" "$t" 2>/dev/null; true; } && mv -f "$t" "$1"; then
+        return 0
+    fi
+    rm -f "$t"
+    return 1
+}
+
+# _du_edit <json file> <jq filter> — rewrite one of the www-data-owned /etc/qmanager configs.
+_du_edit() { jq -c "$2" "$1" 2>/dev/null | _du_put "$1" 644 www-data:www-data; }
+
+# Config with every key defaulted: a missing action means on, except airplane.
+_du_cfg() {
+    local c=""
+    [ -f "$DU_CONFIG" ] && c=$(jq -c '{enabled: (.enabled == true), actions: {
+        secrets: (.actions.secrets != false), remote_access: (.actions.remote_access != false),
+        tailscale: (.actions.tailscale != false), ssh_keys: (.actions.ssh_keys != false),
+        telegram: (.actions.telegram != false), airplane: (.actions.airplane == true)}}' "$DU_CONFIG" 2>/dev/null)
+    [ -n "$c" ] || c='{"enabled":false,"actions":{"secrets":true,"remote_access":true,"tailscale":true,"ssh_keys":true,"telegram":true,"airplane":false}}'
+    printf '%s' "$c"
+}
+
+_du_enabled() { [ "$(_du_cfg | jq -r '.enabled')" = "true" ]; }
+
+# Hashing and the timing-safe compare are the main password's own (cgi_auth.sh); only the file differs.
+_du_need_auth() {
+    [ -r "$DU_LIB/cgi_auth.sh" ] || return 1
+    . "$DU_LIB/cgi_auth.sh" 2>/dev/null || return 1
+    AUTH_CONFIG="$DU_AUTH"
+    command -v qm_hash_password >/dev/null 2>&1
+}
+
+_du_self() {
+    case "$0" in
+        /*) printf '%s' "$0" ;;
+        *) command -v "$0" ;;
+    esac
+}
+
+cmd_set_hash() {
+    local pw cur salt hash d
+    IFS= read -r cur
+    pw=$(cat)
+    [ -n "$pw" ] || fail empty_password
+    [ "${#pw}" -ge 8 ] || fail too_short
+    [ "${#pw}" -le 256 ] || fail too_long
+    case "$pw" in *[[:cntrl:]]*) fail invalid_password ;; esac
+    _du_need_auth || fail auth_unavailable
+    is_setup_required && fail setup_required
+    # Only someone who knows the login password may arm a wipe.
+    [ -n "$cur" ] && qm_verify_password "$cur" || fail wrong_current
+    cur=""
+    qm_verify_password "$pw" && fail same_as_main
+    salt=$(qm_generate_salt)
+    hash=$(qm_hash_password "$pw" "$salt")
+    pw=""
+    [ "${#salt}" -eq 32 ] && [ "${#hash}" -eq 64 ] || fail hash_failed
+    d="${DU_HASH%/*}"
+    [ -d "$d" ] || mkdir -p "$d" 2>/dev/null
+    chmod 700 "$d" 2>/dev/null
+    chown root:root "$d" 2>/dev/null
+    jq -n -c --arg h "$hash" --arg s "$salt" '{hash: $h, salt: $s, version: 1}' | _du_put "$DU_HASH" 600 || fail write_failed
+    printf '{"success":true}\n'
+}
+
+cmd_clear() {
+    rm -f "$DU_HASH" "$DU_HASH.used" "$DU_FIRED" "$DU_GUESS"
+    [ -e "$DU_HASH" ] && fail clear_failed
+    [ -f "$DU_CONFIG" ] && { _du_edit "$DU_CONFIG" '.enabled = false' || fail write_failed; }
+    printf '{"success":true}\n'
+}
+
+cmd_status() {
+    local fired=null v
+    v=$(head -n 1 "$DU_FIRED" 2>/dev/null)
+    case "$v" in ''|*[!0-9]*) ;; *) fired="$v" ;; esac
+    if [ -s "$DU_HASH" ] && [ ! -L "$DU_HASH" ]; then
+        printf '{"success":true,"hash_set":true,"fired_at":%s}\n' "$fired"
+    else
+        printf '{"success":true,"hash_set":false,"fired_at":%s}\n' "$fired"
+    fi
+}
+
+# Wrong guesses through sudo are capped root-side: 10 per 15 min, whoever calls.
+: "${DU_GUESS:=${DU_HASH%/*}/duress_guess}"
+_du_guess_ok() {
+    local t n now
+    now=$(date +%s)
+    [ -f "$DU_GUESS" ] && read -r t n < "$DU_GUESS"
+    case "$t$n" in ''|*[!0-9]*) return 0 ;; esac
+    [ $((now - t)) -gt 900 ] && return 0
+    [ "$n" -lt 10 ]
+}
+_du_guess_fail() {
+    local t n now
+    now=$(date +%s)
+    [ -f "$DU_GUESS" ] && read -r t n < "$DU_GUESS"
+    case "$t$n" in ''|*[!0-9]*) t=$now; n=0 ;; esac
+    [ $((now - t)) -gt 900 ] && { t=$now; n=0; }
+    printf '%s %s\n' "$t" "$((n + 1))" | _du_put "$DU_GUESS" 600
+}
+
+# Exit 0 on a match (and the wipe is started), 1 on anything else; both print one JSON line.
+cmd_verify() {
+    local pw salt hash self
+    pw=$(cat)
+    [ -n "$pw" ] && [ "${#pw}" -le 1024 ] || fail no_match
+    _du_enabled || fail no_match
+    [ -f "$DU_HASH" ] && [ ! -L "$DU_HASH" ] || fail no_match
+    _du_need_auth || fail no_match
+    salt=$(jq -r '.salt // ""' "$DU_HASH" 2>/dev/null)
+    hash=$(jq -r '.hash // ""' "$DU_HASH" 2>/dev/null)
+    [ -n "$salt" ] && [ -n "$hash" ] || fail no_match
+    _du_guess_ok || fail no_match
+    if ! qm_timing_safe_compare "$(qm_hash_password "$pw" "$salt")" "$hash"; then
+        _du_guess_fail
+        fail no_match
+    fi
+    pw=""
+    # One use: disarm before the wipe starts, so a hung step cannot leave it armed.
+    mv -f "$DU_HASH" "$DU_HASH.used" 2>/dev/null || rm -f "$DU_HASH"
+    rm -f "$DU_GUESS"
+    self=$(_du_self)
+    [ -n "$self" ] || fail no_match
+    : > "$DU_GO" || fail no_match
+    if command -v setsid >/dev/null 2>&1; then
+        setsid "$self" trigger </dev/null >/dev/null 2>&1 &
+    else
+        "$self" trigger </dev/null >/dev/null 2>&1 &
+    fi
+    printf '{"success":true}\n'
+}
+
+# Run with a time limit when timeout exists.
+_du_t() { local s="$1"; shift; if command -v timeout >/dev/null 2>&1; then timeout "$s" "$@"; else "$@"; fi; }
+
+# --- the wipe: every step is independent and only touches what the spec lists ---------------------
+
+# Names the key-store helper reports as stored (flags that are not secrets are left out).
+_du_stored() {
+    "$DU_KEYSTORE" status 2>/dev/null | jq -r 'to_entries[] | select(.value == true and .key != "success" and .key != "sim_pin_failed") | .key' 2>/dev/null
+}
+
+# Clear every stored secret through the key-store helper, which keeps its own markers in step; the final status is the verdict.
+_du_secrets() {
+    local n
+    [ -x "$DU_KEYSTORE" ] || return 1
+    [ "$("$DU_KEYSTORE" status 2>/dev/null | jq -r '.success' 2>/dev/null)" = true ] || return 1
+    for n in $(_du_stored); do
+        case "$n" in ''|*[!a-z_]*) continue ;; esac
+        "$DU_KEYSTORE" clear "$n" >/dev/null 2>&1
+    done
+    [ -z "$(_du_stored)" ]
+}
+
+# DDNS off, its token gone, an issued certificate replaced by the self-signed pair and its key material deleted.
+_du_remote() {
+    local rc=0 kind dom
+    [ -f "$DU_DDNS" ] && { _du_edit "$DU_DDNS" '.enabled = false' || rc=1; }
+    [ -e "$DU_DDNS_TOKEN" ] && { "$DU_KEYSTORE" clear ddns_token >/dev/null 2>&1; [ -e "$DU_DDNS_TOKEN" ] && rc=1; }
+    : > "$DU_WATCH_RELOAD" 2>/dev/null
+    kind=$(jq -r '.kind // "self"' "$DU_CERT" 2>/dev/null)
+    if [ "$kind" = acme ]; then
+        dom=$(jq -r '.domain // ""' "$DU_CERT" 2>/dev/null)
+        if _du_t 60 "$DU_REMOTE_MGR" cert-revert >/dev/null 2>&1; then
+            case "$dom" in
+                ''|.*|*..*|*[!a-z0-9.-]*) rc=1 ;;
+                *) [ -d "$DU_ACME_HOME/${dom}_ecc" ] && [ ! -L "$DU_ACME_HOME/${dom}_ecc" ] && { rm -rf "$DU_ACME_HOME/${dom}_ecc" || rc=1; } ;;
+            esac
+        else
+            rc=1
+        fi
+    fi
+    return $rc
+}
+
+# Log out of the tailnet (bounded wait) and stop the daemon, when Tailscale is installed.
+_du_tailscale() {
+    local rc=0 p i=0
+    [ -x "$DU_TS_BIN" ] || return 0
+    "$DU_TS_BIN" logout </dev/null >/dev/null 2>&1 &
+    p=$!
+    while kill -0 "$p" 2>/dev/null && [ "$i" -lt "$DU_TS_WAIT" ]; do sleep 1; i=$((i + 1)); done
+    if kill -0 "$p" 2>/dev/null; then kill "$p" 2>/dev/null; rc=1; fi
+    wait "$p" 2>/dev/null || rc=1
+    systemctl stop tailscaled >/dev/null 2>&1 || rc=1
+    return $rc
+}
+
+# Truncate one authorized_keys file; if the file itself is a symlink the link is removed, never followed.
+_du_trunc_keys() {
+    if [ -L "$1" ]; then
+        rm -f "$1"
+    elif [ -f "$1" ]; then
+        : > "$1"
+    fi
+}
+
+_du_ssh_keys() {
+    local rc=0 f
+    _du_trunc_keys "$DU_ROOT_KEYS" || rc=1
+    [ "$DU_ROOT_KEYS2" = "$DU_ROOT_KEYS" ] || _du_trunc_keys "$DU_ROOT_KEYS2" || rc=1
+    for f in "$DU_HOMES"/*/.ssh/authorized_keys; do
+        [ -e "$f" ] || [ -L "$f" ] || continue
+        [ -L "${f%/authorized_keys}" ] && continue
+        _du_trunc_keys "$f" || rc=1
+    done
+    return $rc
+}
+
+_du_telegram() {
+    local rc=0
+    [ -f "$DU_TG_CONFIG" ] && { _du_edit "$DU_TG_CONFIG" '.enabled = false | .chat_id = "" | .commands = false | .token_set = false | del(.bot_token)' || rc=1; }
+    [ -e "$DU_TG_TOKEN" ] && { "$DU_KEYSTORE" clear telegram_bot_token >/dev/null 2>&1; [ -e "$DU_TG_TOKEN" ] && rc=1; }
+    return $rc
+}
+
+_du_airplane() { _du_t 20 qcmd 'AT+CFUN=4' >/dev/null 2>&1; }
+
+_du_res=""
+# _du_step <action> <function> — runs when the action is on; one failure never stops the next step.
+_du_step() {
+    local on r=failed
+    on=$(printf '%s' "$_du_cfgj" | jq -r ".actions.$1")
+    if [ "$on" != true ]; then
+        r=skipped
+    elif "$2" 9>&-; then
+        r=ok
+    fi
+    _du_res="$_du_res,\"$1\":\"$r\""
+}
+
+cmd_trigger() {
+    if [ -n "${SUDO_USER:-}" ]; then
+        [ -f "$DU_GO" ] || fail forbidden 64
+    fi
+    rm -f "$DU_GO"
+    _du_enabled || fail disabled
+    exec 9>"$DU_LOCK" 2>/dev/null
+    flock -n 9 2>/dev/null || exit 0
+    _du_cfgj=$(_du_cfg)
+    _du_step secrets _du_secrets
+    _du_step remote_access _du_remote
+    _du_step tailscale _du_tailscale
+    _du_step ssh_keys _du_ssh_keys
+    _du_step telegram _du_telegram
+    _du_step airplane _du_airplane
+    date +%s | _du_put "$DU_FIRED" 600
+    [ -f "$DU_CONFIG" ] && _du_edit "$DU_CONFIG" '.enabled = false'
+    sync
+    printf '{"success":true,"steps":{%s}}\n' "${_du_res#,}"
+}
+
+case "$1" in
+    set-hash) cmd_set_hash ;;
+    clear) cmd_clear ;;
+    verify) cmd_verify ;;
+    status) cmd_status ;;
+    trigger) cmd_trigger ;;
+    *) fail unknown_verb 64 ;;
+esac

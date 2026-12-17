@@ -963,6 +963,12 @@
         },
         "security_audit": {
           "name": "安全审计"
+        },
+        "honeypot": {
+          "name": "蜜罐"
+        },
+        "stealth_sms": {
+          "name": "隐藏短信"
         }
       },
       "loading": "正在加载覆盖范围",
@@ -2711,6 +2717,57 @@
       "toast_started": "完整审计已开始。",
       "toast_run_failed": "无法开始审计。",
       "running_step": "审计运行中，第 {{step}} 步，共 {{total}} 步"
+    },
+    "honeypot": {
+      "title": "蜜罐",
+      "description": "在移动网络一侧提供伪造的登录服务，记录谁来敲门。",
+      "enable": "蜜罐",
+      "ports": "端口",
+      "autoban": "封锁重复访问者",
+      "ban_after": "封锁条件",
+      "hits_one": "{{count}} 次访问",
+      "hits_other": "{{count}} 次访问",
+      "no_ports": "请至少选择一个端口。",
+      "state": {
+        "listening": "正在监听",
+        "stopped": "未运行",
+        "off": "关"
+      },
+      "scope": "只有来自移动网络的连接会到达它，你的局域网不受影响。",
+      "total": "访问次数",
+      "unique": "来源数",
+      "port_count": "端口 {{port}}：{{count}}",
+      "top_users": "常见用户名",
+      "top_passwords": "常见密码",
+      "top_sources": "主要来源",
+      "recent": "最近访问",
+      "empty": "暂无连接尝试。",
+      "bans_one": "{{count}} 个已封锁地址",
+      "bans_other": "{{count}} 个已封锁地址",
+      "unban": "解除封锁",
+      "clear": "清除日志",
+      "clear_title": "清除蜜罐日志？",
+      "clear_body": "所有记录的访问和统计都将被删除。",
+      "unsaved": "有未保存的更改",
+      "discard": "放弃",
+      "save": "保存",
+      "blocked_clean": "没有要保存的更改",
+      "load_failed": "无法加载蜜罐。",
+      "retry": "重试",
+      "toast_saved_on": "蜜罐已保存。",
+      "toast_saved_off": "蜜罐已关闭。",
+      "toast_save_failed": "无法保存蜜罐。",
+      "toast_unbanned": "已解除封锁 {{ip}}。",
+      "toast_unban_failed": "无法解除封锁该地址。",
+      "toast_cleared": "蜜罐日志已清除。",
+      "toast_clear_failed": "无法清除日志。",
+      "passthrough": "仅在 IP 直通关闭时能捕获扫描；开启时这些连接会到达路由器。",
+      "skipped": {
+        "wan_blocked": "端口 {{port}}：已被安全检查封锁",
+        "web_ui": "端口 {{port}}：被 QManager 使用",
+        "forwarded": "端口 {{port}}：已转发到路由器",
+        "other": "端口 {{port}}：已跳过"
+      }
     }
   },
   "activityLog": {

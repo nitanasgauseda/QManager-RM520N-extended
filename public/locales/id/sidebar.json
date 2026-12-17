@@ -74,7 +74,8 @@
     "network_diagnostics": "Diagnostik",
     "remote_access": "Akses Jarak Jauh",
     "link_check": "Cek Koneksi",
-    "home_assistant": "Home Assistant"
+    "home_assistant": "Home Assistant",
+    "privacy": "Privasi"
   },
   "header": {
     "role": "Admin"

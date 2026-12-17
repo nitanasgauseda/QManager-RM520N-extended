@@ -165,3 +165,16 @@ export const INTERFERENCE_BADGE: Record<GnssInterferenceState, { variant: BadgeV
 
 /** The load-failed card body: verdict chip, then Retry. */
 export const ERROR_BODY = "flex flex-col items-start gap-3";
+
+/** What the operator knows: the map, its legend and the receipt rows under it. */
+export const OPERATOR = {
+  MAP: "isolate z-0 h-[20rem] w-full overflow-hidden rounded-tile @3xl/main:h-[26rem]",
+  SPLIT: "grid gap-4 @4xl/card:grid-cols-[minmax(0,1.4fr)_minmax(0,1fr)] @4xl/card:items-start",
+  LEGEND: "flex flex-wrap items-center gap-x-4 gap-y-1 text-on-surface-variant text-xs",
+  LEGEND_ITEM: "inline-flex items-center gap-1.5",
+  LEGEND_DOT: "size-2.5 rounded-pill",
+  LEGEND_RING: "size-2.5 rounded-pill border border-dashed border-on-surface-variant",
+  LEGEND_AREA: "size-2.5 rounded-pill border border-primary bg-primary-container",
+  EMPTY: "flex flex-col items-start gap-3 rounded-tile bg-surface-container px-4 py-5",
+  EMPTY_TITLE: "text-[0.9375rem] font-semibold",
+} as const;

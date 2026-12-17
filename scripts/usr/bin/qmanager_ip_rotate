@@ -1,0 +1,395 @@
+#!/bin/sh
+# qmanager_ip_rotate — root worker for "New public IP". Verbs (sudoers grants the bare path):
+#   now       start a rotation in the background, returns at once (works while disabled)
+#   restore   re-activate the data context after a run that died (internal, also called by the poller)
+#   job       internal: the rotation itself
+# See docs/reference/ip-rotate.md.
+
+PATH=/opt/bin:/opt/sbin:/usr/bin:/usr/sbin:/bin:/sbin:$PATH
+export PATH
+umask 022
+
+[ -n "${SUDO_USER:-}" ] && for _v in $(env | sed -n 's/^\(IR_[A-Z_0-9]*\)=.*/\1/p'); do unset "$_v"; done
+
+[ -f /usr/lib/qmanager/qlog.sh ] && . /usr/lib/qmanager/qlog.sh
+command -v qlog_init >/dev/null 2>&1 || { qlog_init() { :; }; qlog_info() { :; }; qlog_warn() { :; }; qlog_error() { :; }; qlog_debug() { :; }; }
+qlog_init "ip_rotate"
+[ -f /usr/lib/qmanager/platform.sh ] && . /usr/lib/qmanager/platform.sh
+command -v pid_is >/dev/null 2>&1 || pid_is() { [ -n "$1" ] && [ -d "/proc/$1" ]; }
+EVENTS_FILE="${EVENTS_FILE:-/tmp/qmanager_events.json}"
+MAX_EVENTS=300
+if [ -f /usr/lib/qmanager/events.sh ]; then . /usr/lib/qmanager/events.sh; else append_event() { :; }; fi
+. /usr/lib/qmanager/ip_rotate.sh
+
+: "${IR_STATUS:=/tmp/qmanager_status.json}"
+: "${IR_IPPT_CONFIG:=/etc/qmanager/ippt_config.json}"
+: "${IR_RECOVERY_FLAG:=/tmp/qmanager_recovery_active}"
+: "${IR_BF_PID:=/tmp/qmanager_band_finder.pid}"
+: "${IR_PING_HOST:=1.1.1.1}"
+: "${IR_IP4_URLS:=https://api.ipify.org https://ipv4.icanhazip.com}"
+: "${IR_IP6_URLS:=https://api6.ipify.org https://ipv6.icanhazip.com}"
+: "${IR_ETH_IF:=eth0}"
+: "${IR_USB_IF:=usb0}"
+: "${IR_LAN_IF:=bridge0}"
+: "${IR_DROP_WAIT:=4}"
+: "${IR_DATA_WAIT:=90}"
+: "${IR_READ_WAIT:=30}"
+: "${IR_HOST_WAIT:=60}"
+: "${IR_LINK_DOWN:=3}"
+IR_HISTORY_MAX=20
+IR_TOTAL=6
+
+_ir_nap=""; _ir_finishing=0; _ir_start_up=0
+_ir_cid=""; _ir_wan4=""; _ir_wan6=""; _ir_pub4=""; _ir_pub6=""
+_ir_b_wan4=""; _ir_b_wan6=""; _ir_b_pub4=""; _ir_b_pub6=""; _ir_o4=""; _ir_n4=""; _ir_o6=""; _ir_n6=""; _ir_changed=false; _ir_host_ok=false
+
+_ir_event() { append_event ip_rotate "$1" "${2:-info}"; return 0; }
+
+_ir_up() {  # whole seconds of uptime (monotonic, unaffected by clock steps)
+    local u r
+    read -r u r < /proc/uptime 2>/dev/null
+    printf '%s' "${u%%.*}"
+}
+
+_ir_progress() {  # <step> <label>
+    jq -n -c --argjson s "$1" --argjson t "$IR_TOTAL" --arg l "$2" '{step: $s, total: $t, label: $l}' | _ir_write "$IR_PROGRESS"
+}
+
+_ir_sleep() {
+    sleep "$1" &
+    _ir_nap=$!
+    wait "$_ir_nap" 2>/dev/null
+    _ir_nap=""
+}
+
+_ir_data_ok() { ping -c 1 -W 3 "$IR_PING_HOST" >/dev/null 2>&1; }
+
+# _ir_wait_data <secs> — 0 as soon as the ping answers, 1 after <secs>.
+_ir_wait_data() {
+    local t=0
+    while :; do
+        _ir_data_ok && return 0
+        [ "$t" -ge "$1" ] && return 1
+        _ir_sleep 3
+        t=$((t + 3))
+    done
+}
+
+# --- Addresses -------------------------------------------------------------------
+
+# Sets _ir_cid _ir_wan4 _ir_wan6 from AT+QMAP="WWAN" (authoritative), else AT+CGPADDR (IPv4 only).
+_ir_read_wan() {
+    local raw out
+    _ir_cid=""; _ir_wan4=""; _ir_wan6=""
+    raw=$(qcmd 'AT+CGPADDR;+QMAP="WWAN"' 2>/dev/null)
+    case "$raw" in
+        *+CGPADDR:*) ;;
+        *) raw=$(qcmd 'AT+CGPADDR' 2>/dev/null) ;;
+    esac
+    [ -n "$raw" ] || return 1
+    out=$(printf '%s\n' "$raw" | tr -d '\r' | awk -F',' '
+        index($0, "+QMAP:") == 1 && $0 ~ /"WWAN"/ {
+            ip = $5; gsub(/[" ]/, "", ip); cid = $3; gsub(/[^0-9]/, "", cid)
+            if ($4 ~ /IPV4/ && ip != "" && ip != "0.0.0.0" && q4 == "") { q4 = ip; qc = cid }
+            if ($4 ~ /IPV6/ && ip != "" && ip != "::" && ip !~ /^0(:0)+$/ && q6 == "") q6 = ip
+        }
+        index($0, "+CGPADDR:") == 1 {
+            n = split($0, f, /[,"]/); cid = f[1]; gsub(/[^0-9]/, "", cid)
+            for (i = 2; i <= n; i++) if (f[i] ~ /^[0-9]+\.[0-9]+\.[0-9]+\.[0-9]+$/ && f[i] != "0.0.0.0" && c4 == "") { c4 = f[i]; cc = cid }
+        }
+        END { if (q4 != "") print qc, q4, (q6 == "" ? "-" : q6); else if (c4 != "") print cc, c4, "-" }')
+    set -- $out
+    [ -n "$2" ] || return 1
+    _ir_cid="$1"; _ir_wan4="$2"; [ "$3" = "-" ] || _ir_wan6="$3"
+    [ -n "$_ir_cid" ] || _ir_cid=1
+    return 0
+}
+
+_ir_ipv4() { printf '%s' "$1" | awk -F. 'NF == 4 { for (i = 1; i <= 4; i++) if ($i !~ /^[0-9]+$/ || $i + 0 > 255) exit 1; exit 0 } { exit 1 }'; }
+_ir_ipv6() { case "$1" in *:*) printf '%s' "$1" | grep -Eq '^[0-9A-Fa-f:]+$' ;; *) return 1 ;; esac; }
+
+# Public address as the internet sees it; empty when the lookup fails.
+_ir_lookup() {  # <4|6>
+    local u ip urls
+    if [ "$1" = 4 ]; then urls="$IR_IP4_URLS"; else urls="$IR_IP6_URLS"; fi
+    for u in $urls; do
+        ip=$(curl -s"$1" --max-time 8 "$u" 2>/dev/null | tr -d ' \r\n')
+        if [ "$1" = 4 ]; then _ir_ipv4 "$ip" && { printf '%s' "$ip"; return 0; }
+        else _ir_ipv6 "$ip" && { printf '%s' "$ip"; return 0; }; fi
+    done
+    return 1
+}
+
+# _ir_read_all <tries> — fills the wan and public addresses; 1 when the carrier address is missing.
+_ir_read_all() {
+    local n=0
+    _ir_pub4=""; _ir_pub6=""
+    while :; do
+        _ir_read_wan && break
+        n=$((n + 1))
+        [ "$n" -ge "$1" ] && return 1
+        _ir_sleep 3
+    done
+    n=0
+    while [ -z "$_ir_pub4" ] && [ "$n" -lt 2 ]; do
+        _ir_pub4=$(_ir_lookup 4)
+        n=$((n + 1))
+        [ -z "$_ir_pub4" ] && _ir_sleep 2
+    done
+    [ -n "$_ir_wan6" ] && _ir_pub6=$(_ir_lookup 6)
+    return 0
+}
+
+# --- Reconnect ---------------------------------------------------------------------
+
+# Level 1: deactivate and reactivate the data context. Level 2: re-register (the watchdog's first step).
+# The marker file says the data context may be down, so a killed run is repaired by `restore`.
+_ir_reconnect() {  # <level>
+    printf '%s %s\n' "$1" "$_ir_cid" > "$IR_PDN" 2>/dev/null
+    if [ "$1" = 1 ]; then
+        qcmd "AT+CGACT=0,$_ir_cid" >/dev/null 2>&1 || { rm -f "$IR_PDN"; return 1; }
+        _ir_sleep "$IR_DROP_WAIT"
+        _ir_activate 1 && return 0
+        return 1
+    fi
+    qcmd 'AT+COPS=2' >/dev/null 2>&1 || { rm -f "$IR_PDN"; return 1; }
+    _ir_sleep "$IR_DROP_WAIT"
+    _ir_activate 2
+}
+
+_ir_activate() {  # <level> — level 2 registers again first; then the context goes up, three tries
+    local n=0
+    while [ "$n" -lt 3 ]; do
+        [ "$1" = 2 ] && qcmd 'AT+COPS=0' >/dev/null 2>&1
+        if qcmd "AT+CGACT=1,$_ir_cid" >/dev/null 2>&1; then rm -f "$IR_PDN"; return 0; fi
+        n=$((n + 1))
+        _ir_sleep 3
+    done
+    return 1
+}
+
+# Used by `restore` and the TERM handler: the context goes back up, whatever state it is in.
+_ir_restore_pdn() {
+    local lvl cid
+    [ -e "$IR_PDN" ] || return 0
+    read -r lvl cid < "$IR_PDN" 2>/dev/null
+    case "$cid" in ''|*[!0-9]*) cid=1 ;; esac
+    case "$lvl" in 2) ;; *) lvl=1 ;; esac
+    _ir_cid="$cid"
+    _ir_activate "$lvl"
+}
+
+# --- IP Passthrough ----------------------------------------------------------------
+
+_ir_ippt_mode() {  # prints eth, usb or disabled
+    local m=""
+    [ -f "$IR_IPPT_CONFIG" ] && m=$(jq -r '.mode | if type == "string" then . else "" end' "$IR_IPPT_CONFIG" 2>/dev/null)
+    [ -n "$m" ] || m=$(jq -r '.device.ippt_mode | if type == "string" then . else "" end' "$IR_STATUS" 2>/dev/null)
+    case "$m" in eth|usb) printf '%s' "$m" ;; *) printf 'disabled' ;; esac
+}
+
+# The router answers an ARP (or ping) for the carrier address, as the watch probe does.
+_ir_host_probe() {  # <ip>
+    if command -v arping >/dev/null 2>&1 && arping -c 1 -w 2 -I "$IR_LAN_IF" "$1" >/dev/null 2>&1; then return 0; fi
+    ping -c 1 -W 2 -I "$IR_LAN_IF" "$1" >/dev/null 2>&1
+}
+
+# Bounce the passthrough link once (as the watch renew does) and wait for the host to answer on the carrier address.
+_ir_bounce() {  # <eth|usb>
+    local ifc
+    if [ "$1" = usb ]; then ifc="$IR_USB_IF"; else ifc="$IR_ETH_IF"; fi
+    [ -e "/sys/class/net/$ifc" ] || ip link show "$ifc" >/dev/null 2>&1 || return 1
+    ip link set "$ifc" down 2>/dev/null
+    _ir_sleep "$IR_LINK_DOWN"
+    ip link set "$ifc" up 2>/dev/null
+}
+
+_ir_host_wait() {  # <ip> <secs> — 0 once the host answers
+    local t=0
+    [ -n "$1" ] || return 1
+    while :; do
+        _ir_host_probe "$1" && return 0
+        [ "$t" -ge "$2" ] && return 1
+        _ir_sleep 3
+        t=$((t + 3))
+    done
+}
+
+# Sets _ir_host_ok. A new carrier address bounces the link at once; the same address only when the host is silent.
+_ir_ippt_renew() {  # <eth|usb> <new_wan4> <changed_wan true|false>
+    _ir_host_ok=false
+    if [ "$3" = true ]; then
+        _ir_bounce "$1" || return 1
+        _ir_sleep 3
+        _ir_host_wait "$2" "$IR_HOST_WAIT" && _ir_host_ok=true
+        return 0
+    fi
+    if _ir_host_wait "$2" 9; then _ir_host_ok=true; return 0; fi
+    _ir_bounce "$1" || return 1
+    _ir_sleep 3
+    _ir_host_wait "$2" "$IR_HOST_WAIT" && _ir_host_ok=true
+    return 0
+}
+
+# --- Result ------------------------------------------------------------------------
+
+# Picks the address pair to compare: public when both lookups worked, else the carrier addresses.
+# Sets _ir_o4 _ir_n4 _ir_o6 _ir_n6 _ir_changed.
+_ir_compare() {
+    if [ -n "$_ir_b_pub4" ] && [ -n "$_ir_pub4" ]; then _ir_o4="$_ir_b_pub4"; _ir_n4="$_ir_pub4"; else _ir_o4="$_ir_b_wan4"; _ir_n4="$_ir_wan4"; fi
+    if [ -n "$_ir_b_pub6" ] && [ -n "$_ir_pub6" ]; then _ir_o6="$_ir_b_pub6"; _ir_n6="$_ir_pub6"; else _ir_o6="$_ir_b_wan6"; _ir_n6="$_ir_wan6"; fi
+    _ir_changed=false
+    if [ -n "$_ir_o4" ]; then
+        [ -n "$_ir_n4" ] && [ "$_ir_o4" != "$_ir_n4" ] && _ir_changed=true
+    elif [ -n "$_ir_o6" ]; then
+        [ -n "$_ir_n6" ] && [ "$_ir_o6" != "$_ir_n6" ] && _ir_changed=true
+    fi
+    return 0
+}
+
+_ir_history_add() {  # one JSON line on stdin; keeps the last IR_HISTORY_MAX
+    local line
+    line=$(cat)
+    mkdir -p "${IR_HISTORY%/*}" 2>/dev/null
+    [ -L "$IR_HISTORY" ] && rm -f "$IR_HISTORY"
+    { tail -n $((IR_HISTORY_MAX - 1)) "$IR_HISTORY" 2>/dev/null; printf '%s\n' "$line"; } | _ir_write "$IR_HISTORY"
+}
+
+# _ir_finish <error|""> <changed> <ippt true|false> <host_ok true|false|null> — addresses come from _ir_o4 _ir_n4 _ir_o6 _ir_n6
+_ir_finish() {
+    local dur row
+    dur=$(( $(_ir_up) - _ir_start_up ))
+    [ "$dur" -ge 0 ] || dur=0
+    row=$(jq -n -c --argjson t "$(date +%s)" --arg o4 "$_ir_o4" --arg n4 "$_ir_n4" --arg o6 "$_ir_o6" --arg n6 "$_ir_n6" \
+        --argjson ch "$2" --argjson d "$dur" --argjson ip "$3" --argjson hk "$4" --arg err "$1" '
+        def s: if . == "" then null else . end;
+        {t: $t, old_v4: ($o4 | s), new_v4: ($n4 | s), old_v6: ($o6 | s), new_v6: ($n6 | s), changed: $ch,
+         duration_s: $d, ippt: $ip, ippt_host_ok: $hk, error: ($err | s)}')
+    [ -n "$row" ] || return 1
+    printf '%s\n' "$row" | _ir_write "$IR_LAST"
+    printf '%s\n' "$row" | _ir_history_add
+    if [ -n "$1" ]; then
+        _ir_event "New public IP failed ($1)" warning
+    elif [ "$2" = true ]; then
+        _ir_event "New public IP: $_ir_o4 -> $_ir_n4 (${dur}s)"
+    else
+        _ir_event "New public IP requested, the carrier gave the same address (${_ir_n4:-$_ir_n6})" warning
+    fi
+}
+
+# --- Claim, traps, run ---------------------------------------------------------------
+
+_ir_claim() {
+    _ir_running && [ "$(cat "$IR_PID" 2>/dev/null)" != "$$" ] && return 1
+    printf '%s\n' "$$" > "$IR_PID"
+}
+
+_ir_cleanup() {
+    [ "$(cat "$IR_PID" 2>/dev/null)" = "$$" ] && rm -f "$IR_PID"
+    rm -f "$IR_PROGRESS"
+    [ "$(cat "$IR_RECOVERY_FLAG" 2>/dev/null)" = "$$" ] && rm -f "$IR_RECOVERY_FLAG"
+    return 0
+}
+
+# TERM puts the data context back before leaving.
+_ir_on_term() {
+    [ -n "$_ir_nap" ] && kill "$_ir_nap" 2>/dev/null
+    [ "$_ir_finishing" = "1" ] && return 0
+    _ir_finishing=1
+    _ir_restore_pdn
+    _ir_finish stopped false false null
+    exit 0
+}
+
+_ir_abort() { _ir_finishing=1; _ir_finish "$1" false false null; exit 0; }
+
+job() {
+    local level=1 err="" ippt=false hk=null mode wan_changed=false
+    _ir_claim || exit 0
+    trap _ir_cleanup EXIT
+    trap _ir_on_term INT TERM HUP
+    _ir_start_up=$(_ir_up)
+    ip_rotate_state_stamp "$(date +%s)" "$(date +%Y-%m-%d)"
+    export HOME="${HOME:-/root}" USER="${USER:-root}" LOGNAME="${LOGNAME:-root}" TMPDIR="${TMPDIR:-/tmp}" LANG="${LANG:-C}" LC_ALL="${LC_ALL:-C}" TERM="${TERM:-xterm}"
+    printf '%s\n' "$$" > "$IR_RECOVERY_FLAG" 2>/dev/null || touch "$IR_RECOVERY_FLAG" 2>/dev/null
+    _ir_progress 1 "Checking the connection"
+    _ir_event "New public IP started"
+
+    # A previous run that died leaves the data context down; bring it back first.
+    if [ -e "$IR_PDN" ]; then _ir_restore_pdn; _ir_wait_data "$IR_DATA_WAIT"; fi
+    pid_is "$(cat "$IR_BF_PID" 2>/dev/null)" qmanager_band_finder && _ir_abort busy
+    _ir_data_ok || _ir_abort no_data
+
+    _ir_progress 2 "Reading the current address"
+    _ir_read_all 3 || _ir_abort read_failed
+    _ir_b_wan4="$_ir_wan4"; _ir_b_wan6="$_ir_wan6"; _ir_b_pub4="$_ir_pub4"; _ir_b_pub6="$_ir_pub6"
+    _ir_o4="${_ir_pub4:-$_ir_wan4}"; _ir_o6="${_ir_pub6:-$_ir_wan6}"
+    mode=$(_ir_ippt_mode)
+
+    while :; do
+        _ir_progress 3 "Reconnecting"
+        if ! _ir_reconnect "$level"; then err=reconnect_failed; break; fi
+        _ir_progress 4 "Waiting for data"
+        if ! _ir_wait_data "$IR_DATA_WAIT"; then
+            # No data after the light reconnect: re-register once before giving up.
+            if [ "$level" = 1 ]; then level=2; continue; fi
+            err=no_data_after
+            break
+        fi
+        _ir_progress 5 "Reading the new address"
+        if ! _ir_read_all 10; then err=read_failed; break; fi
+        _ir_compare
+        if [ "$_ir_changed" = true ] || [ "$level" = 2 ]; then break; fi
+        level=2
+    done
+    [ -z "$err" ] || [ "$err" = read_failed ] || _ir_changed=false
+    [ -n "$err" ] && [ "$err" != read_failed ] && { _ir_n4=""; _ir_n6=""; }
+
+    if [ -z "$err" ] && [ "$mode" != disabled ]; then
+        ippt=true
+        [ "$_ir_wan4" != "$_ir_b_wan4" ] && wan_changed=true
+        _ir_progress 6 "Updating the router"
+        _ir_ippt_renew "$mode" "$_ir_wan4" "$wan_changed"
+        hk="$_ir_host_ok"
+    fi
+    _ir_finishing=1
+    _ir_finish "$err" "${_ir_changed:-false}" "$ippt" "$hk"
+}
+
+case "$1" in
+    now)
+        _ir_running && { echo '{"success":false,"error":"already_running"}'; exit 1; }
+        pid_is "$(cat "$IR_BF_PID" 2>/dev/null)" qmanager_band_finder && { echo '{"success":false,"error":"busy"}'; exit 1; }
+        [ -x "$0" ] || { echo '{"success":false,"error":"failed"}'; exit 1; }
+        if command -v setsid >/dev/null 2>&1; then
+            ( setsid "$0" job </dev/null >/dev/null 2>&1 & )
+        else
+            ( nohup "$0" job </dev/null >/dev/null 2>&1 & )
+        fi
+        i=0
+        while [ "$i" -lt 5 ]; do
+            sleep 1
+            _ir_running && { echo '{"success":true}'; exit 0; }
+            i=$((i + 1))
+        done
+        echo '{"success":false,"error":"failed"}'
+        exit 1
+        ;;
+    restore)
+        _ir_claim || exit 0
+        trap _ir_cleanup EXIT
+        [ -e "$IR_PDN" ] || exit 0
+        _ir_restore_pdn
+        # A killed run leaves its recovery flag behind; one owned by a live process (the watchdog) stays.
+        f=$(cat "$IR_RECOVERY_FLAG" 2>/dev/null)
+        case "$f" in ''|*[!0-9]*) ;; *) [ -d "/proc/$f" ] || rm -f "$IR_RECOVERY_FLAG" ;; esac
+        _ir_event "New public IP put the data connection back after an interrupted run" warning
+        ;;
+    job)
+        job
+        ;;
+    *)
+        echo '{"success":false,"error":"unknown_verb"}'
+        exit 64
+        ;;
+esac

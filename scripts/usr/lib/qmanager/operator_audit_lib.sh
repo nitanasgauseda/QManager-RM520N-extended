@@ -239,7 +239,10 @@ oa_exposure_scan() {
     OA_FW_OK=true; [ -s "$work/ipt4" ] || OA_FW_OK=false
 
     # --- Listening sockets bound to every address or to the cellular address
-    $NETSTAT_CMD 2>/dev/null | awk -v w4="$OA_WAN4" -v w6="$OA_WAN6" '
+    # Honeypot listeners are decoys reached only through its own redirect; skip them.
+    local hp_ports
+    hp_ports=$(jq -r '[.active[]?.local] | map(tostring) | join(" ")' "${OA_HP_STATE:-/tmp/qmanager_honeypot.json}" 2>/dev/null)
+    $NETSTAT_CMD 2>/dev/null | awk -v w4="$OA_WAN4" -v w6="$OA_WAN6" -v hp=" $hp_ports " '
         $1 ~ /^(tcp|udp)6?$/ {
             local = $4; n = split(local, parts, ":"); port = parts[n]
             addr = substr(local, 1, length(local) - length(port) - 1)
@@ -251,6 +254,7 @@ oa_exposure_scan() {
             else if (addr == w6) { fam = 6; any = 0 }
             else next
             if (proto == "udp" && (port == 67 || port == 68 || port == 546 || port == 547)) next
+            if (proto == "tcp" && index(hp, " " port " ") > 0) next
             k = proto " " port " " fam
             if (!(k in seen)) { seen[k] = 1; print k }
         }' | sort -u > "$work/listen"

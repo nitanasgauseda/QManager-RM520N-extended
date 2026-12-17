@@ -2477,6 +2477,72 @@
       "used_of_total": "{{used}} di {{total}}",
       "unavailable": "Non disponibile",
       "save_failed": "Impossibile salvare la memoria dei messaggi."
+    },
+    "hidden": {
+      "title": "Rilevatore di SMS nascosti",
+      "description": "Controlla i messaggi salvati alla ricerca di SMS silenziosi, flash e di aggiornamento SIM.",
+      "enable": "Rilevatore",
+      "on": "Attivo",
+      "off": "Disattivo",
+      "last_check": "Ultimo controllo",
+      "verdict": {
+        "off": "Disattivo",
+        "running": "Controllo in corso",
+        "never": "Mai controllato",
+        "clean": "Nessuno trovato",
+        "flagged_one": "{{count}} trovato",
+        "flagged_other": "{{count}} trovati",
+        "busy": "Modem occupato",
+        "error": "Controllo non riuscito"
+      },
+      "limits_label": "Cosa questo controllo non vede",
+      "limits": {
+        "consumed": "Gli SMS silenziosi e di aggiornamento SIM vengono spesso gestiti dal modem o dalla SIM prima di essere salvati, quindi un registro vuoto non è una prova.",
+        "stored_only": "Vengono controllati solo i messaggi salvati, ogni 5 minuti; uno cancellato prima non viene visto.",
+        "no_body": "Il testo dei messaggi non viene mai registrato."
+      },
+      "log_label_one": "{{count}} messaggio nascosto",
+      "log_label_other": "{{count}} messaggi nascosti",
+      "unknown_sender": "Mittente sconosciuto",
+      "kind": {
+        "class0": "Flash",
+        "type0": "Silenzioso (tipo 0)",
+        "replace": "Sostituzione",
+        "sim_download": "Aggiornamento SIM",
+        "wap_push": "WAP push",
+        "port": "Porta applicazione",
+        "mwi": "Avviso segreteria",
+        "other": "Altro"
+      },
+      "port": "Porta {{port}}",
+      "empty": "Nessun messaggio nascosto trovato.",
+      "empty_off": "Attiva il rilevatore per controllare i messaggi salvati.",
+      "unsaved": "Modifica non salvata",
+      "discard": "Annulla modifiche",
+      "save": "Salva",
+      "blocked_clean": "Nessuna modifica da salvare",
+      "check_now": "Controlla ora",
+      "clear": "Svuota registro",
+      "clear_title": "Svuotare il registro degli SMS nascosti?",
+      "clear_body": "L'elenco dei messaggi segnalati viene eliminato. I messaggi restano in questa pagina.",
+      "load_failed": "Impossibile caricare il rilevatore.",
+      "retry": "Riprova",
+      "status": {
+        "busy": "Il modem era occupato.",
+        "error": "Il modem non ha risposto."
+      },
+      "toast": {
+        "saved_on": "Rilevatore di SMS nascosti attivato.",
+        "saved_off": "Rilevatore di SMS nascosti disattivato.",
+        "save_failed": "Impossibile salvare il rilevatore.",
+        "checked_one": "Controllato {{count}} messaggio salvato.",
+        "checked_other": "Controllati {{count}} messaggi salvati.",
+        "check_failed": "Il controllo non è terminato.",
+        "check_timeout": "Il controllo non è ancora partito. Riprova tra un minuto.",
+        "cleared": "Registro degli SMS nascosti svuotato.",
+        "clear_failed": "Impossibile svuotare il registro."
+      },
+      "consequence": "Il controllo segna come letti i messaggi non letti sul modem."
     }
   },
   "tower_locking": {
@@ -3281,6 +3347,56 @@
       "copy_failed": "Impossibile copiare la posizione.",
       "track_cleared": "Percorso del {{day}} eliminato.",
       "track_clear_failed": "Impossibile eliminare il percorso."
+    },
+    "operator": {
+      "title": "Cosa sa l'operatore",
+      "description": "Dove la rete può collocarti in base alla cella servente e alla sua temporizzazione.",
+      "check": "Controlla",
+      "refresh": "Aggiorna",
+      "refresh_failed": "Aggiornamento non riuscito",
+      "idle_title": "Guarda la tua posizione come la vede l'operatore",
+      "idle_hint": "Legge una volta cella servente, anticipo temporale e celle vicine. Niente gira in background.",
+      "map_label": "Mappa di ciò che l'operatore può ricavare",
+      "legend": {
+        "serving": "Torre servente",
+        "ring": "Anello dell'anticipo temporale",
+        "neighbour": "Torre vicina",
+        "estimate": "Stima dell'operatore",
+        "truth_gps": "Tu (GPS)",
+        "truth_home": "Tu (casa)"
+      },
+      "no_tower_title": "La torre servente non ha una posizione",
+      "no_tower_hint": "Aggiungila su Mappa torri per vedere la stima sulla mappa.",
+      "serving_cell": "Cella servente",
+      "channel": "Canale",
+      "pci": "PCI {{n}}",
+      "earfcn": "EARFCN {{n}}",
+      "ta": "Anticipo temporale",
+      "ring": "da {{min}} a {{max}}",
+      "no_ta": "Non riportato",
+      "neighbours": "Torri vicine",
+      "located": "{{n}} di {{total}} localizzate",
+      "none_measured": "Nessuna misurata",
+      "estimate": "Stima dell'operatore",
+      "within": "entro {{d}}",
+      "method": {
+        "ta_ring": "dalla temporizzazione",
+        "ta_ring+neighbours": "da temporizzazione e vicine",
+        "tower_only": "solo torre"
+      },
+      "no_estimate": "Dati insufficienti",
+      "error": "Scarto",
+      "vs_gps": "dalla posizione GPS",
+      "vs_home": "da casa",
+      "no_truth": "Nessuna posizione GPS o casa impostata",
+      "note": "Gli operatori registrano anche ogni cella che usi, quindi questo è il minimo che sanno.",
+      "m": "{{n}} m",
+      "km": "{{n}} km",
+      "errors": {
+        "no_status": "Il modem non ha ancora riportato dati.",
+        "no_serving_cell": "Il modem non ha ancora una cella servente.",
+        "failed": "Impossibile leggere la cella servente."
+      }
     }
   }
 }

@@ -2477,6 +2477,72 @@
       "used_of_total": "{{used}} / {{total}}",
       "unavailable": "不可用",
       "save_failed": "无法保存短信存储位置。"
+    },
+    "hidden": {
+      "title": "隐藏短信检测",
+      "description": "检查已存储的消息中是否有静默短信、闪信和 SIM 更新短信。",
+      "enable": "检测",
+      "on": "开",
+      "off": "关",
+      "last_check": "上次检查",
+      "verdict": {
+        "off": "关",
+        "running": "正在检查",
+        "never": "尚未检查",
+        "clean": "未发现",
+        "flagged_one": "发现 {{count}} 条",
+        "flagged_other": "发现 {{count}} 条",
+        "busy": "调制解调器忙",
+        "error": "检查失败"
+      },
+      "limits_label": "此检查无法发现的内容",
+      "limits": {
+        "consumed": "静默短信和 SIM 更新短信常在存储前就被调制解调器或 SIM 处理，所以日志为空并不能证明没有收到。",
+        "stored_only": "只检查已存储的消息，每 5 分钟一次；在此之前被删除的消息不会被发现。",
+        "no_body": "不会记录消息正文。"
+      },
+      "log_label_one": "{{count}} 条隐藏消息",
+      "log_label_other": "{{count}} 条隐藏消息",
+      "unknown_sender": "未知发件人",
+      "kind": {
+        "class0": "闪信",
+        "type0": "静默（类型 0）",
+        "replace": "替换",
+        "sim_download": "SIM 更新",
+        "wap_push": "WAP 推送",
+        "port": "应用端口",
+        "mwi": "语音信箱提示",
+        "other": "其他"
+      },
+      "port": "端口 {{port}}",
+      "empty": "未发现隐藏消息。",
+      "empty_off": "开启检测以检查已存储的消息。",
+      "unsaved": "有未保存的更改",
+      "discard": "放弃",
+      "save": "保存",
+      "blocked_clean": "没有要保存的更改",
+      "check_now": "立即检查",
+      "clear": "清除日志",
+      "clear_title": "清除隐藏短信日志？",
+      "clear_body": "已标记消息的列表将被删除，消息本身仍保留在此页面。",
+      "load_failed": "无法加载检测。",
+      "retry": "重试",
+      "status": {
+        "busy": "调制解调器正忙。",
+        "error": "调制解调器没有响应。"
+      },
+      "toast": {
+        "saved_on": "隐藏短信检测已开启。",
+        "saved_off": "隐藏短信检测已关闭。",
+        "save_failed": "无法保存检测设置。",
+        "checked_one": "已检查 {{count}} 条存储的消息。",
+        "checked_other": "已检查 {{count}} 条存储的消息。",
+        "check_failed": "检查未完成。",
+        "check_timeout": "检查尚未运行。请一分钟后再试。",
+        "cleared": "隐藏短信日志已清除。",
+        "clear_failed": "无法清除日志。"
+      },
+      "consequence": "检查会把调制解调器上的未读消息标为已读。"
     }
   },
   "tower_locking": {
@@ -3281,6 +3347,56 @@
       "copy_failed": "无法复制位置。",
       "track_cleared": "{{day}} 的轨迹已删除。",
       "track_clear_failed": "无法删除轨迹。"
+    },
+    "operator": {
+      "title": "运营商掌握的位置",
+      "description": "网络能根据服务小区及其定时把你定位到哪里。",
+      "check": "检查",
+      "refresh": "刷新",
+      "refresh_failed": "刷新失败",
+      "idle_title": "以运营商的视角查看你的位置",
+      "idle_hint": "读取一次服务小区、定时提前量和邻区，不会在后台运行。",
+      "map_label": "运营商可推算位置的地图",
+      "legend": {
+        "serving": "服务基站",
+        "ring": "定时提前量环",
+        "neighbour": "邻区基站",
+        "estimate": "运营商估计",
+        "truth_gps": "你（GPS）",
+        "truth_home": "你（家）"
+      },
+      "no_tower_title": "服务基站没有位置",
+      "no_tower_hint": "在基站地图中添加它，即可在地图上查看估计位置。",
+      "serving_cell": "服务小区",
+      "channel": "信道",
+      "pci": "PCI {{n}}",
+      "earfcn": "EARFCN {{n}}",
+      "ta": "定时提前量",
+      "ring": "{{min}} 至 {{max}}",
+      "no_ta": "未报告",
+      "neighbours": "邻区基站",
+      "located": "已定位 {{n}}/{{total}}",
+      "none_measured": "未测到",
+      "estimate": "运营商估计",
+      "within": "误差 {{d}} 以内",
+      "method": {
+        "ta_ring": "根据定时",
+        "ta_ring+neighbours": "根据定时和邻区",
+        "tower_only": "仅基站位置"
+      },
+      "no_estimate": "数据不足",
+      "error": "偏差",
+      "vs_gps": "相对你的 GPS 定位",
+      "vs_home": "相对你的家",
+      "no_truth": "没有 GPS 定位或家的位置",
+      "note": "运营商还会记录你使用过的每个小区，所以这只是他们掌握信息的下限。",
+      "m": "{{n}} 米",
+      "km": "{{n}} 公里",
+      "errors": {
+        "no_status": "调制解调器尚未上报。",
+        "no_serving_cell": "调制解调器尚无服务小区。",
+        "failed": "无法读取服务小区。"
+      }
     }
   }
 }

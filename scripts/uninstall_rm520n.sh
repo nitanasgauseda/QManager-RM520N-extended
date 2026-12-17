@@ -274,6 +274,13 @@ for _ipt in iptables ip6tables; do
         while "$_ipt" -w 5 -t mangle -D POSTROUTING -o rmnet+ -p tcp --tcp-flags SYN,RST SYN -j TCPMSS --set-mss "$_m" 2>/dev/null; do :; done
     done
 done
+# Honeypot (rules first) and hidden SMS detector.
+[ -x /usr/bin/qmanager_honeypot ] && /usr/bin/qmanager_honeypot stop >/dev/null 2>&1
+rm -f /etc/qmanager/honeypot.json /etc/qmanager/honeypot_on /etc/qmanager/stealth_sms.json /usrdata/qmanager/honeypot.log /usrdata/qmanager/honeypot_stats.json /usrdata/qmanager/honeypot_bans.json /usrdata/qmanager/stealth_sms.log /usrdata/qmanager/stealth_sms_seen /tmp/qmanager_honeypot* /tmp/qmanager_stealth_sms* /run/qmanager_honeypot*.lock
+# IP rotation and decoy traffic.
+rm -f /etc/qmanager/ip_rotate.json /etc/qmanager/ip_rotate_state.json /etc/qmanager/ip_rotate_last.json /etc/qmanager/chaff.json /usrdata/qmanager/ip_rotate_history.ndjson /usrdata/qmanager/chaff_usage.json /tmp/qmanager_ip_rotate* /tmp/qmanager_chaff*
+# Duress password.
+rm -f /etc/qmanager/duress.json /etc/qmanager-secrets/duress_fired /etc/qmanager-secrets/duress_hash /run/qmanager_duress.go /run/qmanager_duress.lock
 # File integrity monitor.
 rm -rf /etc/qmanager/integrity.json /usrdata/qmanager/integrity /tmp/qmanager_integrity*
 # Weekly security audit state and history.

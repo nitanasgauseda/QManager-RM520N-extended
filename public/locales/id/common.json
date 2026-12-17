@@ -963,6 +963,12 @@
         },
         "security_audit": {
           "name": "Audit keamanan"
+        },
+        "honeypot": {
+          "name": "Honeypot"
+        },
+        "stealth_sms": {
+          "name": "SMS tersembunyi"
         }
       },
       "loading": "Memuat cakupan",
@@ -2711,6 +2717,57 @@
       "toast_started": "Audit lengkap dimulai.",
       "toast_run_failed": "Audit tidak dapat dimulai.",
       "running_step": "Audit berjalan, langkah {{step}} dari {{total}}"
+    },
+    "honeypot": {
+      "title": "Honeypot",
+      "description": "Layanan masuk palsu di sisi seluler yang mencatat siapa yang mengetuk.",
+      "enable": "Honeypot",
+      "ports": "Port",
+      "autoban": "Blokir pengunjung berulang",
+      "ban_after": "Blokir setelah",
+      "hits_one": "{{count}} percobaan",
+      "hits_other": "{{count}} percobaan",
+      "no_ports": "Pilih minimal satu port.",
+      "state": {
+        "listening": "Mendengarkan",
+        "stopped": "Tidak berjalan",
+        "off": "Nonaktif"
+      },
+      "scope": "Hanya koneksi dari jaringan seluler yang mencapainya. LAN Anda tidak tersentuh.",
+      "total": "Percobaan",
+      "unique": "Sumber",
+      "port_count": "Port {{port}}: {{count}}",
+      "top_users": "Nama pengguna teratas",
+      "top_passwords": "Kata sandi teratas",
+      "top_sources": "Sumber teratas",
+      "recent": "Percobaan terbaru",
+      "empty": "Belum ada percobaan koneksi.",
+      "bans_one": "{{count}} alamat diblokir",
+      "bans_other": "{{count}} alamat diblokir",
+      "unban": "Buka blokir",
+      "clear": "Hapus log",
+      "clear_title": "Hapus log honeypot?",
+      "clear_body": "Semua percobaan dan statistik yang tercatat akan dihapus.",
+      "unsaved": "Perubahan belum disimpan",
+      "discard": "Buang",
+      "save": "Simpan",
+      "blocked_clean": "Tidak ada perubahan untuk disimpan",
+      "load_failed": "Tidak dapat memuat honeypot.",
+      "retry": "Coba lagi",
+      "toast_saved_on": "Honeypot disimpan.",
+      "toast_saved_off": "Honeypot dinonaktifkan.",
+      "toast_save_failed": "Tidak dapat menyimpan honeypot.",
+      "toast_unbanned": "Blokir {{ip}} dibuka.",
+      "toast_unban_failed": "Tidak dapat membuka blokir alamat.",
+      "toast_cleared": "Log honeypot dihapus.",
+      "toast_clear_failed": "Tidak dapat menghapus log.",
+      "passthrough": "Hanya menangkap pemindaian saat IP Passthrough mati; jika aktif, router yang menerimanya.",
+      "skipped": {
+        "wan_blocked": "Port {{port}}: diblokir Pemeriksaan Keamanan",
+        "web_ui": "Port {{port}}: dipakai QManager",
+        "forwarded": "Port {{port}}: diteruskan ke router",
+        "other": "Port {{port}}: dilewati"
+      }
     }
   },
   "activityLog": {

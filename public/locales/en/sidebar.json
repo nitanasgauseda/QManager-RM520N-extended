@@ -74,7 +74,8 @@
     "network_diagnostics": "Diagnostics",
     "remote_access": "Remote Access",
     "link_check": "Link Check",
-    "home_assistant": "Home Assistant"
+    "home_assistant": "Home Assistant",
+    "privacy": "Privacy"
   },
   "header": {
     "role": "Admin"

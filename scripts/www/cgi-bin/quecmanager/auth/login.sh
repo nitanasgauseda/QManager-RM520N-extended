@@ -111,7 +111,15 @@ if ! qm_check_rate_limit; then
     exit 0
 fi
 
-if ! qm_verify_password "$_password"; then
+# Duress password (opt-in): only tried after the main password failed; a match starts the wipe and logs in as normal.
+_duress_hit=0
+qm_duress_match() {
+    [ "$(jq -r '.enabled == true' /etc/qmanager/duress.json 2>/dev/null)" = "true" ] || return 1
+    printf '%s' "$1" | $_SUDO ${_SUDO:+-n} /usr/bin/qmanager_duress verify >/dev/null 2>&1 || return 1
+    _duress_hit=1
+}
+
+if ! qm_verify_password "$_password" && ! qm_duress_match "$_password"; then
     qm_record_failed_attempt
     # Read-only re-check to report how many attempts remain after the failure
     # that just happened. Never mutates state (see qm_get_rate_limit_status).
@@ -132,7 +140,7 @@ qm_clear_attempts
 qm_cleanup_sessions
 _token=$(qm_create_session)
 qm_audit login ok
-qm_login_alert ok
+[ "$_duress_hit" = "1" ] || qm_login_alert ok
 qlog_info "Successful login"
 
 qm_set_session_cookies "$_token"

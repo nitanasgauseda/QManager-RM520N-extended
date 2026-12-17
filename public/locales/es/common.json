@@ -749,6 +749,12 @@
         },
         "security_audit": {
           "name": "Auditoría de seguridad"
+        },
+        "honeypot": {
+          "name": "Honeypot"
+        },
+        "stealth_sms": {
+          "name": "SMS ocultos"
         }
       },
       "reason": {
@@ -2711,6 +2717,57 @@
       "toast_started": "Auditoría completa iniciada.",
       "toast_run_failed": "No se pudo iniciar la auditoría.",
       "running_step": "Auditoría en curso, paso {{step}} de {{total}}"
+    },
+    "honeypot": {
+      "title": "Honeypot",
+      "description": "Servicios de acceso falsos en el lado móvil que registran quién llama a la puerta.",
+      "enable": "Honeypot",
+      "ports": "Puertos",
+      "autoban": "Bloquear visitantes repetidos",
+      "ban_after": "Bloquear tras",
+      "hits_one": "{{count}} intento",
+      "hits_other": "{{count}} intentos",
+      "no_ports": "Elige al menos un puerto.",
+      "state": {
+        "listening": "Escuchando",
+        "stopped": "Detenido",
+        "off": "Desactivado"
+      },
+      "scope": "Solo le llegan conexiones desde la red móvil. Tu LAN no se toca.",
+      "total": "Intentos",
+      "unique": "Orígenes",
+      "port_count": "Puerto {{port}}: {{count}}",
+      "top_users": "Usuarios más usados",
+      "top_passwords": "Contraseñas más usadas",
+      "top_sources": "Orígenes principales",
+      "recent": "Intentos recientes",
+      "empty": "Aún no hay intentos de conexión.",
+      "bans_one": "{{count}} dirección bloqueada",
+      "bans_other": "{{count}} direcciones bloqueadas",
+      "unban": "Desbloquear",
+      "clear": "Vaciar registro",
+      "clear_title": "¿Vaciar el registro del honeypot?",
+      "clear_body": "Se borran todos los intentos registrados y las estadísticas.",
+      "unsaved": "Cambios sin guardar",
+      "discard": "Descartar",
+      "save": "Guardar",
+      "blocked_clean": "No hay cambios que guardar",
+      "load_failed": "No se pudo cargar el honeypot.",
+      "retry": "Reintentar",
+      "toast_saved_on": "Honeypot guardado.",
+      "toast_saved_off": "Honeypot desactivado.",
+      "toast_save_failed": "No se pudo guardar el honeypot.",
+      "toast_unbanned": "{{ip}} desbloqueada.",
+      "toast_unban_failed": "No se pudo desbloquear la dirección.",
+      "toast_cleared": "Registro del honeypot vaciado.",
+      "toast_clear_failed": "No se pudo vaciar el registro.",
+      "passthrough": "Solo detecta escaneos con IP Passthrough desactivado; si está activo, los recibe el router.",
+      "skipped": {
+        "wan_blocked": "Puerto {{port}}: bloqueado por la Comprobación de seguridad",
+        "web_ui": "Puerto {{port}}: en uso por QManager",
+        "forwarded": "Puerto {{port}}: reenviado al router",
+        "other": "Puerto {{port}}: omitido"
+      }
     }
   },
   "activityLog": {

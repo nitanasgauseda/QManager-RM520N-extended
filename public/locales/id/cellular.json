@@ -2477,6 +2477,72 @@
       "used_of_total": "{{used}} dari {{total}}",
       "unavailable": "Tidak tersedia",
       "save_failed": "Tidak dapat menyimpan penyimpanan pesan."
+    },
+    "hidden": {
+      "title": "Pendeteksi SMS tersembunyi",
+      "description": "Memeriksa pesan tersimpan untuk SMS senyap, flash, dan pembaruan SIM.",
+      "enable": "Pendeteksi",
+      "on": "Aktif",
+      "off": "Nonaktif",
+      "last_check": "Pemeriksaan terakhir",
+      "verdict": {
+        "off": "Nonaktif",
+        "running": "Memeriksa",
+        "never": "Belum diperiksa",
+        "clean": "Tidak ditemukan",
+        "flagged_one": "{{count}} ditemukan",
+        "flagged_other": "{{count}} ditemukan",
+        "busy": "Modem sibuk",
+        "error": "Pemeriksaan gagal"
+      },
+      "limits_label": "Yang tidak terlihat oleh pemeriksaan ini",
+      "limits": {
+        "consumed": "SMS senyap dan pembaruan SIM sering ditangani modem atau SIM sebelum tersimpan, jadi log kosong bukan bukti.",
+        "stored_only": "Hanya pesan tersimpan yang diperiksa, tiap 5 menit; pesan yang dihapus sebelumnya tidak terlihat.",
+        "no_body": "Isi pesan tidak pernah dicatat."
+      },
+      "log_label_one": "{{count}} pesan tersembunyi",
+      "log_label_other": "{{count}} pesan tersembunyi",
+      "unknown_sender": "Pengirim tidak dikenal",
+      "kind": {
+        "class0": "Flash",
+        "type0": "Senyap (tipe 0)",
+        "replace": "Pengganti",
+        "sim_download": "Pembaruan SIM",
+        "wap_push": "WAP push",
+        "port": "Port aplikasi",
+        "mwi": "Indikator pesan suara",
+        "other": "Lainnya"
+      },
+      "port": "Port {{port}}",
+      "empty": "Tidak ada pesan tersembunyi.",
+      "empty_off": "Aktifkan pendeteksi untuk memeriksa pesan tersimpan.",
+      "unsaved": "Perubahan belum disimpan",
+      "discard": "Buang",
+      "save": "Simpan",
+      "blocked_clean": "Tidak ada perubahan untuk disimpan",
+      "check_now": "Periksa sekarang",
+      "clear": "Hapus log",
+      "clear_title": "Hapus log SMS tersembunyi?",
+      "clear_body": "Daftar pesan yang ditandai dihapus. Pesannya tetap ada di halaman ini.",
+      "load_failed": "Tidak dapat memuat pendeteksi.",
+      "retry": "Coba lagi",
+      "status": {
+        "busy": "Modem sedang sibuk.",
+        "error": "Modem tidak menjawab."
+      },
+      "toast": {
+        "saved_on": "Pendeteksi SMS tersembunyi diaktifkan.",
+        "saved_off": "Pendeteksi SMS tersembunyi dinonaktifkan.",
+        "save_failed": "Tidak dapat menyimpan pendeteksi.",
+        "checked_one": "{{count}} pesan tersimpan diperiksa.",
+        "checked_other": "{{count}} pesan tersimpan diperiksa.",
+        "check_failed": "Pemeriksaan tidak selesai.",
+        "check_timeout": "Pemeriksaan belum berjalan. Coba lagi sebentar lagi.",
+        "cleared": "Log SMS tersembunyi dihapus.",
+        "clear_failed": "Tidak dapat menghapus log."
+      },
+      "consequence": "Pemeriksaan menandai pesan belum dibaca di modem sebagai sudah dibaca."
     }
   },
   "tower_locking": {
@@ -3281,6 +3347,56 @@
       "copy_failed": "Tidak dapat menyalin posisi.",
       "track_cleared": "Jejak untuk {{day}} dihapus.",
       "track_clear_failed": "Tidak dapat menghapus jejak."
+    },
+    "operator": {
+      "title": "Yang diketahui operator",
+      "description": "Di mana jaringan bisa menempatkan Anda dari sel layanan dan waktunya.",
+      "check": "Periksa",
+      "refresh": "Segarkan",
+      "refresh_failed": "Gagal menyegarkan",
+      "idle_title": "Lihat posisi Anda seperti yang dilihat operator",
+      "idle_hint": "Membaca sel layanan, timing advance, dan sel tetangga sekali. Tidak ada yang berjalan di latar belakang.",
+      "map_label": "Peta yang dapat disimpulkan operator",
+      "legend": {
+        "serving": "Menara layanan",
+        "ring": "Cincin timing advance",
+        "neighbour": "Menara tetangga",
+        "estimate": "Perkiraan operator",
+        "truth_gps": "Anda (GPS)",
+        "truth_home": "Anda (rumah)"
+      },
+      "no_tower_title": "Menara layanan belum punya posisi",
+      "no_tower_hint": "Tambahkan di Peta menara untuk melihat perkiraan di peta.",
+      "serving_cell": "Sel layanan",
+      "channel": "Kanal",
+      "pci": "PCI {{n}}",
+      "earfcn": "EARFCN {{n}}",
+      "ta": "Timing advance",
+      "ring": "{{min}} sampai {{max}}",
+      "no_ta": "Tidak dilaporkan",
+      "neighbours": "Menara tetangga",
+      "located": "{{n}} dari {{total}} ditemukan",
+      "none_measured": "Tidak ada yang terukur",
+      "estimate": "Perkiraan operator",
+      "within": "dalam {{d}}",
+      "method": {
+        "ta_ring": "dari waktu",
+        "ta_ring+neighbours": "dari waktu dan tetangga",
+        "tower_only": "hanya menara"
+      },
+      "no_estimate": "Data tidak cukup",
+      "error": "Meleset",
+      "vs_gps": "dari posisi GPS Anda",
+      "vs_home": "dari rumah Anda",
+      "no_truth": "Tidak ada posisi GPS atau rumah",
+      "note": "Operator juga mencatat setiap sel yang Anda gunakan, jadi ini batas minimal yang mereka ketahui.",
+      "m": "{{n}} m",
+      "km": "{{n}} km",
+      "errors": {
+        "no_status": "Modem belum melapor.",
+        "no_serving_cell": "Modem belum punya sel layanan.",
+        "failed": "Tidak dapat membaca sel layanan."
+      }
     }
   }
 }

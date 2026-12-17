@@ -29,6 +29,7 @@ import { Tag } from "@/components/ui/tag";
 import { useSecurityCheck, type SecurityPort, type SecurityReport } from "@/hooks/use-security-check";
 import { useOperatorAudit, type PathTestAction } from "@/hooks/use-operator-audit";
 import { IntegrityCard } from "@/components/system-settings/security/integrity-card";
+import { HoneypotCard } from "@/components/system-settings/security/honeypot-card";
 import { WeeklyAuditCard } from "@/components/system-settings/security/weekly-audit-card";
 import {
   AlertDialog,
@@ -845,6 +846,7 @@ export default function SecurityCheckComponent() {
         // The integrity monitor does not depend on the firewall read, so it stays reachable.
         <div className="grid grid-cols-1 items-start gap-5 *:min-w-0 @3xl/main:grid-cols-2">
           <IntegrityCard />
+          <HoneypotCard />
         </div>
       ) : !r ? null : (
         <>
@@ -876,6 +878,7 @@ export default function SecurityCheckComponent() {
               <BlockedCard />
               <ConnectionsCard />
               <IntegrityCard />
+              <HoneypotCard />
             </div>
             <div className="flex flex-col gap-5">
               <DeviceCard r={r} />

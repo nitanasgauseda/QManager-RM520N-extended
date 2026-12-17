@@ -175,6 +175,7 @@ const navSystem: NavItem[] = [
       { t_key: "config_backup", url: "/system-settings/config-backup" },
       { t_key: "backup", url: "/system-settings/backup" },
       { t_key: "security_check", url: "/system-settings/security" },
+      { t_key: "privacy", url: "/system-settings/privacy" },
       { t_key: "activity_log", url: "/system-settings/activity-log" },
     ],
   },

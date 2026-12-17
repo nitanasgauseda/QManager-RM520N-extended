@@ -74,7 +74,8 @@
     "network_diagnostics": "診斷",
     "remote_access": "遠端存取",
     "link_check": "連線檢查",
-    "home_assistant": "Home Assistant"
+    "home_assistant": "Home Assistant",
+    "privacy": "隱私"
   },
   "header": {
     "role": "管理員"

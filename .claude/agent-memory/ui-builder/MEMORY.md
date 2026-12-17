@@ -40,3 +40,4 @@
 - [The i18next singleton is uninitialized here](reference-i18next-singleton-is-uninitialized.md) — RM551E `i18next.t()` in hooks renders empty strings; use useTranslation + tRef
 - [Locale pack EOL differs per branch](reference-locale-eol-differs-per-branch.md) — eu-edition packs are LF; detect EOL per file before any round-trip guard
 - [HintIcon ligature breaks exact text locators](reference-hinticon-ligature-breaks-exact-text-locators.md) — the Material glyph is text, so `get_by_text(exact=True)` on a label with a tip never matches; use `filter(has_text=)`
+- [Sync Playwright: a sleeping route handler freezes the page](reference-sync-playwright-route-sleep-blocks.md) — leave the route pending for a loading state, wait on `load` not `networkidle`; Leaflet `getBounds()` throws before `setView`

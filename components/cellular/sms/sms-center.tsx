@@ -8,6 +8,7 @@ import { toast } from "sonner";
 
 import { useMotionReduced } from "@/components/motion-preference";
 import { CellularPageHeader } from "@/components/cellular/page-header";
+import { HiddenSmsCard } from "./hidden-sms-card";
 import {
   AlertDialog,
   AlertDialogAction,
@@ -689,6 +690,10 @@ export default function SmsCenterComponent() {
             )}
           </motion.div>
         </Card>
+      </motion.div>
+
+      <motion.div variants={staggerItem} initial="hidden" animate="visible">
+        <HiddenSmsCard />
       </motion.div>
 
       {/* ---- dialogs -------------------------------------------------------- */}

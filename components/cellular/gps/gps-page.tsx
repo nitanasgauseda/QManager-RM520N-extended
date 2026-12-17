@@ -13,6 +13,7 @@ import { CellularPageHeader } from "../page-header";
 import { GpsCard, GpsCardSkeleton } from "./gps-card";
 import { InterferenceCard, InterferenceCardSkeleton } from "./interference-card";
 import { LocationCard, LocationCardSkeleton } from "./location-card";
+import { OperatorCard } from "./operator-card";
 import { CardHead, K } from "./parts";
 import { SatellitesCard, SatellitesCardSkeleton } from "./satellites-card";
 import {
@@ -100,6 +101,7 @@ export default function GpsPage() {
     <div className={PAGE_SHELL}>
       <CellularPageHeader title={t(`${K}.page.title`)} description={t(`${K}.page.description`)} />
       {body}
+      <OperatorCard />
     </div>
   );
 }
