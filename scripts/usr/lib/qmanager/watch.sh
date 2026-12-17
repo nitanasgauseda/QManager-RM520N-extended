@@ -497,11 +497,16 @@ _wt_check_ippt() {
     case "$ip" in ''|0.0.0.0|*[!0-9.]*) return 0 ;; esac
     if [ -z "$_wt_ippt_ip" ]; then
         # First reading since the poller started: compare with the address before the restart.
+        # After a modem boot the router may hold an early lease, so renew once even if the IP is the same.
+        local up=900
+        read -r up _ < /proc/uptime 2>/dev/null; up=${up%%.*}
         [ -f "$WT_IPPT_LAST" ] && read -r last < "$WT_IPPT_LAST" 2>/dev/null
         _wt_ippt_ip="$ip"
-        [ "$last" = "$ip" ] && return 0
-        printf '%s\n' "$ip" | qm_replace "$WT_IPPT_LAST"
-        [ -n "$last" ] || return 0
+        [ "$last" = "$ip" ] || printf '%s\n' "$ip" | qm_replace "$WT_IPPT_LAST"
+        if [ "${up:-900}" -ge 900 ]; then
+            [ "$last" = "$ip" ] && return 0
+            [ -n "$last" ] || return 0
+        fi
         _wt_ippt_due=$(($1 + 20)); _wt_rt_fails=0; _wt_rt_hold=$(($1 + 180))
     elif [ "$ip" != "$_wt_ippt_ip" ]; then
         last="$_wt_ippt_ip"; _wt_ippt_ip="$ip"

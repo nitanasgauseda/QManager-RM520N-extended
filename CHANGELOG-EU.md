@@ -6,6 +6,7 @@ Install: copy `qmanager.tar.gz` to the modem, then `cd /tmp && tar xzf qmanager.
 
 ## ✨ New Features
 
+- **Router gets internet back after a modem reboot** (IP Passthrough over Ethernet renews once after every boot).
 - **New public IP, decoy traffic, duress password, honeypot, hidden-SMS detector and operator location view** (all off by default).
 - **File integrity monitor, weekly security audit, HTTPS interception test, close-all-ports and tethering fingerprint masking** (all off by default).
 - **Home location source.** **Cellular → GPS → Location** shows whether the home came from GPS or was marked on Tower Map.
