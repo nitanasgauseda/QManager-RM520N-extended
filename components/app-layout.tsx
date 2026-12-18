@@ -24,7 +24,6 @@ import {
 
 import { Separator } from "@/components/ui/separator";
 import { AppSidebar, NAV_GROUPS } from "@/components/app-sidebar";
-import { ChristmasGreeting } from "@/components/holiday/christmas-greeting";
 import { resolveNavCrumbs } from "@/lib/nav-tree";
 import { SimSwapBanner } from "@/components/monitoring/watchdog/sim-swap-banner";
 import { isLoggedIn } from "@/hooks/use-auth";
@@ -112,7 +111,6 @@ export function AppLayout({ children }: { children: React.ReactNode }) {
           {children}
         </motion.div>
       </SidebarInset>
-      <ChristmasGreeting />
     </SidebarProvider>
   );
 }

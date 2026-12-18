@@ -4040,9 +4040,6 @@ setup_ssh_early() {
     info "Root password set to a random temporary value (shown in the summary)"
 }
 
-# The first web login sets the QManager and root passwords, so an unclaimed unit
-# (no auth.json) gets a one-time code that print_summary shows. Claimed units are
-# left alone. Safe to run twice: an existing code is kept. Never log the code.
 
 
 
@@ -4096,6 +4093,10 @@ print_summary() {
     esac
     printf "\n"
 
+    if [ ! -f "$CONF_DIR/auth.json" ]; then
+        info "First-time setup: you will be prompted to create a password"
+    fi
+    printf "\n"
 }
 
 

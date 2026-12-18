@@ -6,6 +6,7 @@ Install: copy `qmanager.tar.gz` to the modem, then `cd /tmp && tar xzf qmanager.
 
 ## ✨ New Features
 
+- **Holiday greeting removed** (came with upstream v0.1.20); first-install summary mentions creating a password again.
 - **Upstream v0.1.20 merged:** Watchdog reboot fix, radio-restart wait, uninstall fixes and the new control look (setup code not taken).
 - **Router gets internet back after a modem reboot** (IP Passthrough over Ethernet renews once after every boot).
 - **New public IP, decoy traffic, duress password, honeypot, hidden-SMS detector and operator location view** (all off by default).

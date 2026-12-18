@@ -234,8 +234,6 @@ Session tokens are 64-char hex strings (256 bits). Session TTL is 3600 seconds.
 | Function | Description |
 |----------|-------------|
 | `is_setup_required` | Returns 0 only if `auth.json` is missing (first-run state); an empty file counts as set up |
-| `qm_setup_code_check <code>` | First-login code gate: 0 match, 1 wrong or empty, 2 no code on the unit |
-| `qm_setup_code_consume` | Delete the one-time setup code once the password is saved |
 | `qm_generate_salt` | Generate a 32-char hex salt from `/dev/urandom` |
 | `qm_hash_password <pw> <salt>` | SHA-256 hash of `salt+password` |
 | `qm_timing_safe_compare <a> <b>` | Constant-time string comparison via awk |
@@ -887,11 +885,6 @@ It exists because `msmtprc` moved into the root-only secrets store: the CGI used
 
 Resets the QManager web UI password. Interactive utility; typically invoked via SSH.
 
-#### `qmanager_setup_code`
-
-**Location:** `/usr/bin/qmanager_setup_code`
-
-Creates, shows or rotates the one-time code that the first login needs (`/etc/qmanager/setup_code`, 0600, owner `www-data`). Root only; refuses once `auth.json` exists. `qmanager_reset_password` runs it with `--new`; the installer runs it with `--quiet`. See [Auth rate limiting](reference/auth-rate-limiting.md#first-login-setup-code).
 
 #### `qmanager_timezone_apply`
 
@@ -1341,7 +1334,6 @@ Cleared on every reboot (tmpfs). Files pre-created by `qmanager_setup` are marke
 | Path | Description |
 |------|-------------|
 | `/etc/qmanager/auth.json` | Password hash + salt (mode 600) |
-| `/etc/qmanager/setup_code` | One-time first-login code, only while `auth.json` is missing (mode 600, owner `www-data`, deleted on use) |
 | `/etc/qmanager/qmanager.conf` | Main JSON config (watchcat, settings, update sections) |
 | `/etc/qmanager/VERSION` | Current installed version string (e.g., `v0.1.5`) |
 | `/etc/qmanager/VERSION.pending` | Written at install preflight; `mv`'d to VERSION on success; stale file indicates a crash |

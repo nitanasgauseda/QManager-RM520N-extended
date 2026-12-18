@@ -252,7 +252,6 @@ cat /etc/qmanager/VERSION
 ├── VERSION                # Installed version (written atomically at install end)
 ├── VERSION.pending        # Present during install; mv'd to VERSION on success
 ├── auth.json              # Password hash + salt
-├── setup_code             # One-time first-login code (only while auth.json is missing)
 ├── profiles/              # Custom SIM profiles
 ├── tower_lock.json
 ├── imei_backup.json
@@ -344,11 +343,9 @@ grep "poller" /tmp/qmanager.log
 ### Authentication Issues
 
 ```bash
-# Reset password (run on device); prints a new one-time setup code and link
+# Reset password (run on device)
 /usr/bin/qmanager_reset_password
 
-# Show the first-login setup code again (only while no password is set)
-/usr/bin/qmanager_setup_code
 
 # Check session directory
 ls /tmp/qmanager_sessions/
@@ -511,11 +508,9 @@ ls /usr/lib/qmanager/cgi_base.sh
 ### Authentication Issues
 
 ```bash
-# Reset password (run on device as root); prints a new one-time setup code and link
+# Reset password (run on device as root)
 /usr/bin/qmanager_reset_password
 
-# Show the first-login setup code again (only while no password is set)
-/usr/bin/qmanager_setup_code
 
 # Check session directory
 ls /tmp/qmanager_sessions/

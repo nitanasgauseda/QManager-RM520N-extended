@@ -3015,11 +3015,5 @@
       "failed": "No se pudo cambiar el registro del clima."
     },
     "precip_legend": "Precipitación (mm)"
-  },
-  "christmas": {
-    "title": "Feliz Navidad",
-    "title_second_line": "y próspero año nuevo",
-    "message": "Buena señal, ping bajo y un módem tranquilo durante las fiestas. Gracias por usar QManager este año.",
-    "dismiss": "Gracias, igualmente"
   }
 }
