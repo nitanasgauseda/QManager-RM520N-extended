@@ -3015,5 +3015,11 @@
       "failed": "无法更改天气记录设置。"
     },
     "precip_legend": "降水量（毫米）"
+  },
+  "christmas": {
+    "title": "圣诞快乐",
+    "title_second_line": "新年快乐",
+    "message": "愿假期里信号满格、延迟低、调制解调器稳定运行。感谢你今年使用 QManager。",
+    "dismiss": "谢谢，你也是"
   }
 }

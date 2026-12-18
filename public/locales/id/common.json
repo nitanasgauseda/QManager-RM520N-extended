@@ -3015,5 +3015,11 @@
       "failed": "Tidak dapat mengubah pencatatan cuaca."
     },
     "precip_legend": "Curah hujan (mm)"
+  },
+  "christmas": {
+    "title": "Selamat Natal",
+    "title_second_line": "dan selamat tahun baru",
+    "message": "Sinyal kuat, ping rendah, dan modem yang tenang selama liburan. Terima kasih telah menggunakan QManager tahun ini.",
+    "dismiss": "Terima kasih, Anda juga"
   }
 }

@@ -3015,5 +3015,11 @@
       "failed": "Impossible de modifier l'enregistrement de la météo."
     },
     "precip_legend": "Précipitations (mm)"
+  },
+  "christmas": {
+    "title": "Joyeux Noël",
+    "title_second_line": "et bonne année",
+    "message": "Un bon signal, un ping faible et un modem tranquille pendant les fêtes. Merci d'avoir utilisé QManager cette année.",
+    "dismiss": "Merci, à vous aussi"
   }
 }
