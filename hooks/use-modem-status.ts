@@ -114,6 +114,10 @@ async function runFetch(): Promise<void> {
       throw new Error(`HTTP ${response.status}: ${response.statusText}`);
     }
     const json: ModemStatus = await response.json();
+    // A status file that is not ready yet answers without these; keep the last data instead of crashing pages.
+    if (!json || typeof json !== "object" || !json.device || !json.network) {
+      throw new Error("Modem status is not ready yet");
+    }
 
     // The one clock read per landed response: arrival time and computed age
     // can never disagree, and nothing here re-runs on a render.

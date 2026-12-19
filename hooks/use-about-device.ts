@@ -53,6 +53,10 @@ export function useAboutDevice(): UseAboutDeviceReturn {
 
       const json: AboutDeviceResponse = await resp.json();
       if (!mountedRef.current) return;
+      // An error reply has none of the sections; show the error state, not a crashed page.
+      if (!json || !json.device || !json.network || !json.system) {
+        throw new Error("Device information is not ready yet");
+      }
 
       setData({
         device: json.device,

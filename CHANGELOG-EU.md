@@ -6,6 +6,7 @@ Install: copy `qmanager.tar.gz` to the modem, then `cd /tmp && tar xzf qmanager.
 
 ## ✨ New Features
 
+- **Pages no longer crash** when the modem's status reply is incomplete (Dashboard, Band Locking, About Device).
 - **Holiday greeting removed** (came with upstream v0.1.20); first-install summary mentions creating a password again.
 - **Upstream v0.1.20 merged:** Watchdog reboot fix, radio-restart wait, uninstall fixes and the new control look (setup code not taken).
 - **Router gets internet back after a modem reboot** (IP Passthrough over Ethernet renews once after every boot).
