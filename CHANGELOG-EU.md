@@ -6,6 +6,7 @@ Install: copy `qmanager.tar.gz` to the modem, then `cd /tmp && tar xzf qmanager.
 
 ## ✨ New Features
 
+- **Modem calibration backup** (EFS/IMEI/NV partitions, read-only) in System Settings → Backup; sidebar logo breathes while connected.
 - **Sidebar logo shows the connection state** (steady, connecting arc, offline fade).
 - **Pages no longer crash** when the modem's status reply is incomplete (Dashboard, Band Locking, About Device).
 - **Holiday greeting removed** (came with upstream v0.1.20); first-install summary mentions creating a password again.

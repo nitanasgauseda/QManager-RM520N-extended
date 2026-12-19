@@ -259,6 +259,9 @@ done
 # Honeypot (rules first) and hidden SMS detector.
 [ -x /usr/bin/qmanager_honeypot ] && /usr/bin/qmanager_honeypot stop >/dev/null 2>&1
 rm -f /etc/qmanager/honeypot.json /etc/qmanager/honeypot_on /etc/qmanager/stealth_sms.json /usrdata/qmanager/honeypot.log /usrdata/qmanager/honeypot_stats.json /usrdata/qmanager/honeypot_bans.json /usrdata/qmanager/stealth_sms.log /usrdata/qmanager/stealth_sms_seen /tmp/qmanager_honeypot* /tmp/qmanager_stealth_sms* /run/qmanager_honeypot*.lock
+# Modem calibration (EFS) backup runtime files. The archive under
+# /usrdata/qmanager/efs_backup is left in place: it may be the only copy of the IMEI.
+rm -f /tmp/qmanager_efs_backup*
 # IP rotation and decoy traffic.
 rm -f /etc/qmanager/ip_rotate.json /etc/qmanager/ip_rotate_state.json /etc/qmanager/ip_rotate_last.json /etc/qmanager/chaff.json /usrdata/qmanager/ip_rotate_history.ndjson /usrdata/qmanager/chaff_usage.json /tmp/qmanager_ip_rotate* /tmp/qmanager_chaff*
 # Duress password.

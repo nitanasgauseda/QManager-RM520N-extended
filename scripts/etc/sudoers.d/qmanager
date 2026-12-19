@@ -186,4 +186,5 @@ www-data ALL=(root) NOPASSWD: /usr/bin/qmanager_integrity
 www-data ALL=(root) NOPASSWD: /usr/bin/qmanager_ip_rotate
 www-data ALL=(root) NOPASSWD: /usr/bin/qmanager_honeypot
 www-data ALL=(root) NOPASSWD: /usr/bin/qmanager_duress
+www-data ALL=(root) NOPASSWD: /usr/bin/qmanager_efs_backup
 Defaults!/usr/bin/qmanager_duress !syslog
