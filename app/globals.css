@@ -785,6 +785,34 @@
   animation: live-ping var(--duration-ambient) var(--ease-ambient) infinite;
 }
 
+/* Sidebar brand mark: a sweeping arc while connecting, a slow fade while offline. */
+@keyframes mark-spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+@keyframes mark-fade {
+  0%,
+  100% {
+    opacity: 1;
+  }
+  50% {
+    opacity: 0.3;
+  }
+}
+
+.mark-spin {
+  transform-box: view-box;
+  transform-origin: 24px 24px;
+  animation: mark-spin calc(var(--duration-ambient) * 0.7) linear infinite;
+}
+
+.mark-fade {
+  animation: mark-fade calc(var(--duration-ambient) * 0.8) var(--ease-ambient) infinite;
+}
+
+
 /* ---------------------------------------------------------------------------
    Banner entrance (DESIGN.md > Banner System > Motion). A 6px rise plus fade on
    `emphasized`. Enter only: there is deliberately no exit keyframe, because a

@@ -2,10 +2,9 @@
 
 // Sidebar header brand link to the dashboard.
 
-import Image from "next/image";
 import Link from "next/link";
 
-import QManagerMark from "@/public/qmanager-mark.svg";
+import { StatusMark } from "@/components/brand/status-mark";
 import {
   SidebarMenu,
   SidebarMenuButton,
@@ -20,14 +19,8 @@ export function SidebarBrand() {
       <SidebarMenuItem>
         <SidebarMenuButton size="lg" className="gap-2.5 px-2.5" asChild>
           <Link href="/dashboard">
-            <span className="relative size-[1.875rem] shrink-0">
-              <Image
-                src={QManagerMark}
-                alt=""
-                aria-hidden="true"
-                className="size-full"
-                priority
-              />
+            <span className="size-[1.875rem] shrink-0">
+              <StatusMark className="size-full" />
             </span>
             <div className="grid flex-1 text-left leading-tight">
               <span className="truncate text-sm font-semibold">QManager</span>
