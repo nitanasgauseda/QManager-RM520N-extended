@@ -36,6 +36,7 @@ export function StatusMark({ className }: { className?: string }) {
       data-state={state}
       className={cn(
         state === "offline" && "mark-fade motion-reduce:animate-none motion-reduce:opacity-40",
+        state === "connected" && "mark-breathe motion-reduce:animate-none",
         className,
       )}
     >

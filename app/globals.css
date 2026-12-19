@@ -812,6 +812,22 @@
   animation: mark-fade calc(var(--duration-ambient) * 0.8) var(--ease-ambient) infinite;
 }
 
+/* Connected: a slow, slight breath so the mark reads as live. */
+@keyframes mark-breathe {
+  0%,
+  100% {
+    transform: scale(1);
+  }
+  50% {
+    transform: scale(0.92);
+  }
+}
+
+.mark-breathe {
+  transform-origin: center;
+  animation: mark-breathe calc(var(--duration-ambient) * 1.5) var(--ease-ambient) infinite;
+}
+
 
 /* ---------------------------------------------------------------------------
    Banner entrance (DESIGN.md > Banner System > Motion). A 6px rise plus fade on
