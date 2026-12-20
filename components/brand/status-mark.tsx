@@ -26,7 +26,12 @@ export function useMarkState(): MarkState {
 
 // The QManager mark (geometry and tones of public/qmanager-mark.svg) showing the connection state.
 export function StatusMark({ className }: { className?: string }) {
-  const state = useMarkState();
+  return <StatusMarkView state={useMarkState()} className={className} />;
+}
+
+// The same mark for a caller that already knows the state (the pre-login overview reads its
+// own public status; calling the authenticated store from there would 401).
+export function StatusMarkView({ state, className }: { state: MarkState; className?: string }) {
   const notch = useId();
   return (
     <svg

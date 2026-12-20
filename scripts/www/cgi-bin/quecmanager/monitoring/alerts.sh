@@ -318,8 +318,7 @@ if [ "$REQUEST_METHOD" = "GET" ]; then
                 integrity: { sms: true, email: true, discord: true, telegram: true },
                 security_audit: { sms: true, email: true, discord: true, telegram: true },
                 honeypot: { sms: true, email: true, discord: true, telegram: true },
-                stealth_sms: { sms: true, email: true, discord: true, telegram: true },
-                thermal: { sms: true, email: true, discord: true, telegram: true }
+                stealth_sms: { sms: true, email: true, discord: true, telegram: true }
             },
             reboots: $reboots
         }'

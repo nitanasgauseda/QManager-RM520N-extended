@@ -969,9 +969,6 @@
         },
         "stealth_sms": {
           "name": "隱藏簡訊"
-        },
-        "thermal": {
-          "name": "過熱"
         }
       },
       "loading": "正在載入涵蓋範圍",
@@ -3096,56 +3093,5 @@
       "failed": "無法變更天氣記錄設定。"
     },
     "precip_legend": "降水量（毫米）"
-  },
-  "thermal": {
-    "title": "過熱監測",
-    "description": "監測數據機溫度，並在高溫導致降速時提醒你。僅監測，不會變更任何設定。",
-    "range_aria": "時間範圍",
-    "range": {
-      "24h": "24 小時",
-      "7d": "7 天",
-      "30d": "30 天"
-    },
-    "state": {
-      "normal": "正常",
-      "warm": "偏熱",
-      "throttling": "降速中"
-    },
-    "no_reading": "尚無讀數",
-    "impact": "速度約下降 {{pct}}%：{{baseline}} 個載波中僅 {{carriers}} 個在用。",
-    "today": {
-      "peak": "今日峰值",
-      "warm": "今日偏熱",
-      "throttling": "今日降速"
-    },
-    "minutes_one": "{{count}} 分鐘",
-    "minutes_other": "{{count}} 分鐘",
-    "chart": {
-      "aria": "{{range}}內的數據機溫度",
-      "empty": "尚無資料。開啟偵測後會逐漸累積。",
-      "temp": "溫度",
-      "carriers": "載波",
-      "warn_line": "預警溫度",
-      "throttle_line": "降速溫度"
-    },
-    "events": {
-      "title": "最近的降速事件",
-      "detail": "{{temp}} °C，載波：{{carriers}}"
-    },
-    "enabled": "監測溫度",
-    "watch_only_label": "唯讀",
-    "watch_only_hint": "僅讀取溫度和載波數量，不會限制功率、速度或 CPU，也無法關閉降速。",
-    "warn_at": "預警溫度",
-    "throttle_at": "降速溫度",
-    "order_error": "預警溫度必須低於降速溫度（40–110 °C）。",
-    "note": "若在「監控 → 警示」中開啟了過熱警示，降速開始時你也會收到通知。",
-    "unsaved": "有未儲存的變更",
-    "discard": "捨棄",
-    "save": "儲存",
-    "retry": "重試",
-    "load_failed": "無法載入溫度資料。",
-    "toast_saved_on": "已開啟溫度監測。",
-    "toast_saved_off": "已關閉溫度監測。",
-    "toast_save_failed": "無法儲存溫度設定。"
   }
 }

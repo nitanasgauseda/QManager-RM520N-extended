@@ -393,6 +393,9 @@ _cg_check_sms() {
     case "$up" in ''|*[!0-9]*) return 0 ;; esac
     [ "$up" -ge "$_cg_sms_next" ] || return 0
     _cg_sms_next=$((up + CG_SMS_EVERY))
+    # The Hidden SMS detector (stealth_sms.sh) does the same job and reads both storages: when it
+    # is on, skip this one so a single message is not reported, and alerted, twice.
+    grep -q '"enabled"[[:space:]]*:[[:space:]]*true' /etc/qmanager/stealth_sms.json 2>/dev/null && return 0
     command -v qcmd >/dev/null 2>&1 || return 0
     # One compound command: nothing can switch the SMS mode back to text between the two.
     out=$(qcmd 'AT+CMGF=0;+CMGL=4' 2>/dev/null) || return 0

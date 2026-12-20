@@ -755,9 +755,6 @@
         },
         "stealth_sms": {
           "name": "SMS cachés"
-        },
-        "thermal": {
-          "name": "Surchauffe"
         }
       },
       "reason": {
@@ -3096,56 +3093,5 @@
       "failed": "Impossible de modifier l'enregistrement de la météo."
     },
     "precip_legend": "Précipitations (mm)"
-  },
-  "thermal": {
-    "title": "Surchauffe",
-    "description": "Surveille la température du modem et signale quand la chaleur le ralentit. Il observe seulement et ne modifie rien.",
-    "range_aria": "Période",
-    "range": {
-      "24h": "24 h",
-      "7d": "7 j",
-      "30d": "30 j"
-    },
-    "state": {
-      "normal": "Normal",
-      "warm": "Chaud",
-      "throttling": "Bridé"
-    },
-    "no_reading": "Pas de mesure",
-    "impact": "Débit réduit d'environ {{pct}} % : {{carriers}} porteuses actives sur {{baseline}}.",
-    "today": {
-      "peak": "Pic du jour",
-      "warm": "Chaud aujourd'hui",
-      "throttling": "Bridé aujourd'hui"
-    },
-    "minutes_one": "{{count}} min",
-    "minutes_other": "{{count}} min",
-    "chart": {
-      "aria": "Température du modem sur {{range}}",
-      "empty": "Pas encore de données. Activez le détecteur, le graphique se remplira avec le temps.",
-      "temp": "Température",
-      "carriers": "Porteuses",
-      "warn_line": "Seuil d'alerte",
-      "throttle_line": "Seuil de bridage"
-    },
-    "events": {
-      "title": "Événements de bridage récents",
-      "detail": "{{temp}} °C, porteuses : {{carriers}}"
-    },
-    "enabled": "Surveiller la température",
-    "watch_only_label": "Lecture seule",
-    "watch_only_hint": "Il lit seulement la température et le nombre de porteuses. Il ne limite jamais la puissance, le débit ni le CPU, et ne peut pas désactiver le bridage.",
-    "warn_at": "Alerter à",
-    "throttle_at": "Bridage à",
-    "order_error": "Le seuil d'alerte doit être inférieur au seuil de bridage (40–110 °C).",
-    "note": "Vous recevez aussi une alerte quand le bridage commence si les alertes de surchauffe sont activées dans Surveillance → Alertes.",
-    "unsaved": "Modifications non enregistrées",
-    "discard": "Annuler",
-    "save": "Enregistrer",
-    "retry": "Réessayer",
-    "load_failed": "Impossible de charger les données de température.",
-    "toast_saved_on": "Surveillance de la température activée.",
-    "toast_saved_off": "Surveillance de la température désactivée.",
-    "toast_save_failed": "Impossible d'enregistrer les réglages de température."
   }
 }

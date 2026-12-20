@@ -184,6 +184,12 @@ mount -o remount,rw / 2>/dev/null || true
 
 # Step 1: Stop services and kill daemons
 
+# Stealth (radio off): bring the radio back FIRST, while qmanager_atd still answers AT commands
+# and before the helper and the boot-time fix are removed. Short wait: we do not need to see data.
+if [ -f /tmp/qmanager_stealth.json ] && [ -x /usr/bin/qmanager_stealth ]; then
+    ST_RESTORE_WAIT=3 /usr/bin/qmanager_stealth off >/dev/null 2>&1 || qcmd 'AT+CFUN=1' >/dev/null 2>&1 || true
+fi
+
 step "Stopping QManager services and daemons"
 
 # Stop every installed qmanager-*.service unit in one batched call, so systemd stops them in parallel.
@@ -259,12 +265,21 @@ done
 # Honeypot (rules first) and hidden SMS detector.
 [ -x /usr/bin/qmanager_honeypot ] && /usr/bin/qmanager_honeypot stop >/dev/null 2>&1
 rm -f /etc/qmanager/honeypot.json /etc/qmanager/honeypot_on /etc/qmanager/stealth_sms.json /usrdata/qmanager/honeypot.log /usrdata/qmanager/honeypot_stats.json /usrdata/qmanager/honeypot_bans.json /usrdata/qmanager/stealth_sms.log /usrdata/qmanager/stealth_sms_seen /tmp/qmanager_honeypot* /tmp/qmanager_stealth_sms* /run/qmanager_honeypot*.lock
-# TR-069 block, stealth and thermal detector.
-iptables -w 5 -t filter -D INPUT -i rmnet+ -p tcp -m multiport --dports 7547,9090,8089,30005 -j QMANAGER_TR069 2>/dev/null || true
-for _fam in iptables ip6tables; do command -v "$_fam" >/dev/null 2>&1 || continue; "$_fam" -w 5 -t filter -F QMANAGER_TR069 2>/dev/null; "$_fam" -w 5 -t filter -X QMANAGER_TR069 2>/dev/null; done || true
-rm -f /etc/qmanager/tr069_block /etc/qmanager/stealth_state.json /etc/qmanager/thermal.json
-rm -f /tmp/qmanager_stealth.json /tmp/qmanager_thermal.json /tmp/qmanager_thermal_reload
+# TR-069 block: delete every jump rule that targets the chain (whatever ports it was saved
+# with), then the chain itself, for IPv4 and IPv6.
+for _fam in iptables ip6tables; do
+    command -v "$_fam" >/dev/null 2>&1 || continue
+    for _ch in INPUT OUTPUT; do
+        "$_fam" -w 5 -t filter -S "$_ch" 2>/dev/null | grep -- '-j QMANAGER_TR069' | sed 's/^-A/-D/' | \
+            while read -r _rule; do "$_fam" -w 5 -t filter $_rule 2>/dev/null; done
+    done
+    "$_fam" -w 5 -t filter -F QMANAGER_TR069 2>/dev/null
+    "$_fam" -w 5 -t filter -X QMANAGER_TR069 2>/dev/null
+done || true
+# Files of the withdrawn overheating detector (eu.6) may still be on an upgraded device.
+rm -f /etc/qmanager/thermal.json /tmp/qmanager_thermal.json /tmp/qmanager_thermal_reload
 rm -f /usrdata/qmanager/thermal.csv /usrdata/qmanager/thermal_events.log /usrdata/qmanager/thermal_baseline.json
+rm -f /etc/qmanager/tr069_block /etc/qmanager/stealth_state.json /tmp/qmanager_stealth.json
 # Modem calibration (EFS) backup runtime files. The archive under
 # /usrdata/qmanager/efs_backup is left in place: it may be the only copy of the IMEI.
 rm -f /tmp/qmanager_efs_backup*

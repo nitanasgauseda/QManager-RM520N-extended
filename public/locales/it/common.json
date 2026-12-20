@@ -969,9 +969,6 @@
         },
         "stealth_sms": {
           "name": "SMS nascosti"
-        },
-        "thermal": {
-          "name": "Surriscaldamento"
         }
       },
       "loading": "Caricamento della copertura…",
@@ -3096,56 +3093,5 @@
       "failed": "Impossibile modificare la registrazione meteo."
     },
     "precip_legend": "Precipitazioni (mm)"
-  },
-  "thermal": {
-    "title": "Surriscaldamento",
-    "description": "Controlla la temperatura del modem e avvisa quando il calore lo rallenta. Osserva soltanto e non modifica nulla.",
-    "range_aria": "Intervallo di tempo",
-    "range": {
-      "24h": "24 h",
-      "7d": "7 g",
-      "30d": "30 g"
-    },
-    "state": {
-      "normal": "Normale",
-      "warm": "Caldo",
-      "throttling": "Limitato"
-    },
-    "no_reading": "Nessuna lettura",
-    "impact": "Velocità ridotta di circa il {{pct}}%: {{carriers}} portanti attive su {{baseline}}.",
-    "today": {
-      "peak": "Picco oggi",
-      "warm": "Caldo oggi",
-      "throttling": "Limitato oggi"
-    },
-    "minutes_one": "{{count}} min",
-    "minutes_other": "{{count}} min",
-    "chart": {
-      "aria": "Temperatura del modem in {{range}}",
-      "empty": "Ancora nessun dato. Attiva il rilevatore e il grafico si riempirà col tempo.",
-      "temp": "Temperatura",
-      "carriers": "Portanti",
-      "warn_line": "Livello di avviso",
-      "throttle_line": "Livello di limitazione"
-    },
-    "events": {
-      "title": "Eventi di limitazione recenti",
-      "detail": "{{temp}} °C, portanti: {{carriers}}"
-    },
-    "enabled": "Controlla la temperatura",
-    "watch_only_label": "Sola lettura",
-    "watch_only_hint": "Legge soltanto temperatura e numero di portanti. Non limita mai potenza, velocità o CPU e non può disattivare la limitazione.",
-    "warn_at": "Avvisa a",
-    "throttle_at": "Limitazione a",
-    "order_error": "Il livello di avviso deve essere inferiore a quello di limitazione (40–110 °C).",
-    "note": "Ricevi anche un avviso quando inizia la limitazione se gli avvisi di surriscaldamento sono attivi in Monitoraggio → Avvisi.",
-    "unsaved": "Modifiche non salvate",
-    "discard": "Annulla",
-    "save": "Salva",
-    "retry": "Riprova",
-    "load_failed": "Impossibile caricare i dati di temperatura.",
-    "toast_saved_on": "Controllo temperatura attivato.",
-    "toast_saved_off": "Controllo temperatura disattivato.",
-    "toast_save_failed": "Impossibile salvare le impostazioni di temperatura."
   }
 }

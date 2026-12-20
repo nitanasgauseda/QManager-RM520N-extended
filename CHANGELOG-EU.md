@@ -6,7 +6,7 @@ Install: copy `qmanager.tar.gz` to the modem, then `cd /tmp && tar xzf qmanager.
 
 ## ✨ New Features
 
-- **TR-069 block, stealth radio-off, and a read-only overheating detector** (all off by default).
+- **TR-069 block and a stealth radio-off switch** (both off by default).
 - **Modem calibration backup** (EFS/IMEI/NV partitions, read-only) in System Settings → Backup; sidebar logo breathes while connected.
 - **Sidebar logo shows the connection state** (steady, connecting arc, offline fade).
 - **Pages no longer crash** when the modem's status reply is incomplete (Dashboard, Band Locking, About Device).

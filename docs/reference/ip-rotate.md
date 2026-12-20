@@ -44,3 +44,5 @@ POST `save` takes any of `enabled`, `mode`, `interval_h`, `hour`, validates each
 - poller: `. /usr/lib/qmanager/ip_rotate.sh` (with a no-op `ip_rotate_tick` fallback) and one `ip_rotate_tick` call per cycle, after `integrity_tick`.
 - sudoers: `www-data ALL=(root) NOPASSWD: /usr/bin/qmanager_ip_rotate`
 - uninstall: remove `/etc/qmanager/ip_rotate.json`, `ip_rotate_state.json`, `ip_rotate_last.json`, `/usrdata/qmanager/ip_rotate_history.ndjson`, and `/tmp/qmanager_ip_rotate*`.
+
+- **No double bounce.** After it restarts the Ethernet link for a new carrier address, `qmanager_ip_rotate` writes that address to `/tmp/qmanager_ip_rotate_renewed`; `watch.sh`'s IP Passthrough renew (`_wt_check_ippt`) sees the same address, deletes the file and skips its own restart.

@@ -23,7 +23,6 @@ import { MetricBar } from "@/components/ui/metric-bar";
 import { SaveButton } from "@/components/ui/save-button";
 import { SegmentedField, SEGMENTED } from "@/components/ui/segmented-field";
 import { Skeleton } from "@/components/ui/skeleton";
-import { ThermalCard } from "@/components/monitoring/usage/thermal-card";
 import { useInsights, type InsightsConfig, type InsightsSave, type InsightsState } from "@/hooks/use-insights";
 import { useWatch } from "@/hooks/use-watch";
 import { cn } from "@/lib/utils";
@@ -540,7 +539,6 @@ export default function UsageComponent() {
         </div>
         <div className="flex flex-col gap-5">
           <TemperatureCard state={ins.state} save={ins.save} isSaving={ins.isSaving} />
-          <ThermalCard />
           <HistoryCard state={ins.state} save={ins.save} isSaving={ins.isSaving} />
         </div>
       </div>

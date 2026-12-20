@@ -45,6 +45,7 @@ import { usePublicUnitPreferences } from "@/hooks/use-public-unit-preferences";
 import { deriveConnectionLabel } from "@/lib/public-overview/format";
 import { formatTemperature } from "@/types/modem-status";
 import { LoginDeviceName } from "../auth/login-device-name";
+import { StatusMarkView, type MarkState } from "@/components/brand/status-mark";
 
 // =============================================================================
 // OverviewCard — the public, unauthenticated splash at "/".
@@ -159,6 +160,17 @@ export default function OverviewCard() {
 
   const mode = resolveBodyMode({ data, isLoading, error, consecutiveFailures });
 
+  // The brand mark mirrors the connection: breathing when online, spinning while searching,
+  // fading when offline. Before the first reading it shows the "connecting" spin.
+  const markState: MarkState = (() => {
+    if (!data || data.state !== "ok") return mode === "empty_fetch" || mode === "empty_unavailable" ? "offline" : "connecting";
+    if (!data.modem_reachable) return "offline";
+    const label = deriveConnectionLabel(data.network.lte_state, data.network.nr_state);
+    if (label === "connected") return "connected";
+    if (label === "searching") return "connecting";
+    return "offline";
+  })();
+
   useEffect(() => {
     if (mode !== "live" || metersPainted) return;
     const frame = requestAnimationFrame(() => setMetersPainted(true));
@@ -250,15 +262,8 @@ export default function OverviewCard() {
             mark keeps its drawn size and the header rhythm beside the h1 does
             not shift. Only the tint was ever the problem. */}
         <div className="grid size-13 flex-none place-items-center p-[0.6875rem]">
-          {/* Decorative: the adjacent heading already names the product. */}
-          <img
-            src="/qmanager-mark.svg"
-            alt=""
-            aria-hidden="true"
-            width={30}
-            height={30}
-            className="size-full object-contain"
-          />
+          {/* Decorative: the adjacent heading already names the product. Shows the live state. */}
+          <StatusMarkView state={markState} className="size-full" />
         </div>
         <div className="flex min-w-0 flex-col gap-0.5">
           <h1 className={cn(CARD_TITLE, "truncate")}>

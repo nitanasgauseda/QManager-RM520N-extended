@@ -755,9 +755,6 @@
         },
         "stealth_sms": {
           "name": "SMS ocultos"
-        },
-        "thermal": {
-          "name": "Sobrecalentamiento"
         }
       },
       "reason": {
@@ -3096,56 +3093,5 @@
       "failed": "No se pudo cambiar el registro del clima."
     },
     "precip_legend": "Precipitación (mm)"
-  },
-  "thermal": {
-    "title": "Sobrecalentamiento",
-    "description": "Vigila la temperatura del módem y avisa cuando el calor lo ralentiza. Solo observa y nunca cambia nada.",
-    "range_aria": "Intervalo de tiempo",
-    "range": {
-      "24h": "24 h",
-      "7d": "7 d",
-      "30d": "30 d"
-    },
-    "state": {
-      "normal": "Normal",
-      "warm": "Caliente",
-      "throttling": "Limitado"
-    },
-    "no_reading": "Sin lectura",
-    "impact": "La velocidad baja un {{pct}} % aprox.: {{carriers}} de {{baseline}} portadoras activas.",
-    "today": {
-      "peak": "Máx. hoy",
-      "warm": "Calor hoy",
-      "throttling": "Limitado hoy"
-    },
-    "minutes_one": "{{count}} min",
-    "minutes_other": "{{count}} min",
-    "chart": {
-      "aria": "Temperatura del módem en {{range}}",
-      "empty": "Aún no hay datos. Activa el detector y se irá llenando con el tiempo.",
-      "temp": "Temperatura",
-      "carriers": "Portadoras",
-      "warn_line": "Nivel de aviso",
-      "throttle_line": "Nivel de limitación"
-    },
-    "events": {
-      "title": "Eventos de limitación recientes",
-      "detail": "{{temp}} °C, portadoras: {{carriers}}"
-    },
-    "enabled": "Vigilar la temperatura",
-    "watch_only_label": "Solo lectura",
-    "watch_only_hint": "Solo lee la temperatura y el número de portadoras. Nunca limita potencia, velocidad ni CPU, y no puede desactivar la limitación.",
-    "warn_at": "Avisar a",
-    "throttle_at": "Limitación a",
-    "order_error": "El nivel de aviso debe ser menor que el de limitación (40–110 °C).",
-    "note": "También recibes una alerta cuando empieza la limitación si las alertas de sobrecalentamiento están activas en Monitorización → Alertas.",
-    "unsaved": "Cambios sin guardar",
-    "discard": "Descartar",
-    "save": "Guardar",
-    "retry": "Reintentar",
-    "load_failed": "No se pudieron cargar los datos de temperatura.",
-    "toast_saved_on": "Vigilancia de temperatura activada.",
-    "toast_saved_off": "Vigilancia de temperatura desactivada.",
-    "toast_save_failed": "No se pudieron guardar los ajustes de temperatura."
   }
 }

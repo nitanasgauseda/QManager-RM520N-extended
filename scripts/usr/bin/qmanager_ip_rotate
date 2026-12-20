@@ -23,6 +23,7 @@ if [ -f /usr/lib/qmanager/events.sh ]; then . /usr/lib/qmanager/events.sh; else 
 
 : "${IR_STATUS:=/tmp/qmanager_status.json}"
 : "${IR_IPPT_CONFIG:=/etc/qmanager/ippt_config.json}"
+: "${IR_RENEWED:=/tmp/qmanager_ip_rotate_renewed}"
 : "${IR_RECOVERY_FLAG:=/tmp/qmanager_recovery_active}"
 : "${IR_BF_PID:=/tmp/qmanager_band_finder.pid}"
 : "${IR_PING_HOST:=1.1.1.1}"
@@ -351,6 +352,10 @@ job() {
         _ir_progress 6 "Updating the router"
         _ir_ippt_renew "$mode" "$_ir_wan4" "$wan_changed"
         hk="$_ir_host_ok"
+        # Tell the poller's IP Passthrough renew (watch.sh) this address was already handled, so
+        # the Ethernet link is not bounced a second time ~20 s later.
+        [ "$wan_changed" = true ] && [ -n "$_ir_wan4" ] && [ ! -L "$IR_RENEWED" ] \
+            && printf '%s\n' "$_ir_wan4" > "$IR_RENEWED" 2>/dev/null
     fi
     _ir_finishing=1
     _ir_finish "$err" "${_ir_changed:-false}" "$ippt" "$hk"

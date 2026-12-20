@@ -26,3 +26,6 @@ OUTPUT (`-o rmnet+`), for tcp and udp, send the configured ports to it. IPv4 and
   but the feature never stops or kills it.
 - With IP Passthrough on, WAN traffic reaches the router, not the modem, so the block only
   catches what is addressed to the modem itself; the UI says so.
+
+- **Interface matching is position-independent.** `ip6tables` here leaves the `opt` column blank, which shifts the columns of `-vxnL`; the scan therefore finds the `rmnet+ *` (INPUT) or `* rmnet+` (OUTPUT) pair by value, never by column number. Otherwise IPv6 jump rules pile up on every save.
+- **Uninstall** deletes every jump rule that targets the chain (from `iptables -S`, whatever ports it was saved with) before removing the chain.

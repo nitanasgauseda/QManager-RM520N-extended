@@ -168,14 +168,15 @@ _tr_scan() {
     chout=$(_tr_ipt "$fam" -w 5 -t filter -vxnL "$TR_CHAIN" 2>/dev/null)
     chrc=$?
 
-    set -- $(printf '%s\n' "$inp" | awk -v c="$TR_CHAIN" '$3 == c && $6 == "rmnet+" { r++; p += $1 } END { printf "%d %d", r + 0, p + 0 }')
+    set -- $(printf '%s\n' "$inp" | awk -v c="$TR_CHAIN" '$3 == c { for (i = 1; i < NF; i++) if ($i == "rmnet+" && $(i + 1) == "*") { r++; p += $1; break } } END { printf "%d %d", r + 0, p + 0 }')
     in_rules="$1"; in_hits="$2"
 
-    set -- $(printf '%s\n' "$outp" | awk -v c="$TR_CHAIN" '$3 == c && $7 == "rmnet+" { r++; p += $1 } END { printf "%d %d", r + 0, p + 0 }')
+    set -- $(printf '%s\n' "$outp" | awk -v c="$TR_CHAIN" '$3 == c { for (i = 1; i < NF; i++) if ($i == "*" && $(i + 1) == "rmnet+") { r++; p += $1; break } } END { printf "%d %d", r + 0, p + 0 }')
     out_hits="$2"
 
     ports=$(printf '%s\n' "$inp" | awk -v c="$TR_CHAIN" '
-        $3 == c && $6 == "rmnet+" { for (i = 1; i <= NF; i++) if ($i == "dports") { print $(i + 1); exit } }')
+        $3 == c { f = 0; for (i = 1; i < NF; i++) if ($i == "rmnet+" && $(i + 1) == "*") f = 1
+                  if (f) for (i = 1; i <= NF; i++) if ($i == "dports") { print $(i + 1); exit } }')
     [ -n "$ports" ] || ports="-"
 
     if [ "$chrc" -eq 0 ]; then

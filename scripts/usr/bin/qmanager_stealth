@@ -67,6 +67,18 @@ _st_read_cops() {
     printf '%s' "$m"
 }
 
+# The full "<mode>,<format>,<oper>,<act>" of AT+COPS?, sanitised, so a manual operator
+# selection can be put back. Empty when the modem gave none.
+_st_read_cops_args() {
+    local raw a
+    raw=$(qcmd 'AT+COPS?' 2>/dev/null) || return 0
+    a=$(printf '%s' "$raw" | grep '+COPS:' | head -1 | sed 's/.*+COPS:[[:space:]]*//' | tr -d '\r' | tr -cd '0-9,"A-Za-z ')
+    # Only a shape we would send back: 0-9, optionally ,fmt,"oper"[,act].
+    case "$a" in
+        [0-9]|[0-9],[0-9],\"*\"|[0-9],[0-9],\"*\",[0-9]|[0-9],[0-9],\"*\",[0-9][0-9]) printf '%s' "$a" ;;
+    esac
+}
+
 # <fun> of AT+CFUN?, default 1 (full functionality).
 _st_read_cfun() {
     local raw f
@@ -95,10 +107,11 @@ case "$1" in
 
         # Record the live state FIRST so `off` can restore it.
         cops=$(_st_read_cops)
+        cops_args=$(_st_read_cops_args)
         cfun=$(_st_read_cfun)
         mkdir -p "$ST_STATE_DIR" 2>/dev/null
-        jq -n -c --arg m "$mode" --argjson cops "$cops" --argjson cfun "$cfun" --argjson t "$(date +%s)" \
-            '{mode: $m, cops_mode: $cops, cfun: $cfun, recorded_at: $t}' | _st_write "$ST_STATE" \
+        jq -n -c --arg m "$mode" --argjson cops "$cops" --arg cargs "$cops_args" --argjson cfun "$cfun" --argjson t "$(date +%s)" \
+            '{mode: $m, cops_mode: $cops, cops_args: $cargs, cfun: $cfun, recorded_at: $t}' | _st_write "$ST_STATE" \
             || fail state_write_failed
 
         if [ "$mode" = "deregister" ]; then
@@ -116,11 +129,23 @@ case "$1" in
 
     off)
         saved=$(_st_saved_mode)
-        # Full functionality back; never AT+CFUN=1,1 (that reboots).
-        _st_at_ok 'AT+CFUN=1' || qlog_warn "Stealth off: AT+CFUN=1 did not confirm OK"
-        case "$saved" in
-            deregister|autosel) qcmd 'AT+COPS=0' >/dev/null 2>&1 ;;
-        esac
+        saved_cops=$(jq -r '.cops_mode // 0' "$ST_STATE" 2>/dev/null)
+        saved_args=$(jq -r '.cops_args // ""' "$ST_STATE" 2>/dev/null)
+        # Full functionality back; never AT+CFUN=1,1 (that reboots). If the modem does not
+        # confirm, stay in the active state so the user can retry instead of reporting success.
+        if ! _st_at_ok 'AT+CFUN=1'; then
+            qlog_warn "Stealth off: AT+CFUN=1 did not confirm OK"
+            fail cfun_restore_failed
+        fi
+        if [ "$saved" = "deregister" ]; then
+            # Put back the network selection that was active before: a manual operator choice
+            # (COPS mode 1 or 4) returns as it was, anything else as automatic.
+            case "$saved_cops" in
+                1|4) if [ -n "$saved_args" ]; then qcmd "AT+COPS=$saved_args" >/dev/null 2>&1 || qcmd 'AT+COPS=0' >/dev/null 2>&1
+                     else qcmd 'AT+COPS=0' >/dev/null 2>&1; fi ;;
+                *) qcmd 'AT+COPS=0' >/dev/null 2>&1 ;;
+            esac
+        fi
 
         # Wait up to ST_RESTORE_WAIT s for data to return.
         waited=0; back=false
@@ -130,7 +155,7 @@ case "$1" in
             waited=$((waited + 3))
         done
 
-        rm -f "$ST_ACTIVE"
+        rm -f "$ST_ACTIVE" "$ST_STATE"
         append_event stealth "Stealth off: radio restored (data_back=$back, ${waited}s)" info
         qlog_info "Stealth off (data_back=$back waited=${waited}s)"
         jq -n -c --argjson b "$back" --argjson w "$waited" '{success: true, active: false, data_back: $b, waited_s: $w}'

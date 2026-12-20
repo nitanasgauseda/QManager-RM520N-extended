@@ -755,9 +755,6 @@
         },
         "stealth_sms": {
           "name": "Hidden SMS"
-        },
-        "thermal": {
-          "name": "Overheating"
         }
       },
       "reason": {
@@ -3096,56 +3093,5 @@
       "failed": "Could not change weather recording."
     },
     "precip_legend": "Precipitation (mm)"
-  },
-  "thermal": {
-    "title": "Overheating",
-    "description": "Watches the modem's temperature and tells you when heat makes it slow down. It only watches and never changes anything.",
-    "range_aria": "Time range",
-    "range": {
-      "24h": "24 h",
-      "7d": "7 d",
-      "30d": "30 d"
-    },
-    "state": {
-      "normal": "Normal",
-      "warm": "Warm",
-      "throttling": "Throttling"
-    },
-    "no_reading": "No reading",
-    "impact": "Speed is down about {{pct}}%: {{carriers}} of {{baseline}} carriers active.",
-    "today": {
-      "peak": "Peak today",
-      "warm": "Warm today",
-      "throttling": "Throttled today"
-    },
-    "minutes_one": "{{count}} min",
-    "minutes_other": "{{count}} min",
-    "chart": {
-      "aria": "Modem temperature over {{range}}",
-      "empty": "No data yet. Turn the detector on and it fills in over time.",
-      "temp": "Temperature",
-      "carriers": "Carriers",
-      "warn_line": "Warning level",
-      "throttle_line": "Throttling level"
-    },
-    "events": {
-      "title": "Recent throttling events",
-      "detail": "{{temp}} °C, carriers: {{carriers}}"
-    },
-    "enabled": "Watch temperature",
-    "watch_only_label": "Read-only",
-    "watch_only_hint": "This only reads the temperature and carrier count. It never limits power, speed or the CPU, and cannot turn throttling off.",
-    "warn_at": "Warn at",
-    "throttle_at": "Throttling at",
-    "order_error": "The warning level must be lower than the throttling level (40–110 °C).",
-    "note": "You also get an alert when throttling starts if Overheating alerts are on in Monitoring → Alerts.",
-    "unsaved": "Unsaved changes",
-    "discard": "Discard",
-    "save": "Save",
-    "retry": "Retry",
-    "load_failed": "Could not load the temperature data.",
-    "toast_saved_on": "Temperature watch turned on.",
-    "toast_saved_off": "Temperature watch turned off.",
-    "toast_save_failed": "Could not save the temperature settings."
   }
 }

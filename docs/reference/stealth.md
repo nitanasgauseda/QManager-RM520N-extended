@@ -24,3 +24,7 @@ action, not a persisted toggle. Off by default.
   `off` is always allowed.
 - The watchdog skips recovery while `/tmp/qmanager_stealth.json` is active
   (`qmanager_watchcat`), so it does not fight the deliberate RF-off.
+
+## Restore details
+
+`on` saves `cops_mode` and the sanitised `cops_args` (`<mode>,<fmt>,"<oper>"[,<act>]`) beside `cfun`. `off` sends `AT+CFUN=1` first and, if the modem does not confirm, **stays active** and returns `cfun_restore_failed` so it can be retried. For `deregister` it then puts the network selection back: a manual choice (COPS mode 1 or 4) returns as saved, anything else as `AT+COPS=0`. The saved-state file is deleted once restored. Uninstall runs `qmanager_stealth off` before the services stop, so a removed QManager never leaves the radio off.

@@ -18,6 +18,7 @@ _WATCH_LOADED=1
 : "${WT_IPT:=/usr/sbin/iptables}"
 : "${WT_IP_URLS:=https://api.ipify.org https://ipv4.icanhazip.com}"
 : "${WT_IPPT_LAST:=/etc/qmanager/ippt_last_ip}"
+: "${WT_IPROT_RENEWED:=/tmp/qmanager_ip_rotate_renewed}"
 : "${WT_ETH_IF:=eth0}"
 WT_ROAM_CHAIN="QMANAGER_ROAM"
 WT_ROAM_EVERY=120
@@ -522,6 +523,13 @@ _wt_check_ippt() {
     fi
     _wt_ippt_due=0
     _wt_ippt_last_renew="$1"
+    # IP rotation already restarted the link for this very address: do not bounce it twice.
+    if [ -f "$WT_IPROT_RENEWED" ] && [ ! -L "$WT_IPROT_RENEWED" ]; then
+        local _rn=""
+        read -r _rn < "$WT_IPROT_RENEWED" 2>/dev/null
+        rm -f "$WT_IPROT_RENEWED" 2>/dev/null
+        [ "$_rn" = "$ip" ] && return 0
+    fi
     # Background: the link stays down ~3 s and the poller must not wait for it.
     ( ip link set "$WT_ETH_IF" down 2>/dev/null; sleep 3; ip link set "$WT_ETH_IF" up 2>/dev/null ) >/dev/null 2>&1 &
     _wt_event "public_ip_changed" "Carrier IP changed to $ip; the Ethernet link was restarted so the router in IP Passthrough takes the new address" "info"

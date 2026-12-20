@@ -969,9 +969,6 @@
         },
         "stealth_sms": {
           "name": "SMS tersembunyi"
-        },
-        "thermal": {
-          "name": "Terlalu panas"
         }
       },
       "loading": "Memuat cakupan",
@@ -3096,56 +3093,5 @@
       "failed": "Tidak dapat mengubah pencatatan cuaca."
     },
     "precip_legend": "Curah hujan (mm)"
-  },
-  "thermal": {
-    "title": "Panas berlebih",
-    "description": "Memantau suhu modem dan memberi tahu saat panas membuatnya melambat. Hanya memantau, tidak mengubah apa pun.",
-    "range_aria": "Rentang waktu",
-    "range": {
-      "24h": "24 j",
-      "7d": "7 h",
-      "30d": "30 h"
-    },
-    "state": {
-      "normal": "Normal",
-      "warm": "Hangat",
-      "throttling": "Dibatasi"
-    },
-    "no_reading": "Belum ada data",
-    "impact": "Kecepatan turun sekitar {{pct}}%: {{carriers}} dari {{baseline}} carrier aktif.",
-    "today": {
-      "peak": "Puncak hari ini",
-      "warm": "Hangat hari ini",
-      "throttling": "Dibatasi hari ini"
-    },
-    "minutes_one": "{{count}} mnt",
-    "minutes_other": "{{count}} mnt",
-    "chart": {
-      "aria": "Suhu modem selama {{range}}",
-      "empty": "Belum ada data. Aktifkan detektor dan grafik akan terisi seiring waktu.",
-      "temp": "Suhu",
-      "carriers": "Carrier",
-      "warn_line": "Batas peringatan",
-      "throttle_line": "Batas pembatasan"
-    },
-    "events": {
-      "title": "Kejadian pembatasan terbaru",
-      "detail": "{{temp}} °C, carrier: {{carriers}}"
-    },
-    "enabled": "Pantau suhu",
-    "watch_only_label": "Hanya baca",
-    "watch_only_hint": "Hanya membaca suhu dan jumlah carrier. Tidak pernah membatasi daya, kecepatan, atau CPU, dan tidak bisa mematikan pembatasan.",
-    "warn_at": "Peringatan pada",
-    "throttle_at": "Pembatasan pada",
-    "order_error": "Batas peringatan harus lebih rendah dari batas pembatasan (40–110 °C).",
-    "note": "Anda juga mendapat peringatan saat pembatasan dimulai jika peringatan panas berlebih aktif di Pemantauan → Peringatan.",
-    "unsaved": "Perubahan belum disimpan",
-    "discard": "Buang",
-    "save": "Simpan",
-    "retry": "Coba lagi",
-    "load_failed": "Tidak dapat memuat data suhu.",
-    "toast_saved_on": "Pemantauan suhu diaktifkan.",
-    "toast_saved_off": "Pemantauan suhu dinonaktifkan.",
-    "toast_save_failed": "Tidak dapat menyimpan pengaturan suhu."
   }
 }

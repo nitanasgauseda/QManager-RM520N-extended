@@ -3033,6 +3033,12 @@ cleanup_legacy_scripts() {
 
     local removed=0
 
+    # The overheating detector (eu.6) was withdrawn: it duplicated the High temperature
+    # alert. Drop what it left behind; harmless to repeat. (Its lib and CGI are removed by the
+    # copy steps because they no longer exist in the source tree.)
+    rm -f /etc/qmanager/thermal.json /usrdata/qmanager/thermal.csv /usrdata/qmanager/thermal_events.log \
+        /usrdata/qmanager/thermal_baseline.json /tmp/qmanager_thermal.json /tmp/qmanager_thermal_reload 2>/dev/null || true
+
     # qcmd_test was the atcli smoke test; retired with the qcmd cut-over.
     if [ -f "$BIN_DIR/qcmd_test" ]; then
         rm -f "$BIN_DIR/qcmd_test" || warn "Could not remove $BIN_DIR/qcmd_test"
