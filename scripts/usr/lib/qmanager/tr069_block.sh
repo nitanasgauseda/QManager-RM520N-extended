@@ -241,7 +241,7 @@ _tr_drain() {
     local fam="$1" i scan chain ports dir io proto
 
     i=0
-    while [ "$i" -lt 16 ]; do
+    while [ "$i" -lt 64 ]; do
         scan=$(_tr_scan "$fam" 2>/dev/null) || break
         set -- $scan
         chain="$3"; ports="$5"

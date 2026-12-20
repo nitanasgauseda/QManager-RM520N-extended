@@ -523,15 +523,16 @@ _wt_check_ippt() {
     fi
     _wt_ippt_due=0
     _wt_ippt_last_renew="$1"
-    # IP rotation already restarted the link for this very address: do not bounce it twice.
+    # IP rotation already restarted (or is restarting) the link for this very address: do not bounce it
+    # twice. The event and the alert below still go out.
+    local _rn="" _skip=0
     if [ -f "$WT_IPROT_RENEWED" ] && [ ! -L "$WT_IPROT_RENEWED" ]; then
-        local _rn=""
         read -r _rn < "$WT_IPROT_RENEWED" 2>/dev/null
         rm -f "$WT_IPROT_RENEWED" 2>/dev/null
-        [ "$_rn" = "$ip" ] && return 0
+        [ "$_rn" = "$ip" ] && _skip=1
     fi
     # Background: the link stays down ~3 s and the poller must not wait for it.
-    ( ip link set "$WT_ETH_IF" down 2>/dev/null; sleep 3; ip link set "$WT_ETH_IF" up 2>/dev/null ) >/dev/null 2>&1 &
+    [ "$_skip" = 1 ] || ( ip link set "$WT_ETH_IF" down 2>/dev/null; sleep 3; ip link set "$WT_ETH_IF" up 2>/dev/null ) >/dev/null 2>&1 &
     _wt_event "public_ip_changed" "Carrier IP changed to $ip; the Ethernet link was restarted so the router in IP Passthrough takes the new address" "info"
     _wt_alert ip_change "The carrier IP changed to $ip. The router behind the modem was told to renew its address; if it has no internet, restart it."
 }

@@ -72,8 +72,12 @@ _st_read_cops() {
 _st_read_cops_args() {
     local raw a
     raw=$(qcmd 'AT+COPS?' 2>/dev/null) || return 0
-    a=$(printf '%s' "$raw" | grep '+COPS:' | head -1 | sed 's/.*+COPS:[[:space:]]*//' | tr -d '\r' | tr -cd '0-9,"A-Za-z ')
-    # Only a shape we would send back: 0-9, optionally ,fmt,"oper"[,act].
+    raw=$(printf '%s' "$raw" | grep '+COPS:' | head -1 | sed 's/.*+COPS:[[:space:]]*//' | tr -d '\r')
+    # Operator names carry dots, dashes, ampersands ("Vodafone.de", "o2 - de"). Keep the string
+    # only if it survives the filter UNCHANGED; a mangled name would be rejected by the modem.
+    a=$(printf '%s' "$raw" | tr -cd "0-9,\"A-Za-z .&'_-")
+    [ "$a" = "$raw" ] || return 0
+    # Only a shape we would send back: <mode> or <mode>,<fmt>,"<oper>"[,<act>].
     case "$a" in
         [0-9]|[0-9],[0-9],\"*\"|[0-9],[0-9],\"*\",[0-9]|[0-9],[0-9],\"*\",[0-9][0-9]) printf '%s' "$a" ;;
     esac
@@ -139,12 +143,16 @@ case "$1" in
         fi
         if [ "$saved" = "deregister" ]; then
             # Put back the network selection that was active before: a manual operator choice
-            # (COPS mode 1 or 4) returns as it was, anything else as automatic.
+            # (COPS mode 1 or 4) returns as it was, anything else as automatic. If the modem
+            # accepts neither, stay in the active state so the user can retry; reporting success
+            # here would leave the modem deregistered with no way back from the UI.
+            restored=false
             case "$saved_cops" in
-                1|4) if [ -n "$saved_args" ]; then qcmd "AT+COPS=$saved_args" >/dev/null 2>&1 || qcmd 'AT+COPS=0' >/dev/null 2>&1
-                     else qcmd 'AT+COPS=0' >/dev/null 2>&1; fi ;;
-                *) qcmd 'AT+COPS=0' >/dev/null 2>&1 ;;
+                1|4) [ -n "$saved_args" ] && _st_at_ok "AT+COPS=$saved_args" && restored=true ;;
             esac
+            if [ "$restored" != true ]; then
+                _st_at_ok 'AT+COPS=0' || { qlog_warn "Stealth off: AT+COPS did not confirm OK"; fail cops_restore_failed; }
+            fi
         fi
 
         # Wait up to ST_RESTORE_WAIT s for data to return.

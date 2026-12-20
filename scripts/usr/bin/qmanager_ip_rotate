@@ -350,12 +350,21 @@ job() {
         ippt=true
         [ "$_ir_wan4" != "$_ir_b_wan4" ] && wan_changed=true
         _ir_progress 6 "Updating the router"
-        _ir_ippt_renew "$mode" "$_ir_wan4" "$wan_changed"
+        # Tell the poller's IP Passthrough renew (watch.sh) this address is being handled, BEFORE the
+        # link bounce (the renew itself can take a minute), so it does not bounce Ethernet again.
+        # mktemp + rename: no fixed name a symlink could be planted on, and mv never follows one.
+        if [ "$wan_changed" = true ] && [ -n "$_ir_wan4" ]; then
+            _ir_mark=$(mktemp /tmp/qmanager_ip_rotate_mark.XXXXXX 2>/dev/null) || _ir_mark=""
+            if [ -n "$_ir_mark" ]; then
+                if printf '%s\n' "$_ir_wan4" > "$_ir_mark" 2>/dev/null; then
+                    mv -f "$_ir_mark" "$IR_RENEWED" 2>/dev/null || rm -f "$_ir_mark"
+                else
+                    rm -f "$_ir_mark"
+                fi
+            fi
+        fi
+        _ir_ippt_renew "$mode" "$_ir_wan4" "$wan_changed" || rm -f "$IR_RENEWED"
         hk="$_ir_host_ok"
-        # Tell the poller's IP Passthrough renew (watch.sh) this address was already handled, so
-        # the Ethernet link is not bounced a second time ~20 s later.
-        [ "$wan_changed" = true ] && [ -n "$_ir_wan4" ] && [ ! -L "$IR_RENEWED" ] \
-            && printf '%s\n' "$_ir_wan4" > "$IR_RENEWED" 2>/dev/null
     fi
     _ir_finishing=1
     _ir_finish "$err" "${_ir_changed:-false}" "$ippt" "$hk"

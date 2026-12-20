@@ -163,7 +163,9 @@ export default function OverviewCard() {
   // The brand mark mirrors the connection: breathing when online, spinning while searching,
   // fading when offline. Before the first reading it shows the "connecting" spin.
   const markState: MarkState = (() => {
-    if (!data || data.state !== "ok") return mode === "empty_fetch" || mode === "empty_unavailable" ? "offline" : "connecting";
+    // After repeated failures the body shows the offline state; the mark follows it, not stale data.
+    if (mode === "empty_fetch" || mode === "empty_unavailable") return "offline";
+    if (!data || data.state !== "ok") return "connecting";
     if (!data.modem_reachable) return "offline";
     const label = deriveConnectionLabel(data.network.lte_state, data.network.nr_state);
     if (label === "connected") return "connected";
