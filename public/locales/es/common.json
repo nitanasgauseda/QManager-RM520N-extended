@@ -2813,6 +2813,40 @@
         "forwarded": "Puerto {{port}}: reenviado al router",
         "other": "Puerto {{port}}: omitido"
       }
+    },
+    "tr069": {
+      "title": "Gestión remota del operador",
+      "description": "Los operadores pueden reconfigurar un módem por internet con TR-069 (CWMP). Bloquéalo para impedir el acceso de su servidor de gestión.",
+      "block": "Bloquear TR-069",
+      "what_label": "¿Qué es TR-069?",
+      "what_hint": "Un protocolo que usan los operadores para enviar ajustes a los dispositivos de forma remota. Bloquearlo impide que el servidor del operador llegue al módem por los puertos indicados.",
+      "ports_label": "Puertos bloqueados",
+      "ports_empty": "Sin puertos. Añade al menos uno.",
+      "remove_port": "Quitar el puerto {{port}}",
+      "add_port": "Número de puerto",
+      "add": "Añadir",
+      "port_dup": "Ese puerto ya está en la lista.",
+      "port_invalid": "Introduce un puerto de 1 a 65535.",
+      "ports_max": "Hasta {{count}} puertos.",
+      "passthrough_label": "IP Passthrough activado",
+      "passthrough_text": "El tráfico de internet va directo a tu router, así que este bloqueo no lo ve. Bloquea estos puertos también en el router.",
+      "on": "Bloqueando",
+      "off": "Desactivado",
+      "blocked_count_one": "{{count}} intento bloqueado",
+      "blocked_count_other": "{{count}} intentos bloqueados",
+      "none_seen": "Todavía no se ha bloqueado nada del operador.",
+      "off_text": "El servidor del operador puede llegar a los puertos de gestión del módem.",
+      "no_v6": "El bloqueo IPv6 no está disponible en este dispositivo; solo se bloquea IPv4.",
+      "client_label": "Cliente TR-069 en ejecución",
+      "client_text": "Hay un cliente TR-069 en ejecución en el módem. El bloqueo también corta sus conexiones salientes por estos puertos.",
+      "unsaved": "Cambios sin guardar",
+      "discard": "Descartar",
+      "save": "Guardar",
+      "load_failed": "No se pudieron cargar los ajustes de TR-069.",
+      "retry": "Reintentar",
+      "toast_saved_on": "Bloqueo de TR-069 activado.",
+      "toast_saved_off": "Bloqueo de TR-069 desactivado.",
+      "toast_save_failed": "No se pudo guardar el bloqueo de TR-069."
     }
   },
   "activityLog": {
@@ -3060,5 +3094,56 @@
       "failed": "No se pudo cambiar el registro del clima."
     },
     "precip_legend": "Precipitación (mm)"
+  },
+  "thermal": {
+    "title": "Sobrecalentamiento",
+    "description": "Vigila la temperatura del módem y avisa cuando el calor lo ralentiza. Solo observa y nunca cambia nada.",
+    "range_aria": "Intervalo de tiempo",
+    "range": {
+      "24h": "24 h",
+      "7d": "7 d",
+      "30d": "30 d"
+    },
+    "state": {
+      "normal": "Normal",
+      "warm": "Caliente",
+      "throttling": "Limitado"
+    },
+    "no_reading": "Sin lectura",
+    "impact": "La velocidad baja un {{pct}} % aprox.: {{carriers}} de {{baseline}} portadoras activas.",
+    "today": {
+      "peak": "Máx. hoy",
+      "warm": "Calor hoy",
+      "throttling": "Limitado hoy"
+    },
+    "minutes_one": "{{count}} min",
+    "minutes_other": "{{count}} min",
+    "chart": {
+      "aria": "Temperatura del módem en {{range}}",
+      "empty": "Aún no hay datos. Activa el detector y se irá llenando con el tiempo.",
+      "temp": "Temperatura",
+      "carriers": "Portadoras",
+      "warn_line": "Nivel de aviso",
+      "throttle_line": "Nivel de limitación"
+    },
+    "events": {
+      "title": "Eventos de limitación recientes",
+      "detail": "{{temp}} °C, portadoras: {{carriers}}"
+    },
+    "enabled": "Vigilar la temperatura",
+    "watch_only_label": "Solo lectura",
+    "watch_only_hint": "Solo lee la temperatura y el número de portadoras. Nunca limita potencia, velocidad ni CPU, y no puede desactivar la limitación.",
+    "warn_at": "Avisar a",
+    "throttle_at": "Limitación a",
+    "order_error": "El nivel de aviso debe ser menor que el de limitación (40–110 °C).",
+    "note": "También recibes una alerta cuando empieza la limitación si las alertas de sobrecalentamiento están activas en Monitorización → Alertas.",
+    "unsaved": "Cambios sin guardar",
+    "discard": "Descartar",
+    "save": "Guardar",
+    "retry": "Reintentar",
+    "load_failed": "No se pudieron cargar los datos de temperatura.",
+    "toast_saved_on": "Vigilancia de temperatura activada.",
+    "toast_saved_off": "Vigilancia de temperatura desactivada.",
+    "toast_save_failed": "No se pudieron guardar los ajustes de temperatura."
   }
 }

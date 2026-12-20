@@ -3398,5 +3398,32 @@
         "failed": "No se pudo leer la celda de servicio."
       }
     }
+  },
+  "stealth": {
+    "title": "Modo sigiloso",
+    "description": "Apaga la radio móvil para que el módem deje de transmitir. Internet se corta hasta que lo restaures.",
+    "mode_label": "Modo",
+    "mode_hint_label": "Sobre los modos",
+    "mode_hint": "Radio apagada corta la radio por completo. Anular registro mantiene el módem encendido pero sale de la red. Ambos cortan todos los datos móviles.",
+    "mode": {
+      "rf_off": "Radio apagada",
+      "deregister": "Anular registro"
+    },
+    "consequence": "Todos los que usan este módem pierden internet. QManager sigue accesible por el enlace local y nunca reinicia el módem.",
+    "turn_off": "Apagar la radio",
+    "confirm_title": "¿Apagar la radio?",
+    "confirm_body": "Internet se cortará para todos los que usan este módem hasta que lo restaures aquí.",
+    "confirm_turn_off": "Apagar",
+    "cancel": "Cancelar",
+    "active": "Radio apagada",
+    "active_since": "Radio apagada desde {{when}}",
+    "active_note": "El módem no transmite. Restáuralo para recuperar internet; se repone tu ajuste de red anterior.",
+    "restore": "Restaurar la radio",
+    "load_failed": "No se pudo cargar el estado sigiloso.",
+    "retry": "Reintentar",
+    "toast_radio_off": "Radio apagada.",
+    "toast_radio_off_failed": "No se pudo apagar la radio.",
+    "toast_restored": "Radio restaurada.",
+    "toast_restore_failed": "No se pudo restaurar la radio."
   }
 }

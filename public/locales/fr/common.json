@@ -2813,6 +2813,40 @@
         "forwarded": "Port {{port}} : redirigé vers le routeur",
         "other": "Port {{port}} : ignoré"
       }
+    },
+    "tr069": {
+      "title": "Gestion à distance de l'opérateur",
+      "description": "Les opérateurs peuvent reconfigurer un modem via Internet avec TR-069 (CWMP). Bloquez-le pour tenir leur serveur de gestion à l'écart.",
+      "block": "Bloquer TR-069",
+      "what_label": "Qu'est-ce que TR-069 ?",
+      "what_hint": "Un protocole que les opérateurs utilisent pour envoyer des réglages aux appareils à distance. Le bloquer empêche leur serveur d'atteindre le modem sur les ports ci-dessous.",
+      "ports_label": "Ports bloqués",
+      "ports_empty": "Aucun port. Ajoutez-en au moins un.",
+      "remove_port": "Retirer le port {{port}}",
+      "add_port": "Numéro de port",
+      "add": "Ajouter",
+      "port_dup": "Ce port est déjà dans la liste.",
+      "port_invalid": "Saisissez un port de 1 à 65535.",
+      "ports_max": "{{count}} ports au maximum.",
+      "passthrough_label": "IP Passthrough activé",
+      "passthrough_text": "Le trafic Internet va directement à votre routeur, ce blocage ne le voit donc pas. Bloquez aussi ces ports sur le routeur.",
+      "on": "Blocage actif",
+      "off": "Désactivé",
+      "blocked_count_one": "{{count}} tentative bloquée",
+      "blocked_count_other": "{{count}} tentatives bloquées",
+      "none_seen": "Rien de la part de l'opérateur n'a encore été bloqué.",
+      "off_text": "Le serveur de l'opérateur peut atteindre les ports de gestion du modem.",
+      "no_v6": "Le blocage IPv6 n'est pas disponible sur cet appareil ; seul IPv4 est bloqué.",
+      "client_label": "Client TR-069 actif",
+      "client_text": "Un client TR-069 tourne sur le modem. Le blocage coupe aussi ses connexions sortantes sur ces ports.",
+      "unsaved": "Modifications non enregistrées",
+      "discard": "Annuler",
+      "save": "Enregistrer",
+      "load_failed": "Impossible de charger les réglages TR-069.",
+      "retry": "Réessayer",
+      "toast_saved_on": "Blocage TR-069 activé.",
+      "toast_saved_off": "Blocage TR-069 désactivé.",
+      "toast_save_failed": "Impossible d'enregistrer le blocage TR-069."
     }
   },
   "activityLog": {
@@ -3060,5 +3094,56 @@
       "failed": "Impossible de modifier l'enregistrement de la météo."
     },
     "precip_legend": "Précipitations (mm)"
+  },
+  "thermal": {
+    "title": "Surchauffe",
+    "description": "Surveille la température du modem et signale quand la chaleur le ralentit. Il observe seulement et ne modifie rien.",
+    "range_aria": "Période",
+    "range": {
+      "24h": "24 h",
+      "7d": "7 j",
+      "30d": "30 j"
+    },
+    "state": {
+      "normal": "Normal",
+      "warm": "Chaud",
+      "throttling": "Bridé"
+    },
+    "no_reading": "Pas de mesure",
+    "impact": "Débit réduit d'environ {{pct}} % : {{carriers}} porteuses actives sur {{baseline}}.",
+    "today": {
+      "peak": "Pic du jour",
+      "warm": "Chaud aujourd'hui",
+      "throttling": "Bridé aujourd'hui"
+    },
+    "minutes_one": "{{count}} min",
+    "minutes_other": "{{count}} min",
+    "chart": {
+      "aria": "Température du modem sur {{range}}",
+      "empty": "Pas encore de données. Activez le détecteur, le graphique se remplira avec le temps.",
+      "temp": "Température",
+      "carriers": "Porteuses",
+      "warn_line": "Seuil d'alerte",
+      "throttle_line": "Seuil de bridage"
+    },
+    "events": {
+      "title": "Événements de bridage récents",
+      "detail": "{{temp}} °C, porteuses : {{carriers}}"
+    },
+    "enabled": "Surveiller la température",
+    "watch_only_label": "Lecture seule",
+    "watch_only_hint": "Il lit seulement la température et le nombre de porteuses. Il ne limite jamais la puissance, le débit ni le CPU, et ne peut pas désactiver le bridage.",
+    "warn_at": "Alerter à",
+    "throttle_at": "Bridage à",
+    "order_error": "Le seuil d'alerte doit être inférieur au seuil de bridage (40–110 °C).",
+    "note": "Vous recevez aussi une alerte quand le bridage commence si les alertes de surchauffe sont activées dans Surveillance → Alertes.",
+    "unsaved": "Modifications non enregistrées",
+    "discard": "Annuler",
+    "save": "Enregistrer",
+    "retry": "Réessayer",
+    "load_failed": "Impossible de charger les données de température.",
+    "toast_saved_on": "Surveillance de la température activée.",
+    "toast_saved_off": "Surveillance de la température désactivée.",
+    "toast_save_failed": "Impossible d'enregistrer les réglages de température."
   }
 }

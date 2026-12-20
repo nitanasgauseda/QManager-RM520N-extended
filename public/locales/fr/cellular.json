@@ -3398,5 +3398,32 @@
         "failed": "Impossible de lire la cellule de service."
       }
     }
+  },
+  "stealth": {
+    "title": "Mode furtif",
+    "description": "Coupe la radio cellulaire pour que le modem cesse d'émettre. Internet est coupé jusqu'à la restauration.",
+    "mode_label": "Mode",
+    "mode_hint_label": "À propos des modes",
+    "mode_hint": "Radio coupée arrête complètement la radio. Se désenregistrer garde le modem allumé mais quitte le réseau. Les deux coupent toutes les données mobiles.",
+    "mode": {
+      "rf_off": "Radio coupée",
+      "deregister": "Se désenregistrer"
+    },
+    "consequence": "Tous ceux qui utilisent ce modem perdent Internet. QManager reste accessible via le lien local et ne redémarre jamais le modem.",
+    "turn_off": "Couper la radio",
+    "confirm_title": "Couper la radio ?",
+    "confirm_body": "Internet sera coupé pour tous les utilisateurs de ce modem jusqu'à ce que vous le restauriez ici.",
+    "confirm_turn_off": "Couper",
+    "cancel": "Annuler",
+    "active": "Radio coupée",
+    "active_since": "Radio coupée depuis {{when}}",
+    "active_note": "Le modem n'émet pas. Restaurez-le pour retrouver Internet ; votre réglage réseau précédent est rétabli.",
+    "restore": "Rétablir la radio",
+    "load_failed": "Impossible de charger l'état du mode furtif.",
+    "retry": "Réessayer",
+    "toast_radio_off": "Radio coupée.",
+    "toast_radio_off_failed": "Impossible de couper la radio.",
+    "toast_restored": "Radio rétablie.",
+    "toast_restore_failed": "Impossible de rétablir la radio."
   }
 }

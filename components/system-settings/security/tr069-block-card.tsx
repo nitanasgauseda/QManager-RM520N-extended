@@ -26,9 +26,10 @@ import { useTetherMask } from "@/hooks/use-tether-mask";
 import { TR069_MAX_PORTS, useTr069Block } from "@/hooks/use-tr069-block";
 import { cn } from "@/lib/utils";
 
-import { BODY, CARD, CONTROL_H, PAD, ROW, ROW_LABEL, VERDICT, VERDICT_TEXT } from "./shapes";
+import { BODY, CARD, CONTROL_H, PAD, ROW_LABEL, VERDICT, VERDICT_TEXT } from "./shapes";
 
 const K = "securityCheck.tr069";
+const ROW = "flex flex-wrap items-center justify-between gap-x-4 gap-y-2 rounded-field bg-surface-container px-4 py-[0.6875rem] @sm/card:rounded-pill";
 const ROWS = 3;
 const glyph = (c: string) => <CheckIcon size={SEGMENTED.GLYPH} className={c} aria-hidden="true" />;
 const sortedKey = (ports: number[]) => [...ports].sort((a, b) => a - b).join(",");

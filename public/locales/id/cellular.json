@@ -3398,5 +3398,32 @@
         "failed": "Tidak dapat membaca sel layanan."
       }
     }
+  },
+  "stealth": {
+    "title": "Mode siluman",
+    "description": "Matikan radio seluler agar modem berhenti memancar. Internet mati sampai Anda memulihkannya.",
+    "mode_label": "Mode",
+    "mode_hint_label": "Tentang mode",
+    "mode_hint": "Radio mati memutus radio sepenuhnya. Batalkan registrasi tetap menyala tetapi keluar dari jaringan. Keduanya menghentikan semua data seluler.",
+    "mode": {
+      "rf_off": "Radio mati",
+      "deregister": "Batalkan registrasi"
+    },
+    "consequence": "Semua pengguna modem ini kehilangan internet. QManager tetap bisa diakses lewat tautan lokal dan tidak pernah memulai ulang modem.",
+    "turn_off": "Matikan radio",
+    "confirm_title": "Matikan radio?",
+    "confirm_body": "Internet akan mati untuk semua pengguna modem ini sampai Anda memulihkannya di sini.",
+    "confirm_turn_off": "Matikan",
+    "cancel": "Batal",
+    "active": "Radio mati",
+    "active_since": "Radio mati sejak {{when}}",
+    "active_note": "Modem tidak memancar. Pulihkan untuk mendapatkan internet kembali; pengaturan jaringan sebelumnya dikembalikan.",
+    "restore": "Pulihkan radio",
+    "load_failed": "Tidak dapat memuat status mode siluman.",
+    "retry": "Coba lagi",
+    "toast_radio_off": "Radio dimatikan.",
+    "toast_radio_off_failed": "Tidak dapat mematikan radio.",
+    "toast_restored": "Radio dipulihkan.",
+    "toast_restore_failed": "Tidak dapat memulihkan radio."
   }
 }

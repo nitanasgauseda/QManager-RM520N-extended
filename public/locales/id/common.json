@@ -2813,6 +2813,40 @@
         "forwarded": "Port {{port}}: diteruskan ke router",
         "other": "Port {{port}}: dilewati"
       }
+    },
+    "tr069": {
+      "title": "Manajemen jarak jauh operator",
+      "description": "Operator dapat mengatur ulang modem lewat internet dengan TR-069 (CWMP). Blokir agar server manajemen mereka tidak bisa masuk.",
+      "block": "Blokir TR-069",
+      "what_label": "Apa itu TR-069?",
+      "what_hint": "Protokol yang dipakai operator untuk mengirim pengaturan ke perangkat dari jarak jauh. Memblokirnya mencegah server operator menjangkau modem lewat port di bawah.",
+      "ports_label": "Port yang diblokir",
+      "ports_empty": "Belum ada port. Tambahkan minimal satu.",
+      "remove_port": "Hapus port {{port}}",
+      "add_port": "Nomor port",
+      "add": "Tambah",
+      "port_dup": "Port itu sudah ada dalam daftar.",
+      "port_invalid": "Masukkan port dari 1 sampai 65535.",
+      "ports_max": "Maksimal {{count}} port.",
+      "passthrough_label": "IP Passthrough aktif",
+      "passthrough_text": "Lalu lintas internet langsung menuju router Anda, jadi blokir ini tidak melihatnya. Blokir port ini juga di router.",
+      "on": "Memblokir",
+      "off": "Nonaktif",
+      "blocked_count_one": "{{count}} percobaan diblokir",
+      "blocked_count_other": "{{count}} percobaan diblokir",
+      "none_seen": "Belum ada yang diblokir dari operator.",
+      "off_text": "Server operator dapat menjangkau port manajemen modem.",
+      "no_v6": "Pemblokiran IPv6 tidak tersedia di perangkat ini; hanya IPv4 yang diblokir.",
+      "client_label": "Klien TR-069 berjalan",
+      "client_text": "Klien TR-069 berjalan di modem. Pemblokiran juga memutus koneksi keluarnya di port ini.",
+      "unsaved": "Perubahan belum disimpan",
+      "discard": "Buang",
+      "save": "Simpan",
+      "load_failed": "Tidak dapat memuat pengaturan TR-069.",
+      "retry": "Coba lagi",
+      "toast_saved_on": "Pemblokiran TR-069 diaktifkan.",
+      "toast_saved_off": "Pemblokiran TR-069 dinonaktifkan.",
+      "toast_save_failed": "Tidak dapat menyimpan pemblokiran TR-069."
     }
   },
   "activityLog": {
@@ -3060,5 +3094,56 @@
       "failed": "Tidak dapat mengubah pencatatan cuaca."
     },
     "precip_legend": "Curah hujan (mm)"
+  },
+  "thermal": {
+    "title": "Panas berlebih",
+    "description": "Memantau suhu modem dan memberi tahu saat panas membuatnya melambat. Hanya memantau, tidak mengubah apa pun.",
+    "range_aria": "Rentang waktu",
+    "range": {
+      "24h": "24 j",
+      "7d": "7 h",
+      "30d": "30 h"
+    },
+    "state": {
+      "normal": "Normal",
+      "warm": "Hangat",
+      "throttling": "Dibatasi"
+    },
+    "no_reading": "Belum ada data",
+    "impact": "Kecepatan turun sekitar {{pct}}%: {{carriers}} dari {{baseline}} carrier aktif.",
+    "today": {
+      "peak": "Puncak hari ini",
+      "warm": "Hangat hari ini",
+      "throttling": "Dibatasi hari ini"
+    },
+    "minutes_one": "{{count}} mnt",
+    "minutes_other": "{{count}} mnt",
+    "chart": {
+      "aria": "Suhu modem selama {{range}}",
+      "empty": "Belum ada data. Aktifkan detektor dan grafik akan terisi seiring waktu.",
+      "temp": "Suhu",
+      "carriers": "Carrier",
+      "warn_line": "Batas peringatan",
+      "throttle_line": "Batas pembatasan"
+    },
+    "events": {
+      "title": "Kejadian pembatasan terbaru",
+      "detail": "{{temp}} °C, carrier: {{carriers}}"
+    },
+    "enabled": "Pantau suhu",
+    "watch_only_label": "Hanya baca",
+    "watch_only_hint": "Hanya membaca suhu dan jumlah carrier. Tidak pernah membatasi daya, kecepatan, atau CPU, dan tidak bisa mematikan pembatasan.",
+    "warn_at": "Peringatan pada",
+    "throttle_at": "Pembatasan pada",
+    "order_error": "Batas peringatan harus lebih rendah dari batas pembatasan (40–110 °C).",
+    "note": "Anda juga mendapat peringatan saat pembatasan dimulai jika peringatan panas berlebih aktif di Pemantauan → Peringatan.",
+    "unsaved": "Perubahan belum disimpan",
+    "discard": "Buang",
+    "save": "Simpan",
+    "retry": "Coba lagi",
+    "load_failed": "Tidak dapat memuat data suhu.",
+    "toast_saved_on": "Pemantauan suhu diaktifkan.",
+    "toast_saved_off": "Pemantauan suhu dinonaktifkan.",
+    "toast_save_failed": "Tidak dapat menyimpan pengaturan suhu."
   }
 }

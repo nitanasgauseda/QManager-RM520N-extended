@@ -28,7 +28,7 @@ import { cn } from "@/lib/utils";
 const K = "stealth";
 const CARD = "@container/card gap-5 rounded-card border-0 bg-surface py-6 shadow-sm";
 const PAD = "px-7";
-const ROW = "flex items-center justify-between gap-4 rounded-pill bg-surface-container px-4 py-[0.6875rem]";
+const ROW = "flex flex-wrap items-center justify-between gap-x-4 gap-y-2 rounded-field bg-surface-container px-4 py-[0.6875rem] @sm/card:rounded-pill";
 const ROW_LABEL = "flex shrink-0 items-center gap-1.5 text-[0.8125rem] font-semibold leading-5 text-on-surface-variant";
 const NOTE = "text-on-surface-variant px-1 text-sm leading-relaxed text-pretty";
 const BADGE_GLYPH = 12;
@@ -130,7 +130,7 @@ export function StealthCard() {
                   { value: "deregister", label: t(`${K}.mode.deregister`) },
                 ]}
                 ariaLabel={t(`${K}.mode_label`)}
-                breakpoint="never"
+                breakpoint="sm"
                 disabled={api.busy !== null}
                 glyph={glyph}
               />

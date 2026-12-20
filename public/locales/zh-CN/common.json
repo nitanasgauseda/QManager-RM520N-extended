@@ -2813,6 +2813,40 @@
         "forwarded": "端口 {{port}}：已转发到路由器",
         "other": "端口 {{port}}：已跳过"
       }
+    },
+    "tr069": {
+      "title": "运营商远程管理",
+      "description": "运营商可通过 TR-069（CWMP）经互联网重新配置调制解调器。启用屏蔽即可阻止其管理服务器接入。",
+      "block": "屏蔽 TR-069",
+      "what_label": "什么是 TR-069？",
+      "what_hint": "运营商用来远程向设备下发配置的协议。屏蔽后，运营商服务器将无法通过下列端口访问调制解调器。",
+      "ports_label": "屏蔽的端口",
+      "ports_empty": "没有端口，请至少添加一个。",
+      "remove_port": "移除端口 {{port}}",
+      "add_port": "端口号",
+      "add": "添加",
+      "port_dup": "该端口已在列表中。",
+      "port_invalid": "请输入 1 到 65535 之间的端口。",
+      "ports_max": "最多 {{count}} 个端口。",
+      "passthrough_label": "IP 透传已开启",
+      "passthrough_text": "互联网流量直接进入路由器，此屏蔽无法拦截。请同时在路由器上屏蔽这些端口。",
+      "on": "屏蔽中",
+      "off": "已关闭",
+      "blocked_count_one": "已拦截 {{count}} 次尝试",
+      "blocked_count_other": "已拦截 {{count}} 次尝试",
+      "none_seen": "目前尚未拦截到运营商的请求。",
+      "off_text": "运营商服务器可以访问调制解调器的管理端口。",
+      "no_v6": "此设备不支持 IPv6 屏蔽，仅屏蔽 IPv4。",
+      "client_label": "TR-069 客户端正在运行",
+      "client_text": "调制解调器上有 TR-069 客户端在运行，屏蔽同样会切断它在这些端口上的外发连接。",
+      "unsaved": "有未保存的更改",
+      "discard": "放弃",
+      "save": "保存",
+      "load_failed": "无法加载 TR-069 设置。",
+      "retry": "重试",
+      "toast_saved_on": "已开启 TR-069 屏蔽。",
+      "toast_saved_off": "已关闭 TR-069 屏蔽。",
+      "toast_save_failed": "无法保存 TR-069 屏蔽设置。"
     }
   },
   "activityLog": {
@@ -3060,5 +3094,56 @@
       "failed": "无法更改天气记录设置。"
     },
     "precip_legend": "降水量（毫米）"
+  },
+  "thermal": {
+    "title": "过热监测",
+    "description": "监测调制解调器温度，并在高温导致降速时提醒你。仅监测，不会更改任何设置。",
+    "range_aria": "时间范围",
+    "range": {
+      "24h": "24 小时",
+      "7d": "7 天",
+      "30d": "30 天"
+    },
+    "state": {
+      "normal": "正常",
+      "warm": "偏热",
+      "throttling": "降速中"
+    },
+    "no_reading": "暂无读数",
+    "impact": "速度约下降 {{pct}}%：{{baseline}} 个载波中仅 {{carriers}} 个在用。",
+    "today": {
+      "peak": "今日峰值",
+      "warm": "今日偏热",
+      "throttling": "今日降速"
+    },
+    "minutes_one": "{{count}} 分钟",
+    "minutes_other": "{{count}} 分钟",
+    "chart": {
+      "aria": "{{range}}内的调制解调器温度",
+      "empty": "暂无数据。开启检测后会逐渐积累。",
+      "temp": "温度",
+      "carriers": "载波",
+      "warn_line": "预警温度",
+      "throttle_line": "降速温度"
+    },
+    "events": {
+      "title": "最近的降速事件",
+      "detail": "{{temp}} °C，载波：{{carriers}}"
+    },
+    "enabled": "监测温度",
+    "watch_only_label": "只读",
+    "watch_only_hint": "仅读取温度和载波数量，不会限制功率、速度或 CPU，也无法关闭降速。",
+    "warn_at": "预警温度",
+    "throttle_at": "降速温度",
+    "order_error": "预警温度必须低于降速温度（40–110 °C）。",
+    "note": "若在“监控 → 提醒”中开启了过热提醒，降速开始时你也会收到通知。",
+    "unsaved": "有未保存的更改",
+    "discard": "放弃",
+    "save": "保存",
+    "retry": "重试",
+    "load_failed": "无法加载温度数据。",
+    "toast_saved_on": "已开启温度监测。",
+    "toast_saved_off": "已关闭温度监测。",
+    "toast_save_failed": "无法保存温度设置。"
   }
 }

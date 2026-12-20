@@ -3398,5 +3398,32 @@
         "failed": "Could not read the serving cell."
       }
     }
+  },
+  "stealth": {
+    "title": "Stealth mode",
+    "description": "Switch the cellular radio off so the modem stops transmitting. The internet goes down until you restore it.",
+    "mode_label": "Mode",
+    "mode_hint_label": "About the modes",
+    "mode_hint": "Radio off cuts the radio completely. Deregister stays powered but leaves the network. Both end all mobile data.",
+    "mode": {
+      "rf_off": "Radio off",
+      "deregister": "Deregister"
+    },
+    "consequence": "Everyone using this modem loses the internet. QManager stays reachable over the local link and never restarts the modem.",
+    "turn_off": "Turn radio off",
+    "confirm_title": "Turn the radio off?",
+    "confirm_body": "The internet will go down for everyone on this modem until you restore it here.",
+    "confirm_turn_off": "Turn off",
+    "cancel": "Cancel",
+    "active": "Radio is off",
+    "active_since": "Radio off since {{when}}",
+    "active_note": "The modem is not transmitting. Restore it to get the internet back; your previous network setting is put back.",
+    "restore": "Restore radio",
+    "load_failed": "Could not load the stealth status.",
+    "retry": "Retry",
+    "toast_radio_off": "Radio turned off.",
+    "toast_radio_off_failed": "Could not turn the radio off.",
+    "toast_restored": "Radio restored.",
+    "toast_restore_failed": "Could not restore the radio."
   }
 }

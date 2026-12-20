@@ -3398,5 +3398,32 @@
         "failed": "Impossibile leggere la cella servente."
       }
     }
+  },
+  "stealth": {
+    "title": "Modalità furtiva",
+    "description": "Spegne la radio cellulare così il modem smette di trasmettere. Internet resta spento finché non lo ripristini.",
+    "mode_label": "Modalità",
+    "mode_hint_label": "Informazioni sulle modalità",
+    "mode_hint": "Radio spenta taglia del tutto la radio. Annulla registrazione resta acceso ma esce dalla rete. Entrambe interrompono tutti i dati mobili.",
+    "mode": {
+      "rf_off": "Radio spenta",
+      "deregister": "Annulla registrazione"
+    },
+    "consequence": "Tutti quelli che usano questo modem perdono Internet. QManager resta raggiungibile dal collegamento locale e non riavvia mai il modem.",
+    "turn_off": "Spegni la radio",
+    "confirm_title": "Spegnere la radio?",
+    "confirm_body": "Internet si interromperà per tutti gli utenti di questo modem finché non lo ripristini qui.",
+    "confirm_turn_off": "Spegni",
+    "cancel": "Annulla",
+    "active": "Radio spenta",
+    "active_since": "Radio spenta dal {{when}}",
+    "active_note": "Il modem non trasmette. Ripristinalo per riavere Internet; l'impostazione di rete precedente viene ripristinata.",
+    "restore": "Ripristina la radio",
+    "load_failed": "Impossibile caricare lo stato della modalità furtiva.",
+    "retry": "Riprova",
+    "toast_radio_off": "Radio spenta.",
+    "toast_radio_off_failed": "Impossibile spegnere la radio.",
+    "toast_restored": "Radio ripristinata.",
+    "toast_restore_failed": "Impossibile ripristinare la radio."
   }
 }

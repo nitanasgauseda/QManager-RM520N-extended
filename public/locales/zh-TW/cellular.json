@@ -3398,5 +3398,32 @@
         "failed": "無法讀取服務細胞。"
       }
     }
+  },
+  "stealth": {
+    "title": "隱形模式",
+    "description": "關閉行動射頻，使數據機停止發射訊號。在你恢復之前將無法上網。",
+    "mode_label": "模式",
+    "mode_hint_label": "關於模式",
+    "mode_hint": "「關閉射頻」完全切斷射頻；「登出網路」保持供電但離開網路。兩者都會中斷所有行動數據。",
+    "mode": {
+      "rf_off": "關閉射頻",
+      "deregister": "登出網路"
+    },
+    "consequence": "所有使用此數據機的裝置都會斷網。QManager 仍可透過本機連線存取，且不會重新啟動數據機。",
+    "turn_off": "關閉射頻",
+    "confirm_title": "要關閉射頻嗎？",
+    "confirm_body": "在你於此處恢復之前，所有使用此數據機的裝置都將斷網。",
+    "confirm_turn_off": "關閉",
+    "cancel": "取消",
+    "active": "射頻已關閉",
+    "active_since": "自 {{when}} 起射頻已關閉",
+    "active_note": "數據機未在發射訊號。點擊恢復即可重新上網，先前的網路設定會被還原。",
+    "restore": "恢復射頻",
+    "load_failed": "無法載入隱形模式狀態。",
+    "retry": "重試",
+    "toast_radio_off": "已關閉射頻。",
+    "toast_radio_off_failed": "無法關閉射頻。",
+    "toast_restored": "已恢復射頻。",
+    "toast_restore_failed": "無法恢復射頻。"
   }
 }

@@ -3398,5 +3398,32 @@
         "failed": "无法读取服务小区。"
       }
     }
+  },
+  "stealth": {
+    "title": "隐身模式",
+    "description": "关闭蜂窝射频，使调制解调器停止发射信号。在你恢复之前将无法上网。",
+    "mode_label": "模式",
+    "mode_hint_label": "关于模式",
+    "mode_hint": "“关闭射频”完全切断射频；“注销网络”保持供电但退出网络。两者都会中断所有移动数据。",
+    "mode": {
+      "rf_off": "关闭射频",
+      "deregister": "注销网络"
+    },
+    "consequence": "所有使用此调制解调器的设备都会断网。QManager 仍可通过本地链路访问，且不会重启调制解调器。",
+    "turn_off": "关闭射频",
+    "confirm_title": "要关闭射频吗？",
+    "confirm_body": "在你于此处恢复之前，所有使用此调制解调器的设备都将断网。",
+    "confirm_turn_off": "关闭",
+    "cancel": "取消",
+    "active": "射频已关闭",
+    "active_since": "自 {{when}} 起射频已关闭",
+    "active_note": "调制解调器未在发射信号。点击恢复即可重新上网，之前的网络设置会被还原。",
+    "restore": "恢复射频",
+    "load_failed": "无法加载隐身模式状态。",
+    "retry": "重试",
+    "toast_radio_off": "已关闭射频。",
+    "toast_radio_off_failed": "无法关闭射频。",
+    "toast_restored": "已恢复射频。",
+    "toast_restore_failed": "无法恢复射频。"
   }
 }

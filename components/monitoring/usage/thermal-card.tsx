@@ -16,7 +16,7 @@ import type { NameType, ValueType } from "recharts/types/component/DefaultToolti
 
 import { Badge, type BadgeVariant } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
-import { Card, CardAction, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
+import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { CardFoot } from "@/components/ui/card-foot";
 import { type ChartConfig, ChartContainer, ChartTooltip } from "@/components/ui/chart";
 import { HintIcon } from "@/components/ui/hint-icon";
@@ -36,12 +36,12 @@ import { cn } from "@/lib/utils";
 const K = "thermal";
 const CARD = "@container/card gap-5 rounded-card border-0 bg-surface py-6 shadow-sm";
 const PAD = "px-7";
-const ROW = "flex items-center justify-between gap-4 rounded-pill bg-surface-container px-4 py-[0.6875rem]";
+const ROW = "flex flex-wrap items-center justify-between gap-x-4 gap-y-2 rounded-field bg-surface-container px-4 py-[0.6875rem] @sm/card:rounded-pill";
 const ROW_LABEL = "flex shrink-0 items-center gap-1.5 text-[0.8125rem] font-semibold leading-5 text-on-surface-variant";
 const INPUT = "bg-surface h-9 w-20 text-right text-sm tabular-nums aria-invalid:ring-[3px] aria-invalid:ring-destructive/50";
-const STAT = "flex flex-col gap-0.5 rounded-field bg-surface-container px-4 py-2.5";
+const STAT = "flex min-w-0 flex-col gap-0.5 rounded-field bg-surface-container px-3 py-2.5 @sm/card:px-4";
 const STAT_LABEL = "text-on-surface-variant text-xs font-semibold";
-const STAT_VALUE = "text-lg font-bold tabular-nums";
+const STAT_VALUE = "text-base font-bold tabular-nums @sm/card:text-lg";
 const EVENT_ROW =
   "flex flex-col gap-0.5 rounded-field bg-surface-container px-4 py-2 @lg/card:flex-row @lg/card:items-center @lg/card:justify-between @lg/card:gap-4";
 const CHART_AREA = "relative min-h-[12rem] flex-1";
@@ -205,7 +205,9 @@ export function ThermalCard() {
       <CardHeader className={PAD}>
         <CardTitle className="text-lg leading-tight">{t(`${K}.title`)}</CardTitle>
         <CardDescription className="text-on-surface-variant text-sm">{t(`${K}.description`)}</CardDescription>
-        <CardAction className="row-span-2 self-center">
+      </CardHeader>
+      <CardContent className={cn(PAD, "flex flex-col gap-[0.3125rem]")}>
+        <div className="flex justify-start pb-1">
           <SegmentedField
             value={api.range}
             onValueChange={(v) => api.setRange(v as ThermalRange)}
@@ -214,9 +216,7 @@ export function ThermalCard() {
             breakpoint="never"
             glyph={() => null}
           />
-        </CardAction>
-      </CardHeader>
-      <CardContent className={cn(PAD, "flex flex-col gap-[0.3125rem]")}>
+        </div>
         <div className="flex flex-wrap items-center gap-2 px-1 pb-1" aria-live="polite">
           {cur ? (
             <Badge variant={STATE_BADGE[cur.state]}>

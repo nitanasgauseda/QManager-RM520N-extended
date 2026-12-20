@@ -2813,6 +2813,40 @@
         "forwarded": "Port {{port}}: forwarded to the router",
         "other": "Port {{port}}: skipped"
       }
+    },
+    "tr069": {
+      "title": "Operator remote management",
+      "description": "Operators can reconfigure a modem over the internet with TR-069 (CWMP). Block it to keep their management server out.",
+      "block": "Block TR-069",
+      "what_label": "What is TR-069?",
+      "what_hint": "A protocol operators use to push settings to devices remotely. Blocking it stops the operator's server from reaching the modem on the ports below.",
+      "ports_label": "Blocked ports",
+      "ports_empty": "No ports. Add at least one.",
+      "remove_port": "Remove port {{port}}",
+      "add_port": "Port number",
+      "add": "Add",
+      "port_dup": "That port is already in the list.",
+      "port_invalid": "Enter a port from 1 to 65535.",
+      "ports_max": "Up to {{count}} ports.",
+      "passthrough_label": "IP Passthrough is on",
+      "passthrough_text": "Internet traffic goes straight to your router, so this block cannot see it. Block these ports on the router too.",
+      "on": "Blocking",
+      "off": "Off",
+      "blocked_count_one": "{{count}} attempt blocked",
+      "blocked_count_other": "{{count}} attempts blocked",
+      "none_seen": "Nothing from the operator has been blocked yet.",
+      "off_text": "The operator's server can reach the modem's management ports.",
+      "no_v6": "IPv6 blocking is not available on this device; only IPv4 is blocked.",
+      "client_label": "TR-069 client running",
+      "client_text": "A TR-069 client is running on the modem. The block also drops its outgoing connections on these ports.",
+      "unsaved": "Unsaved changes",
+      "discard": "Discard",
+      "save": "Save",
+      "load_failed": "Could not load the TR-069 settings.",
+      "retry": "Retry",
+      "toast_saved_on": "TR-069 block turned on.",
+      "toast_saved_off": "TR-069 block turned off.",
+      "toast_save_failed": "Could not save the TR-069 block."
     }
   },
   "activityLog": {
@@ -3060,5 +3094,56 @@
       "failed": "Could not change weather recording."
     },
     "precip_legend": "Precipitation (mm)"
+  },
+  "thermal": {
+    "title": "Overheating",
+    "description": "Watches the modem's temperature and tells you when heat makes it slow down. It only watches and never changes anything.",
+    "range_aria": "Time range",
+    "range": {
+      "24h": "24 h",
+      "7d": "7 d",
+      "30d": "30 d"
+    },
+    "state": {
+      "normal": "Normal",
+      "warm": "Warm",
+      "throttling": "Throttling"
+    },
+    "no_reading": "No reading",
+    "impact": "Speed is down about {{pct}}%: {{carriers}} of {{baseline}} carriers active.",
+    "today": {
+      "peak": "Peak today",
+      "warm": "Warm today",
+      "throttling": "Throttled today"
+    },
+    "minutes_one": "{{count}} min",
+    "minutes_other": "{{count}} min",
+    "chart": {
+      "aria": "Modem temperature over {{range}}",
+      "empty": "No data yet. Turn the detector on and it fills in over time.",
+      "temp": "Temperature",
+      "carriers": "Carriers",
+      "warn_line": "Warning level",
+      "throttle_line": "Throttling level"
+    },
+    "events": {
+      "title": "Recent throttling events",
+      "detail": "{{temp}} °C, carriers: {{carriers}}"
+    },
+    "enabled": "Watch temperature",
+    "watch_only_label": "Read-only",
+    "watch_only_hint": "This only reads the temperature and carrier count. It never limits power, speed or the CPU, and cannot turn throttling off.",
+    "warn_at": "Warn at",
+    "throttle_at": "Throttling at",
+    "order_error": "The warning level must be lower than the throttling level (40–110 °C).",
+    "note": "You also get an alert when throttling starts if Overheating alerts are on in Monitoring → Alerts.",
+    "unsaved": "Unsaved changes",
+    "discard": "Discard",
+    "save": "Save",
+    "retry": "Retry",
+    "load_failed": "Could not load the temperature data.",
+    "toast_saved_on": "Temperature watch turned on.",
+    "toast_saved_off": "Temperature watch turned off.",
+    "toast_save_failed": "Could not save the temperature settings."
   }
 }
