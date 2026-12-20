@@ -756,7 +756,9 @@
         "stealth_sms": {
           "name": "SMS cachés"
         },
-        "thermal": "Surchauffe"
+        "thermal": {
+          "name": "Surchauffe"
+        }
       },
       "reason": {
         "email_needs_internet": "Nécessite Internet",

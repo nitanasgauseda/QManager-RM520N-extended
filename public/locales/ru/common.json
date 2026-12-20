@@ -756,7 +756,9 @@
         "stealth_sms": {
           "name": "Скрытые SMS"
         },
-        "thermal": "Перегрев"
+        "thermal": {
+          "name": "Перегрев"
+        }
       },
       "reason": {
         "email_needs_internet": "Нужен интернет",

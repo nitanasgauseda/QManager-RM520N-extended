@@ -970,7 +970,9 @@
         "stealth_sms": {
           "name": "SMS nascosti"
         },
-        "thermal": "Surriscaldamento"
+        "thermal": {
+          "name": "Surriscaldamento"
+        }
       },
       "loading": "Caricamento della copertura…",
       "reason": {

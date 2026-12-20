@@ -970,7 +970,9 @@
         "stealth_sms": {
           "name": "SMS tersembunyi"
         },
-        "thermal": "Terlalu panas"
+        "thermal": {
+          "name": "Terlalu panas"
+        }
       },
       "loading": "Memuat cakupan",
       "reason": {
