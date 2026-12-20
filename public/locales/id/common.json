@@ -969,7 +969,8 @@
         },
         "stealth_sms": {
           "name": "SMS tersembunyi"
-        }
+        },
+        "thermal": "Terlalu panas"
       },
       "loading": "Memuat cakupan",
       "reason": {

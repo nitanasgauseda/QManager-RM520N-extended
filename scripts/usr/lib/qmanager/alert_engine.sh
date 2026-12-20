@@ -88,7 +88,7 @@ _AE_MAX_DISCORD_LOG=100     # same cap as the SMS and email logs
 _AE_DISCORD_TRIM_EVERY=150  # cycles between Discord-log size checks (~10 min at ~4 s/cycle)
 
 # Applied verbatim whenever alert_routing.json is missing or fails to parse.
-_AE_ROUTING_DEFAULT='{"connection_lost":{"sms":true,"email":false,"discord":false,"telegram":false},"connection_restored":{"sms":true,"email":true,"discord":true,"telegram":true},"reboot":{"sms":true,"email":true,"discord":true,"telegram":true},"suspicious_cell":{"sms":true,"email":true,"discord":true,"telegram":true},"data_limit":{"sms":true,"email":true,"discord":true,"telegram":true},"temperature":{"sms":true,"email":true,"discord":true,"telegram":true},"login":{"sms":false,"email":false,"discord":false,"telegram":false},"sim_change":{"sms":true,"email":true,"discord":true,"telegram":true},"roaming":{"sms":true,"email":true,"discord":true,"telegram":true},"ip_change":{"sms":false,"email":false,"discord":false,"telegram":false},"monthly_report":{"sms":false,"email":true,"discord":true,"telegram":true},"router":{"sms":true,"email":true,"discord":true,"telegram":true},"gnss":{"sms":false,"email":true,"discord":true,"telegram":true},"integrity":{"sms":false,"email":true,"discord":true,"telegram":true},"security_audit":{"sms":false,"email":true,"discord":true,"telegram":true},"honeypot":{"sms":false,"email":true,"discord":true,"telegram":true},"stealth_sms":{"sms":false,"email":true,"discord":true,"telegram":true}}'
+_AE_ROUTING_DEFAULT='{"connection_lost":{"sms":true,"email":false,"discord":false,"telegram":false},"connection_restored":{"sms":true,"email":true,"discord":true,"telegram":true},"reboot":{"sms":true,"email":true,"discord":true,"telegram":true},"suspicious_cell":{"sms":true,"email":true,"discord":true,"telegram":true},"data_limit":{"sms":true,"email":true,"discord":true,"telegram":true},"temperature":{"sms":true,"email":true,"discord":true,"telegram":true},"login":{"sms":false,"email":false,"discord":false,"telegram":false},"sim_change":{"sms":true,"email":true,"discord":true,"telegram":true},"roaming":{"sms":true,"email":true,"discord":true,"telegram":true},"ip_change":{"sms":false,"email":false,"discord":false,"telegram":false},"monthly_report":{"sms":false,"email":true,"discord":true,"telegram":true},"router":{"sms":true,"email":true,"discord":true,"telegram":true},"gnss":{"sms":false,"email":true,"discord":true,"telegram":true},"integrity":{"sms":false,"email":true,"discord":true,"telegram":true},"security_audit":{"sms":false,"email":true,"discord":true,"telegram":true},"honeypot":{"sms":false,"email":true,"discord":true,"telegram":true},"stealth_sms":{"sms":false,"email":true,"discord":true,"telegram":true},"thermal":{"sms":false,"email":true,"discord":true,"telegram":true}}'
 
 # --- State (poller-lifetime only — not persisted across a poller restart,
 #     matching the pre-existing per-channel timers this engine replaces) ----
@@ -346,7 +346,7 @@ _ae_capable() {
         connection_lost)
             [ "$2" = "sms" ]
             ;;
-        connection_restored|reboot|suspicious_cell|data_limit|temperature|login|sim_change|roaming|ip_change|monthly_report|router|gnss|integrity|security_audit|honeypot|stealth_sms)
+        connection_restored|reboot|suspicious_cell|data_limit|temperature|login|sim_change|roaming|ip_change|monthly_report|router|gnss|integrity|security_audit|honeypot|stealth_sms|thermal)
             case "$2" in sms|email|discord|telegram) return 0 ;; *) return 1 ;; esac
             ;;
         *)
@@ -505,6 +505,7 @@ _ae_email_subject() {
         security_audit)       printf '%s' "Security Audit Findings" ;;
         honeypot)             printf '%s' "Honeypot: Attacker Blocked" ;;
         stealth_sms)          printf '%s' "Hidden SMS Received" ;;
+        thermal)              printf '%s' "Modem Overheating" ;;
         data_limit)           printf '%s' "Data Plan Alert" ;;
         temperature)          printf '%s' "Modem Temperature Alert" ;;
         login)                printf '%s' "QManager Sign-in" ;;

@@ -969,7 +969,8 @@
         },
         "stealth_sms": {
           "name": "隱藏簡訊"
-        }
+        },
+        "thermal": "過熱"
       },
       "loading": "正在載入涵蓋範圍",
       "reason": {

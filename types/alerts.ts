@@ -32,7 +32,8 @@ export type AlertEventKey =
   | "integrity"
   | "security_audit"
   | "honeypot"
-  | "stealth_sms";
+  | "stealth_sms"
+  | "thermal";
 
 // ─── Channel transport state (identity + master enable) ──────────────────────
 
@@ -223,6 +224,7 @@ export const ALERT_EVENT_ORDER: AlertEventKey[] = [
   "security_audit",
   "honeypot",
   "stealth_sms",
+  "thermal",
 ];
 
 export const ALERT_CHANNEL_ORDER: AlertChannel[] = ["sms", "email", "telegram", "discord"];

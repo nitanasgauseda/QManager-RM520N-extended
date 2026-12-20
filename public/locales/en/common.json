@@ -755,7 +755,8 @@
         },
         "stealth_sms": {
           "name": "Hidden SMS"
-        }
+        },
+        "thermal": "Overheating"
       },
       "reason": {
         "email_needs_internet": "Needs the internet",

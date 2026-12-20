@@ -30,6 +30,7 @@ import { useSecurityCheck, type SecurityPort, type SecurityReport } from "@/hook
 import { useOperatorAudit, type PathTestAction } from "@/hooks/use-operator-audit";
 import { IntegrityCard } from "@/components/system-settings/security/integrity-card";
 import { HoneypotCard } from "@/components/system-settings/security/honeypot-card";
+import { Tr069BlockCard } from "@/components/system-settings/security/tr069-block-card";
 import { WeeklyAuditCard } from "@/components/system-settings/security/weekly-audit-card";
 import {
   AlertDialog,
@@ -847,6 +848,7 @@ export default function SecurityCheckComponent() {
         <div className="grid grid-cols-1 items-start gap-5 *:min-w-0 @3xl/main:grid-cols-2">
           <IntegrityCard />
           <HoneypotCard />
+          <Tr069BlockCard />
         </div>
       ) : !r ? null : (
         <>
@@ -875,6 +877,7 @@ export default function SecurityCheckComponent() {
             <div className="flex flex-col gap-5">
               <PortsCard r={r} api={api} />
               <PrivacyCard r={r} api={api} />
+              <Tr069BlockCard />
               <BlockedCard />
               <ConnectionsCard />
               <IntegrityCard />

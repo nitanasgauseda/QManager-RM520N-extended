@@ -309,6 +309,9 @@ check_locked() {
     # New-public-IP rotation drops the data context on purpose.
     pid_is "$(cat /tmp/qmanager_ip_rotate.pid 2>/dev/null)" qmanager_ip_rotate && return 0
 
+    # Stealth RF-off cuts cellular on purpose (pid-less: check the active file).
+    [ -s /tmp/qmanager_stealth.json ] && grep -q '"active":true' /tmp/qmanager_stealth.json && return 0
+
     # Profile apply in progress
     if [ -f "$PROFILE_APPLY_PID" ]; then
         local pid

@@ -583,6 +583,13 @@ else
     stealth_sms_tick() { :; }
 fi
 
+# Thermal / throttle detector (optional, reads only, time-gated).
+if [ -f /usr/lib/qmanager/thermal.sh ]; then
+    . /usr/lib/qmanager/thermal.sh
+else
+    thermal_watch() { :; }
+fi
+
 # DNS Privacy watchdog: gives LAN clients the carrier DNS back if the forwarder dies (optional).
 if [ -f /usr/lib/qmanager/dns_privacy.sh ]; then
     . /usr/lib/qmanager/dns_privacy.sh
@@ -2880,6 +2887,7 @@ poll_cycle() {
     chaff_tick
     honeypot_tick
     stealth_sms_tick
+    thermal_watch
     write_cache
 
     cycle_count=$((cycle_count + 1))

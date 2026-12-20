@@ -13,6 +13,7 @@ import { staggerContainer, staggerItem } from "@/lib/motion";
 import { useCellularSettings } from "@/hooks/use-cellular-settings";
 import { STATUS_POLL_SLOW_MS, useModemStatus } from "@/hooks/use-modem-status";
 
+import { StealthCard } from "@/components/cellular/stealth/stealth-card";
 import CellularSettingsCard from "./cellular-settings-card";
 import LiveStateStrip from "./live-state-strip";
 import ApplyFoot from "./apply-foot";
@@ -234,6 +235,12 @@ const CellularSettingsComponent = () => {
               }
             />
           </motion.div>
+        </motion.div>
+
+        {/* Operational, not part of the settings draft: it applies on its own
+            button and confirms by toast, so it sits outside the ApplyFoot grid. */}
+        <motion.div variants={staggerItem}>
+          <StealthCard />
         </motion.div>
 
       </motion.div>

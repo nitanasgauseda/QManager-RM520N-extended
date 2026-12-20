@@ -54,6 +54,9 @@ This file is the **router**. One row per reference doc, and each row lists only 
 | [integrity.md](integrity.md) | Security → file integrity card, `system/integrity.sh`, `qmanager_integrity`, `integrity.sh`, `integrity_tick`, `integrity.json`, `/usrdata/qmanager/integrity/`, `/tmp/qmanager_integrity*`, alert event `integrity` | RM520N |
 | [duress.md](duress.md) | Privacy → duress password, `qmanager_duress`, `system/duress.sh`, `duress.json`, `duress_fired`, `duress_hash`, `qm_duress_match`, login.sh duress branch | RM520N |
 | [operator-view.md](operator-view.md) | GPS → what the operator knows, `cellular/operator_view.sh`, `ring_m`, `estimate.method`, TA ring | RM520N |
+| [tr069-block.md](tr069-block.md) | System Settings → Security → TR-069 block, `network/tr069_block.sh`, `tr069_block.sh`, `tr069_block_apply`, `QMANAGER_TR069`, `qmanager_fw_apply` filter shapes, `/etc/qmanager/tr069_block`, `qmanager-ttl.service` replay | RM520N |
+| [stealth.md](stealth.md) | Stealth RF-off, `cellular/stealth.sh`, `qmanager_stealth`, `AT+CFUN=4`/`AT+COPS=2`, `/tmp/qmanager_stealth.json`, watchdog pause | RM520N |
+| [thermal.md](thermal.md) | Monitoring → thermal detector (read-only), `monitoring/thermal.sh`, `thermal.sh` (`thermal_watch`), `thermal.json`, `thermal.csv`, `thermal_events.log`, alert event `thermal` | RM520N |
 | [efs-backup.md](efs-backup.md) | System Settings → backup → Modem calibration backup, `system/efs_backup.sh`, `qmanager_efs_backup`, `use-efs-backup.ts`, `/usrdata/qmanager/efs_backup/`, `nanddump`, `/proc/mtd`, `efs2` | RM520N-EU |
 | [ip-rotate.md](ip-rotate.md) | Privacy → new public IP, `network/ip_rotate.sh`, `qmanager_ip_rotate`, `ip_rotate.sh` (`ip_rotate_tick`), `ip_rotate*.json`, `ip_rotate_history.ndjson`, watchdog `check_locked` pause | RM520N |
 | [chaff.md](chaff.md) | Privacy → decoy traffic, `network/chaff.sh`, `chaff.sh` (`chaff_tick`), `chaff.json`, `chaff_usage.json`, `CH_URLS` | RM520N |

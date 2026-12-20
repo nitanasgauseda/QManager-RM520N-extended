@@ -52,6 +52,7 @@ export const EVENT_GLYPH: Record<AlertEventKey, LucideIcon> = {
   security_audit: ShieldCheckIcon,
   honeypot: BugIcon,
   stealth_sms: MessageSquareWarningIcon,
+  thermal: ThermometerIcon,
 };
 
 export const channelNameKey = (channel: AlertChannel) =>

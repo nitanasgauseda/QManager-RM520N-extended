@@ -1,0 +1,154 @@
+#!/bin/sh
+# qmanager_stealth — root helper for Stealth (RF off / deregister). Verbs
+# (sudoers grants the bare path):
+#   on [rf_off|deregister]  record the live state, then cut the cellular radio
+#   off                     restore the radio and wait for data to return
+#   status                  print the live active state
+#
+# This is an OPERATIONAL action, like a reboot — explicit, never a silent
+# persisted toggle. It cuts cellular data for everyone but NOT the local link
+# (LAN / USB / Tailscale), so QManager stays reachable to turn it back on.
+# SAFETY: no destructive AT, never writes NV/flash, never AT+CFUN=1,1.
+# See docs/reference/stealth.md.
+
+PATH=/opt/bin:/opt/sbin:/usr/bin:/usr/sbin:/bin:/sbin:$PATH
+export PATH
+umask 022
+
+[ -n "${SUDO_USER:-}" ] && for _v in $(env | sed -n 's/^\(ST_[A-Z_0-9]*\)=.*/\1/p'); do unset "$_v"; done
+
+[ -f /usr/lib/qmanager/qlog.sh ] && . /usr/lib/qmanager/qlog.sh
+command -v qlog_init >/dev/null 2>&1 || { qlog_init() { :; }; qlog_info() { :; }; qlog_warn() { :; }; qlog_error() { :; }; qlog_debug() { :; }; }
+qlog_init "stealth"
+[ -f /usr/lib/qmanager/platform.sh ] && . /usr/lib/qmanager/platform.sh
+command -v pid_is >/dev/null 2>&1 || pid_is() { case "$1" in ''|*[!0-9]*) return 1 ;; esac; [ -d "/proc/$1" ]; }
+EVENTS_FILE="${EVENTS_FILE:-/tmp/qmanager_events.json}"
+MAX_EVENTS=300
+if [ -f /usr/lib/qmanager/events.sh ]; then . /usr/lib/qmanager/events.sh; else append_event() { :; }; fi
+
+: "${ST_ACTIVE:=/tmp/qmanager_stealth.json}"
+: "${ST_STATE:=/etc/qmanager/stealth_state.json}"
+: "${ST_STATE_DIR:=/etc/qmanager}"
+: "${ST_BF_PID:=/tmp/qmanager_band_finder.pid}"
+: "${ST_IR_PID:=/tmp/qmanager_ip_rotate.pid}"
+: "${ST_PING_HOST:=1.1.1.1}"
+: "${ST_RESTORE_WAIT:=60}"
+
+fail() { printf '{"success":false,"error":"%s"}\n' "$1"; exit 1; }
+
+# Atomic write of stdin to $1 (0644).
+_st_write() {
+    local t="$1.tmp.$$"
+    if cat > "$t" && [ -s "$t" ] && chmod 644 "$t" 2>/dev/null && mv -f "$t" "$1"; then return 0; fi
+    rm -f "$t"
+    return 1
+}
+
+_st_is_active() {
+    [ -s "$ST_ACTIVE" ] && grep -q '"active":true' "$ST_ACTIVE"
+}
+
+# qcmd write that also asserts the modem's own line-exact OK (exit status alone
+# does not prove a write applied; see at-command-transport.md).
+_st_at_ok() {
+    local out rc
+    out=$(qcmd "$1" 2>/dev/null)
+    rc=$?
+    [ "$rc" -eq 0 ] || return 1
+    printf '%s' "$out" | tr -d '\r' | grep -qx 'OK'
+}
+
+# First integer of AT+COPS? (<mode>), default 0 (automatic).
+_st_read_cops() {
+    local raw m
+    raw=$(qcmd 'AT+COPS?' 2>/dev/null) || { printf '0'; return 0; }
+    m=$(printf '%s' "$raw" | grep '+COPS:' | head -1 | sed 's/.*+COPS:[[:space:]]*//' | cut -d, -f1 | tr -cd '0-9')
+    case "$m" in ''|*[!0-9]*) m=0 ;; esac
+    printf '%s' "$m"
+}
+
+# <fun> of AT+CFUN?, default 1 (full functionality).
+_st_read_cfun() {
+    local raw f
+    raw=$(qcmd 'AT+CFUN?' 2>/dev/null) || { printf '1'; return 0; }
+    f=$(printf '%s' "$raw" | grep '+CFUN:' | head -1 | sed 's/.*+CFUN:[[:space:]]*//' | tr -cd '0-9')
+    case "$f" in ''|*[!0-9]*) f=1 ;; esac
+    printf '%s' "$f"
+}
+
+_st_data_ok() { ping -c 1 -W 3 "$ST_PING_HOST" >/dev/null 2>&1; }
+
+# Saved stealth mode from the state file ("rf_off" / "deregister" / "").
+_st_saved_mode() {
+    [ -s "$ST_STATE" ] || return 0
+    jq -r '.mode // ""' "$ST_STATE" 2>/dev/null
+}
+
+case "$1" in
+    on)
+        mode="${2:-rf_off}"
+        case "$mode" in rf_off|deregister) ;; *) fail invalid_mode ;; esac
+
+        _st_is_active && fail already_active
+        pid_is "$(cat "$ST_BF_PID" 2>/dev/null)" qmanager_band_finder && fail busy_band_finder
+        pid_is "$(cat "$ST_IR_PID" 2>/dev/null)" qmanager_ip_rotate && fail busy_ip_rotate
+
+        # Record the live state FIRST so `off` can restore it.
+        cops=$(_st_read_cops)
+        cfun=$(_st_read_cfun)
+        mkdir -p "$ST_STATE_DIR" 2>/dev/null
+        jq -n -c --arg m "$mode" --argjson cops "$cops" --argjson cfun "$cfun" --argjson t "$(date +%s)" \
+            '{mode: $m, cops_mode: $cops, cfun: $cfun, recorded_at: $t}' | _st_write "$ST_STATE" \
+            || fail state_write_failed
+
+        if [ "$mode" = "deregister" ]; then
+            _st_at_ok 'AT+COPS=2' || { rm -f "$ST_STATE"; fail cops_failed; }
+        else
+            _st_at_ok 'AT+CFUN=4' || { rm -f "$ST_STATE"; fail cfun_failed; }
+        fi
+
+        jq -n -c --arg m "$mode" --argjson t "$(date +%s)" '{active: true, mode: $m, since: $t}' \
+            | _st_write "$ST_ACTIVE" || fail active_write_failed
+        append_event stealth "Stealth on ($mode): cellular radio cut" warning
+        qlog_info "Stealth on (mode=$mode)"
+        jq -n -c --arg m "$mode" '{success: true, active: true, mode: $m}'
+        ;;
+
+    off)
+        saved=$(_st_saved_mode)
+        # Full functionality back; never AT+CFUN=1,1 (that reboots).
+        _st_at_ok 'AT+CFUN=1' || qlog_warn "Stealth off: AT+CFUN=1 did not confirm OK"
+        case "$saved" in
+            deregister|autosel) qcmd 'AT+COPS=0' >/dev/null 2>&1 ;;
+        esac
+
+        # Wait up to ST_RESTORE_WAIT s for data to return.
+        waited=0; back=false
+        while [ "$waited" -lt "$ST_RESTORE_WAIT" ]; do
+            if _st_data_ok; then back=true; break; fi
+            sleep 3
+            waited=$((waited + 3))
+        done
+
+        rm -f "$ST_ACTIVE"
+        append_event stealth "Stealth off: radio restored (data_back=$back, ${waited}s)" info
+        qlog_info "Stealth off (data_back=$back waited=${waited}s)"
+        jq -n -c --argjson b "$back" --argjson w "$waited" '{success: true, active: false, data_back: $b, waited_s: $w}'
+        ;;
+
+    status)
+        can_restore=false
+        [ -s "$ST_STATE" ] && can_restore=true
+        if _st_is_active; then
+            jq -c --argjson cr "$can_restore" '{success: true, active: true, mode: .mode, since: .since, can_restore: $cr}' "$ST_ACTIVE" 2>/dev/null \
+                || jq -n -c --argjson cr "$can_restore" '{success: true, active: true, mode: null, since: null, can_restore: $cr}'
+        else
+            jq -n -c --argjson cr "$can_restore" '{success: true, active: false, mode: null, since: null, can_restore: $cr}'
+        fi
+        ;;
+
+    *)
+        echo '{"success":false,"error":"unknown_verb"}'
+        exit 64
+        ;;
+esac

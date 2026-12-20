@@ -25,6 +25,11 @@
 #   v4 nat     -D|-I PREROUTING <engine match | legacy match> -j REDIRECT --to-ports 989
 #   v4 filter  -S FORWARD
 #   v4 filter  -D|-I FORWARD -i bridge0 -p udp --dport 443 -j REJECT --reject-with icmp-port-unreachable
+#   v4|v6 filter  -vxnL INPUT|OUTPUT|QMANAGER_TR069
+#   v4|v6 filter  -N|-F|-X QMANAGER_TR069 | -A QMANAGER_TR069 -j DROP
+#   v4|v6 filter  -D|-I INPUT -i rmnet+ -p tcp|udp -m multiport --dports P,.. -j QMANAGER_TR069
+#   v4|v6 filter  -D|-I OUTPUT -o rmnet+ -p tcp|udp -m multiport --dports P,.. -j QMANAGER_TR069
+#              (P,.. = up to 8 ports, each 1-65535)
 # Exit status is iptables' own; a refused call exits 2.
 # =============================================================================
 
@@ -90,6 +95,42 @@ _mss() {
     [ "$n" -ge 1200 ] && [ "$n" -le 1460 ] || _die "number"
 }
 
+# Multiport dports list (tr069_block.sh): 1-8 ports, each 1-65535, digits and
+# commas only. Rebuilds a canonical list into PORTS; never passes caller text.
+_ports() {
+    case "$1" in
+        ''|*[!0-9,]*) _die "ports" ;;
+    esac
+    _cnt=0; PORTS=""; _rp="$1,"
+    while [ -n "$_rp" ]; do
+        _one="${_rp%%,*}"; _rp="${_rp#*,}"
+        case "$_one" in
+            ''|*[!0-9]*) _die "ports" ;;
+        esac
+        _one="${_one#"${_one%%[!0]*}"}"
+        case "$_one" in
+            ''|??????*) _die "ports" ;;
+        esac
+        [ "$_one" -ge 1 ] && [ "$_one" -le 65535 ] || _die "ports"
+        _cnt=$((_cnt + 1))
+        [ "$_cnt" -le 8 ] || _die "ports"
+        PORTS="${PORTS:+$PORTS,}$_one"
+    done
+}
+
+# TR-069 jump rule: op dir io proto, reading $rest; argv built from constants.
+_tr_jump() {
+    _pre="$1 $2 $3 rmnet+ -p $4 -m multiport --dports"
+    case "$rest" in
+        "$_pre "*" -j QMANAGER_TR069")
+            _p="${rest#"$_pre "}"; _p="${_p% -j QMANAGER_TR069}"
+            _ports "$_p"
+            exec "$BIN" -w 5 -t filter "$1" "$2" "$3" rmnet+ -p "$4" \
+                -m multiport --dports "$PORTS" -j QMANAGER_TR069
+            ;;
+    esac
+}
+
 # Last argument, and the shape with it removed (no spaces inside any argument).
 for _last in "$@"; do :; done
 shape="${rest% *}"
@@ -105,6 +146,23 @@ if [ "$FAM:$table" = "6:mangle" ]; then
                 exec "$BIN" -w 5 -t mangle -I POSTROUTING -o rmnet+ -p ipv6-icmp --icmpv6-type "$_t" -j ACCEPT ;;
         esac
     done
+fi
+
+# TR-069 remote-management block (tr069_block.sh), filter table, v4 and v6.
+if [ "$table" = "filter" ]; then
+    case "$rest" in
+        "-vxnL INPUT") exec "$BIN" -w 5 -t filter -vxnL INPUT ;;
+        "-vxnL OUTPUT") exec "$BIN" -w 5 -t filter -vxnL OUTPUT ;;
+        "-vxnL QMANAGER_TR069") exec "$BIN" -w 5 -t filter -vxnL QMANAGER_TR069 ;;
+        "-N QMANAGER_TR069") exec "$BIN" -w 5 -t filter -N QMANAGER_TR069 ;;
+        "-F QMANAGER_TR069") exec "$BIN" -w 5 -t filter -F QMANAGER_TR069 ;;
+        "-X QMANAGER_TR069") exec "$BIN" -w 5 -t filter -X QMANAGER_TR069 ;;
+        "-A QMANAGER_TR069 -j DROP") exec "$BIN" -w 5 -t filter -A QMANAGER_TR069 -j DROP ;;
+    esac
+    _tr_jump -I INPUT -i tcp;  _tr_jump -I INPUT -i udp
+    _tr_jump -D INPUT -i tcp;  _tr_jump -D INPUT -i udp
+    _tr_jump -I OUTPUT -o tcp; _tr_jump -I OUTPUT -o udp
+    _tr_jump -D OUTPUT -o tcp; _tr_jump -D OUTPUT -o udp
 fi
 
 case "$FAM:$table:$rest" in

@@ -969,7 +969,8 @@
         },
         "stealth_sms": {
           "name": "隐藏短信"
-        }
+        },
+        "thermal": "过热"
       },
       "loading": "正在加载覆盖范围",
       "reason": {

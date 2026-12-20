@@ -259,6 +259,12 @@ done
 # Honeypot (rules first) and hidden SMS detector.
 [ -x /usr/bin/qmanager_honeypot ] && /usr/bin/qmanager_honeypot stop >/dev/null 2>&1
 rm -f /etc/qmanager/honeypot.json /etc/qmanager/honeypot_on /etc/qmanager/stealth_sms.json /usrdata/qmanager/honeypot.log /usrdata/qmanager/honeypot_stats.json /usrdata/qmanager/honeypot_bans.json /usrdata/qmanager/stealth_sms.log /usrdata/qmanager/stealth_sms_seen /tmp/qmanager_honeypot* /tmp/qmanager_stealth_sms* /run/qmanager_honeypot*.lock
+# TR-069 block, stealth and thermal detector.
+iptables -w 5 -t filter -D INPUT -i rmnet+ -p tcp -m multiport --dports 7547,9090,8089,30005 -j QMANAGER_TR069 2>/dev/null || true
+for _fam in iptables ip6tables; do command -v "$_fam" >/dev/null 2>&1 || continue; "$_fam" -w 5 -t filter -F QMANAGER_TR069 2>/dev/null; "$_fam" -w 5 -t filter -X QMANAGER_TR069 2>/dev/null; done || true
+rm -f /etc/qmanager/tr069_block /etc/qmanager/stealth_state.json /etc/qmanager/thermal.json
+rm -f /tmp/qmanager_stealth.json /tmp/qmanager_thermal.json /tmp/qmanager_thermal_reload
+rm -f /usrdata/qmanager/thermal.csv /usrdata/qmanager/thermal_events.log /usrdata/qmanager/thermal_baseline.json
 # Modem calibration (EFS) backup runtime files. The archive under
 # /usrdata/qmanager/efs_backup is left in place: it may be the only copy of the IMEI.
 rm -f /tmp/qmanager_efs_backup*
