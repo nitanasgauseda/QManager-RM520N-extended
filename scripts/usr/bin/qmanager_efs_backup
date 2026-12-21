@@ -27,6 +27,9 @@ command -v pid_is >/dev/null 2>&1 || pid_is() { [ -d "/proc/$1" ] && grep -q "$2
 : "${EB_PROC_MTD:=/proc/mtd}"
 : "${EB_DEV:=/dev}"
 : "${EB_VERSION_FILE:=/etc/qmanager/VERSION}"
+# Free space the run must always leave on the filesystem (the modem's ~124 MB writable flash is shared with every
+# QManager file; a full one starves other daemons). Checked before the run and again before each step.
+: "${EB_RESERVE_KB:=20480}"
 [ -z "${EB_NAND_DIRS+x}" ] && EB_NAND_DIRS="/usr/sbin /sbin /opt/sbin"
 EB_STATE="$EB_DIR/state.json"
 EB_WORK="$EB_DIR/.work"
@@ -190,15 +193,35 @@ _eb_space() {
         case "$h" in ''|*[!0-9a-fA-F]*) continue ;; esac
         sum=$((sum + 0x$h))
     done < "$_eb_table"
-    # Peak use: the raw partition copies (1x), the packed archive (at most 1x; NAND dumps pack well),
-    # plus the previous archive, which stays until the new one is in place.
-    local old_kb=0
+    # Partitions are read one at a time and each raw copy is gzipped and removed before the next, so the peak is
+    # the largest raw copy plus the compressed files so far (estimated at half the summed size), plus the previous
+    # archive (kept until the new one is in place), plus the reserve that must stay free.
+    local old_kb=0 max=0
+    while read -r n i h; do
+        case "$h" in ''|*[!0-9a-fA-F]*) continue ;; esac
+        [ $((0x$h)) -gt "$max" ] && max=$((0x$h))
+    done < "$_eb_table"
     old_kb=$(du -sk "$EB_DIR" 2>/dev/null | awk 'NR == 1 { print $1 }')
     case "$old_kb" in ''|*[!0-9]*) old_kb=0 ;; esac
-    _eb_need_kb=$(( (sum / 1024) * 2 + old_kb ))
+    _eb_need_kb=$(( EB_RESERVE_KB + max / 1024 + sum / 2048 + old_kb ))
     _eb_free_kb=$(df -Pk "$EB_DIR" 2>/dev/null | awk 'NR == 2 { print $4 }')
     case "$_eb_free_kb" in ''|*[!0-9]*) return 1 ;; esac
     return 0
+}
+
+# Free kilobytes now on the archive filesystem (empty when df cannot say).
+_eb_free_now() {
+    local f
+    f=$(df -Pk "$EB_DIR" 2>/dev/null | awk 'NR == 2 { print $4 }')
+    case "$f" in ''|*[!0-9]*) return 1 ;; esac
+    printf '%s\n' "$f"
+}
+
+# True when at least <kb> kilobytes plus the reserve are free; an unreadable df answer counts as not enough.
+_eb_have_room() {  # <kb>
+    local f
+    f=$(_eb_free_now) || return 1
+    [ "$f" -ge $(( $1 + EB_RESERVE_KB )) ]
 }
 
 # --- The job --------------------------------------------------------------------
@@ -208,6 +231,8 @@ _eb_read_part() {  # <name> <tool-path|"">
     local f="$EB_WORK/$1.bin"
     _eb_bytes=0; _eb_sha=""; _eb_err=""
     if ! _eb_lookup "$1"; then _eb_err="not_found"; return 0; fi
+    # Room for this raw copy while the compressed files so far stay on disk.
+    _eb_have_room $(( _eb_size / 1024 )) || { _eb_err="no_space"; return 0; }
     if [ -n "$2" ]; then
         "$2" --bb=skipbad --omitoob -f "$f" "$EB_DEV/mtd$_eb_idx" >/dev/null 2>&1 || _eb_err="read_failed"
     else
@@ -227,7 +252,13 @@ _eb_read_part() {  # <name> <tool-path|"">
         return 0
     fi
     _eb_sha=$(sha256sum "$f" 2>/dev/null | cut -d' ' -f1)
-    [ -n "$_eb_sha" ] || { _eb_err="hash_failed"; rm -f "$f"; }
+    [ -n "$_eb_sha" ] || { _eb_err="hash_failed"; rm -f "$f"; return 0; }
+    # Compress now and drop the raw copy, so raw copies never pile up (the hash above is of the raw bytes).
+    if ! gzip -1 -f "$f" >/dev/null 2>&1 || [ ! -s "$f.gz" ]; then
+        _eb_err="pack_failed"
+        rm -f "$f" "$f.gz"
+    fi
+    sync
     return 0
 }
 
@@ -283,9 +314,10 @@ _eb_job() {
             '{name: $name, mtd: $mtd, size: $size, bytes: $bytes,
               sha256: (if $sha == "" then null else $sha end), error: (if $err == "" then null else $err end)}' \
             >> "$EB_WORK/parts.ndjson"
+        [ "$_eb_err" = "no_space" ] && _eb_job_fail no_space
         if [ -z "$_eb_err" ]; then
             okc=$((okc + 1))
-            files="$files $part.bin"
+            files="$files $part.bin.gz"
             [ "$part" = "efs2" ] && efs2_ok=1
         else
             qlog_warn "efs_backup: $part $_eb_err"
@@ -303,9 +335,14 @@ _eb_job() {
         "$EB_WORK/parts.ndjson" > "$EB_WORK/manifest.json" || _eb_job_fail failed
 
     _eb_tmp_archive="$EB_DIR/.$name.tmp"
+    # The archive is about as large as the compressed files it wraps, so that much must be free on top of them.
+    _gz_kb=$(cd "$EB_WORK" && du -ck $files 2>/dev/null | awk 'END { print $1 }')
+    case "$_gz_kb" in ''|*[!0-9]*) _gz_kb=0 ;; esac
+    _eb_have_room "$_gz_kb" || _eb_job_fail no_space
     ( cd "$EB_WORK" && tar -czf "$_eb_tmp_archive" manifest.json $files ) >/dev/null 2>&1 || _eb_job_fail pack_failed
     [ -s "$_eb_tmp_archive" ] || _eb_job_fail pack_failed
     chmod 600 "$_eb_tmp_archive"
+    rm -f "$EB_WORK"/*.gz
     size=$(wc -c < "$_eb_tmp_archive")
     sha=$(sha256sum "$_eb_tmp_archive" | cut -d' ' -f1)
     final="complete"; [ "$partial" = "1" ] && final="partial"
