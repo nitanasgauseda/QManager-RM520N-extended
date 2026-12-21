@@ -2292,7 +2292,8 @@
         "efs2_failed": "efs2 n'a pas pu être lu, la sauvegarde complète précédente a donc été conservée."
       },
       "running_pack": "Création de l'archive…",
-      "verdict_no_efs2": "efs2 illisible : cette sauvegarde ne contient ni IMEI ni calibration"
+      "verdict_no_efs2": "efs2 illisible : cette sauvegarde ne contient ni IMEI ni calibration",
+      "no_space_detail": "Il faut environ {{need}} Mo, seuls {{free}} Mo sont libres."
     }
   },
   "dnsPrivacy": {

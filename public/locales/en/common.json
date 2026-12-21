@@ -2292,7 +2292,8 @@
         "efs2_failed": "efs2 could not be read, so the earlier complete backup was kept."
       },
       "running_pack": "Packing the archive…",
-      "verdict_no_efs2": "efs2 could not be read: no IMEI or calibration in this backup"
+      "verdict_no_efs2": "efs2 could not be read: no IMEI or calibration in this backup",
+      "no_space_detail": "Needs about {{need}} MB, only {{free}} MB is free."
     }
   },
   "dnsPrivacy": {

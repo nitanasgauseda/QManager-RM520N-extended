@@ -69,11 +69,13 @@ relay() {  # <reply> <fallback detail>
     if printf '%s' "$1" | jq -e '.success != null' >/dev/null 2>&1; then
         printf '%s\n' "$1" | jq -c '
             if .success == false then
-              . + {detail: ({busy: "A backup is already running",
+              . + {detail: (if .error == "no_space" and (.need_kb | type) == "number" and (.free_kb | type) == "number"
+                            then "\((.need_kb / 1024 | ceil))/\((.free_kb / 1024 | floor))"
+                            else ({busy: "A backup is already running",
                              no_space: "Not enough free space on the modem for the backup",
                              no_mtd: "The calibration partitions were not found on this modem",
                              space_unknown: "Free space could not be read",
-                             failed: "The backup could not be started"}[.error] // "The backup failed")}
+                             failed: "The backup could not be started"}[.error] // "The backup failed") end)}
             else . end'
     else
         cgi_error "failed" "$2"

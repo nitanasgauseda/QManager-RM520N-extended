@@ -2292,7 +2292,8 @@
         "efs2_failed": "Impossibile leggere efs2, quindi è stato mantenuto il backup completo precedente."
       },
       "running_pack": "Creazione dell'archivio…",
-      "verdict_no_efs2": "Impossibile leggere efs2: questo backup non contiene IMEI né calibrazione"
+      "verdict_no_efs2": "Impossibile leggere efs2: questo backup non contiene IMEI né calibrazione",
+      "no_space_detail": "Servono circa {{need}} MB, ne restano solo {{free}} MB liberi."
     }
   },
   "dnsPrivacy": {

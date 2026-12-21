@@ -156,7 +156,14 @@ export function EfsBackupCard() {
   const onCreate = async () => {
     const r = await api.create();
     // Success is announced when the job settles; only a refused start toasts here.
-    if (!r.ok) toast.error(t(`${K}.toast_create_failed`), { description: errText(r.error) });
+    if (!r.ok) {
+      // For no_space the CGI detail is "<needed MB>/<free MB>".
+      const m = r.error === "no_space" ? /^(\d+)\/(\d+)$/.exec(r.detail ?? "") : null;
+      const description = m
+        ? `${errText(r.error)} ${t(`${K}.no_space_detail`, { need: m[1], free: m[2] })}`
+        : errText(r.error);
+      toast.error(t(`${K}.toast_create_failed`), { description });
+    }
   };
   const onDelete = async () => {
     const r = await api.remove();

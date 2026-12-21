@@ -2292,7 +2292,8 @@
         "efs2_failed": "无法读取 efs2，因此保留了之前的完整备份。"
       },
       "running_pack": "正在打包归档…",
-      "verdict_no_efs2": "无法读取 efs2：此备份不含 IMEI 和校准数据"
+      "verdict_no_efs2": "无法读取 efs2：此备份不含 IMEI 和校准数据",
+      "no_space_detail": "需要约 {{need}} MB，仅剩 {{free}} MB 可用。"
     }
   },
   "dnsPrivacy": {

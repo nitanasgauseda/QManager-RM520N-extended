@@ -2292,7 +2292,8 @@
         "efs2_failed": "efs2 tidak dapat dibaca, jadi cadangan lengkap sebelumnya tetap disimpan."
       },
       "running_pack": "Mengemas arsip…",
-      "verdict_no_efs2": "efs2 tidak dapat dibaca: cadangan ini tanpa IMEI dan kalibrasi"
+      "verdict_no_efs2": "efs2 tidak dapat dibaca: cadangan ini tanpa IMEI dan kalibrasi",
+      "no_space_detail": "Butuh sekitar {{need}} MB, hanya {{free}} MB yang kosong."
     }
   },
   "dnsPrivacy": {

@@ -190,7 +190,12 @@ _eb_space() {
         case "$h" in ''|*[!0-9a-fA-F]*) continue ;; esac
         sum=$((sum + 0x$h))
     done < "$_eb_table"
-    _eb_need_kb=$(( (sum / 1024) * 3 ))
+    # Peak use: the raw partition copies (1x), the packed archive (at most 1x; NAND dumps pack well),
+    # plus the previous archive, which stays until the new one is in place.
+    local old_kb=0
+    old_kb=$(du -sk "$EB_DIR" 2>/dev/null | awk 'NR == 1 { print $1 }')
+    case "$old_kb" in ''|*[!0-9]*) old_kb=0 ;; esac
+    _eb_need_kb=$(( (sum / 1024) * 2 + old_kb ))
     _eb_free_kb=$(df -Pk "$EB_DIR" 2>/dev/null | awk 'NR == 2 { print $4 }')
     case "$_eb_free_kb" in ''|*[!0-9]*) return 1 ;; esac
     return 0

@@ -2292,7 +2292,8 @@
         "efs2_failed": "No se pudo leer efs2, así que se conservó la copia completa anterior."
       },
       "running_pack": "Empaquetando el archivo…",
-      "verdict_no_efs2": "No se pudo leer efs2: esta copia no incluye el IMEI ni la calibración"
+      "verdict_no_efs2": "No se pudo leer efs2: esta copia no incluye el IMEI ni la calibración",
+      "no_space_detail": "Necesita unos {{need}} MB y solo hay {{free}} MB libres."
     }
   },
   "dnsPrivacy": {
