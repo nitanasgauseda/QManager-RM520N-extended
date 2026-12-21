@@ -79,6 +79,7 @@ export function useFullBypass(): UseFullBypassReturn {
         sni_domain: json.sni_domain ?? "speedtest.net",
         force_tcp: json.force_tcp,
         force_tcp_active: json.force_tcp_active,
+        preset: json.preset ?? "standard",
       });
     } catch (err) {
       if (!mountedRef.current) return;

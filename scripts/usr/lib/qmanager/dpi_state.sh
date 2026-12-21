@@ -19,8 +19,9 @@
 #
 # Persisted config (via config.sh, /etc/qmanager/qmanager.conf):
 #   video_optimizer.enabled     0/1
-#   video_optimizer.strategy    "full" | "targeted" (reserved; affects the
-#                               hostlist the UI manages, not the engine)
+#   video_optimizer.strategy    bypass preset for BOTH modes, one of $DPI_PRESETS.
+#                               The older "full" / "targeted", an absent key and
+#                               any unknown value all mean "standard".
 #   full_bypass.enabled         0/1
 #   full_bypass.sni_domain      reserved: accepted+stored by the CGI for
 #                               API-REFERENCE contract parity, inert in the
@@ -55,6 +56,10 @@
 #   dpi_remove_rule            — drain existing rule
 #   dpi_service_status         — print running|stopped|restarting|error
 #   dpi_uptime_str             — print human uptime ("2h 34m") of the unit
+#   dpi_preset                 — print the active preset id (always a known one)
+#   dpi_preset_valid <id>      — 0 when <id> is a known preset
+#   dpi_preset_args <id>       — print the preset's tpws options
+#   dpi_save_preset <id>       — store the preset, restart a running engine
 #   dpi_build_args             — print tpws argv (word-splittable) for mode
 #   dpi_force_tcp_rule_present — 0 if the QUIC force-TCP rule is installed
 #   dpi_apply_force_tcp_rule   — idempotent force-TCP rule insert
@@ -94,6 +99,8 @@ DPI_VERIFY_FILE="/tmp/qmanager_dpi_verify.json"
 DPI_INSTALL_FILE="/tmp/qmanager_dpi_install.json"
 DPI_INSTALL_PID="/tmp/qmanager_dpi_install.pid"
 DPI_VERIFY_PID="/tmp/qmanager_dpi_verify.pid"
+# Every preset id, in the order the site tester tries them.
+DPI_PRESETS="standard split record record_disorder oob"
 
 # =============================================================================
 # dpi_active_mode — which engine mode config currently selects
@@ -460,7 +467,35 @@ dpi_uptime_str() {
 }
 
 # =============================================================================
+# Bypass presets
+# A preset is an id from a closed list; the options live only here. Root builds
+# its argv from this case, so a value in the www-data-writable config can pick a
+# preset but never add an option. All options are checked against the pinned
+# tpws v72.13 (docs/reference/dpi.md > Presets).
+# =============================================================================
+dpi_preset_args() {
+    case "$1" in
+        standard)        echo "--filter-l7=tls,http --split-pos=1,midsld,sniext+1 --disorder=tls" ;;
+        split)           echo "--filter-l7=tls,http --split-pos=1,midsld" ;;
+        record)          echo "--filter-l7=tls,http --tlsrec=midsld" ;;
+        record_disorder) echo "--filter-l7=tls,http --tlsrec=midsld --split-pos=1,midsld --disorder=tls" ;;
+        oob)             echo "--filter-l7=tls,http --split-pos=1,midsld --oob=tls" ;;
+        *) return 1 ;;
+    esac
+}
+
+dpi_preset_valid() { dpi_preset_args "$1" >/dev/null; }
+
+dpi_preset() {
+    local p
+    p=$(qm_config_get video_optimizer strategy standard)
+    dpi_preset_valid "$p" || p=standard
+    echo "$p"
+}
+
+# =============================================================================
 # dpi_build_args — tpws argv (without the binary), word-splittable
+# The options come from the saved preset; what follows explains "standard".
 # Video Optimizer mode: split/disorder recipe + hostlist filtering (only
 # hostlist-matching connections are desync'd; subdomains of listed domains
 # match automatically). Recipe proven by on-device A/B against fast.com's
@@ -470,12 +505,10 @@ dpi_uptime_str() {
 #   --tlsrec=sniext+1 re-splits the ClientHello beyond SNI extraction and
 #   breaks established sessions on this platform (observed: HTTPS to a
 #   hostlist target failing mid-transfer).
-#   --oob=tls kills matched connections outright on this network — the
+#   --oob=tls kills matched connections outright on that network — the
 #   browser fails with "could not reach our servers" while unmatched domains
-#   keep working. qmanager_dpi_verify has always excluded it for the same
-#   reason (see DPI_SOCKS_ARGS there); the live engine now matches the
-#   verified recipe. (Titan/RM551E reportedly tolerates --oob; the RM520N +
-#   T-Mobile path does not.)
+#   keep working. It is now only the "oob" preset, off unless the owner picks
+#   it: other paths tolerate it (Titan/RM551E reportedly does).
 # --filter-l7=tls,http is what makes the engine only touch TLS/HTTP handshakes.
 # Full Bypass mode: the SAME recipe applied to EVERY connection (no hostlist).
 # The mode differs from Video Optimizer in SCOPE, not in technique, which is
@@ -489,12 +522,13 @@ dpi_uptime_str() {
 # docs/reference/dpi.md.
 # =============================================================================
 dpi_build_args() {
-    local bind
+    local bind recipe
     bind=$(dpi_bind_addr)
     # No LAN address yet (boot ordering) — emit nothing rather than fall back to
     # a wildcard bind. The caller treats empty argv as "cannot start"; the
     # ensure pass retries once the interface is up.
     [ -n "$bind" ] || { echo ""; return 1; }
+    recipe=$(dpi_preset_args "$(dpi_preset)")
     case "$(dpi_active_mode)" in
         video_optimizer)
             # --hostlist-auto-reload is a newer-zapret option; v72.13 (the
@@ -503,13 +537,13 @@ dpi_build_args() {
             # immediately without restarting the engine.
             printf '%s' \
                 "--port=$DPI_PORT --bind-addr=$bind" \
-                " --filter-l7=tls,http --split-pos=1,midsld,sniext+1 --disorder=tls" \
+                " $recipe" \
                 " --hostlist=$DPI_HOSTLIST"
             ;;
         full_bypass)
             printf '%s' \
                 "--port=$DPI_PORT --bind-addr=$bind" \
-                " --filter-l7=tls,http --split-pos=1,midsld,sniext+1 --disorder=tls"
+                " $recipe"
             ;;
         *)
             echo ""
@@ -565,15 +599,33 @@ dpi_save_mode() {
         qlog_info "save_full_bypass: enabled=$en sni_domain=$sni (action=$label)"
     fi
     if [ "$en" = "1" ]; then
-        # A latched start limit refuses restart for the hour; clear it (user-initiated), but log
-        # the fault state first — reset-failed erases Result/NRestarts and journald is masked.
-        qlog_info "save: pre-reset engine fault state: $(${_SYSTEMCTL:-systemctl} show qmanager-dpi -p Result -p NRestarts -p ActiveState --value 2>/dev/null | tr '\n' ' ')"
-        svc_reset_failed qmanager-dpi
-        # restart, NOT start: start is a no-op on an active unit, so a mode switch kept the old argv.
-        svc_restart qmanager-dpi || return 3
+        dpi_engine_restart || return 3
     else
         dpi_remove_rule
         svc_stop qmanager-dpi
+    fi
+    return 0
+}
+
+# dpi_engine_restart — restart onto the current config; non-zero when systemd refuses.
+dpi_engine_restart() {
+    # A latched start limit refuses restart for the hour; clear it (user-initiated), but log
+    # the fault state first — reset-failed erases Result/NRestarts and journald is masked.
+    qlog_info "save: pre-reset engine fault state: $(${_SYSTEMCTL:-systemctl} show qmanager-dpi -p Result -p NRestarts -p ActiveState --value 2>/dev/null | tr '\n' ' ')"
+    svc_reset_failed qmanager-dpi
+    # restart, NOT start: start is a no-op on an active unit, so a mode switch kept the old argv.
+    svc_restart qmanager-dpi
+}
+
+# dpi_save_preset <id> — rc 0 ok, 1 unknown id (nothing written), 3 engine did not start
+# (preset saved), 4 config not written. A stopped engine is left stopped.
+dpi_save_preset() {
+    dpi_preset_valid "$1" || return 1
+    [ "$(dpi_preset)" = "$1" ] && return 0
+    qm_config_set video_optimizer strategy "$1" || return 4
+    qlog_info "save_preset: $1"
+    if dpi_is_enabled && dpi_binary_installed; then
+        dpi_engine_restart || return 3
     fi
     return 0
 }

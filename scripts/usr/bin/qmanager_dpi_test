@@ -1,0 +1,461 @@
+#!/bin/sh
+# =============================================================================
+# qmanager_dpi_test — Traffic Engine site tester (runs as www-data, no root)
+# =============================================================================
+# Finds out how a site is blocked on this line and which bypass preset opens it:
+#   dns      operator resolver versus DNS over HTTPS
+#   connect  TCP to the true address
+#   direct   TLS handshake + first bytes, no tpws
+#   presets  the same through a throwaway tpws per preset, SOCKS on 127.0.0.1
+# It never touches iptables, qmanager-dpi or the engine's port.
+#
+#   start <host>   validate, spawn, return (rc 0 ok, 2 bad host, 3 running, 4 no tpws, 5 failed)
+#   stop           end a run; always leaves nothing running
+#   alive          rc 0 while a run is active
+#   run <host>     internal: the test itself
+#
+# The host reaches a request from inside the LAN, so this is an SSRF surface:
+# names only, public IPv4 only, address pinned with --resolve, no redirects.
+#
+# Nothing outlives the run: the EXIT trap ends tpws; a watcher in the same
+# process group covers kill -9 and the hard deadline; start and stop also sweep.
+# Long children close fd 9, or an orphan would hold the run lock.
+# See docs/reference/dpi.md > Site tester.
+# =============================================================================
+
+PATH=/opt/bin:/opt/sbin:/usr/bin:/usr/sbin:/bin:/sbin:$PATH
+export PATH
+umask 022
+# A proxy or a curlrc would change what is measured (every curl also gets -q).
+unset http_proxy https_proxy HTTPS_PROXY all_proxy ALL_PROXY no_proxy NO_PROXY
+
+. /usr/lib/qmanager/qlog.sh
+qlog_init "dpi_test"
+. /usr/lib/qmanager/platform.sh
+. /usr/lib/qmanager/config.sh
+. /usr/lib/qmanager/dpi_state.sh
+
+T_STATUS="/tmp/qmanager_dpi_test.json"
+T_PID="/tmp/qmanager_dpi_test.pid"
+T_LOCK="/tmp/qmanager_dpi_test.lock"
+T_PORT_BASE=19891            # 19890 is qmanager_dpi_verify's; one port per preset, so no TIME_WAIT clash
+T_SOFT_LIMIT=150             # no new preset is started after this many seconds
+T_HARD_LIMIT=200             # the watcher ends the run here
+T_CONNECT=5                  # curl counts the TLS handshake in here too
+T_MAX=7
+T_ENOUGH=65536               # a cut-off transfer with at least this much is a working site
+# argv of the temporary instance. Started as ./tpws so the engine's own
+# pgrep "^$DPI_BINARY " never takes it for the engine.
+T_TPWS="./tpws --socks --no-resolve --bind-addr=127.0.0.1"
+
+# --- Validation ----------------------------------------------------------------
+
+# A public DNS name: lowercase labels, at least two, last one starts with a letter
+# (so no IPv4 in any spelling), none of the names that only exist inside a network.
+t_host_valid() {
+    local h="$1" l rest
+    [ "${#h}" -ge 4 ] && [ "${#h}" -le 253 ] || return 1
+    case "$h" in
+        *[!a-z0-9.-]*|.*|*.|*..*) return 1 ;;
+        *.*) ;;
+        *) return 1 ;;
+    esac
+    rest="$h."
+    while [ -n "$rest" ]; do
+        l=${rest%%.*}
+        rest=${rest#*.}
+        [ "${#l}" -le 63 ] || return 1
+        case "$l" in ''|-*|*-) return 1 ;; esac
+    done
+    case "$l" in [a-z]?*) ;; *) return 1 ;; esac
+    case "$l" in
+        local|localhost|localdomain|lan|home|internal|intranet|private|corp|arpa|onion|test|example|invalid) return 1 ;;
+    esac
+    return 0
+}
+
+# A plain dotted quad outside every private, local, shared, reserved and multicast
+# range, and not one of the modem's own addresses.
+t_ip_public() {
+    printf '%s\n' "$1" | awk -F. '
+        NR > 1 || NF != 4 { bad = 1; exit }
+        { for (i = 1; i <= 4; i++) if ($i !~ /^[0-9]+$/ || length($i) > 3 || $i + 0 > 255 || ($i != "0" && substr($i, 1, 1) == "0")) { bad = 1; exit }
+          a = $1 + 0; b = $2 + 0; c = $3 + 0
+          if (a == 0 || a == 10 || a == 127 || a >= 224) bad = 1
+          if (a == 100 && b >= 64 && b <= 127) bad = 1
+          if (a == 169 && b == 254) bad = 1
+          if (a == 172 && b >= 16 && b <= 31) bad = 1
+          if (a == 192 && (b == 168 || (b == 0 && (c == 0 || c == 2)) || (b == 88 && c == 99))) bad = 1
+          if (a == 198 && (b == 18 || b == 19 || (b == 51 && c == 100))) bad = 1
+          if (a == 203 && b == 0 && c == 113) bad = 1 }
+        END { exit (bad || NR == 0) ? 1 : 0 }' || return 1
+    ip -4 addr show 2>/dev/null | grep -qF " $1/" && return 1
+    return 0
+}
+
+# --- Processes -----------------------------------------------------------------
+
+t_alive() { pid_is "$(cat "$T_PID" 2>/dev/null)" qmanager_dpi_test; }
+
+t_sweep_tpws() {
+    local p sig
+    for sig in TERM KILL; do
+        p=$(pgrep -f '^\./tpws --socks --no-resolve ' 2>/dev/null) || return 0
+        kill -"$sig" $p 2>/dev/null
+        [ "$sig" = TERM ] && t_nap
+    done
+}
+
+t_nap() { sleep 0.2 2>/dev/null || sleep 1; }
+
+t_uptime() { cut -d. -f1 /proc/uptime; }
+
+# --- State ---------------------------------------------------------------------
+
+S_STATE=running S_STAGE=dns S_PRESET="" S_DNS="" S_CONNECT="" S_DIRECT="" S_PRESETS="" S_VERDICT="" S_BEST="" S_ERROR=""
+S_PRIVACY=false
+
+t_put() {
+    local tmp
+    tmp=$(mktemp "$T_STATUS.XXXXXX" 2>/dev/null) || return 1
+    if jq -n -c --arg host "$HOST" --arg state "$S_STATE" --arg stage "$S_STAGE" --arg preset "$S_PRESET" \
+        --arg dns "$S_DNS" --argjson priv "$S_PRIVACY" --arg conn "$S_CONNECT" --arg direct "$S_DIRECT" \
+        --arg presets "$S_PRESETS" --arg verdict "$S_VERDICT" --arg best "$S_BEST" --arg err "$S_ERROR" '
+        def n: if . == "" then null else . end;
+        {state: $state, host: $host, stage: $stage, preset: ($preset | n), dns: ($dns | n), dns_privacy: $priv,
+         connect: ($conn | n), direct: ($direct | n),
+         presets: ($presets | split(" ") | map(select(length > 0) | split("=") | {id: .[0], result: .[1]})),
+         verdict: ($verdict | n), recommended: ($best | n), error: ($err | n)}' > "$tmp" 2>/dev/null \
+        && chmod 0644 "$tmp" && mv -f "$tmp" "$T_STATUS"; then
+        return 0
+    fi
+    rm -f "$tmp"
+    return 1
+}
+
+t_finish() { S_STATE=done S_PRESET="" S_VERDICT="$1"; t_put; qlog_info "test: verdict=$1 dns=$S_DNS direct=$S_DIRECT presets=[$S_PRESETS]"; exit 0; }
+t_fail() { S_STATE=error S_PRESET="" S_ERROR="$1"; t_put; qlog_warn "test: failed ($1)"; exit 1; }
+
+# --- DNS -----------------------------------------------------------------------
+
+# DoH as JSON (stock curl 7.61 has no --doh-url). Prints the A records; rc 0 answered,
+# 1 the name has no IPv4 address, 2 no resolver reachable.
+t_doh() {
+    local u body st n=0
+    while [ "$n" -lt 2 ]; do
+        for u in "https://1.1.1.1/dns-query" "https://8.8.8.8/resolve"; do
+            body=$(curl -q -s --connect-timeout "$T_CONNECT" -m 6 --max-filesize 65536 \
+                -H 'accept: application/dns-json' "$u?name=$1&type=A" 2>/dev/null 9>&-) || continue
+            st=$(printf '%s' "$body" | jq -r '.Status | numbers' 2>/dev/null)
+            case "$st" in
+                0) body=$(printf '%s' "$body" | jq -r '.Answer // [] | .[] | select(.type == 1) | .data | strings' 2>/dev/null)
+                   [ -n "$body" ] || return 1
+                   printf '%s\n' "$body"
+                   return 0 ;;
+                3) return 1 ;;
+            esac
+        done
+        n=$((n + 1))
+    done
+    return 2
+}
+
+# The carrier's resolver: the first nameserver that is not this modem.
+t_operator_ns() {
+    local f ns
+    for f in /run/resolv.conf /etc/resolv.conf; do
+        [ -f "$f" ] || continue
+        for ns in $(awk '$1 == "nameserver" && $2 ~ /^[0-9.]+$/ { print $2 }' "$f"); do
+            case "$ns" in 127.*|0.0.0.0) continue ;; esac
+            ip -4 addr show 2>/dev/null | grep -qF " $ns/" && continue
+            echo "$ns"
+            return 0
+        done
+    done
+    return 1
+}
+
+t_lookup() {  # <host>: IPv4 addresses the operator's resolver gives, nothing when it gives none
+    qm_timeout 6 nslookup "$1" $OP_NS 2>/dev/null </dev/null 9>&- \
+        | awk '/^Name:/ { n = 1; next } n && /^Address/ { sub(/^Address[ 0-9]*:[ \t]*/, ""); sub(/ .*/, ""); if ($0 ~ /^[0-9.]+$/) print }' \
+        | head -n 8
+}
+
+# --- Probe ---------------------------------------------------------------------
+
+# t_probe <ip> [socks port] — one HTTPS request to the pinned address. Sets P_TCP and P_RESULT:
+#   ok       certificate verified and an HTTP answer came back
+#   stall    answered, then the transfer died away (throttling)
+#   connect | reset | timeout | cert
+# No -L: a redirect could point anywhere. The range, gzip and rate keep a run small on a metered line.
+t_probe() {
+    local out rc tcp code size
+    out=$(curl -q -s -o /dev/null --connect-timeout "$T_CONNECT" -m "$T_MAX" -r 0-131071 --limit-rate 300k \
+        --resolve "$HOST:443:$1" ${2:+--socks5 "127.0.0.1:$2"} \
+        -A 'Mozilla/5.0' -H 'Accept-Encoding: gzip' -w '%{time_connect} %{http_code} %{size_download}' "https://$HOST/" 2>/dev/null 9>&-)
+    rc=$?
+    tcp=${out%% *}
+    out=${out#* }
+    code=${out%% *}
+    size=${out#* }
+    size=${size%%.*}
+    case "$size" in ''|*[!0-9]*) size=0 ;; esac
+    P_TCP=1
+    case "$tcp" in ''|*[!0.]*) ;; *) P_TCP=0 ;; esac
+    case "$code" in
+        ''|000|0)
+            case "$rc" in
+                51|60) P_RESULT=cert ;;
+                7|97) P_RESULT=connect ;;
+                28) P_RESULT=timeout; [ "$P_TCP" = 1 ] || P_RESULT=connect ;;
+                *) P_RESULT=reset ;;
+            esac ;;
+        *)
+            P_RESULT=ok
+            [ "$rc" = 28 ] && [ "$size" -lt "$T_ENOUGH" ] && P_RESULT=stall ;;
+    esac
+}
+
+# A failure counts only when it happens twice.
+t_probe2() {
+    t_probe "$@"
+    [ "$P_RESULT" = ok ] || t_probe "$@"
+}
+
+# --- Temporary tpws ------------------------------------------------------------
+
+TPWS_PID=""
+
+t_tpws_start() {  # <preset> <port>
+    local args i=0 hex
+    args=$(dpi_preset_args "$1") || return 1
+    hex=$(printf '0100007F:%04X' "$2")
+    ( cd "${DPI_BINARY%/*}" && exec $T_TPWS --maxconn=16 --port="$2" $args ) </dev/null >/dev/null 2>&1 9>&- &
+    TPWS_PID=$!
+    while [ "$i" -lt 15 ]; do
+        [ -d "/proc/$TPWS_PID" ] || return 1
+        awk -v a="$hex" '$2 == a && ($4 == "0A" || $4 == "8A") { f = 1 } END { exit f ? 0 : 1 }' /proc/net/tcp && return 0
+        t_nap
+        i=$((i + 1))
+    done
+    return 1
+}
+
+t_tpws_stop() {
+    [ -n "$TPWS_PID" ] || return 0
+    kill "$TPWS_PID" 2>/dev/null
+    t_nap
+    kill -9 "$TPWS_PID" 2>/dev/null
+    wait "$TPWS_PID" 2>/dev/null
+    TPWS_PID=""
+}
+
+# --- The run -------------------------------------------------------------------
+
+WATCH_PID=""
+
+t_cleanup() {
+    t_tpws_stop
+    t_sweep_tpws
+    [ -n "$WATCH_PID" ] && kill "$WATCH_PID" 2>/dev/null
+    [ "$(cat "$T_PID" 2>/dev/null)" = "$$" ] && rm -f "$T_PID"
+}
+
+# Ends the whole group when the run is killed or overruns. The run is a group leader (setsid).
+t_watch() {
+    local main="$1" left="$T_HARD_LIMIT" grp
+    grp=$(awk '{ print $5 }' "/proc/$main/stat" 2>/dev/null)
+    # pid_is, not a /proc test: a killed run nobody has reaped yet still has its directory.
+    while pid_is "$main" qmanager_dpi_test && [ "$left" -gt 0 ]; do
+        sleep 1
+        left=$((left - 1))
+    done
+    t_sweep_tpws
+    [ "$grp" = "$main" ] && kill -9 "-$main" 2>/dev/null
+    kill -9 "$main" 2>/dev/null
+}
+
+t_run() {
+    local started truth ops ip op="" ips="" n=0 port p same=0 slow_best="" now t_direct
+    ( : >> "$T_LOCK" ) 2>/dev/null || exit 1
+    exec 9>> "$T_LOCK"
+    # A run that just ended may still be closing its lock.
+    while ! flock -n 9; do
+        n=$((n + 1))
+        [ "$n" -le 8 ] || exit 3
+        t_nap
+    done
+    n=0
+    printf '%s\n' "$$" > "$T_PID"
+    trap t_cleanup EXIT
+    trap 'exit 143' INT TERM HUP
+    t_sweep_tpws
+    t_watch "$$" </dev/null >/dev/null 2>&1 9>&- &
+    WATCH_PID=$!
+    started=$(t_uptime)
+    [ "$(jq -r '.encrypt.enabled == true' /etc/qmanager/dnsguard.json 2>/dev/null)" = true ] && S_PRIVACY=true
+    t_put || exit 1
+    qlog_info "test: start"
+
+    # Before the clock is set every certificate looks invalid.
+    [ "$(date +%s)" -ge 1700000000 ] || t_fail clock
+
+    # --- DNS ---
+    OP_NS=$(t_operator_ns)
+    truth=$(t_doh "$HOST")
+    case "$?" in
+        1) t_finish no_site ;;
+        2) truth="" ;;
+    esac
+    ops=$(t_lookup "$HOST")
+    [ -n "$ops" ] || ops=$(t_lookup "$HOST")
+    if [ -z "$truth" ]; then
+        # No encrypted resolver to compare with: go on with the operator's answer.
+        S_DNS=unknown
+        [ -n "$ops" ] || t_fail no_internet
+        truth="$ops"
+    elif [ -z "$ops" ]; then
+        # Silence for this name counts only when the resolver answers for another one.
+        S_DNS=unknown
+        [ -n "$(t_lookup cloudflare.com)" ] && S_DNS=lying
+    else
+        for ip in $ops; do
+            for p in $truth; do [ "$ip" = "$p" ] && same=1; done
+        done
+        if [ "$same" = 1 ]; then
+            S_DNS=ok
+        else
+            # Different addresses are normal for a large site, so its certificate decides (below).
+            for ip in $ops; do t_ip_public "$ip" && { op="$ip"; break; }; done
+            if [ -z "$op" ]; then S_DNS=lying; else S_DNS=differs; fi
+        fi
+    fi
+    for ip in $truth; do
+        t_ip_public "$ip" && ips="$ips $ip"
+    done
+    [ -n "$ips" ] || { S_DNS=""; t_fail private_address; }
+
+    # --- TCP, then TLS, to the true address ---
+    S_STAGE=connect
+    t_put
+    for ip in $ips; do
+        t_probe2 "$ip"
+        [ "$P_TCP" = 1 ] && break
+        n=$((n + 1))
+        [ "$n" -lt 2 ] || break
+    done
+    if [ "$P_TCP" = 0 ]; then S_CONNECT=fail; else S_CONNECT=ok S_DIRECT="$P_RESULT"; fi
+    if [ "$S_DNS" = differs ]; then
+        S_STAGE=direct
+        t_put
+        t_direct="$S_DIRECT"
+        t_probe2 "$op"
+        if [ "$P_RESULT" = ok ]; then
+            # The address devices really get serves the genuine site.
+            S_DNS=ok S_CONNECT=ok S_DIRECT=ok
+        elif [ "$t_direct" = ok ]; then
+            S_DNS=lying
+        fi
+    fi
+    if [ "$S_CONNECT" = fail ]; then
+        [ "$S_DNS" = differs ] && S_DNS=unknown
+        t_finish address
+    fi
+    if [ "$S_DIRECT" = ok ]; then
+        [ "$S_DNS" = lying ] && t_finish dns
+        t_finish open
+    fi
+
+    # --- Presets ---
+    dpi_binary_installed || t_fail no_engine
+    S_STAGE=presets
+    port=$T_PORT_BASE
+    for p in $DPI_PRESETS; do
+        now=$(t_uptime)
+        if [ $((now - started)) -ge "$T_SOFT_LIMIT" ]; then
+            S_PRESETS="$S_PRESETS $p=skipped"
+            continue
+        fi
+        S_PRESET="$p"
+        t_put
+        if t_tpws_start "$p" "$port"; then
+            t_probe2 "$ip" "$port"
+            S_PRESETS="$S_PRESETS $p=$P_RESULT"
+            if [ "$P_RESULT" = ok ]; then
+                # The saved preset wins when it works: nothing to change then.
+                if [ -z "$S_BEST" ] || [ "$p" = "$(dpi_preset)" ]; then S_BEST="$p"; fi
+                if [ "$S_DNS" = differs ]; then
+                    t_probe2 "$op" "$port"
+                    case "$P_RESULT" in ok|stall) S_DNS=ok ;; *) S_DNS=lying ;; esac
+                fi
+            elif [ "$P_RESULT" = stall ] && [ "$S_DIRECT" != stall ] && [ -z "$slow_best" ]; then
+                slow_best="$p"
+            fi
+        else
+            S_PRESETS="$S_PRESETS $p=failed"
+        fi
+        t_tpws_stop
+        port=$((port + 1))
+    done
+    [ "$S_DNS" = differs ] && S_DNS=unknown
+    # Opens but stays slow still beats not opening at all.
+    [ -n "$S_BEST" ] || S_BEST="$slow_best"
+    if [ -n "$S_BEST" ]; then t_finish bypass; fi
+    case "$S_PRESETS" in
+        *=ok*|*=reset*|*=timeout*|*=cert*|*=stall*|*=connect*) t_finish no_bypass ;;
+    esac
+    t_fail engine_failed
+}
+
+t_stop() {
+    local pid i=0
+    pid=$(cat "$T_PID" 2>/dev/null)
+    if pid_is "$pid" qmanager_dpi_test; then
+        kill -TERM "-$pid" 2>/dev/null || kill -TERM "$pid" 2>/dev/null
+        while [ "$i" -lt 15 ] && [ -d "/proc/$pid" ]; do
+            t_nap
+            i=$((i + 1))
+        done
+        kill -9 "-$pid" 2>/dev/null
+        kill -9 "$pid" 2>/dev/null
+        HOST=$(jq -r '.host // ""' "$T_STATUS" 2>/dev/null)
+        S_STATE=stopped
+        [ "$(jq -r '.state' "$T_STATUS" 2>/dev/null)" = running ] && t_put
+    fi
+    t_sweep_tpws
+    rm -f "$T_PID"
+    return 0
+}
+
+HOST=""
+case "${1:-}" in
+    start)
+        t_host_valid "${2:-}" || exit 2
+        dpi_binary_installed || exit 4
+        t_alive && exit 3
+        rm -f "$T_STATUS" "$T_PID"
+        if command -v setsid >/dev/null 2>&1; then
+            ( setsid "$0" run "$2" </dev/null >/dev/null 2>&1 & )
+        else
+            ( "$0" run "$2" </dev/null >/dev/null 2>&1 & )
+        fi
+        i=0
+        while [ "$i" -lt 20 ]; do
+            [ -s "$T_STATUS" ] && exit 0
+            t_nap
+            i=$((i + 1))
+        done
+        exit 5
+        ;;
+    run)
+        t_host_valid "${2:-}" || exit 2
+        HOST="$2"
+        t_run
+        ;;
+    stop) t_stop ;;
+    alive) t_alive ;;
+    *)
+        echo "usage: qmanager_dpi_test start <host> | stop | alive" >&2
+        exit 64
+        ;;
+esac

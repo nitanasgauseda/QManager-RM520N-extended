@@ -1517,6 +1517,9 @@ stop_services() {
         systemctl stop $_units 2>/dev/null || true
     fi
 
+    # The Traffic Engine site tester ends its own temporary tpws, which the kills below would orphan.
+    [ -x "$BIN_DIR/qmanager_dpi_test" ] && "$BIN_DIR/qmanager_dpi_test" stop >/dev/null 2>&1 || true
+
     # SIGTERM all qmanager_* processes (update and auto_update excluded —
     # qmanager_update is our own parent; qmanager_auto_update owns the outer loop)
     for bin in "$BIN_DIR"/qmanager_*; do

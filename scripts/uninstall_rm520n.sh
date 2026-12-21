@@ -359,6 +359,8 @@ fi
 # tcp/80,443 and no systemd unit owns it. Stopping the ensure timer does not remove it, so it
 # would survive uninstall and point at a dead port until QCMAP flushes iptables. Must run
 # before Step 3 removes dpi_state.sh.
+[ -x "$BIN_DIR/qmanager_dpi_test" ] && { "$BIN_DIR/qmanager_dpi_test" stop >/dev/null 2>&1 || true; }
+rm -f /tmp/qmanager_dpi_test*   # site tester status, pid and lock
 if [ -x "$BIN_DIR/qmanager_dpi_run" ]; then
     "$BIN_DIR/qmanager_dpi_run" --clear >/dev/null 2>&1 || true
     info "Traffic Engine REDIRECT rule torn down"
