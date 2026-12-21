@@ -2252,8 +2252,8 @@
     },
     "efs": {
       "title": "Modem calibration backup",
-      "description": "Saves this modem's IMEI, radio calibration and NV settings to one file, which fits only this modem.",
-      "warn_imei": "The file contains this modem's IMEI. Keep it private and do not share it.",
+      "description": "Saves seven small flash partitions of this modem (partition table, device and factory data) to one file. It does not include efs2, which holds the IMEI and radio calibration.",
+      "warn_imei": "The file holds factory and device data of this modem. Keep it private and do not share it.",
       "note_restore": "It cannot be restored from the web interface; a restore needs Qualcomm EDL tools.",
       "empty": "No calibration backup on this modem yet.",
       "running": "Reading {{name}} ({{step}} of {{total}})",
@@ -2300,7 +2300,8 @@
       "toast_saved": "Backup saved to this device.",
       "toast_saved_removed": "Backup saved to this device and removed from the modem.",
       "toast_saved_not_removed": "Saved to this device, but it could not be removed from the modem.",
-      "toast_save_failed": "Could not save the backup to this device."
+      "toast_save_failed": "Could not save the backup to this device.",
+      "note_no_efs2": "efs2 is not backed up: reading it reboots this modem."
     }
   },
   "dnsPrivacy": {

@@ -2252,8 +2252,8 @@
     },
     "efs": {
       "title": "Copia de seguridad de la calibración del módem",
-      "description": "Guarda el IMEI, la calibración de radio y los ajustes NV de este módem en un archivo que solo sirve para este módem.",
-      "warn_imei": "El archivo contiene el IMEI de este módem. Mantenlo privado y no lo compartas.",
+      "description": "Guarda en un archivo siete particiones pequeñas de la memoria flash de este módem (tabla de particiones, datos de dispositivo y de fábrica). No incluye efs2, que contiene el IMEI y la calibración de radio.",
+      "warn_imei": "El archivo contiene datos de fábrica y del dispositivo de este módem. Manténlo privado y no lo compartas.",
       "note_restore": "No se puede restaurar desde la interfaz web; la restauración requiere las herramientas Qualcomm EDL.",
       "empty": "Aún no hay copia de seguridad de la calibración en este módem.",
       "running": "Leyendo {{name}} ({{step}} de {{total}})",
@@ -2300,7 +2300,8 @@
       "toast_saved": "Copia guardada en este dispositivo.",
       "toast_saved_removed": "Copia guardada en este dispositivo y quitada del módem.",
       "toast_saved_not_removed": "Guardada en este dispositivo, pero no se pudo quitar del módem.",
-      "toast_save_failed": "No se pudo guardar la copia en este dispositivo."
+      "toast_save_failed": "No se pudo guardar la copia en este dispositivo.",
+      "note_no_efs2": "efs2 no se copia: leerlo reinicia este módem."
     }
   },
   "dnsPrivacy": {

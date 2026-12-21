@@ -2252,8 +2252,8 @@
     },
     "efs": {
       "title": "數據機校準備份",
-      "description": "將本模組的 IMEI、射頻校準與 NV 設定儲存為一個檔案，該檔案僅適用於本模組。",
-      "warn_imei": "此檔案包含本模組的 IMEI。請妥善保管，切勿分享。",
+      "description": "將此數據機的七個小型快閃記憶體分割區（分割表、裝置資料與出廠資料）儲存為一個檔案。不包含存放 IMEI 與射頻校準資料的 efs2。",
+      "warn_imei": "此檔案包含此數據機的出廠資料與裝置資料。請妥善保管，切勿分享。",
       "note_restore": "無法透過網頁介面還原；還原需要使用高通 EDL 工具。",
       "empty": "本模組上尚無校準備份。",
       "running": "正在讀取 {{name}}（第 {{step}} 個，共 {{total}} 個）",
@@ -2300,7 +2300,8 @@
       "toast_saved": "備份已儲存到此裝置。",
       "toast_saved_removed": "備份已儲存到此裝置，並已從數據機刪除。",
       "toast_saved_not_removed": "已儲存到此裝置，但無法從數據機刪除。",
-      "toast_save_failed": "無法將備份儲存到此裝置。"
+      "toast_save_failed": "無法將備份儲存到此裝置。",
+      "note_no_efs2": "不備份 efs2：讀取它會使此數據機重新啟動。"
     }
   },
   "dnsPrivacy": {

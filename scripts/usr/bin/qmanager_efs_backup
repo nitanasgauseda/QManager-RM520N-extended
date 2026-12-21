@@ -6,7 +6,7 @@
 #   delete   remove the archive (refused while a backup runs)
 #   stream   write the archive as a complete CGI download response (headers + bytes)
 #   job      internal: the run itself
-# Flash is only ever read. See docs/reference/efs-backup.md.
+# Flash is only ever read; efs2 is never read (it resets this modem). See docs/reference/efs-backup.md.
 
 PATH=/opt/bin:/opt/sbin:/usr/bin:/usr/sbin:/bin:/sbin:$PATH
 export PATH
@@ -33,7 +33,10 @@ command -v pid_is >/dev/null 2>&1 || pid_is() { [ -d "/proc/$1" ] && grep -q "$2
 [ -z "${EB_NAND_DIRS+x}" ] && EB_NAND_DIRS="/usr/sbin /sbin /opt/sbin"
 EB_STATE="$EB_DIR/state.json"
 EB_WORK="$EB_DIR/.work"
-EB_PARTS="efs2 mibib rawdata sys_rev cust_info devinfo sec misc"
+# efs2 (IMEI, RF calibration, NV items) is deliberately NOT here. Measured on an RM520N-EU (RM520NEUDAR03A09M4G_A0.300.A0.300):
+# even a plain `dd if=/dev/mtd2ro` of efs2 resets the modem within seconds, every time, while every other partition below
+# reads fine. Do not add it back without proving a safe read method on the device. See docs/reference/efs-backup.md.
+EB_PARTS="mibib rawdata sys_rev cust_info devinfo sec misc"
 
 fail() { printf '{"success":false,"error":"%s"}\n' "$1"; exit 1; }
 
@@ -272,8 +275,8 @@ _eb_job_fail() {  # <code>
 }
 
 _eb_job() {
-    local tool_path tool part now name model fw imei_raw imei=false ver files="" okc=0 efs2_ok=0
-    local prev_result final size sha arch partial=0 n i
+    local tool_path tool part now name model fw imei_raw imei=false ver files="" okc=0
+    local final size sha arch n i
     _eb_ensure_dir || exit 1
     _eb_claim || exit 0
     _eb_owner=1
@@ -318,13 +321,11 @@ _eb_job() {
         if [ -z "$_eb_err" ]; then
             okc=$((okc + 1))
             files="$files $part.bin.gz"
-            [ "$part" = "efs2" ] && efs2_ok=1
         else
             qlog_warn "efs_backup: $part $_eb_err"
         fi
     done
     [ "$okc" -gt 0 ] || _eb_job_fail read_failed
-    [ "$efs2_ok" = "1" ] || partial=1
 
     _eb_progress "$_eb_total" pack archive
     now=$(date +%s)
@@ -345,13 +346,7 @@ _eb_job() {
     rm -f "$EB_WORK"/*.gz
     size=$(wc -c < "$_eb_tmp_archive")
     sha=$(sha256sum "$_eb_tmp_archive" | cut -d' ' -f1)
-    final="complete"; [ "$partial" = "1" ] && final="partial"
-
-    # A run without efs2 never replaces an archive that has it.
-    prev_result=$(_eb_state_read | jq -r '.archive.result | if type == "string" then . else "" end')
-    if [ "$partial" = "1" ] && [ "$prev_result" = "complete" ] && _eb_archive_name >/dev/null; then
-        _eb_job_fail efs2_failed
-    fi
+    final="complete"
 
     arch=$(jq -c --arg name "$name" --argjson size "$size" --arg sha "$sha" --arg result "$final" \
         '{name: $name, size: $size, created: .created, sha256_archive: $sha, result: $result, tool: .tool,

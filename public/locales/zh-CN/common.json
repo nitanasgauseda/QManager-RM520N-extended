@@ -2252,8 +2252,8 @@
     },
     "efs": {
       "title": "调制解调器校准备份",
-      "description": "将本模块的 IMEI、射频校准和 NV 设置保存到一个文件中，该文件仅适用于本模块。",
-      "warn_imei": "该文件包含本模块的 IMEI。请妥善保管，切勿分享。",
+      "description": "将此调制解调器的七个小型闪存分区（分区表、设备数据和出厂数据）保存为一个文件。不包含存放 IMEI 和射频校准数据的 efs2。",
+      "warn_imei": "该文件包含此调制解调器的出厂数据和设备数据。请妥善保管，切勿分享。",
       "note_restore": "无法通过网页界面恢复；恢复需要使用高通 EDL 工具。",
       "empty": "本模块上还没有校准备份。",
       "running": "正在读取 {{name}}（第 {{step}} 个，共 {{total}} 个）",
@@ -2300,7 +2300,8 @@
       "toast_saved": "备份已保存到此设备。",
       "toast_saved_removed": "备份已保存到此设备，并已从调制解调器删除。",
       "toast_saved_not_removed": "已保存到此设备，但无法从调制解调器删除。",
-      "toast_save_failed": "无法将备份保存到此设备。"
+      "toast_save_failed": "无法将备份保存到此设备。",
+      "note_no_efs2": "不备份 efs2：读取它会使此调制解调器重启。"
     }
   },
   "dnsPrivacy": {

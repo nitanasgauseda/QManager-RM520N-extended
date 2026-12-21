@@ -2252,8 +2252,8 @@
     },
     "efs": {
       "title": "Cadangan kalibrasi modem",
-      "description": "Menyimpan IMEI, kalibrasi radio, dan pengaturan NV modem ini ke satu file yang hanya cocok untuk modem ini.",
-      "warn_imei": "File ini berisi IMEI modem ini. Jaga kerahasiaannya dan jangan dibagikan.",
+      "description": "Menyimpan tujuh partisi flash kecil modem ini (tabel partisi, data perangkat dan pabrik) ke satu file. Tidak termasuk efs2, yang berisi IMEI dan kalibrasi radio.",
+      "warn_imei": "File ini berisi data pabrik dan perangkat modem ini. Jaga kerahasiaannya dan jangan dibagikan.",
       "note_restore": "File ini tidak dapat dipulihkan dari antarmuka web; pemulihan memerlukan alat Qualcomm EDL.",
       "empty": "Belum ada cadangan kalibrasi di modem ini.",
       "running": "Membaca {{name}} ({{step}} dari {{total}})",
@@ -2300,7 +2300,8 @@
       "toast_saved": "Cadangan disimpan ke perangkat ini.",
       "toast_saved_removed": "Cadangan disimpan ke perangkat ini dan dihapus dari modem.",
       "toast_saved_not_removed": "Disimpan ke perangkat ini, tetapi tidak dapat dihapus dari modem.",
-      "toast_save_failed": "Tidak dapat menyimpan cadangan ke perangkat ini."
+      "toast_save_failed": "Tidak dapat menyimpan cadangan ke perangkat ini.",
+      "note_no_efs2": "efs2 tidak dicadangkan: membacanya akan me-reboot modem ini."
     }
   },
   "dnsPrivacy": {

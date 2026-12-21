@@ -138,6 +138,10 @@ export function EfsBackupCard() {
         <InfoIcon className={EFS.NOTE_ICON} aria-hidden />
         <span>{t(`${K}.note_restore`)}</span>
       </p>
+      <p className={EFS.NOTE}>
+        <InfoIcon className={EFS.NOTE_ICON} aria-hidden />
+        <span>{t(`${K}.note_no_efs2`)}</span>
+      </p>
     </div>
   );
 

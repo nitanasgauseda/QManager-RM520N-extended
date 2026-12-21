@@ -2252,8 +2252,8 @@
     },
     "efs": {
       "title": "Sauvegarde de la calibration du modem",
-      "description": "Enregistre l'IMEI, la calibration radio et les réglages NV de ce modem dans un fichier valable uniquement pour ce modem.",
-      "warn_imei": "Le fichier contient l'IMEI de ce modem. Gardez-le privé et ne le partagez pas.",
+      "description": "Enregistre dans un fichier sept petites partitions flash de ce modem (table des partitions, données de l'appareil et d'usine). Il n'inclut pas efs2, qui contient l'IMEI et l'étalonnage radio.",
+      "warn_imei": "Le fichier contient des données d'usine et d'appareil de ce modem. Gardez-le privé et ne le partagez pas.",
       "note_restore": "Il ne peut pas être restauré depuis l'interface web ; une restauration nécessite les outils Qualcomm EDL.",
       "empty": "Aucune sauvegarde de calibration sur ce modem pour l'instant.",
       "running": "Lecture de {{name}} ({{step}} sur {{total}})",
@@ -2300,7 +2300,8 @@
       "toast_saved": "Sauvegarde enregistrée sur cet appareil.",
       "toast_saved_removed": "Sauvegarde enregistrée sur cet appareil et retirée du modem.",
       "toast_saved_not_removed": "Enregistrée sur cet appareil, mais impossible de la retirer du modem.",
-      "toast_save_failed": "Impossible d'enregistrer la sauvegarde sur cet appareil."
+      "toast_save_failed": "Impossible d'enregistrer la sauvegarde sur cet appareil.",
+      "note_no_efs2": "efs2 n'est pas sauvegardé : sa lecture redémarre ce modem."
     }
   },
   "dnsPrivacy": {
