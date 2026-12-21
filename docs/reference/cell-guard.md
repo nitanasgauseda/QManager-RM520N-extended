@@ -35,7 +35,7 @@ Alerts are rate-limited to one per 10 minutes (monotonic clock); suppressed find
 - **Config** (`/usrdata/rayhunter/config.toml`): `device = "pinephone"` (headless display driver), `port = 8686` (8080 is the web console), recording stops below 80 MB free on `/usrdata`.
 - **Exposure.** The daemon binds `0.0.0.0` with no auth. `firewall-on` adds `INPUT ! -i lo --dport 8686 DROP` (iptables and ip6tables) in `ExecStartPre`, and Cell Guard re-asserts it every poll of Rayhunter, since QCMAP can flush rules.
 - **Service** `qmanager-rayhunter.service` is in `UCI_GATED_SERVICES`, gated on `cell_guard.json .rayhunter`, and `ConditionPathExists` on the daemon. Log: `/tmp/qmanager_rayhunter.log` (capped at 1 MB by Cell Guard).
-- **Requirement.** Rayhunter reads `/dev/diag`. Whether the RM520N's internal Linux exposes it is not verified; the page shows "Diagnostic interface: Not found" when it is absent, and the daemon then retries and exits.
+- **Requirement.** Rayhunter reads `/dev/diag`. The RM520N-EU does not expose it (read on the device 2026-12-22, kernel 5.4.210-perf), so Rayhunter cannot run there; other variants are not verified. The page shows "Diagnostic interface: Not found" when it is absent, and the daemon then retries and exits.
 - **Uninstall** keeps recordings unless `--purge`.
 
 ## SMS checks
