@@ -71,7 +71,18 @@ qlog_init "qmanager_dpi_verify"
 DPI_VERIFY_THROTTLE_MBPS="20"
 DPI_VERIFY_IMPROVEMENT_MIN="2"
 DPI_VERIFY_SAMPLE_SECS="15"
-DPI_FAST_API="https://api.fast.com/netflix/speedtest/v2?https=true&token=YXNkZmFzZGxmbnNkYWZoYXNkZmhrYWxm"
+DPI_FAST_API="https://api.fast.com/netflix/speedtest/v2?https=true"
+DPI_FAST_TOKEN_OLD="YXNkZmFzZGxmbnNkYWZoYXNkZmhrYWxm"   # last resort; reported as refused since 2026
+
+# fast.com's public web token, read from their page because it changes (same method as throttle_check.sh).
+fast_token() {
+    local js tok=""
+    js=$(curl -4 -sS -m 10 --max-filesize 1000000 https://fast.com/ 2>/dev/null \
+        | grep -o '/app-[A-Za-z0-9_-]*\.js' | head -n 1)
+    [ -n "$js" ] && tok=$(curl -4 -sS -m 10 --max-filesize 5000000 "https://fast.com$js" 2>/dev/null \
+        | grep -o 'token:"[A-Za-z0-9_=-]*"' | head -n 1 | cut -d'"' -f2)
+    printf '%s' "${tok:-$DPI_FAST_TOKEN_OLD}"
+}
 DPI_SOCKS_PORT="19890"
 DPI_SOCKS_PID="/tmp/qmanager_tpws_socks.pid"
 # Tampering recipe for the socks leg: the saved preset, so it measures what the engine runs.
@@ -100,7 +111,7 @@ _dpi_verify_error() {
 _dpi_fast_url() {
     # One fresh signed Netflix-CDN target URL from fast.com's API, or nothing.
     local api url
-    api=$(curl -sS -m 15 "$DPI_FAST_API" 2>/dev/null) || return 1
+    api=$(curl -sS -m 15 "$DPI_FAST_API&token=$(fast_token)" 2>/dev/null) || return 1
     url=$(printf '%s' "$api" | jq -r '.targets[0].url // empty' 2>/dev/null)
     case "$url" in
         https://*) printf '%s' "$url" ;;
