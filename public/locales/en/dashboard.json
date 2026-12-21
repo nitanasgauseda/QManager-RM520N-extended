@@ -421,7 +421,9 @@
       "router_down": "Router Not Responding",
       "router_up": "Router Back",
       "safe_change_reverted": "Change Undone",
-      "safe_change_failed": "Change Not Undone"
+      "safe_change_failed": "Change Not Undone",
+      "band_finder": "Band finder",
+      "tower_finder": "Tower finder"
     }
   },
   "connection_quality": {

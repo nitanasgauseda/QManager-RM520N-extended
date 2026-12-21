@@ -274,5 +274,6 @@
   "ota_staged_changed": "L'aggiornamento scaricato è cambiato dopo la verifica. Scaricalo di nuovo.",
   "ota_check_failed": "Impossibile raggiungere il server delle release. Controlla la connessione internet.",
   "ota_rate_limited": "Il server delle release sta limitando le richieste. Riprova più tardi.",
-  "invalid_mode": "Modalità di rete sconosciuta"
+  "invalid_mode": "Modalità di rete sconosciuta",
+  "tower_finder_running": "La ricerca torre è in corso. Fermala o attendi che finisca."
 }

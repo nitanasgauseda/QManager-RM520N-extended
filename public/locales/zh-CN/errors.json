@@ -274,5 +274,6 @@
   "ota_staged_changed": "已下载的更新在校验后发生了变化。请重新下载。",
   "ota_check_failed": "无法连接发布服务器。请检查网络连接。",
   "ota_rate_limited": "发布服务器正在限制请求。请稍后重试。",
-  "invalid_mode": "未知的网络模式"
+  "invalid_mode": "未知的网络模式",
+  "tower_finder_running": "基站查找正在运行。请停止它或等待其结束。"
 }

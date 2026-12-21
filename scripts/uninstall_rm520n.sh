@@ -307,7 +307,8 @@ rm -f /usrdata/qmanager/secaudit_alert.txt /tmp/qmanager_secaudit*
 # GPS.
 rm -rf /tmp/qmanager_gnss*
 # Band finder, Home Assistant / Prometheus.
-rm -f /tmp/qmanager_band_finder* /tmp/qmanager_homeauto*
+rm -rf /tmp/qmanager_band_finder.work /tmp/qmanager_tower_finder.work
+rm -f /tmp/qmanager_tower_finder* /tmp/qmanager_band_finder* /tmp/qmanager_homeauto*
 
 # Scenario schedule timer teardown — this .timer is armed live at runtime
 # by qmanager_scenario_schedule_arm (see the profile Connection Scenario

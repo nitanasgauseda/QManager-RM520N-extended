@@ -421,7 +421,9 @@
       "router_down": "路由器無回應",
       "router_up": "路由器恢復",
       "safe_change_reverted": "變更已復原",
-      "safe_change_failed": "變更未能復原"
+      "safe_change_failed": "變更未能復原",
+      "band_finder": "頻段優選",
+      "tower_finder": "基地台搜尋"
     }
   },
   "connection_quality": {

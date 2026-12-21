@@ -358,6 +358,7 @@ _bf_abort() { _bf_finalize "$1" "$2"; exit 0; }
 _bf_preflight() {  # sets nothing; calls _bf_abort skipped <reason>
     command -v speedtest >/dev/null 2>&1 || _bf_abort skipped no_speedtest
     [ "$(jq -r '(.lte.enabled == true) or (.nr_sa.enabled == true)' "$BF_TOWER_CONF" 2>/dev/null)" = true ] && _bf_abort skipped tower_lock
+    pid_is "$(cat /tmp/qmanager_tower_finder.pid 2>/dev/null)" qmanager_tower_finder && _bf_abort skipped speedtest_running
     pid_is "$(cat "$BF_FAILOVER_PID" 2>/dev/null)" qmanager_band_failover && _bf_abort skipped band_failover
     pid_alive "$(cat "$BF_SPEEDTEST_PID" 2>/dev/null)" && _bf_abort skipped speedtest_running
     _bf_data_ok || _bf_abort skipped no_data

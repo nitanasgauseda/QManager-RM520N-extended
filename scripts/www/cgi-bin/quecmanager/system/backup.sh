@@ -19,7 +19,7 @@ sms_alerts.json discord_bot.json telegram_alerts.json sms_forwarding.json tower_
 ttl_state ethernet_speed sites.json apn_setting.json apn_names.json ippt_config.json active_scenario
 active_profile video_domains.txt tailscale_ssh cell_guard.json tower_map.json insights.json
 dnsguard.json wan_block.conf watch.json wan_stealth lan_ipv6_off
-honeypot.json stealth_sms.json ip_rotate.json chaff.json band_finder.json secaudit.json integrity.json gnss.json
+honeypot.json stealth_sms.json ip_rotate.json chaff.json band_finder.json tower_finder.json secaudit.json integrity.json gnss.json
 homeauto.json ddns.json tether_mask tr069_block sms_storage"
 ALLOW_DIRS="profiles scenarios"
 # Accepted in a backup but never written back: the modem holds the real value, so restoring only the
@@ -174,6 +174,7 @@ norm stealth_sms.json SS_CONFIG  stealth_sms.sh ss_config
 norm ip_rotate.json   IR_CONFIG  ip_rotate.sh   ip_rotate_config
 norm chaff.json       CH_CONFIG  chaff.sh       chaff_config
 norm band_finder.json BF_CONFIG  band_finder.sh band_finder_config
+norm tower_finder.json TF_CONFIG tower_finder.sh tower_finder_config
 norm secaudit.json    SAU_CONFIG secaudit.sh    secaudit_config
 norm integrity.json   IT_CONFIG  integrity.sh   integrity_config
 norm gnss.json        GN_CONFIG  gnss.sh        gnss_config

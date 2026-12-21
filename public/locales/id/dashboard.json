@@ -421,7 +421,9 @@
       "router_down": "Router Tidak Merespons",
       "router_up": "Router Kembali",
       "safe_change_reverted": "Perubahan Dibatalkan",
-      "safe_change_failed": "Perubahan Gagal Dibatalkan"
+      "safe_change_failed": "Perubahan Gagal Dibatalkan",
+      "band_finder": "Pencari band",
+      "tower_finder": "Pencari menara"
     }
   },
   "connection_quality": {

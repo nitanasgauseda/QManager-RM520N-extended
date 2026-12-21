@@ -1,0 +1,490 @@
+#!/bin/sh
+# qmanager_tower_finder — root worker for the tower finder. Verbs (sudoers grants the bare path):
+#   run       start a test run in the background, returns at once
+#   stop      stop the running test and put the original tower lock back
+#   restore   put the original lock back after a run that died (internal, also called by the poller)
+#   job       internal: the run itself
+# See docs/reference/tower-finder.md.
+
+PATH=/opt/bin:/opt/sbin:/usr/bin:/usr/sbin:/bin:/sbin:$PATH
+export PATH
+umask 022
+
+[ -n "${SUDO_USER:-}" ] && for _v in $(env | sed -n 's/^\(TF_[A-Z_]*\)=.*/\1/p'); do unset "$_v"; done
+
+[ -f /usr/lib/qmanager/qlog.sh ] && . /usr/lib/qmanager/qlog.sh
+command -v qlog_init >/dev/null 2>&1 || { qlog_init() { :; }; qlog_info() { :; }; qlog_warn() { :; }; qlog_error() { :; }; qlog_debug() { :; }; }
+qlog_init "tower_finder"
+[ -f /usr/lib/qmanager/platform.sh ] && . /usr/lib/qmanager/platform.sh
+command -v pid_alive >/dev/null 2>&1 || pid_alive() { [ -n "$1" ] && [ -d "/proc/$1" ]; }
+EVENTS_FILE="${EVENTS_FILE:-/tmp/qmanager_events.json}"
+MAX_EVENTS=300
+if [ -f /usr/lib/qmanager/events.sh ]; then . /usr/lib/qmanager/events.sh; else append_event() { :; }; fi
+. /usr/lib/qmanager/tower_lock_mgr.sh
+. /usr/lib/qmanager/safe_change.sh
+. /usr/lib/qmanager/tower_finder.sh
+
+: "${TF_STATUS:=/tmp/qmanager_status.json}"
+: "${TF_OWN:=/etc/qmanager/tower_finder_lock.json}"     # the lock this feature applied, {earfcn, pci}
+: "${TF_MIN_RSRP:=-112}"
+: "${TF_MAX_CELLS:=4}"
+: "${TF_SPEEDTEST_PID:=/tmp/qmanager_speedtest.pid}"
+: "${TF_WORK:=/tmp/qmanager_tower_finder.work}"
+: "${TF_PING_HOST:=1.1.1.1}"
+: "${TF_DROP_WAIT:=8}"
+: "${TF_REG_WAIT:=90}"
+: "${TF_FAIL_AFTER:=180}"
+: "${TF_SETTLE:=20}"
+: "${TF_CELL_WAIT:=60}"
+: "${TF_ST_TIMEOUT:=120}"
+TF_GAIN=1.15
+
+_tf_child=""; _tf_nap=""; _tf_finishing=0; _tf_have_base=0; _tf_started=0
+_tf_total=0; _tf_step=0; _tf_winner=null; _tf_sid=""
+_tf_prev=""                      # unlocked | "<earfcn> <pci>" (a lock an earlier run applied)
+_tf_s_pci=""; _tf_s_earfcn=""; _tf_s_band=""
+_tf_lte_used=""; _tf_nr_used=""
+_tf_dl=""; _tf_ul=""; _tf_ping=""
+
+_tf_event() { append_event tower_finder "$1" "${2:-info}"; return 0; }
+
+_tf_progress() {  # <step> <label> <phase>
+    _tf_step="$1"
+    jq -n -c --argjson s "$1" --argjson t "$_tf_total" --arg l "$2" --arg p "$3" \
+        '{step: $s, total: $t, label: $l, phase: $p}' | _tf_write "$TF_PROGRESS"
+}
+
+_tf_sleep() {
+    sleep "$1" &
+    _tf_nap=$!
+    wait "$_tf_nap" 2>/dev/null
+    _tf_nap=""
+}
+
+_tf_data_ok() { ping -c 1 -W 3 "$TF_PING_HOST" >/dev/null 2>&1; }
+
+# _tf_wait_data <secs> — 0 as soon as the ping answers, 1 after <secs>.
+_tf_wait_data() {
+    local t=0
+    while :; do
+        _tf_data_ok && return 0
+        [ "$t" -ge "$1" ] && return 1
+        _tf_sleep 3
+        t=$((t + 3))
+    done
+}
+
+# _tf_run <secs> <outfile> <cmd...> — stdout to <outfile>; 0 on a clean exit, 1 on failure or timeout.
+_tf_run() {
+    local secs="$1" out="$2" t=0 rc timed=0
+    shift 2
+    "$@" > "$out" 2>/dev/null </dev/null &
+    _tf_child=$!
+    while kill -0 "$_tf_child" 2>/dev/null; do
+        if [ "$t" -ge "$secs" ]; then timed=1; kill "$_tf_child" 2>/dev/null; break; fi
+        _tf_sleep 1
+        t=$((t + 1))
+    done
+    wait "$_tf_child" 2>/dev/null
+    rc=$?
+    [ "$timed" = "1" ] && rc=1
+    _tf_child=""
+    return $rc
+}
+
+# --- Locks ---------------------------------------------------------------------
+
+# _tf_lock <unlocked|"earfcn pci"> — modem only, the saved Tower Locking settings are not touched.
+_tf_lock() {
+    local live out
+    live=$(tower_read_lte_lock)
+    if [ "$1" = unlocked ]; then
+        [ "$live" = unlocked ] && return 0
+        tower_write_begin
+        out=$(tower_unlock_lte) || return 1
+    else
+        [ "$live" = "locked 1 $1" ] && return 0
+        tower_write_begin
+        out=$(tower_lock_lte 1 $1) || return 1
+    fi
+    [ -n "$out" ]
+}
+
+# Put the lock from before the run back; a second try when the link does not come back.
+_tf_restore() {
+    [ "$_tf_have_base" = "1" ] || return 0
+    if ! _tf_lock "$_tf_prev" || ! _tf_wait_data "$TF_FAIL_AFTER"; then
+        _tf_lock "$_tf_prev" || return 1
+        if ! _tf_wait_data "$TF_FAIL_AFTER"; then
+            # Whatever the old lock was, no lock at all is the safest state left.
+            _tf_event "No data after restoring the tower lock, letting the network choose" error
+            _tf_release || return 1
+        fi
+    fi
+    [ "$_tf_prev" = unlocked ] || tower_spawn_failover_watcher >/dev/null
+    mtu_reapply_after_bounce
+    rm -f "$TF_BASELINE"
+}
+
+# Clear our lock in the modem and in the Tower Locking settings.
+_tf_release() {
+    tower_do_lte_unlock || return 1
+    rm -f "$TF_OWN"
+    _tf_prev=unlocked
+}
+
+_tf_load_pending() {
+    [ -f "$TF_BASELINE" ] || return 1
+    _tf_prev=$(jq -r '.lock // ""' "$TF_BASELINE" 2>/dev/null)
+    case "$_tf_prev" in unlocked) ;; *[!0-9\ ]*|'') _tf_prev=unlocked ;; esac
+    _tf_have_base=1
+}
+
+# Is the saved LTE lock the one an earlier run applied?
+_tf_owns_lock() {
+    local own conf
+    own=$(jq -r '[.earfcn, .pci] | map(tostring) | join(" ")' "$TF_OWN" 2>/dev/null)
+    conf=$(jq -r '[.lte.cells[] | select(. != null)] | if length == 1 then (.[0] | [.earfcn, .pci] | map(tostring) | join(" ")) else "" end' "$TOWER_CONFIG_FILE" 2>/dev/null)
+    [ -n "$own" ] && [ "$own" = "$conf" ]
+}
+
+# --- Cells ---------------------------------------------------------------------
+
+# Sets _tf_s_pci, _tf_s_earfcn, _tf_s_band from the LTE serving cell (LTE or NSA anchor); rc 2 on 5G SA.
+_tf_serving() {
+    local out
+    _tf_s_pci=""; _tf_s_earfcn=""; _tf_s_band=""
+    out=$(qcmd 'AT+QENG="servingcell"' 2>/dev/null) || return 1
+    case "$out" in *'"NR5G-SA"'*) return 2 ;; esac
+    set -- $(printf '%s\n' "$out" | tr -d '\r' | awk -F, '
+        /^\+QENG:/ { for (i = 1; i <= NF; i++) { v = $i; gsub(/^.*: */, "", v); gsub(/"/, "", v)
+            if (v == "LTE" && $(i + 5) ~ /^[0-9]+$/ && $(i + 6) ~ /^[0-9]+$/) { print $(i + 5), $(i + 6), $(i + 7); exit } } }')
+    [ -n "$2" ] || return 1
+    _tf_s_pci="$1"; _tf_s_earfcn="$2"; _tf_s_band="$3"
+}
+
+# $TF_WORK/cands: "earfcn pci rsrp", strongest first. Three reads, because each lists only what was just measured.
+_tf_build_candidates() {
+    local n=0
+    : > "$TF_WORK/nb"
+    while [ "$n" -lt 3 ]; do
+        [ "$n" -gt 0 ] && _tf_sleep 5
+        qcmd 'AT+QENG="neighbourcell"' 2>/dev/null | tr -d '\r ' | awk -F, '
+            /^\+QENG:"neighbourcellint(ra|er)","LTE"/ && $3 ~ /^[0-9]+$/ && $4 ~ /^[0-9]+$/ && $6 ~ /^-[0-9]+$/ { print $3, $4, $6 }' >> "$TF_WORK/nb"
+        n=$((n + 1))
+    done
+    awk -v min="$TF_MIN_RSRP" -v se="$_tf_s_earfcn" -v sp="$_tf_s_pci" '
+        $3 + 0 >= min + 0 && !($1 == se && $2 == sp) { k = $1 " " $2; if (!(k in b) || $3 + 0 > b[k]) b[k] = $3 + 0 }
+        END { for (k in b) print k, b[k] }' "$TF_WORK/nb" | sort -k3,3nr | head -n "$TF_MAX_CELLS" > "$TF_WORK/cands"
+}
+
+# Sets _tf_lte_used and _tf_nr_used (space separated, in carrier order) from AT+QCAINFO.
+_tf_ca_scan() {
+    local out
+    _tf_lte_used=""; _tf_nr_used=""
+    out=$(qcmd 'AT+QCAINFO' 2>/dev/null) || return 1
+    out=$(printf '%s\n' "$out" | awk '
+        /^\+QCAINFO:/ {
+            if (match($0, /LTE BAND [0-9]+/)) { b = substr($0, RSTART + 9, RLENGTH - 9); if (!(b in sl)) { sl[b] = 1; sp = (l == "") ? "" : " "; l = l sp b } }
+            if (match($0, /NR5G BAND [0-9]+/)) { b = substr($0, RSTART + 10, RLENGTH - 10); if (!(b in sn)) { sn[b] = 1; sp = (n == "") ? "" : " "; n = n sp b } }
+        }
+        END { print l; print n }')
+    {
+        IFS= read -r _tf_lte_used
+        IFS= read -r _tf_nr_used
+    } <<EOF
+$out
+EOF
+    return 0
+}
+
+_tf_ca_summary() {  # "B3+B7+n78" from the last _tf_ca_scan
+    local b s=""
+    for b in $_tf_lte_used; do [ -n "$s" ] && s="$s+"; s="${s}B$b"; done
+    for b in $_tf_nr_used; do [ -n "$s" ] && s="$s+"; s="${s}n$b"; done
+    printf '%s' "$s"
+}
+
+# --- One measurement -----------------------------------------------------------
+
+_tf_row() {  # <label> <earfcn> <pci> <rsrp> <status> <bands> <outfile> — dl/ul/ping from globals
+    local score=null
+    if [ "$5" = ok ]; then score=$(awk -v a="$_tf_dl" -v b="$_tf_ul" 'BEGIN { printf "%.1f", a + b }'); fi
+    case "$_tf_dl" in ''|*[!0-9.]*) _tf_dl=null ;; esac
+    case "$_tf_ul" in ''|*[!0-9.]*) _tf_ul=null ;; esac
+    case "$_tf_ping" in ''|*[!0-9.]*) _tf_ping=null ;; esac
+    jq -n -c --arg label "$1" --arg e "$2" --arg p "$3" --arg r "$4" --arg st "$5" --arg bands "$6" \
+        --argjson dl "$_tf_dl" --argjson ul "$_tf_ul" --argjson ping "$_tf_ping" --argjson score "$score" \
+        '{label: $label, cell: {earfcn: ($e | tonumber? // null), pci: ($p | tonumber? // null), rsrp: ($r | tonumber? // null)},
+          dl_mbps: $dl, ul_mbps: $ul, ping_ms: $ping, score: $score, bands: $bands, status: $st}' > "$7"
+}
+
+# One Ookla run on the fixed server; sets _tf_dl _tf_ul _tf_ping (Mbps, Mbps, ms).
+_tf_speedtest() {
+    local out="$TF_WORK/st.json" v
+    _tf_dl=""; _tf_ul=""; _tf_ping=""
+    _tf_run "$TF_ST_TIMEOUT" "$out" speedtest --accept-license --accept-gdpr -f json $_tf_sid || return 1
+    v=$(jq -r 'select(.type == "result" and (.download.bandwidth | type) == "number" and (.upload.bandwidth | type) == "number")
+        | [(.download.bandwidth * 8 / 1000000 * 10 | round / 10), (.upload.bandwidth * 8 / 1000000 * 10 | round / 10),
+           (.ping.latency | if type == "number" then (. * 10 | round / 10) else "null" end)] | map(tostring) | join(" ")' "$out" 2>/dev/null | tail -n 1)
+    set -- $v
+    [ -n "$2" ] || return 1
+    _tf_dl="$1"; _tf_ul="$2"; _tf_ping="$3"
+}
+
+# _tf_measure <label> <unlocked|"earfcn pci"> <rsrp> <rowfile> — 0 ok; 1 no link or not on that cell; 2 test failed, link fine.
+_tf_measure() {
+    local bands="" want_e="" want_p=""
+    _tf_dl=""; _tf_ul=""; _tf_ping=""
+    [ "$2" = unlocked ] || { want_e="${2% *}"; want_p="${2#* }"; }
+    if ! _tf_lock "$2"; then _tf_row "$1" "$want_e" "$want_p" "$3" failed "" "$4"; return 1; fi
+    _tf_sleep "$TF_DROP_WAIT"
+    _tf_progress "$_tf_step" "$1" connect
+    if ! _tf_wait_data "$TF_CELL_WAIT"; then _tf_row "$1" "$want_e" "$want_p" "$3" failed "" "$4"; return 1; fi
+    _tf_progress "$_tf_step" "$1" settle
+    _tf_sleep "$TF_SETTLE"
+    _tf_serving
+    if [ -n "$want_p" ] && { [ "$_tf_s_pci" != "$want_p" ] || [ "$_tf_s_earfcn" != "$want_e" ]; }; then
+        _tf_row "$1" "$want_e" "$want_p" "$3" failed "" "$4"; return 1
+    fi
+    _tf_ca_scan && bands=$(_tf_ca_summary)
+    _tf_progress "$_tf_step" "$1" test
+    if ! _tf_speedtest; then _tf_row "$1" "${want_e:-$_tf_s_earfcn}" "${want_p:-$_tf_s_pci}" "$3" failed "$bands" "$4"; return 2; fi
+    _tf_row "$1" "${want_e:-$_tf_s_earfcn}" "${want_p:-$_tf_s_pci}" "$3" ok "$bands" "$4"
+}
+
+# --- Result --------------------------------------------------------------------
+
+# Builds $TF_WORK/final.ndjson (baseline row first) and sets _tf_winner (index or null).
+_tf_assemble() {
+    : > "$TF_WORK/final.ndjson"
+    _tf_winner=null
+    [ -s "$TF_WORK/base1.json" ] || { cat "$TF_WORK/rows.ndjson" >> "$TF_WORK/final.ndjson" 2>/dev/null; return 0; }
+    cat "$TF_WORK/base1.json" "$TF_WORK/base2.json" 2>/dev/null | jq -s -c '
+        def r1: . * 10 | round / 10;
+        [.[] | select(.status == "ok")] as $o
+        | .[0] + {label: "Network choice", status: (if ($o | length) > 0 then "ok" else "failed" end),
+            dl_mbps: (if ($o | length) > 0 then ($o | map(.dl_mbps) | add / length | r1) else null end),
+            ul_mbps: (if ($o | length) > 0 then ($o | map(.ul_mbps) | add / length | r1) else null end),
+            ping_ms: ($o | map(.ping_ms) | map(select(. != null)) | if length > 0 then (add / length | r1) else null end),
+            score: (if ($o | length) > 0 then ($o | map(.score) | add / length | r1) else null end)}' >> "$TF_WORK/final.ndjson"
+    cat "$TF_WORK/rows.ndjson" >> "$TF_WORK/final.ndjson" 2>/dev/null
+    _tf_winner=$(jq -s -c --argjson g "$TF_GAIN" '
+        . as $c | ($c[0].score) as $b
+        | if $b == null or $b <= 0 then null
+          else ([range(1; length)] | map(select($c[.].status == "ok" and $c[.].score >= $b * $g)) | sort_by(-$c[.].score) | .[0]) end' "$TF_WORK/final.ndjson")
+    [ -n "$_tf_winner" ] || _tf_winner=null
+}
+
+_tf_write_result() {  # <status> <reason> <applied true|false>
+    jq -n -c --argjson started "$_tf_started" --argjson finished "$(date +%s)" --arg status "$1" --arg reason "$2" \
+        --argjson applied "$3" --argjson winner "$_tf_winner" --slurpfile c "$TF_WORK/final.ndjson" \
+        '{started: $started, finished: $finished, status: $status, reason: $reason, applied: $applied, winner: $winner, candidates: $c}' \
+        | _tf_write "$TF_LAST"
+}
+
+# _tf_finalize <status> <reason> — the winner is applied only after a clean run; otherwise the old lock comes back.
+_tf_finalize() {
+    local st="$1" reason="$2" applied=false ab label="" gain="" e p
+    _tf_finishing=1
+    mkdir -p "$TF_WORK" 2>/dev/null
+    _tf_assemble
+    ab=$(tower_finder_config | jq -r '.apply_best')
+    if [ "$_tf_have_base" = "1" ] && [ "$st" = done ] && [ "$_tf_winner" != null ]; then
+        set -- $(jq -s -r --argjson w "$_tf_winner" '.[$w].cell | [.earfcn, .pci] | join(" ")' "$TF_WORK/final.ndjson")
+        e="$1"; p="$2"
+        label=$(jq -s -r --argjson w "$_tf_winner" '.[$w].label' "$TF_WORK/final.ndjson")
+        gain=$(jq -s -r --argjson w "$_tf_winner" '((.[$w].score / .[0].score - 1) * 100 | round)' "$TF_WORK/final.ndjson")
+        if [ "$ab" = true ]; then
+            _tf_progress "$_tf_step" "$label" apply
+            # Signal failover on: it releases the lock by itself when the cell gets weak.
+            tower_config_update '.failover.enabled = true'
+            if tower_do_lte_lock_cell "$e" "$p" && _tf_wait_data "$TF_FAIL_AFTER"; then
+                applied=true
+                jq -n -c --argjson e "$e" --argjson p "$p" '{earfcn: $e, pci: $p}' | _tf_write "$TF_OWN"
+                rm -f "$TF_BASELINE"
+            else
+                reason=apply_failed
+                _tf_release
+            fi
+        fi
+    fi
+    if [ "$_tf_have_base" = "1" ] && [ "$applied" = false ] && [ "$reason" != apply_failed ]; then
+        _tf_progress "$_tf_step" "Restoring your settings" restore
+        # An old automatic lock that no longer wins is dropped; every other case gets the old state back.
+        if [ "$st" = done ] && [ "$_tf_winner" = null ] && [ "$ab" = true ] && [ "$_tf_prev" != unlocked ] && _tf_base_ok; then
+            _tf_release && rm -f "$TF_BASELINE"
+        else _tf_restore; fi
+    fi
+    [ "$reason" = apply_failed ] && rm -f "$TF_BASELINE"
+    [ "$st" = done ] && [ "$_tf_winner" = null ] && reason=no_winner
+    _tf_write_result "$st" "$reason" "$applied"
+    case "$st" in
+        done)
+            if [ "$applied" = true ]; then _tf_event "Tower finder locked to $label (${gain}% faster)"
+            elif [ "$_tf_winner" != null ]; then _tf_event "Tower finder found $label ${gain}% faster than the network's choice"
+            else _tf_event "Tower finder finished, no cell beat the network's choice"; fi ;;
+        skipped) _tf_event "Tower finder did not run ($reason)" ;;
+        stopped) _tf_event "Tower finder stopped, original tower lock restored" warning ;;
+        *) _tf_event "Tower finder failed ($reason)" warning ;;
+    esac
+}
+
+_tf_base_ok() { jq -s -e '.[0].status == "ok"' "$TF_WORK/final.ndjson" >/dev/null 2>&1; }
+
+# One-cell lock through the same code as the Tower Locking page.
+tower_do_lte_lock_cell() { tower_lte_cell_args "$1" "$2" "" "" "" ""; tower_do_lte_lock "$1" "$2" "" "" "" ""; }
+
+# --- Claim, traps, run ---------------------------------------------------------
+
+_tf_claim() {
+    _tf_running && [ "$(cat "$TF_PID" 2>/dev/null)" != "$$" ] && return 1
+    printf '%s\n' "$$" > "$TF_PID"
+}
+
+_tf_cleanup() {
+    [ "$(cat "$TF_PID" 2>/dev/null)" = "$$" ] && rm -f "$TF_PID"
+    rm -f "$TF_PROGRESS"
+    rm -rf "$TF_WORK"
+}
+
+# TERM restores the original locks before leaving; a second TERM during the restore is ignored.
+_tf_on_term() {
+    [ -n "$_tf_child" ] && kill "$_tf_child" 2>/dev/null
+    [ -n "$_tf_nap" ] && kill "$_tf_nap" 2>/dev/null
+    [ "$_tf_finishing" = "1" ] && return 0
+    _tf_finalize stopped stopped_by_user
+    exit 0
+}
+
+_tf_abort() { _tf_finalize "$1" "$2"; exit 0; }
+
+_tf_preflight() {
+    command -v speedtest >/dev/null 2>&1 || _tf_abort skipped no_speedtest
+    pid_is "$(cat /tmp/qmanager_band_finder.pid 2>/dev/null)" qmanager_band_finder && _tf_abort skipped band_finder
+    pid_is "$(cat /tmp/qmanager_ip_rotate.pid 2>/dev/null)" qmanager_ip_rotate && _tf_abort skipped busy
+    pid_is "$(cat /tmp/qmanager_profile_apply.pid 2>/dev/null)" qmanager_profile_apply && _tf_abort skipped busy
+    pid_is "$(cat /tmp/qmanager_update.pid 2>/dev/null)" qmanager_update && _tf_abort skipped busy
+    [ -f "$SC_PENDING" ] && _tf_abort skipped pending_change
+    [ "$(jq -r '.schedule.enabled == true' "$TOWER_CONFIG_FILE" 2>/dev/null)" = true ] && _tf_abort skipped tower_schedule
+    [ "$(jq -r '.nr_sa.enabled == true' "$TOWER_CONFIG_FILE" 2>/dev/null)" = true ] && _tf_abort skipped tower_lock
+    pid_alive "$(cat "$TF_SPEEDTEST_PID" 2>/dev/null)" && _tf_abort skipped speedtest_running
+    _tf_data_ok || _tf_abort skipped no_data
+    _tf_serving
+    [ $? -eq 2 ] && _tf_abort skipped nr_sa
+    return 0
+}
+
+job() {
+    local i=0 e p r lab live
+    _tf_claim || exit 0
+    trap _tf_cleanup EXIT
+    trap _tf_on_term INT TERM HUP
+    _tf_started=$(date +%s)
+    mkdir -p "$TF_WORK" && : > "$TF_WORK/rows.ndjson" || exit 1
+    export HOME="${HOME:-/root}" USER="${USER:-root}" LOGNAME="${LOGNAME:-root}" TMPDIR="${TMPDIR:-/tmp}" LANG="${LANG:-C}" LC_ALL="${LC_ALL:-C}" TERM="${TERM:-xterm}"
+    _tf_progress 0 "Checking the connection" prepare
+    _tf_event "Tower finder started"
+
+    # A previous run that died leaves a test lock behind; undo that first.
+    if _tf_load_pending; then _tf_restore; _tf_have_base=0; fi
+
+    _tf_preflight
+
+    live=$(tower_read_lte_lock)
+    case "$live" in
+        error) _tf_abort failed modem_error ;;
+        unlocked)
+            _tf_prev=unlocked
+            # Our lock did not survive a reboot: tidy the saved setting so the page tells the truth.
+            if [ "$(tower_config_get .lte.enabled)" = true ]; then
+                _tf_owns_lock || _tf_abort skipped tower_lock
+                _tf_release || _tf_abort failed modem_error
+            fi ;;
+        "locked 1 "*)
+            _tf_owns_lock || _tf_abort skipped tower_lock
+            _tf_prev="${live#locked 1 }" ;;
+        *) _tf_abort skipped tower_lock ;;
+    esac
+
+    _tf_sid=$(speedtest --servers --accept-license --accept-gdpr -f json 2>/dev/null \
+        | jq -r '.servers[0].id | if type == "number" then tostring else "" end' 2>/dev/null | head -n 1)
+    [ -n "$_tf_sid" ] || _tf_abort skipped no_server
+    _tf_sid="-s $_tf_sid"
+
+    jq -n -c --arg l "$_tf_prev" '{lock: $l}' | _tf_write "$TF_BASELINE" || _tf_abort failed modem_error
+    _tf_have_base=1
+    # The signal failover would read our test drops as a weak cell.
+    [ "$_tf_prev" = unlocked ] || tower_kill_failover_watcher
+
+    _tf_total=2
+    _tf_progress 1 "Network choice" prepare
+    _tf_measure "Network choice" unlocked "" "$TF_WORK/base1.json" || _tf_abort failed baseline_failed
+    _tf_serving
+    [ $? -eq 2 ] && _tf_abort skipped nr_sa
+    [ -n "$_tf_s_pci" ] || _tf_abort failed modem_error
+    _tf_build_candidates
+    # An earlier winner is always compared again, even when it is not in the neighbour list now.
+    if [ "$_tf_prev" != unlocked ] && [ "$_tf_prev" != "$_tf_s_earfcn $_tf_s_pci" ] && ! grep -q "^$_tf_prev " "$TF_WORK/cands"; then
+        printf '%s -\n' "$_tf_prev" >> "$TF_WORK/cands"
+    fi
+    [ -s "$TF_WORK/cands" ] || _tf_abort skipped no_candidates
+    _tf_total=$(( $(wc -l < "$TF_WORK/cands") + 2 ))
+
+    while read -r e p r; do
+        i=$((i + 1))
+        lab="PCI $p · EARFCN $e"
+        _tf_progress $((i + 1)) "$lab" prepare
+        _tf_measure "$lab" "$e $p" "$r" "$TF_WORK/row.json"
+        if [ $? -eq 1 ]; then
+            _tf_lock unlocked
+            _tf_wait_data "$TF_FAIL_AFTER" || _tf_abort failed no_data_after_restore
+        fi
+        cat "$TF_WORK/row.json" >> "$TF_WORK/rows.ndjson"
+    done < "$TF_WORK/cands"
+
+    _tf_progress "$_tf_total" "Network choice" prepare
+    _tf_measure "Network choice" unlocked "" "$TF_WORK/base2.json" || rm -f "$TF_WORK/base2.json"
+    _tf_finalize done ""
+}
+
+case "$1" in
+    run)
+        _tf_running && { echo '{"success":false,"error":"already_running"}'; exit 1; }
+        [ -x "$0" ] || { echo '{"success":false,"error":"failed"}'; exit 1; }
+        if command -v setsid >/dev/null 2>&1; then
+            ( setsid "$0" job </dev/null >/dev/null 2>&1 & )
+        else
+            ( nohup "$0" job </dev/null >/dev/null 2>&1 & )
+        fi
+        i=0
+        while [ "$i" -lt 5 ]; do
+            sleep 1
+            _tf_running && { echo '{"success":true}'; exit 0; }
+            i=$((i + 1))
+        done
+        echo '{"success":false,"error":"failed"}'
+        exit 1
+        ;;
+    stop)
+        if _tf_running; then
+            kill -TERM "$(cat "$TF_PID")" 2>/dev/null
+            echo '{"success":true}'
+        elif [ -f "$TF_BASELINE" ]; then
+            if command -v setsid >/dev/null 2>&1; then ( setsid "$0" restore </dev/null >/dev/null 2>&1 & ); else ( nohup "$0" restore </dev/null >/dev/null 2>&1 & ); fi
+            echo '{"success":true}'
+        else
+            echo '{"success":false,"error":"not_running"}'
+            exit 1
+        fi
+        ;;
+    restore)
+        _tf_claim || exit 0
+        trap _tf_cleanup EXIT
+        _tf_load_pending || exit 0
+        _tf_restore
+        _tf_event "Tower finder put the original tower lock back" warning
+        ;;
+    job) job ;;
+    *) echo '{"success":false,"error":"unknown_verb"}'; exit 64 ;;
+esac

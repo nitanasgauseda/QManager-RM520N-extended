@@ -421,7 +421,9 @@
       "router_down": "Routeur ne répond plus",
       "router_up": "Routeur rétabli",
       "safe_change_reverted": "Changement annulé",
-      "safe_change_failed": "Changement non annulé"
+      "safe_change_failed": "Changement non annulé",
+      "band_finder": "Recherche de bandes",
+      "tower_finder": "Recherche d'antenne"
     }
   },
   "connection_quality": {

@@ -274,5 +274,6 @@
   "ota_staged_changed": "已下載的更新在檢查後發生變更。請重新下載。",
   "ota_check_failed": "無法連線至發佈伺服器。請檢查網路連線。",
   "ota_rate_limited": "發佈伺服器正在限制要求。請稍後再試。",
-  "invalid_mode": "未知的網路模式"
+  "invalid_mode": "未知的網路模式",
+  "tower_finder_running": "基地台搜尋正在執行。請停止它或等待其結束。"
 }

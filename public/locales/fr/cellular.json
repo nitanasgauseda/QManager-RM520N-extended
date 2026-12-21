@@ -3426,5 +3426,98 @@
     "toast_radio_off_failed": "Impossible de couper la radio.",
     "toast_restored": "Radio rétablie.",
     "toast_restore_failed": "Impossible de rétablir la radio."
+  },
+  "tower_finder": {
+    "title": "Recherche d'antenne",
+    "description": "Teste le débit des cellules autour de vous selon un horaire et trouve la moins chargée.",
+    "state": {
+      "running": "En cours",
+      "scheduled": "Planifié",
+      "off": "Désactivé"
+    },
+    "enable_label": "Test automatique",
+    "consequence": "La connexion coupe brièvement pendant le test, et chaque passage consomme plusieurs Go de données.",
+    "off": "Non",
+    "on": "Oui",
+    "mode_label": "Quand une cellule plus rapide est trouvée",
+    "mode_report": "Rapport seul",
+    "mode_apply": "Appliquer la meilleure",
+    "mode_report_consequence": "Le réseau continue de choisir la cellule après le test.",
+    "mode_apply_consequence": "Le modem est verrouillé sur la cellule la plus rapide si elle dépasse le choix du réseau de 15 % ou plus. Le verrouillage est levé quand son signal faiblit.",
+    "schedule_label": "Planning",
+    "day_label": "Jour",
+    "hour_label": "Heure",
+    "every_day": "Tous les jours",
+    "progress": {
+      "step": "Étape {{step}} sur {{total}}",
+      "starting": "Démarrage…"
+    },
+    "last_run": "Dernier passage",
+    "never_run": "Aucun test n'a encore été lancé.",
+    "run_status": {
+      "done": "Terminé",
+      "skipped": "Ignoré",
+      "failed": "Échec",
+      "stopped": "Arrêté"
+    },
+    "result": {
+      "fastest": "La plus rapide",
+      "applied": "Appliquée",
+      "download": "Réception",
+      "upload": "Envoi",
+      "ping": "{{ms}} ms",
+      "no_connection": "Pas de connexion",
+      "no_winner": "Aucune cellule n'était plus rapide d'au moins 15 % que le choix du réseau."
+    },
+    "unsaved": "Modifications non enregistrées",
+    "next_run": "Prochain test : {{when}}",
+    "discard": "Annuler les modifications",
+    "stop": "Arrêter",
+    "run_now": "Lancer maintenant",
+    "run_blocked_dirty": "Enregistrez ou annulez d'abord vos modifications.",
+    "save": "Enregistrer",
+    "blocked_clean": "Aucune modification à enregistrer",
+    "confirm": {
+      "title": "Lancer la recherche d'antenne maintenant ?",
+      "description": "La connexion se coupera brièvement plusieurs fois pendant environ 15 minutes et le test consomme plusieurs Go de données.",
+      "cancel": "Annuler"
+    },
+    "load_failed": "Impossible de charger la recherche d'antenne.",
+    "retry": "Réessayer",
+    "toast": {
+      "not_started": "La recherche d'antenne n'a pas démarré.",
+      "done_no_winner": "Recherche terminée. Le choix du réseau reste le meilleur.",
+      "done_applied": "Recherche terminée : la cellule la plus rapide est verrouillée.",
+      "done_found": "Recherche terminée : une cellule plus rapide a été trouvée.",
+      "run_skipped": "La recherche d'antenne a ignoré cette exécution.",
+      "run_failed": "La recherche d'antenne a échoué. Votre verrouillage précédent a été rétabli.",
+      "saved": "Réglages de la recherche d'antenne enregistrés.",
+      "save_failed": "Impossible d'enregistrer les réglages de la recherche d'antenne.",
+      "started": "Recherche d'antenne démarrée.",
+      "start_failed": "Impossible de démarrer la recherche d'antenne.",
+      "stopped": "Recherche d'antenne arrêtée.",
+      "stop_failed": "Impossible d'arrêter la recherche d'antenne."
+    },
+    "cand_current": "Choix du réseau"
+  },
+  "finder_reason": {
+    "no_speedtest": "L'outil de test de débit n'est pas installé.",
+    "tower_lock": "Un verrouillage d'antenne est actif.",
+    "band_failover": "Le retour automatique des bandes vérifiait un verrouillage.",
+    "speedtest_running": "Un autre test de débit était en cours.",
+    "no_data": "Il n'y avait pas d'Internet.",
+    "no_server": "Aucun serveur de test n'a répondu.",
+    "no_candidates": "Il n'y avait rien à comparer.",
+    "modem_error": "Le modem n'a pas répondu.",
+    "baseline_failed": "Le premier test n'a pas fonctionné.",
+    "no_data_after_restore": "Internet n'est pas revenu après un test.",
+    "stopped_by_user": "Vous l'avez arrêté.",
+    "no_winner": "Rien n'était plus rapide.",
+    "apply_failed": "La configuration la plus rapide a perdu Internet, elle n'a donc pas été gardée.",
+    "nr_sa": "Le modem était en 5G autonome ; seuls LTE et 5G NSA sont testés.",
+    "tower_schedule": "La planification du verrouillage d'antenne est activée.",
+    "band_finder": "La recherche de bandes était en cours.",
+    "busy": "Un autre changement était en cours.",
+    "pending_change": "Un changement de réglages attend votre confirmation."
   }
 }

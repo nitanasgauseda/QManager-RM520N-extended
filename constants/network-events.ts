@@ -50,6 +50,8 @@ export const EVENT_LABELS: Record<NetworkEventType, string> = {
   config_restore_section_skipped: "Section Skipped",
   config_restore_section_failed: "Section Not Restored",
   ping_daemon_stale: "Ping Monitor Stalled",
+  band_finder: "Band Finder",
+  tower_finder: "Tower Finder",
   safe_change_reverted: "Change Undone",
   safe_change_failed: "Change Not Undone",
 };
@@ -108,6 +110,8 @@ export const EVENT_TAB_CATEGORIES: Record<NetworkEventType, EventTabCategory> =
     config_restore_section_skipped: "dataConnection",
     config_restore_section_failed: "dataConnection",
     ping_daemon_stale: "dataConnection",
+    band_finder: "dataConnection",
+    tower_finder: "dataConnection",
     safe_change_reverted: "dataConnection",
     safe_change_failed: "dataConnection",
   };

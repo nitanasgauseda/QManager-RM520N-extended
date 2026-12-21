@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useMemo, useRef, useState } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { toast } from "sonner";
 
@@ -25,6 +25,7 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@
 import { Skeleton } from "@/components/ui/skeleton";
 import {
   useBandFinder,
+  type FinderKind,
   type BandFinderCandidate,
   type BandFinderConfig,
   type BandFinderState,
@@ -49,14 +50,14 @@ import {
   FINDER_STATE_BADGE,
 } from "./shapes";
 
-// Band finder: schedules speed tests across band combinations and reports (or applies) the fastest.
+// Band finder and tower finder: schedule speed tests across band combinations or cells and report (or apply) the fastest.
 // Settings commit from the CardFoot; Run now / Stop are operational and need no saved draft beyond the config.
 
-const K = "band_finder";
+const KEY: Record<FinderKind, string> = { band: "band_finder", tower: "tower_finder" };
 
 /** Backend labels follow three fixed patterns; render them in the UI language. */
-function candidateLabel(label: string, t: (k: string, o?: Record<string, string>) => string): string {
-  if (label === "Current setup") return t(`${K}.cand_current`);
+function candidateLabel(K: string, label: string, t: (k: string, o?: Record<string, string>) => string): string {
+  if (label === "Current setup" || label === "Network choice") return t(`${K}.cand_current`);
   const lte = /^Without B(\d+)$/.exec(label);
   if (lte) return t(`${K}.cand_without`, { band: lte[1] });
   const nr = /^5G n(\d+) only$/.exec(label);
@@ -83,7 +84,7 @@ const fmtWhen = (unix: number, locale: string) =>
 
 const fmtMbps = (v: number) => (v >= 100 ? v.toFixed(0) : v.toFixed(1));
 
-function CardHead({ chip }: { chip?: React.ReactNode }) {
+function CardHead({ K, chip }: { K: string; chip?: React.ReactNode }) {
   const { t } = useTranslation("cellular");
   return (
     <CardHeader className={CARD_PAD}>
@@ -98,14 +99,14 @@ function CardHead({ chip }: { chip?: React.ReactNode }) {
   );
 }
 
-function ResultRow({ c, winner, applied }: { c: BandFinderCandidate; winner: boolean; applied: boolean }) {
+function ResultRow({ K, c, winner, applied }: { K: string; c: BandFinderCandidate; winner: boolean; applied: boolean }) {
   const { t } = useTranslation("cellular");
   const ok = c.status === "ok" && c.dl_mbps !== null;
   return (
     <div className={FINDER_RESULT.ROW}>
       <div className={FINDER_RESULT.TEXT}>
         <div className={FINDER_RESULT.NAME_LINE}>
-          <span className={FINDER_RESULT.NAME}>{candidateLabel(c.label, t)}</span>
+          <span className={FINDER_RESULT.NAME}>{candidateLabel(K, c.label, t)}</span>
           {winner ? (
             <Badge variant="success">
               <MaterialSymbol name="trophy" size={BADGE_GLYPH_SIZE} />
@@ -151,12 +152,16 @@ function ResultRow({ c, winner, applied }: { c: BandFinderCandidate; winner: boo
 }
 
 function LoadedCard({
+  K,
+  onFinished,
   state,
   save,
   run,
   stop,
   starting,
 }: {
+  K: string;
+  onFinished?: () => void;
   state: BandFinderState;
   save: (c: BandFinderConfig) => ReturnType<ReturnType<typeof useBandFinder>["save"]>;
   run: ReturnType<typeof useBandFinder>["run"];
@@ -179,17 +184,22 @@ function LoadedCard({
 
   const running = state.running;
   const last = state.last;
+  const reasonText = useCallback(
+    (code: string) => (code ? t(`finder_reason.${code}`, { defaultValue: code }) : ""),
+    [t],
+  );
   // Armed by a run this page started: holds the previous result's start time, so a result loaded on mount never toasts.
   const armed = useRef<{ prev: number | null } | null>(null);
   useEffect(() => {
     const a = armed.current;
     if (!a || running || starting) return;
     armed.current = null;
+    onFinished?.();
     if (!last || last.started === a.prev) {
-      toast.error(t(`${K}.toast.not_started`), { id: "band-finder:none" });
+      toast.error(t(`${K}.toast.not_started`), { id: `${K}:none` });
       return;
     }
-    const id = `band-finder:${last.started}`;
+    const id = `${K}:${last.started}`;
     if (last.status === "done") {
       toast.success(
         last.winner === null
@@ -200,9 +210,9 @@ function LoadedCard({
         { id },
       );
     } else if (last.status !== "stopped") {
-      toast.error(t(`${K}.toast.run_${last.status}`), { id, description: last.reason || undefined });
+      toast.error(t(`${K}.toast.run_${last.status}`), { id, description: reasonText(last.reason) || undefined });
     }
-  }, [running, starting, last, t]);
+  }, [running, starting, last, t, K, onFinished, reasonText]);
 
   const busy = isSaving || isStarting || isStopping;
 
@@ -264,7 +274,7 @@ function LoadedCard({
 
   return (
     <Card className={BAND_CARD}>
-      <CardHead chip={chip} />
+      <CardHead K={K} chip={chip} />
       <CardContent className={cn(CARD_PAD, FINDER_BODY)}>
         <div className={FINDER_GROUP}>
           <div className={FINDER_ROW.ROOT}>
@@ -358,7 +368,7 @@ function LoadedCard({
                     ? t(`${K}.progress.step`, { step: progress.step, total: progress.total })
                     : t(`${K}.progress.starting`)}
                 </span>
-                {progress?.label ? <span className={FINDER_PROGRESS.LABEL}>{candidateLabel(progress.label, t)}</span> : null}
+                {progress?.label ? <span className={FINDER_PROGRESS.LABEL}>{candidateLabel(K, progress.label, t)}</span> : null}
               </div>
               {progress && progress.total > 0 ? (
                 <div className={FINDER_PROGRESS.DOTS} aria-hidden="true">
@@ -390,14 +400,14 @@ function LoadedCard({
               <p className={FINDER_SECTION.REASON}>{t(`${K}.never_run`)}</p>
             ) : (
               <>
-                {last.reason && last.status !== "done" ? <p className={FINDER_SECTION.REASON}>{last.reason}</p> : null}
+                {last.reason && last.status !== "done" ? <p className={FINDER_SECTION.REASON}>{reasonText(last.reason)}</p> : null}
                 {last.status === "done" && last.winner === null && last.candidates.length > 0 ? (
                   <p className={FINDER_SECTION.REASON}>{t(`${K}.result.no_winner`)}</p>
                 ) : null}
                 {last.candidates.length > 0 ? (
                   <div className={FINDER_RESULT.STACK}>
                     {last.candidates.map((c, i) => (
-                      <ResultRow key={`${i}-${c.label}`} c={c} winner={last.winner === i} applied={last.applied} />
+                      <ResultRow K={K} key={`${i}-${c.label}`} c={c} winner={last.winner === i} applied={last.applied} />
                     ))}
                   </div>
                 ) : null}
@@ -479,10 +489,10 @@ function LoadedCard({
   );
 }
 
-function SkeletonCard() {
+function SkeletonCard({ K }: { K: string }) {
   return (
     <Card className={BAND_CARD} aria-hidden="true">
-      <CardHead />
+      <CardHead K={K} />
       <CardContent className={cn(CARD_PAD, FINDER_BODY)}>
         <div className={FINDER_GROUP}>
           {[0, 1, 2].map((i) => (
@@ -516,17 +526,18 @@ function SkeletonCard() {
   );
 }
 
-export function BandFinderCard() {
+export function BandFinderCard({ kind = "band", onFinished }: { kind?: FinderKind; onFinished?: () => void }) {
   const { t } = useTranslation("cellular");
-  const bf = useBandFinder();
+  const K = KEY[kind];
+  const bf = useBandFinder(kind);
 
   if (bf.state) {
-    return <LoadedCard state={bf.state} save={bf.save} run={bf.run} stop={bf.stop} starting={bf.starting} />;
+    return <LoadedCard K={K} onFinished={onFinished} state={bf.state} save={bf.save} run={bf.run} stop={bf.stop} starting={bf.starting} />;
   }
-  if (bf.isLoading) return <SkeletonCard />;
+  if (bf.isLoading) return <SkeletonCard K={K} />;
   return (
     <Card className={BAND_CARD}>
-      <CardHead />
+      <CardHead K={K} />
       <CardContent className={cn(CARD_PAD, "flex flex-col items-start gap-3")}>
         <Badge variant="destructive">
           <MaterialSymbol name="error" size={BADGE_GLYPH_SIZE} />

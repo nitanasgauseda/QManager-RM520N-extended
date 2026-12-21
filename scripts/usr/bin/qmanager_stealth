@@ -110,6 +110,7 @@ case "$1" in
 
         _st_is_active && fail already_active
         pid_is "$(cat "$ST_BF_PID" 2>/dev/null)" qmanager_band_finder && fail busy_band_finder
+        pid_is "$(cat /tmp/qmanager_tower_finder.pid 2>/dev/null)" qmanager_tower_finder && fail busy_band_finder
         pid_is "$(cat "$ST_IR_PID" 2>/dev/null)" qmanager_ip_rotate && fail busy_ip_rotate
 
         # Record the live state FIRST so `off` can restore it.

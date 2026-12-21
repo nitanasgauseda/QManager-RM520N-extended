@@ -421,7 +421,9 @@
       "router_down": "路由器无响应",
       "router_up": "路由器恢复",
       "safe_change_reverted": "更改已撤销",
-      "safe_change_failed": "更改未能撤销"
+      "safe_change_failed": "更改未能撤销",
+      "band_finder": "频段优选",
+      "tower_finder": "基站查找"
     }
   },
   "connection_quality": {

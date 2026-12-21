@@ -151,6 +151,8 @@ safe_change_tick() {
     pid_is "$(cat /tmp/qmanager_update.pid 2>/dev/null)" qmanager_update && return 0
     pid_is "$(cat /tmp/qmanager_config_restore.pid 2>/dev/null)" qmanager_config_restore && return 0
     pid_is "$(cat /tmp/qmanager_profile_apply.pid 2>/dev/null)" qmanager_profile_apply && return 0
+    pid_is "$(cat /tmp/qmanager_band_finder.pid 2>/dev/null)" qmanager_band_finder && return 0
+    pid_is "$(cat /tmp/qmanager_tower_finder.pid 2>/dev/null)" qmanager_tower_finder && return 0
     [ -x "$SC_BIN" ] || return 0
     if command -v setsid >/dev/null 2>&1; then ( setsid "$SC_BIN" revert </dev/null >/dev/null 2>&1 & )
     else ( nohup "$SC_BIN" revert </dev/null >/dev/null 2>&1 & ); fi

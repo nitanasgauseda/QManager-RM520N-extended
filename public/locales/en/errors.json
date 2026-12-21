@@ -274,5 +274,6 @@
   "ota_staged_changed": "The downloaded update changed after it was checked. Download it again.",
   "ota_check_failed": "Could not reach the release server. Check the internet connection.",
   "ota_rate_limited": "The release server is limiting requests. Try again later.",
-  "invalid_mode": "Unknown network mode"
+  "invalid_mode": "Unknown network mode",
+  "tower_finder_running": "The tower finder is running. Stop it or wait until it ends."
 }

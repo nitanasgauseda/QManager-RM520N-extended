@@ -5,7 +5,12 @@ import { authFetch } from "@/lib/auth-fetch";
 import type { MutationResult } from "@/types/mutation-result";
 
 // Band finder: schedule config, live progress and the last result; polls every 3 s only while a run is live.
-const CGI = "/cgi-bin/quecmanager/bands/finder.sh";
+// The tower finder answers with the same shape from its own endpoint.
+export type FinderKind = "band" | "tower";
+const CGI: Record<FinderKind, string> = {
+  band: "/cgi-bin/quecmanager/bands/finder.sh",
+  tower: "/cgi-bin/quecmanager/tower/finder.sh",
+};
 const POLL_MS = 3_000;
 /** After Run now, keep polling this long for the worker to appear. */
 const START_GRACE_MS = 15_000;
@@ -26,7 +31,10 @@ export interface BandFinderLocks {
 
 export interface BandFinderCandidate {
   label: string;
-  locks: BandFinderLocks;
+  /** Band finder only. */
+  locks?: BandFinderLocks;
+  /** Tower finder only. */
+  cell?: { earfcn: number | null; pci: number | null; rsrp: number | null };
   dl_mbps: number | null;
   ul_mbps: number | null;
   ping_ms: number | null;
@@ -62,7 +70,8 @@ export interface BandFinderState {
 
 type CgiReply = { success?: boolean; error?: string; detail?: string };
 
-export function useBandFinder() {
+export function useBandFinder(kind: FinderKind = "band") {
+  const cgi = CGI[kind];
   const [state, setState] = useState<BandFinderState | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [isLoading, setIsLoading] = useState(true);
@@ -71,7 +80,7 @@ export function useBandFinder() {
 
   const load = useCallback(async (): Promise<BandFinderState | null> => {
     try {
-      const res = await authFetch(CGI);
+      const res = await authFetch(cgi);
       const json = await res.json();
       if (!json?.success) throw new Error(json?.detail || json?.error || "failed");
       const next: BandFinderState = {
@@ -92,7 +101,7 @@ export function useBandFinder() {
     } finally {
       if (mounted.current) setIsLoading(false);
     }
-  }, []);
+  }, [cgi]);
 
   useEffect(() => {
     mounted.current = true;
@@ -117,7 +126,7 @@ export function useBandFinder() {
   const post = useCallback(
     async (body: Record<string, unknown>): Promise<MutationResult> => {
       try {
-        const res = await authFetch(CGI, {
+        const res = await authFetch(cgi, {
           method: "POST",
           headers: { "Content-Type": "application/json" },
           body: JSON.stringify(body),
@@ -129,7 +138,7 @@ export function useBandFinder() {
         return { ok: false, error: "network" };
       }
     },
-    [],
+    [cgi],
   );
 
   const save = useCallback(

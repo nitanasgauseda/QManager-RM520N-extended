@@ -372,6 +372,7 @@ check_locked() {
 
     # Band finder trial switches bands on purpose; it restores them itself.
     pid_is "$(cat /tmp/qmanager_band_finder.pid 2>/dev/null)" qmanager_band_finder && return 0
+    pid_is "$(cat /tmp/qmanager_tower_finder.pid 2>/dev/null)" qmanager_tower_finder && return 0
 
     # New-public-IP rotation drops the data context on purpose.
     pid_is "$(cat /tmp/qmanager_ip_rotate.pid 2>/dev/null)" qmanager_ip_rotate && return 0

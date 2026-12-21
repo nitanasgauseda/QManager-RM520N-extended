@@ -3426,5 +3426,98 @@
     "toast_radio_off_failed": "Impossibile spegnere la radio.",
     "toast_restored": "Radio ripristinata.",
     "toast_restore_failed": "Impossibile ripristinare la radio."
+  },
+  "tower_finder": {
+    "title": "Ricerca torre",
+    "description": "Prova la velocità delle celle vicine secondo una pianificazione e trova la meno affollata.",
+    "state": {
+      "running": "In corso",
+      "scheduled": "Programmato",
+      "off": "Spento"
+    },
+    "enable_label": "Test automatico",
+    "consequence": "La connessione cade brevemente durante il test e ogni esecuzione consuma diversi GB di dati.",
+    "off": "Off",
+    "on": "On",
+    "mode_label": "Quando si trova una cella più veloce",
+    "mode_report": "Solo rapporto",
+    "mode_apply": "Applica la migliore",
+    "mode_report_consequence": "Dopo il test la rete continua a scegliere la cella.",
+    "mode_apply_consequence": "Il modem viene bloccato sulla cella più veloce se supera la scelta della rete del 15% o più. Il blocco si toglie quando il segnale si indebolisce.",
+    "schedule_label": "Programma",
+    "day_label": "Giorno",
+    "hour_label": "Ora",
+    "every_day": "Ogni giorno",
+    "progress": {
+      "step": "Passo {{step}} di {{total}}",
+      "starting": "Avvio…"
+    },
+    "last_run": "Ultima esecuzione",
+    "never_run": "Nessun test eseguito finora.",
+    "run_status": {
+      "done": "Completato",
+      "skipped": "Saltato",
+      "failed": "Non riuscito",
+      "stopped": "Interrotto"
+    },
+    "result": {
+      "fastest": "Più veloce",
+      "applied": "Applicato",
+      "download": "Download",
+      "upload": "Upload",
+      "ping": "{{ms}} ms",
+      "no_connection": "Nessuna connessione",
+      "no_winner": "Nessuna cella era più veloce di almeno il 15% rispetto alla scelta della rete."
+    },
+    "unsaved": "Modifiche non salvate",
+    "next_run": "Prossimo test: {{when}}",
+    "discard": "Annulla modifiche",
+    "stop": "Interrompi",
+    "run_now": "Esegui ora",
+    "run_blocked_dirty": "Prima salva o annulla le modifiche.",
+    "save": "Salva",
+    "blocked_clean": "Nessuna modifica da salvare",
+    "confirm": {
+      "title": "Avviare ora la ricerca torre?",
+      "description": "La connessione cadrà brevemente più volte per circa 15 minuti e il test usa diversi GB di dati.",
+      "cancel": "Annulla"
+    },
+    "load_failed": "Impossibile caricare la ricerca torre.",
+    "retry": "Riprova",
+    "toast": {
+      "not_started": "La ricerca torre non è partita.",
+      "done_no_winner": "Ricerca torre terminata. La scelta della rete resta la migliore.",
+      "done_applied": "Ricerca torre terminata: bloccata la cella più veloce.",
+      "done_found": "Ricerca torre terminata: trovata una cella più veloce.",
+      "run_skipped": "La ricerca torre ha saltato questa esecuzione.",
+      "run_failed": "La ricerca torre non è riuscita. Il tuo blocco torre precedente è stato ripristinato.",
+      "saved": "Impostazioni della ricerca torre salvate.",
+      "save_failed": "Impossibile salvare le impostazioni della ricerca torre.",
+      "started": "Ricerca torre avviata.",
+      "start_failed": "Impossibile avviare la ricerca torre.",
+      "stopped": "Ricerca torre fermata.",
+      "stop_failed": "Impossibile fermare la ricerca torre."
+    },
+    "cand_current": "Scelta della rete"
+  },
+  "finder_reason": {
+    "no_speedtest": "Lo strumento per il test di velocità non è installato.",
+    "tower_lock": "È attivo un blocco torre.",
+    "band_failover": "Il ripristino bande stava controllando un blocco.",
+    "speedtest_running": "Era in corso un altro test di velocità.",
+    "no_data": "Non c'era Internet.",
+    "no_server": "Nessun server di test ha risposto.",
+    "no_candidates": "Non c'era nulla da confrontare.",
+    "modem_error": "Il modem non ha risposto.",
+    "baseline_failed": "Il primo test non è riuscito.",
+    "no_data_after_restore": "Internet non è tornato dopo un test.",
+    "stopped_by_user": "Lo hai fermato tu.",
+    "no_winner": "Niente era più veloce.",
+    "apply_failed": "La configurazione più veloce ha perso Internet, quindi non è stata mantenuta.",
+    "nr_sa": "Il modem era in 5G standalone; si provano solo LTE e 5G NSA.",
+    "tower_schedule": "La pianificazione del blocco torre è attiva.",
+    "band_finder": "La ricerca bande era in corso.",
+    "busy": "Era in corso un'altra modifica.",
+    "pending_change": "Una modifica delle impostazioni attende conferma."
   }
 }

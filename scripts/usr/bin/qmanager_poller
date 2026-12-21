@@ -545,6 +545,11 @@ if [ -f /usr/lib/qmanager/band_finder.sh ]; then
 else
     band_finder_tick() { :; }
 fi
+if [ -f /usr/lib/qmanager/tower_finder.sh ]; then
+    . /usr/lib/qmanager/tower_finder.sh
+else
+    tower_finder_tick() { :; }
+fi
 if [ -f /usr/lib/qmanager/homeauto.sh ]; then
     . /usr/lib/qmanager/homeauto.sh
 else
@@ -2947,6 +2952,7 @@ poll_cycle() {
     dns_privacy_watch
     watch_check
     band_finder_tick
+    tower_finder_tick
     homeauto_tick
     gnss_tick
     integrity_tick

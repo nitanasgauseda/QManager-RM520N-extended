@@ -6,6 +6,7 @@ import { motion } from "motion/react";
 import { useTranslation } from "react-i18next";
 import { toast } from "sonner";
 
+import { BandFinderCard } from "@/components/cellular/band-locking/band-finder-card";
 import { ConditionScreen } from "@/components/cellular/condition-screen";
 import { CellularPageHeader } from "@/components/cellular/page-header";
 import { Button } from "@/components/ui/button";
@@ -362,6 +363,10 @@ const TowerLockingComponent = () => {
               onSetPersist={(on) => handleSetPersist("nr_sa", on)}
             />
           </motion.div>
+        </motion.div>
+
+        <motion.div variants={staggerItem}>
+          <BandFinderCard kind="tower" onFinished={tower.refresh} />
         </motion.div>
       </motion.div>
     </div>

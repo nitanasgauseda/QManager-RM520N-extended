@@ -3426,5 +3426,98 @@
     "toast_radio_off_failed": "无法关闭射频。",
     "toast_restored": "已恢复射频。",
     "toast_restore_failed": "无法恢复射频。"
+  },
+  "tower_finder": {
+    "title": "基站查找",
+    "description": "按计划对周围小区测速，找出最不拥挤的一个。",
+    "state": {
+      "running": "运行中",
+      "scheduled": "已计划",
+      "off": "已关闭"
+    },
+    "enable_label": "自动测试",
+    "consequence": "测试期间连接会短暂中断，每次运行会消耗数 GB 流量。",
+    "off": "关",
+    "on": "开",
+    "mode_label": "找到更快的小区时",
+    "mode_report": "仅报告",
+    "mode_apply": "应用最佳",
+    "mode_report_consequence": "测试后仍由网络选择小区。",
+    "mode_apply_consequence": "如果最快的小区比网络的选择快 15% 或以上，调制解调器会锁定到该小区。信号变弱时会解除锁定。",
+    "schedule_label": "计划",
+    "day_label": "日期",
+    "hour_label": "时间",
+    "every_day": "每天",
+    "progress": {
+      "step": "第 {{step}} 步，共 {{total}} 步",
+      "starting": "正在启动…"
+    },
+    "last_run": "上次运行",
+    "never_run": "尚未运行过测试。",
+    "run_status": {
+      "done": "已完成",
+      "skipped": "已跳过",
+      "failed": "失败",
+      "stopped": "已停止"
+    },
+    "result": {
+      "fastest": "最快",
+      "applied": "已应用",
+      "download": "下载",
+      "upload": "上传",
+      "ping": "{{ms}} 毫秒",
+      "no_connection": "无连接",
+      "no_winner": "没有小区比网络的选择至少快 15%。"
+    },
+    "unsaved": "有未保存的更改",
+    "next_run": "下次测试：{{when}}",
+    "discard": "放弃",
+    "stop": "停止",
+    "run_now": "立即运行",
+    "run_blocked_dirty": "请先保存或放弃更改。",
+    "save": "保存",
+    "blocked_clean": "没有需要保存的更改",
+    "confirm": {
+      "title": "现在运行基站查找？",
+      "description": "在接下来约 15 分钟内连接会短暂中断数次，测试会使用数 GB 流量。",
+      "cancel": "取消"
+    },
+    "load_failed": "无法加载基站查找。",
+    "retry": "重试",
+    "toast": {
+      "not_started": "基站查找未启动。",
+      "done_no_winner": "基站查找已完成，网络的选择仍是最佳。",
+      "done_applied": "基站查找已完成，并锁定了最快的小区。",
+      "done_found": "基站查找已完成，找到了更快的小区。",
+      "run_skipped": "基站查找跳过了本次运行。",
+      "run_failed": "基站查找失败，已恢复您之前的基站锁定设置。",
+      "saved": "基站查找设置已保存。",
+      "save_failed": "无法保存基站查找设置。",
+      "started": "基站查找已启动。",
+      "start_failed": "无法启动基站查找。",
+      "stopped": "基站查找已停止。",
+      "stop_failed": "无法停止基站查找。"
+    },
+    "cand_current": "网络的选择"
+  },
+  "finder_reason": {
+    "no_speedtest": "未安装测速工具。",
+    "tower_lock": "基站锁定处于启用状态。",
+    "band_failover": "频段故障回退正在检查新的锁定。",
+    "speedtest_running": "另一个测速正在运行。",
+    "no_data": "没有互联网连接。",
+    "no_server": "没有测速服务器响应。",
+    "no_candidates": "没有可比较的对象。",
+    "modem_error": "调制解调器没有响应。",
+    "baseline_failed": "第一次测试未成功。",
+    "no_data_after_restore": "测试后互联网未恢复。",
+    "stopped_by_user": "您已将其停止。",
+    "no_winner": "没有更快的选项。",
+    "apply_failed": "最快的设置失去了互联网，因此未保留。",
+    "nr_sa": "调制解调器处于 5G 独立组网；仅测试 LTE 和 5G NSA。",
+    "tower_schedule": "基站锁定计划已启用。",
+    "band_finder": "频段查找正在运行。",
+    "busy": "另一项更改正在进行。",
+    "pending_change": "有一项设置更改正在等待确认。"
   }
 }

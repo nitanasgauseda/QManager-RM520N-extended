@@ -274,5 +274,6 @@
   "ota_staged_changed": "La actualización descargada cambió tras comprobarse. Descárgala de nuevo.",
   "ota_check_failed": "No se pudo contactar con el servidor de versiones. Revisa la conexión a internet.",
   "ota_rate_limited": "El servidor de versiones está limitando las solicitudes. Inténtalo de nuevo más tarde.",
-  "invalid_mode": "Modo de red desconocido"
+  "invalid_mode": "Modo de red desconocido",
+  "tower_finder_running": "El buscador de torres está en marcha. Detenlo o espera a que termine."
 }

@@ -319,6 +319,7 @@ job() {
     # A previous run that died leaves the data context down; bring it back first.
     if [ -e "$IR_PDN" ]; then _ir_restore_pdn; _ir_wait_data "$IR_DATA_WAIT"; fi
     pid_is "$(cat "$IR_BF_PID" 2>/dev/null)" qmanager_band_finder && _ir_abort busy
+    pid_is "$(cat /tmp/qmanager_tower_finder.pid 2>/dev/null)" qmanager_tower_finder && _ir_abort busy
     _ir_data_ok || _ir_abort no_data
 
     _ir_progress 2 "Reading the current address"
@@ -374,6 +375,7 @@ case "$1" in
     now)
         _ir_running && { echo '{"success":false,"error":"already_running"}'; exit 1; }
         pid_is "$(cat "$IR_BF_PID" 2>/dev/null)" qmanager_band_finder && { echo '{"success":false,"error":"busy"}'; exit 1; }
+        pid_is "$(cat /tmp/qmanager_tower_finder.pid 2>/dev/null)" qmanager_tower_finder && { echo '{"success":false,"error":"busy"}'; exit 1; }
         [ -x "$0" ] || { echo '{"success":false,"error":"failed"}'; exit 1; }
         if command -v setsid >/dev/null 2>&1; then
             ( setsid "$0" job </dev/null >/dev/null 2>&1 & )

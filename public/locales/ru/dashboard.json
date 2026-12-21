@@ -421,7 +421,9 @@
       "router_down": "Роутер не отвечает",
       "router_up": "Роутер снова на связи",
       "safe_change_reverted": "Изменение отменено",
-      "safe_change_failed": "Изменение не отменено"
+      "safe_change_failed": "Изменение не отменено",
+      "band_finder": "Подбор диапазонов",
+      "tower_finder": "Поиск вышки"
     }
   },
   "connection_quality": {

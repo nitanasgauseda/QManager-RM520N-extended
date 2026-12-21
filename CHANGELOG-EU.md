@@ -6,6 +6,7 @@ Install: copy `qmanager.tar.gz` to the modem, then `cd /tmp && tar xzf qmanager.
 
 ## ✨ New Features
 
+- **Tower finder (off by default).** **Cellular → Tower Locking** speed-tests up to four cells around you on a schedule and reports or locks the fastest; a lock you set yourself is never touched.
 - **Keep this change?** APN, band lock and IP Passthrough changes undo themselves unless you confirm them (**System Settings → Protection**).
 - **TR-069 block and a stealth radio-off switch** (both off by default).
 - **Sidebar logo breathes while connected.** (A partition backup added in eu.5 was removed in eu.7: reading `efs2` reboots the RM520N-EU.)

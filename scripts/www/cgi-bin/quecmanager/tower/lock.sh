@@ -54,6 +54,12 @@ if [ -z "$ACTION" ]; then
     exit 0
 fi
 
+# The tower finder moves the lock from cell to cell while it runs and would undo this one.
+if pid_is "$(cat /tmp/qmanager_tower_finder.pid 2>/dev/null)" qmanager_tower_finder; then
+    cgi_error "tower_finder_running" "The tower finder is running. Stop it or wait until it ends."
+    exit 0
+fi
+
 # --- Ensure config exists ----------------------------------------------------
 tower_config_init
 

@@ -969,6 +969,8 @@ export type NetworkEventType =
   | "config_restore_section_success" // One backup section was restored
   | "config_restore_section_skipped" // One backup section was skipped
   | "config_restore_section_failed" // One backup section failed to restore
+  | "band_finder" // Band finder started or finished
+  | "tower_finder" // Tower finder started or finished
   | "safe_change_reverted" // An unconfirmed settings change was undone
   | "safe_change_failed" // An unconfirmed settings change could not be undone
   | "ping_daemon_stale"; // The ping daemon stopped writing results

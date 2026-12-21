@@ -3426,5 +3426,98 @@
     "toast_radio_off_failed": "Tidak dapat mematikan radio.",
     "toast_restored": "Radio dipulihkan.",
     "toast_restore_failed": "Tidak dapat memulihkan radio."
+  },
+  "tower_finder": {
+    "title": "Pencari menara",
+    "description": "Menguji kecepatan sel di sekitar Anda secara terjadwal dan menemukan yang paling lengang.",
+    "state": {
+      "running": "Berjalan",
+      "scheduled": "Terjadwal",
+      "off": "Mati"
+    },
+    "enable_label": "Tes otomatis",
+    "consequence": "Koneksi terputus sebentar selama tes, dan setiap putaran memakai beberapa GB data.",
+    "off": "Mati",
+    "on": "Nyala",
+    "mode_label": "Saat sel yang lebih cepat ditemukan",
+    "mode_report": "Hanya laporkan",
+    "mode_apply": "Terapkan terbaik",
+    "mode_report_consequence": "Jaringan tetap memilih sel setelah pengujian.",
+    "mode_apply_consequence": "Modem dikunci ke sel tercepat jika mengungguli pilihan jaringan sebesar 15% atau lebih. Kunci dilepas saat sinyalnya melemah.",
+    "schedule_label": "Jadwal",
+    "day_label": "Hari",
+    "hour_label": "Jam",
+    "every_day": "Setiap hari",
+    "progress": {
+      "step": "Langkah {{step}} dari {{total}}",
+      "starting": "Memulai…"
+    },
+    "last_run": "Putaran terakhir",
+    "never_run": "Belum ada tes yang dijalankan.",
+    "run_status": {
+      "done": "Selesai",
+      "skipped": "Dilewati",
+      "failed": "Gagal",
+      "stopped": "Dihentikan"
+    },
+    "result": {
+      "fastest": "Tercepat",
+      "applied": "Diterapkan",
+      "download": "Unduh",
+      "upload": "Unggah",
+      "ping": "{{ms}} md",
+      "no_connection": "Tidak ada koneksi",
+      "no_winner": "Tidak ada sel yang setidaknya 15% lebih cepat dari pilihan jaringan."
+    },
+    "unsaved": "Ada perubahan belum disimpan",
+    "next_run": "Tes berikutnya: {{when}}",
+    "discard": "Buang",
+    "stop": "Hentikan",
+    "run_now": "Jalankan sekarang",
+    "run_blocked_dirty": "Simpan atau buang perubahan Anda terlebih dahulu.",
+    "save": "Simpan",
+    "blocked_clean": "Tidak ada perubahan untuk disimpan",
+    "confirm": {
+      "title": "Jalankan pencari menara sekarang?",
+      "description": "Koneksi terputus sebentar beberapa kali selama sekitar 15 menit, dan pengujian memakai beberapa GB data.",
+      "cancel": "Batal"
+    },
+    "load_failed": "Tidak dapat memuat pencari menara.",
+    "retry": "Coba lagi",
+    "toast": {
+      "not_started": "Pencari menara tidak dimulai.",
+      "done_no_winner": "Pencari menara selesai. Pilihan jaringan tetap yang terbaik.",
+      "done_applied": "Pencari menara selesai dan mengunci sel tercepat.",
+      "done_found": "Pencari menara selesai dan menemukan sel yang lebih cepat.",
+      "run_skipped": "Pencari menara melewati pengujian ini.",
+      "run_failed": "Pencari menara gagal. Kunci menara Anda sebelumnya dikembalikan.",
+      "saved": "Pengaturan pencari menara disimpan.",
+      "save_failed": "Tidak dapat menyimpan pengaturan pencari menara.",
+      "started": "Pencari menara dimulai.",
+      "start_failed": "Tidak dapat memulai pencari menara.",
+      "stopped": "Pencari menara dihentikan.",
+      "stop_failed": "Tidak dapat menghentikan pencari menara."
+    },
+    "cand_current": "Pilihan jaringan"
+  },
+  "finder_reason": {
+    "no_speedtest": "Alat uji kecepatan belum terpasang.",
+    "tower_lock": "Kunci menara sedang aktif.",
+    "band_failover": "Failover band sedang memeriksa kunci baru.",
+    "speedtest_running": "Uji kecepatan lain sedang berjalan.",
+    "no_data": "Tidak ada internet.",
+    "no_server": "Tidak ada server uji yang menjawab.",
+    "no_candidates": "Tidak ada yang bisa dibandingkan.",
+    "modem_error": "Modem tidak menjawab.",
+    "baseline_failed": "Uji pertama tidak berhasil.",
+    "no_data_after_restore": "Internet tidak kembali setelah pengujian.",
+    "stopped_by_user": "Anda menghentikannya.",
+    "no_winner": "Tidak ada yang lebih cepat.",
+    "apply_failed": "Pengaturan tercepat kehilangan internet, jadi tidak dipertahankan.",
+    "nr_sa": "Modem berada di 5G standalone; hanya LTE dan 5G NSA yang diuji.",
+    "tower_schedule": "Jadwal kunci menara aktif.",
+    "band_finder": "Pencari band sedang berjalan.",
+    "busy": "Perubahan lain sedang berlangsung.",
+    "pending_change": "Ada perubahan pengaturan yang menunggu konfirmasi."
   }
 }

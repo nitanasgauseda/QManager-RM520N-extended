@@ -421,7 +421,9 @@
       "router_down": "El router no responde",
       "router_up": "Router recuperado",
       "safe_change_reverted": "Cambio deshecho",
-      "safe_change_failed": "Cambio no deshecho"
+      "safe_change_failed": "Cambio no deshecho",
+      "band_finder": "Buscador de bandas",
+      "tower_finder": "Buscador de torres"
     }
   },
   "connection_quality": {

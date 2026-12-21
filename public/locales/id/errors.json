@@ -274,5 +274,6 @@
   "ota_staged_changed": "Pembaruan yang diunduh berubah setelah diperiksa. Unduh lagi.",
   "ota_check_failed": "Tidak dapat menghubungi server rilis. Periksa koneksi internet.",
   "ota_rate_limited": "Server rilis membatasi permintaan. Coba lagi nanti.",
-  "invalid_mode": "Mode jaringan tidak dikenal"
+  "invalid_mode": "Mode jaringan tidak dikenal",
+  "tower_finder_running": "Pencari menara sedang berjalan. Hentikan atau tunggu sampai selesai."
 }

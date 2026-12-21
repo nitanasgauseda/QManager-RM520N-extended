@@ -3426,5 +3426,98 @@
     "toast_radio_off_failed": "Could not turn the radio off.",
     "toast_restored": "Radio restored.",
     "toast_restore_failed": "Could not restore the radio."
+  },
+  "tower_finder": {
+    "title": "Tower finder",
+    "description": "Speed-tests the cells around you on a schedule and finds the least crowded one.",
+    "state": {
+      "running": "Running",
+      "scheduled": "Scheduled",
+      "off": "Off"
+    },
+    "enable_label": "Automatic test",
+    "consequence": "The connection drops briefly during the test, and each run uses several GB of data.",
+    "off": "Off",
+    "on": "On",
+    "mode_label": "When a faster cell is found",
+    "mode_report": "Report only",
+    "mode_apply": "Apply best",
+    "mode_report_consequence": "The network keeps choosing the cell after the test.",
+    "mode_apply_consequence": "The modem is locked to the fastest cell if it beats the network's choice by 15% or more. The lock is released when its signal gets weak.",
+    "schedule_label": "Schedule",
+    "day_label": "Day",
+    "hour_label": "Time",
+    "every_day": "Every day",
+    "progress": {
+      "step": "Step {{step}} of {{total}}",
+      "starting": "Starting…"
+    },
+    "last_run": "Last run",
+    "never_run": "No test has run yet.",
+    "run_status": {
+      "done": "Finished",
+      "skipped": "Skipped",
+      "failed": "Failed",
+      "stopped": "Stopped"
+    },
+    "result": {
+      "fastest": "Fastest",
+      "applied": "Applied",
+      "download": "Download",
+      "upload": "Upload",
+      "ping": "{{ms}} ms",
+      "no_connection": "No connection",
+      "no_winner": "No cell was at least 15% faster than the network's choice."
+    },
+    "unsaved": "Unsaved changes",
+    "next_run": "Next test: {{when}}",
+    "discard": "Discard",
+    "stop": "Stop",
+    "run_now": "Run now",
+    "run_blocked_dirty": "Save or discard your changes first.",
+    "save": "Save",
+    "blocked_clean": "No changes to save",
+    "confirm": {
+      "title": "Run the tower finder now?",
+      "description": "Your connection drops briefly several times over the next 15 minutes or so, and the test uses several GB of data.",
+      "cancel": "Cancel"
+    },
+    "load_failed": "Could not load the tower finder.",
+    "retry": "Retry",
+    "toast": {
+      "not_started": "The tower finder did not start.",
+      "done_no_winner": "Tower finder finished. The network's choice is still the best.",
+      "done_applied": "Tower finder finished and locked the fastest cell.",
+      "done_found": "Tower finder finished and found a faster cell.",
+      "run_skipped": "The tower finder skipped this run.",
+      "run_failed": "The tower finder failed. Your earlier tower lock setting was restored.",
+      "saved": "Tower finder settings saved.",
+      "save_failed": "Could not save the tower finder settings.",
+      "started": "Tower finder started.",
+      "start_failed": "Could not start the tower finder.",
+      "stopped": "Tower finder stopped.",
+      "stop_failed": "Could not stop the tower finder."
+    },
+    "cand_current": "Network's choice"
+  },
+  "finder_reason": {
+    "no_speedtest": "The speed test tool is not installed.",
+    "tower_lock": "A tower lock is active.",
+    "band_failover": "Band failover was checking a new lock.",
+    "speedtest_running": "Another speed test was running.",
+    "no_data": "There was no internet.",
+    "no_server": "No speed test server answered.",
+    "no_candidates": "There was nothing to compare.",
+    "modem_error": "The modem did not answer.",
+    "baseline_failed": "The first test did not work.",
+    "no_data_after_restore": "The internet did not come back after a test.",
+    "stopped_by_user": "You stopped it.",
+    "no_winner": "Nothing was faster.",
+    "apply_failed": "The fastest setup lost the internet, so it was not kept.",
+    "nr_sa": "The modem was on 5G standalone; only LTE and 5G NSA are tested.",
+    "tower_schedule": "The tower lock schedule is on.",
+    "band_finder": "The band finder was running.",
+    "busy": "Another change was in progress.",
+    "pending_change": "A settings change is waiting for confirmation."
   }
 }
