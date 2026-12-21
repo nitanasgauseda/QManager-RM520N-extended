@@ -2985,6 +2985,118 @@
       "unsupported": "Ce test n'est pas disponible sur ce modem.",
       "busy": "Un autre test est déjà en cours.",
       "network": "Le modem n'a pas pu être joint."
+    },
+    "throttle": {
+      "title": "Ma ligne est-elle ralentie ?",
+      "description": "Mesure depuis ce téléphone ou cet ordinateur si l'opérateur ralentit votre ligne, et comment.",
+      "test": "Tester",
+      "again": "Tester à nouveau",
+      "stop": "Arrêter",
+      "cost": "Dure environ une minute et consomme jusqu'à 450 Mo de données mobiles.",
+      "used": "Ce test a consommé {{mb}} Mo.",
+      "q": {
+        "video": "La vidéo est-elle ralentie ?",
+        "cap": "Y a-t-il un plafond de débit fixe ?",
+        "plan": "Est-ce plus lent après la limite de données ?"
+      },
+      "verdict": {
+        "video_yes": "Semble ralentie",
+        "video_no": "Non ralentie",
+        "cap_yes": "Semble plafonnée",
+        "cap_no": "Aucun plafond fixe visible",
+        "plan_yes": "Semble plus lente",
+        "plan_no": "Pas plus lente",
+        "unclear": "Incertain",
+        "untested": "Non testé"
+      },
+      "video": {
+        "slowed": "Les serveurs vidéo de Netflix ont été bien plus lents que le serveur neutre à chaque tour.",
+        "same": "La vidéo a été à peu près aussi rapide que le serveur neutre.",
+        "fast_enough": "La vidéo a été un peu plus lente, mais bien plus rapide que ce que demande le streaming.",
+        "gap": "La vidéo a été plus lente, mais pas assez ou pas à chaque tour.",
+        "gap_fast": "La vidéo a été bien plus lente, mais suffit au streaming. Un serveur vidéo éloigné est plus probable qu'un ralentissement.",
+        "few_runs": "Trop peu de tours ont abouti pour comparer.",
+        "too_slow": "Toute la ligne est trop lente en ce moment pour comparer la vidéo au reste.",
+        "bypass": "La vidéo n'a pas été plus lente, mais le contournement du Moteur de trafic est actif et peut masquer le ralentissement.",
+        "no_list": "Le test de Netflix n'a donné aucune adresse de serveur. Le Moteur de trafic peut tester la vidéo depuis le modem.",
+        "blocked": "Ce navigateur n'a pas pu télécharger depuis les serveurs de Netflix. Le Moteur de trafic peut tester la vidéo depuis le modem."
+      },
+      "cap": {
+        "ambr": "Les deux serveurs se sont arrêtés à la limite de débit fixée par votre opérateur pour cette SIM.",
+        "steady": "Les deux serveurs ont donné le même débit stable, alors que la ligne devrait pouvoir faire mieux.",
+        "varies": "Le débit a varié d'une mesure à l'autre : aucun plafond fixe n'apparaît.",
+        "steady_unknown": "Le débit était stable, mais rien ne montre que la ligne pourrait faire mieux.",
+        "mixed": "Certaines mesures ont atteint le même débit, d'autres non.",
+        "one_server": "Le serveur neutre était stable, mais aucun résultat vidéo ne le confirme.",
+        "servers_differ": "Le serveur neutre était stable, mais la vidéo avait un autre débit : ce n'est pas un plafond unique pour tout.",
+        "local_link": "Le débit correspond à la liaison Ethernet du modem : le câble est peut-être la limite.",
+        "bypass": "Le contournement du Moteur de trafic est actif : le processeur du modem est peut-être la limite.",
+        "wifi": "La liaison entre cet appareil et le modem est peut-être la limite.",
+        "few_runs": "Trop peu de mesures ont abouti pour juger."
+      },
+      "plan": {
+        "slower": "La ligne est nettement plus lente qu'avant d'atteindre la limite ce mois-ci.",
+        "as_fast": "La ligne est à peu près aussi rapide qu'avant d'atteindre la limite.",
+        "between": "La ligne est plus lente qu'avant la limite, mais pas assez pour en être sûr.",
+        "thin": "L'historique de débit de ce mois ne suffit pas pour comparer.",
+        "no_plan": "Renseignez votre forfait sur la page Forfait de données et température pour obtenir une réponse.",
+        "not_over": "Le forfait n'est pas encore épuisé. Testez maintenant, puis après la limite, pour comparer."
+      },
+      "shared": {
+        "no_neutral": "Le serveur neutre n'a pas pu être joint.",
+        "off_path": "La plupart des données du test ne sont pas passées par ce modem. Vérifiez quel réseau utilise cet appareil."
+      },
+      "row": {
+        "video": "Vidéo (Netflix)",
+        "neutral": "Neutre (Cloudflare)",
+        "gap": "Neutre par rapport à la vidéo",
+        "runs": "Chaque mesure",
+        "range": "De la plus lente à la plus rapide",
+        "ambr": "Limite de l'opérateur pour cette SIM",
+        "lan": "De cet appareil au modem",
+        "best": "Minute rapide, 30 derniers jours",
+        "radio": "Capacité radio (estimation grossière)",
+        "plan": "Forfait de données",
+        "plan_value": "{{used}} sur {{limit}} Go",
+        "before": "Avant la limite",
+        "after": "Après la limite",
+        "now": "Ce test"
+      },
+      "causes": "Une cellule chargée ou un serveur éloigné peuvent donner le même résultat. Recommencez à une autre heure avant d'accuser l'opérateur.",
+      "open_engine": "Ouvrir le Moteur de trafic",
+      "progress": {
+        "prepare": "Préparation du test…",
+        "neutral": "Serveur neutre, mesure {{step}} sur {{total}}",
+        "video": "Serveur vidéo, mesure {{step}} sur {{total}}",
+        "save": "Enregistrement du résultat…",
+        "keep_open": "Gardez cette page ouverte et n'utilisez pas Internet pendant ce temps."
+      },
+      "history": {
+        "title": "Derniers résultats",
+        "when": "Heure",
+        "show": "Afficher le résultat du {{when}}"
+      },
+      "load_failed": "Impossible de charger les résultats précédents.",
+      "retry": "Réessayer",
+      "errors": {
+        "speedtest": "Un test de débit est en cours. Réessayez quand il sera terminé.",
+        "bypass_test": "Le test du Moteur de trafic est en cours. Réessayez quand il sera terminé.",
+        "band_finder": "La recherche de bandes est en cours. Réessayez quand elle sera terminée.",
+        "tower_finder": "La recherche d'antenne est en cours. Réessayez quand elle sera terminée.",
+        "ip_rotate": "L'adresse IP est en cours de changement. Réessayez dans une minute.",
+        "update": "Une mise à jour est en cours d'installation. Réessayez quand elle sera terminée.",
+        "profile_apply": "Un profil SIM est en cours d'application. Réessayez quand ce sera terminé.",
+        "already_running": "Ce test est déjà en cours sur une autre page. Réessayez dans quelques minutes.",
+        "not_running": "Le test a pris trop de temps, son résultat n'a pas été enregistré.",
+        "disturbed": "Une autre tâche a commencé à utiliser la connexion, le résultat a été écarté.",
+        "hidden": "La page a été masquée et le test s'est arrêté. Gardez-la ouverte la prochaine fois.",
+        "network": "Le modem n'a pas pu être joint.",
+        "failed": "Le test n'a pas pu s'exécuter."
+      },
+      "toast": {
+        "not_started": "Le test de ralentissement ne s'est pas terminé.",
+        "stopped": "Test arrêté."
+      }
     }
   },
   "signalWeather": {
