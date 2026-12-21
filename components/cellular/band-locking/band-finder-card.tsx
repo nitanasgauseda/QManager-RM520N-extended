@@ -314,7 +314,7 @@ function LoadedCard({
                   { value: "apply", label: t(`${K}.mode_apply`) },
                 ]}
                 ariaLabel={t(`${K}.mode_label`)}
-                breakpoint="never"
+                breakpoint="sm"
                 disabled={busy}
                 glyph={renderCheckGlyph}
               />

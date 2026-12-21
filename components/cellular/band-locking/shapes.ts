@@ -265,11 +265,11 @@ export const categoryCardId = (c: BandCategory) => `band-locking-card-${c}`;
 // -----------------------------------------------------------------------------
 
 /** Full-width band: settings beside the last result once the card is wide. */
-export const FINDER_BODY = "grid gap-5 @4xl/card:grid-cols-2 @4xl/card:items-start";
+export const FINDER_BODY = "grid grid-cols-1 gap-5 @4xl/card:grid-cols-2 @4xl/card:items-start";
 export const FINDER_COLUMN = "flex min-w-0 flex-col gap-5";
 
 /** The settings group: one `surface-container` step, fields one step above it. */
-export const FINDER_GROUP = "flex flex-col gap-0.5 rounded-tile bg-surface-container p-1.5";
+export const FINDER_GROUP = "flex min-w-0 flex-col gap-0.5 rounded-tile bg-surface-container p-1.5";
 
 /** One setting row; the control sits beside the label once the card is wide enough. */
 export const FINDER_ROW = {
@@ -309,7 +309,8 @@ export const FINDER_SECTION = {
 /** One candidate receipt row: label and bands on the left, DL/UL/ping on the right. */
 export const FINDER_RESULT = {
   STACK: "flex flex-col gap-[0.3125rem]",
-  ROW: "flex min-h-14 items-center justify-between gap-4 rounded-field bg-surface-container px-4 py-2.5",
+  /** Wraps on a phone, so the name stays whole and the figures take their own line. */
+  ROW: "flex min-h-14 flex-wrap items-center justify-between gap-x-4 gap-y-1.5 rounded-field bg-surface-container px-4 py-2.5",
   TEXT: "flex min-w-0 flex-col gap-0.5",
   NAME_LINE: "flex min-w-0 flex-wrap items-center gap-2",
   NAME: "truncate text-[0.8125rem] font-semibold",
