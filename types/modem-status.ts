@@ -973,6 +973,7 @@ export type NetworkEventType =
   | "tower_finder" // Tower finder started or finished
   | "safe_change_reverted" // An unconfirmed settings change was undone
   | "safe_change_failed" // An unconfirmed settings change could not be undone
+  | "qos_change" // QoS class or speed ceiling differs from the last known value
   | "ping_daemon_stale"; // The ping daemon stopped writing results
 
 /** Severity level for UI icon coloring */

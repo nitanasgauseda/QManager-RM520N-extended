@@ -3072,7 +3072,8 @@
     },
     "units": {
       "gbps": "{{v}} Gbit/s",
-      "mbps": "{{v}} Mbit/s"
+      "mbps": "{{v}} Mbit/s",
+      "kbps": "{{v}} kbit/s"
     },
     "states": {
       "loading": "Memuat pembacaan koneksi",
@@ -3127,6 +3128,47 @@
       "full_power": "Daya penuh",
       "tx_note": "Lebih rendah berarti tautan lebih mudah. Mendekati 23 dBm modem bekerja pada daya penuh dan unggahan menurun.",
       "not_reported": "Tidak dilaporkan."
+    },
+    "qos": {
+      "title": "Prioritas jaringan",
+      "description": "Kelas layanan yang diberikan jaringan untuk koneksi data Anda, dan batas kecepatannya.",
+      "not_reported": "Tidak dilaporkan oleh modem",
+      "guaranteed": "Kecepatan terjamin",
+      "guaranteed_none": "Tidak ada di kelas ini",
+      "pair": "{{down}} unduh, {{up}} unggah",
+      "ceiling_dl": "Batas kecepatan, unduh",
+      "ceiling_ul": "Batas kecepatan, unggah",
+      "class": "Kelas",
+      "class_missing": "Modem tidak melaporkan kelas untuk koneksi ini.",
+      "several": "Modem melaporkan beberapa kelas untuk koneksi ini, jadi kelas untuk data biasa tidak jelas.",
+      "pending": "Nilai ini berbeda dari nilai terakhir yang diketahui. Nilai dicatat setelah pembacaan kedua memastikannya.",
+      "changes": "Perubahan terbaru",
+      "no_changes": "Tidak ada perubahan tercatat sejak {{date}}.",
+      "no_baseline": "Belum ada pembanding. Nilai pertama disimpan setelah dua pembacaan yang sama, berjarak 5 menit.",
+      "from_to": "{{from}} → {{to}}",
+      "apn_changed": "APN juga berubah, dan itu bisa menjadi penyebabnya.",
+      "note": "Kelas yang tidak berubah bukan bukti bahwa tidak ada perlambatan. Operator tetap dapat melayani Anda setelah pengguna lain tanpa mengubahnya, dan modem tidak dapat melihat hal itu.",
+      "error": "Pembacaan tidak dapat dilakukan.",
+      "error_busy": "Modem sedang sibuk melayani permintaan lain.",
+      "meaning": {
+        "c1": "Panggilan suara, dengan kecepatan terjamin.",
+        "c2": "Panggilan video, dengan kecepatan terjamin.",
+        "c3": "Gim waktu nyata, dengan kecepatan terjamin.",
+        "c4": "Streaming video, dengan kecepatan terjamin.",
+        "c5": "Pensinyalan panggilan, bukan data internet biasa.",
+        "c6": "Data internet biasa, di atas kelas 7, 8, dan 9.",
+        "c7": "Suara, video, dan gim langsung tanpa kecepatan terjamin, di atas kelas 8 dan 9.",
+        "c8": "Data internet biasa, satu tingkat di atas kelas 9.",
+        "c9": "Data internet biasa. Ini kelas yang lazim untuk internet seluler, di bawah kelas 6, 7, dan 8.",
+        "c10": "Data internet biasa, juga lewat satelit. Setingkat dengan kelas 9.",
+        "emergency": "Push-to-talk dan layanan darurat.",
+        "uplink": "Video langsung yang dikirim dari perangkat, dengan kecepatan terjamin.",
+        "machines": "Kendaraan terhubung, kendali industri, dan jaringan listrik.",
+        "low_latency": "Aplikasi latensi rendah seperti realitas tertambah, tanpa kecepatan terjamin.",
+        "xr": "Realitas virtual dan tertambah interaktif, dengan kecepatan terjamin.",
+        "operator": "Kelas yang ditentukan sendiri oleh operator, jadi artinya tidak dipublikasikan.",
+        "unknown": "Kelas ini tidak memiliki arti dalam standar yang dikenal QManager."
+      }
     }
   },
   "band_finder": {

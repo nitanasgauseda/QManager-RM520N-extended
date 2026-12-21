@@ -3072,7 +3072,8 @@
     },
     "units": {
       "gbps": "{{v}} Gbit/s",
-      "mbps": "{{v}} Mbit/s"
+      "mbps": "{{v}} Mbit/s",
+      "kbps": "{{v}} kbit/s"
     },
     "states": {
       "loading": "Loading link readings",
@@ -3127,6 +3128,47 @@
       "full_power": "Full power",
       "tx_note": "Lower is an easier link. Near 23 dBm the modem is at full power and upload suffers.",
       "not_reported": "Not reported."
+    },
+    "qos": {
+      "title": "Network priority",
+      "description": "The service class the network gives your data connection, and its speed ceiling.",
+      "not_reported": "Not reported by the modem",
+      "guaranteed": "Guaranteed rate",
+      "guaranteed_none": "None in this class",
+      "pair": "{{down}} down, {{up}} up",
+      "ceiling_dl": "Speed ceiling, download",
+      "ceiling_ul": "Speed ceiling, upload",
+      "class": "Class",
+      "class_missing": "The modem does not report a class for this connection.",
+      "several": "The modem reports several classes for this connection, so the one for ordinary data is unclear.",
+      "pending": "This differs from the last known value. It is recorded once a second reading confirms it.",
+      "changes": "Recent changes",
+      "no_changes": "No change recorded since {{date}}.",
+      "no_baseline": "Nothing to compare with yet. A first value is stored after two equal readings, taken 5 minutes apart.",
+      "from_to": "{{from}} → {{to}}",
+      "apn_changed": "The APN changed too, which can be the reason.",
+      "note": "An unchanged class does not prove there is no slowdown. The operator can still serve you after other users without changing it, and the modem cannot see that.",
+      "error": "The reading could not be taken.",
+      "error_busy": "The modem is busy with other requests.",
+      "meaning": {
+        "c1": "Voice calls, with a guaranteed rate.",
+        "c2": "Video calls, with a guaranteed rate.",
+        "c3": "Real-time gaming, with a guaranteed rate.",
+        "c4": "Video streaming, with a guaranteed rate.",
+        "c5": "Call signalling, not ordinary internet data.",
+        "c6": "Ordinary internet data, ranked above classes 7, 8 and 9.",
+        "c7": "Live voice, video and games without a guaranteed rate, ranked above classes 8 and 9.",
+        "c8": "Ordinary internet data, ranked one step above class 9.",
+        "c9": "Ordinary internet data. This is the usual class for mobile internet, and it ranks below classes 6, 7 and 8.",
+        "c10": "Ordinary internet data, also used over satellite. It ranks level with class 9.",
+        "emergency": "Push-to-talk and emergency services.",
+        "uplink": "Live video sent from the device, with a guaranteed rate.",
+        "machines": "Connected vehicles, industrial control and power grids.",
+        "low_latency": "Low-latency applications such as augmented reality, without a guaranteed rate.",
+        "xr": "Interactive virtual and augmented reality, with a guaranteed rate.",
+        "operator": "A class the operator defined itself, so its meaning is not public.",
+        "unknown": "This class has no meaning in the standard that QManager knows."
+      }
     }
   },
   "band_finder": {

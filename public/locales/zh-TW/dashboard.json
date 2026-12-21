@@ -423,7 +423,8 @@
       "safe_change_reverted": "變更已復原",
       "safe_change_failed": "變更未能復原",
       "band_finder": "頻段優選",
-      "tower_finder": "基地台搜尋"
+      "tower_finder": "基地台搜尋",
+      "qos_change": "網路優先順序"
     }
   },
   "connection_quality": {

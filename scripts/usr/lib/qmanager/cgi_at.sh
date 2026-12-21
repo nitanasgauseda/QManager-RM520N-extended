@@ -48,6 +48,7 @@ run_at() {
 # AT+CGPADDR (IPs assigned per CID) with AT+QMAP="WWAN" (authoritative WAN CID).
 #
 # Sets global: active_cid="<number>"  (defaults to "1" if both methods fail)
+#              active_cid_source=qmap|cgpaddr|default, so a caller can refuse the guess
 # Respects:    CMD_GAP (inter-command sleep, defaults to 0.2s if unset)
 #
 # Usage:
@@ -57,6 +58,7 @@ run_at() {
 detect_active_cid() {
     local cgpaddr_cids qmap_cid raw
     active_cid=""
+    active_cid_source="default"
 
     # Compound AT: fetch both CID sources in one call
     raw=$(qcmd 'AT+CGPADDR;+QMAP="WWAN"' 2>/dev/null)
@@ -98,9 +100,11 @@ detect_active_cid() {
     # Step 3: QMAP is authoritative; CGPADDR is fallback
     if [ -n "$qmap_cid" ]; then
         active_cid="$qmap_cid"
+        active_cid_source="qmap"
         qlog_debug "Active CID from QMAP: $qmap_cid (CGPADDR CIDs: $cgpaddr_cids)"
     elif [ -n "$cgpaddr_cids" ]; then
         active_cid=$(printf '%s\n' "$cgpaddr_cids" | head -1)
+        active_cid_source="cgpaddr"
         qlog_debug "Active CID from CGPADDR fallback: $active_cid"
     fi
 

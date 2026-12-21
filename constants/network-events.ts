@@ -54,6 +54,7 @@ export const EVENT_LABELS: Record<NetworkEventType, string> = {
   tower_finder: "Tower Finder",
   safe_change_reverted: "Change Undone",
   safe_change_failed: "Change Not Undone",
+  qos_change: "Network Priority",
 };
 
 /** Tab categories used by the monitoring Network Events card */
@@ -114,6 +115,7 @@ export const EVENT_TAB_CATEGORIES: Record<NetworkEventType, EventTabCategory> =
     tower_finder: "dataConnection",
     safe_change_reverted: "dataConnection",
     safe_change_failed: "dataConnection",
+    qos_change: "dataConnection",
   };
 
 /** The filter rail on `/monitoring`, in render order. `all` is not a category. */

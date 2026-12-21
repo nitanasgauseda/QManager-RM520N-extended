@@ -157,6 +157,28 @@ export const SETTING = {
   VALUE: "shrink-0 text-right text-[13px]/5 font-semibold tabular-nums",
 } as const;
 
+// Network priority -------------------------------------------------------------
+
+export const QOS = {
+  /** Reading left, recorded changes right, once the card is wide enough. */
+  GRID: "grid grid-cols-1 gap-x-8 gap-y-6 *:min-w-0 @3xl/card:grid-cols-2",
+  COLUMN: "flex min-w-0 flex-col gap-4",
+  READOUT: "flex h-[52px] items-end gap-2",
+  UNIT: "pb-1 text-lg font-semibold text-on-surface-variant",
+  NUMERAL: "text-[52px] font-semibold leading-none tabular-nums",
+  TEXT: "text-sm leading-relaxed text-pretty",
+  NOTE: "text-xs text-on-surface-variant text-pretty",
+  STACK: "flex flex-col gap-2",
+  /** Wraps instead of truncating: a long translated value drops under its label on a phone. */
+  ROW: "flex min-h-10 flex-wrap items-center justify-between gap-x-4 rounded-tile bg-surface-container px-4 py-2",
+  KEY: "min-w-0 text-[13px]/5 font-semibold text-on-surface-variant",
+  VALUE: "ml-auto min-w-0 text-right text-[13px]/5 font-semibold tabular-nums",
+  CHANGE: "flex flex-col gap-1 rounded-tile bg-surface-container px-4 py-3",
+  CHANGE_TIME: "text-xs text-on-surface-variant tabular-nums",
+  CHANGE_LINE: "flex flex-wrap items-baseline justify-between gap-x-4",
+  ERROR: "flex flex-col items-start gap-3",
+} as const;
+
 // Glyphs -----------------------------------------------------------------------
 
 export const GLYPH = { CHIP: 12, INLINE: 16, ACTION: 18 } as const;

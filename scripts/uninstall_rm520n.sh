@@ -296,6 +296,8 @@ rm -rf /usrdata/qmanager/efs_backup/.work /usrdata/qmanager/efs_backup/state.jso
 rmdir /usrdata/qmanager/efs_backup 2>/dev/null || true
 # Unconfirmed settings change (safe_change.sh): runtime state.
 rm -f /etc/qmanager/safe_change.json* /etc/qmanager/safe_change_last.json* /etc/qmanager/safe_change.lock
+# QoS watch (qos.sh): temp files of an interrupted write; qos.json itself (history) goes with --purge.
+rm -f /etc/qmanager/qos.json.*
 # IP rotation and decoy traffic.
 rm -f /tmp/qmanager_ip_rotate* /tmp/qmanager_chaff*
 # Duress password.

@@ -594,6 +594,12 @@ if [ -f /usr/lib/qmanager/stealth_sms.sh ]; then
 else
     stealth_sms_tick() { :; }
 fi
+# QoS class and speed ceiling watch (optional, time-gated).
+if [ -f /usr/lib/qmanager/qos.sh ]; then
+    . /usr/lib/qmanager/qos.sh
+else
+    qos_tick() { :; }
+fi
 
 # DNS Privacy watchdog: gives LAN clients the carrier DNS back if the forwarder dies (optional).
 if [ -f /usr/lib/qmanager/dns_privacy.sh ]; then
@@ -2961,6 +2967,7 @@ poll_cycle() {
     chaff_tick
     honeypot_tick
     stealth_sms_tick
+    qos_tick
     write_cache
 
     cycle_count=$((cycle_count + 1))

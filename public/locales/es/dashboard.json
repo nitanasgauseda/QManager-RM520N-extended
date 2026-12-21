@@ -423,7 +423,8 @@
       "safe_change_reverted": "Cambio deshecho",
       "safe_change_failed": "Cambio no deshecho",
       "band_finder": "Buscador de bandas",
-      "tower_finder": "Buscador de torres"
+      "tower_finder": "Buscador de torres",
+      "qos_change": "Prioridad en la red"
     }
   },
   "connection_quality": {

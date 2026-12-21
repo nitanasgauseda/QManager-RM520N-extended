@@ -9,6 +9,7 @@ import { useSpeedtest } from "@/hooks/use-speedtest";
 import { CellularPageHeader } from "../page-header";
 import { AntennasCard, CarriersCard, FindingsCard, SettingsCard } from "./detail-cards";
 import { computeFindings } from "./findings";
+import { QosCard } from "./qos-card";
 import { BeamsCard, RadioCard, ShareCard } from "./radio-cards";
 import { NARROW_CELL, PAGE_SHELL, ROW, WIDE_CELL } from "./shapes";
 import { LinkCheckError, LinkCheckNoConnection, LinkCheckSkeleton } from "./states";
@@ -92,6 +93,7 @@ export default function LinkCheck() {
             </div>
           </>
         )}
+        <QosCard core={snapshot.rat === "SA" ? "5gs" : "eps"} />
       </>
     );
   }

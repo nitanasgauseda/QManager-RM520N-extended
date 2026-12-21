@@ -3072,7 +3072,8 @@
     },
     "units": {
       "gbps": "{{v}} Gbit/s",
-      "mbps": "{{v}} Mbit/s"
+      "mbps": "{{v}} Mbit/s",
+      "kbps": "{{v}} kbit/s"
     },
     "states": {
       "loading": "Chargement des mesures de la liaison",
@@ -3127,6 +3128,47 @@
       "full_power": "Pleine puissance",
       "tx_note": "Plus c'est bas, plus la liaison est facile. Près de 23 dBm, le modem est à pleine puissance et le débit montant en souffre.",
       "not_reported": "Non communiqué."
+    },
+    "qos": {
+      "title": "Priorité sur le réseau",
+      "description": "La classe de service que le réseau attribue à votre connexion de données, et son plafond de débit.",
+      "not_reported": "Non communiqué par le modem",
+      "guaranteed": "Débit garanti",
+      "guaranteed_none": "Aucun dans cette classe",
+      "pair": "{{down}} descendant, {{up}} montant",
+      "ceiling_dl": "Plafond de débit, descendant",
+      "ceiling_ul": "Plafond de débit, montant",
+      "class": "Classe",
+      "class_missing": "Le modem ne communique aucune classe pour cette connexion.",
+      "several": "Le modem communique plusieurs classes pour cette connexion : celle des données ordinaires n'est donc pas claire.",
+      "pending": "Cette valeur diffère de la dernière connue. Elle sera enregistrée dès qu'une deuxième lecture la confirmera.",
+      "changes": "Changements récents",
+      "no_changes": "Aucun changement enregistré depuis le {{date}}.",
+      "no_baseline": "Rien à comparer pour l'instant. Une première valeur est enregistrée après deux lectures identiques, à 5 minutes d'intervalle.",
+      "from_to": "{{from}} → {{to}}",
+      "apn_changed": "L'APN a aussi changé, ce qui peut en être la raison.",
+      "note": "Une classe inchangée ne prouve pas l'absence de ralentissement. L'opérateur peut vous servir après d'autres utilisateurs sans la modifier, et le modem ne peut pas le voir.",
+      "error": "La lecture n'a pas pu être effectuée.",
+      "error_busy": "Le modem est occupé par d'autres requêtes.",
+      "meaning": {
+        "c1": "Appels vocaux, avec débit garanti.",
+        "c2": "Appels vidéo, avec débit garanti.",
+        "c3": "Jeux en temps réel, avec débit garanti.",
+        "c4": "Streaming vidéo, avec débit garanti.",
+        "c5": "Signalisation des appels, pas les données Internet ordinaires.",
+        "c6": "Données Internet ordinaires, au-dessus des classes 7, 8 et 9.",
+        "c7": "Voix, vidéo et jeux en direct sans débit garanti, au-dessus des classes 8 et 9.",
+        "c8": "Données Internet ordinaires, un cran au-dessus de la classe 9.",
+        "c9": "Données Internet ordinaires. C'est la classe habituelle de l'Internet mobile, en dessous des classes 6, 7 et 8.",
+        "c10": "Données Internet ordinaires, aussi par satellite. Au même niveau que la classe 9.",
+        "emergency": "Messagerie vocale instantanée (push-to-talk) et services d'urgence.",
+        "uplink": "Vidéo en direct envoyée depuis l'appareil, avec débit garanti.",
+        "machines": "Véhicules connectés, contrôle industriel et réseaux électriques.",
+        "low_latency": "Applications à faible latence, comme la réalité augmentée, sans débit garanti.",
+        "xr": "Réalité virtuelle et augmentée interactive, avec débit garanti.",
+        "operator": "Une classe définie par l'opérateur lui-même : sa signification n'est pas publique.",
+        "unknown": "Cette classe n'a pas de signification connue de QManager dans la norme."
+      }
     }
   },
   "band_finder": {

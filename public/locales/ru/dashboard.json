@@ -423,7 +423,8 @@
       "safe_change_reverted": "Изменение отменено",
       "safe_change_failed": "Изменение не отменено",
       "band_finder": "Подбор диапазонов",
-      "tower_finder": "Поиск вышки"
+      "tower_finder": "Поиск вышки",
+      "qos_change": "Приоритет в сети"
     }
   },
   "connection_quality": {
