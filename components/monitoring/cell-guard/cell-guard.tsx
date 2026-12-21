@@ -8,13 +8,10 @@ import {
   AlertCircleIcon,
   CheckCircle2Icon,
   CheckIcon,
-  DownloadIcon,
   InfoIcon,
   Loader2Icon,
   MinusCircleIcon,
   RefreshCwIcon,
-  ShieldAlertIcon,
-  Trash2Icon,
   TriangleAlertIcon,
 } from "lucide-react";
 
@@ -116,7 +113,6 @@ export default function CellGuardComponent() {
         <DetectionCard state={cg.state} act={cg.act} busy={cg.busy} locale={i18n.language} />
         <FindingsCard state={cg.state} locale={i18n.language} />
       </div>
-      <RayhunterCard state={cg.state} act={cg.act} busy={cg.busy} />
     </div>
   );
 }
@@ -297,159 +293,6 @@ function FindingsCard({ state, locale }: { state: CellGuardState; locale: string
           ))
         )}
       </CardContent>
-    </Card>
-  );
-}
-
-function RayhunterCard({ state, act, busy }: { state: CellGuardState; act: Act; busy: string | null }) {
-  const { t } = useTranslation("common");
-  const rh = state.rayhunter;
-  const installing = rh.install.status === "running";
-  const run = async (action: string, okKey: string) => {
-    const r = await act(action);
-    if (r.ok) toast.success(t(`${K}.toast.${okKey}`));
-    else toast.error(t(`${K}.rayhunter.errors.${r.code ?? "failed"}`, { defaultValue: t(`${K}.rayhunter.errors.failed`) }));
-  };
-  const live = rh.live;
-
-  return (
-    <Card className={CARD}>
-      <CardHeader className={PAD}>
-        <CardTitle className="text-lg leading-tight">{t(`${K}.rayhunter.title`)}</CardTitle>
-        <CardDescription className="text-on-surface-variant text-sm text-pretty">{t(`${K}.rayhunter.description`)}</CardDescription>
-      </CardHeader>
-      <CardContent className={cn(PAD, "grid grid-cols-1 gap-5 *:min-w-0 @3xl/card:grid-cols-2")}>
-        <div className="flex flex-col gap-[0.3125rem]">
-          <Row label={t(`${K}.rayhunter.installed`)}>
-            {rh.installed ? (
-              <Badge variant="info">
-                <CheckCircle2Icon className="size-3" aria-hidden />
-                {rh.version || t(`${K}.rayhunter.yes`)}
-              </Badge>
-            ) : (
-              <Badge variant="muted">
-                <MinusCircleIcon className="size-3" aria-hidden />
-                {t(`${K}.rayhunter.not_installed`)}
-              </Badge>
-            )}
-          </Row>
-          <Row label={t(`${K}.rayhunter.diag`)}>
-            {rh.diag_present ? (
-              <Badge variant="success">
-                <CheckCircle2Icon className="size-3" aria-hidden />
-                {t(`${K}.rayhunter.diag_yes`)}
-              </Badge>
-            ) : (
-              <Badge variant="warning">
-                <TriangleAlertIcon className="size-3" aria-hidden />
-                {t(`${K}.rayhunter.diag_no`)}
-              </Badge>
-            )}
-          </Row>
-          <Row label={t(`${K}.rayhunter.service`)}>
-            {rh.running ? (
-              <Badge variant="success">
-                <CheckCircle2Icon className="size-3" aria-hidden />
-                {t(`${K}.rayhunter.running`)}
-              </Badge>
-            ) : (
-              <Badge variant="muted">
-                <MinusCircleIcon className="size-3" aria-hidden />
-                {t(`${K}.rayhunter.stopped`)}
-              </Badge>
-            )}
-          </Row>
-          {live ? (
-            <Row label={t(`${K}.rayhunter.recording`)} value={live.recording ?? t(`${K}.rayhunter.no_recording`)} />
-          ) : null}
-          {!rh.diag_present ? (
-            <p className="text-on-surface-variant pt-2 text-sm text-pretty">{t(`${K}.rayhunter.diag_note`)}</p>
-          ) : null}
-          {installing || rh.install.status === "error" ? (
-            <div className="flex items-center gap-2 pt-2">
-              <Badge variant={installing ? "info" : "destructive"}>
-                {installing ? (
-                  <Loader2Icon className="size-3 motion-safe:animate-spin" aria-hidden />
-                ) : (
-                  <AlertCircleIcon className="size-3" aria-hidden />
-                )}
-                {rh.install.message ?? ""}
-              </Badge>
-            </div>
-          ) : null}
-        </div>
-
-        <div className="flex flex-col gap-[0.3125rem]">
-          {rh.diag_present || live ? (
-            <span className="text-on-surface-variant px-1 text-[0.6875rem] font-semibold tracking-[0.09em] uppercase">
-              {t(`${K}.rayhunter.warnings`)}
-            </span>
-          ) : null}
-          {!rh.diag_present && !live ? null : !live || live.warnings.length === 0 ? (
-            <p className="text-on-surface-variant px-1 text-sm">
-              {rh.running ? t(`${K}.rayhunter.no_warnings`) : t(`${K}.rayhunter.not_running_hint`)}
-            </p>
-          ) : (
-            live.warnings.map((w, i) => (
-              <div key={i} className="flex items-start gap-3 rounded-card bg-surface-container px-4 py-3">
-                <ShieldAlertIcon
-                  className={cn("mt-0.5 size-4 flex-none", w.severity === "High" ? "text-destructive" : "text-warning")}
-                  aria-hidden
-                />
-                <div className="flex min-w-0 flex-col gap-0.5">
-                  <span className="text-sm font-medium break-words">{w.message}</span>
-                  <span className="text-on-surface-variant text-xs">
-                    {w.severity}
-                    {w.at ? ` · ${w.at.replace("T", " ").slice(0, 16)}` : ""}
-                  </span>
-                </div>
-              </div>
-            ))
-          )}
-          {rh.installed && rh.log ? (
-            <details className="pt-2">
-              <summary className="text-on-surface-variant cursor-pointer text-sm">{t(`${K}.rayhunter.log`)}</summary>
-              <pre className="bg-surface-container mt-2 max-h-48 overflow-auto rounded-field p-3 font-mono text-xs whitespace-pre-wrap break-all">
-                {rh.log}
-              </pre>
-            </details>
-          ) : null}
-        </div>
-      </CardContent>
-      <CardFoot
-        className={PAD}
-        status={<span className="text-on-surface-variant text-pretty">{t(`${K}.rayhunter.foot`)}</span>}
-        actions={
-          !rh.installed ? (
-            <Button type="button" size="action" disabled={installing || busy !== null} onClick={() => void run("rayhunter_install", "install_started")}>
-              {installing ? <Loader2Icon className="size-4 motion-safe:animate-spin" aria-hidden /> : <DownloadIcon className="size-4" aria-hidden />}
-              {installing ? t(`${K}.rayhunter.installing`) : t(`${K}.rayhunter.install`)}
-            </Button>
-          ) : (
-            <>
-              <Button type="button" variant="ghost" size="action" disabled={busy !== null} onClick={() => void run("rayhunter_uninstall", "uninstalled")}>
-                <Trash2Icon className="size-4" aria-hidden />
-                {t(`${K}.rayhunter.uninstall`)}
-              </Button>
-              {state.config.rayhunter ? (
-                <Button type="button" variant="tonal-neutral" size="action" disabled={busy !== null} onClick={() => void run("rayhunter_disable", "disabled")}>
-                  {t(`${K}.rayhunter.disable`)}
-                </Button>
-              ) : (
-                <Button
-                  type="button"
-                  size="action"
-                  disabled={busy !== null || !rh.diag_present}
-                  title={!rh.diag_present ? t(`${K}.rayhunter.errors.no_diag`) : undefined}
-                  onClick={() => void run("rayhunter_enable", "enabled")}
-                >
-                  {t(`${K}.rayhunter.enable`)}
-                </Button>
-              )}
-            </>
-          )
-        }
-      />
     </Card>
   );
 }

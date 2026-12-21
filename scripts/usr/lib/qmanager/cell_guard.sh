@@ -14,7 +14,6 @@ _CELL_GUARD_LOADED=1
 : "${CG_TOWER_CONF:=/etc/qmanager/tower_map.json}"
 : "${CG_GNSS:=/tmp/qmanager_gnss.json}"
 : "${CG_STATUS:=/tmp/qmanager_cell_guard.json}"
-: "${CG_RAYHUNTER_URL:=http://127.0.0.1:8686}"
 : "${CG_SMS_SEEN:=/etc/qmanager/cell_guard_sms_seen}"
 : "${CG_UPTIME:=/proc/uptime}"
 CG_SMS_EVERY=300
@@ -42,7 +41,6 @@ command -v qm_append_line >/dev/null 2>&1 || qm_append_line() {
 
 _cg_enabled="true"
 _cg_learn_hours=24
-_cg_rayhunter="false"
 _cg_sms="true"
 _cg_sms_next=0
 _cg_jam="true"
@@ -53,20 +51,16 @@ _cg_clock_ok=0
 _cg_last_rat=""
 _cg_last_alert_up=-100000
 _cg_suppressed=0
-_cg_rh_tick=0
-_cg_rh_entry=""
-_cg_rh_seen=0
 _cg_last_finding=""
 
 _cg_up() { awk '{ print int($1) }' /proc/uptime 2>/dev/null; }
 
 cg_load_config() {
     command -v jq >/dev/null 2>&1 || return 1
-    _cg_enabled="true"; _cg_learn_hours=24; _cg_rayhunter="false"
+    _cg_enabled="true"; _cg_learn_hours=24
     if [ -f "$CG_CONFIG" ]; then
         _cg_enabled=$(jq -r 'if .enabled == false then "false" else "true" end' "$CG_CONFIG" 2>/dev/null)
         _cg_learn_hours=$(jq -r '.learn_hours // 24' "$CG_CONFIG" 2>/dev/null)
-        _cg_rayhunter=$(jq -r 'if .rayhunter == true then "true" else "false" end' "$CG_CONFIG" 2>/dev/null)
         _cg_sms=$(jq -r 'if .sms_guard == false then "false" else "true" end' "$CG_CONFIG" 2>/dev/null)
         _cg_jam=$(jq -r 'if .jam_guard == false then "false" else "true" end' "$CG_CONFIG" 2>/dev/null)
     fi
@@ -137,11 +131,9 @@ _cg_status_write() {
     _cg_learning && learning=true
     jq -n -c --argjson known "${known:-0}" --argjson learning "$learning" \
         --arg since "$(cat "$CG_SINCE" 2>/dev/null)" --arg enabled "$_cg_enabled" \
-        --arg last "$_cg_last_finding" --arg rh "$_cg_rayhunter" --arg rhe "$_cg_rh_entry" \
-        --argjson rhn "$_cg_rh_seen" --argjson ts "$(date +%s)" \
+        --arg last "$_cg_last_finding" --argjson ts "$(date +%s)" \
         '{enabled: ($enabled == "true"), learning: $learning, since: ($since | tonumber? // null),
-          known_cells: $known, last_finding: $last, updated: $ts,
-          rayhunter: {enabled: ($rh == "true"), recording: $rhe, warnings: $rhn}}' \
+          known_cells: $known, last_finding: $last, updated: $ts}' \
         2>/dev/null | qm_replace "$CG_STATUS"
 }
 
@@ -259,47 +251,6 @@ _cg_check_rat() {
     _cg_last_rat="$rat"
     [ -n "$rat" ] && _cg_finding "The modem dropped to $rat. Lithuanian 3G networks are shut down, so this is unusual"
     return 0
-}
-
-# Rayhunter (EFF) analyses signalling; new Medium/High warnings in the live recording become findings.
-_cg_check_rayhunter() {
-    [ "$_cg_rayhunter" = "true" ] || return 0
-    _cg_rh_tick=$((_cg_rh_tick + 1))
-    [ $((_cg_rh_tick % 30)) -eq 1 ] || return 0
-    # Rayhunter listens on every interface; keep its port closed to all but loopback.
-    [ -x /usr/bin/qmanager_rayhunter_mgr ] && /usr/bin/qmanager_rayhunter_mgr firewall-on >/dev/null 2>&1
-    local log=/tmp/qmanager_rayhunter.log sz=0
-    [ -f "$log" ] && sz=$(wc -c < "$log" 2>/dev/null)
-    case "$sz" in ''|*[!0-9]*) sz=0 ;; esac
-    if [ "$sz" -gt 1048576 ]; then
-        # Copied back into the same inode: the service keeps appending to its open file.
-        local t
-        if [ ! -L "$log" ] && t=$(mktemp "$log.XXXXXX" 2>/dev/null); then
-            tail -c 262144 "$log" > "$t" 2>/dev/null && cat "$t" > "$log" 2>/dev/null
-            rm -f "$t"
-        fi
-    fi
-    command -v curl >/dev/null 2>&1 || return 0
-    local man name report n msg
-    man=$(curl -s --max-time 3 "$CG_RAYHUNTER_URL/api/qmdl-manifest" 2>/dev/null) || return 0
-    name=$(printf '%s' "$man" | jq -r '.current_entry.name // empty' 2>/dev/null)
-    [ -n "$name" ] || return 0
-    if [ "$name" != "$_cg_rh_entry" ]; then
-        _cg_rh_entry="$name"
-        _cg_rh_seen=0
-    fi
-    report=$(curl -s --max-time 5 "$CG_RAYHUNTER_URL/api/analysis-report/live" 2>/dev/null) || return 0
-    n=$(printf '%s\n' "$report" | jq -R -s -r '
-        [split("\n")[] | fromjson? | select(type == "object") | (.events // [])[]
-         | select(. != null and (.event_type == "Medium" or .event_type == "High"))] | length' 2>/dev/null)
-    case "$n" in ''|*[!0-9]*) return 0 ;; esac
-    if [ "$n" -gt "$_cg_rh_seen" ]; then
-        msg=$(printf '%s\n' "$report" | jq -R -s -r '
-            [split("\n")[] | fromjson? | select(type == "object") | (.events // [])[]
-             | select(. != null and (.event_type == "Medium" or .event_type == "High"))] | last | "\(.event_type): \(.message)"' 2>/dev/null)
-        _cg_rh_seen="$n"
-        _cg_finding "Rayhunter $msg"
-    fi
 }
 
 # _cg_sms_classify — read +CMGL (PDU mode) output on stdin; print "reasons|sender|pdu" for
@@ -652,16 +603,15 @@ cell_guard_check() {
     fi
     [ "$_cg_enabled" = "true" ] || return 0
     [ "${modem_reachable:-}" = "true" ] || return 0
-    local before="$_cg_last_sig$_cg_last_rat$_cg_rh_seen"
+    local before="$_cg_last_sig$_cg_last_rat"
     _cg_check_rat
     _cg_check_cell
-    _cg_check_rayhunter
     _cg_check_sms
     _cg_check_jam
     _cg_check_move
     _cg_check_ta
     _cg_check_nitz
-    if [ "$before" != "$_cg_last_sig$_cg_last_rat$_cg_rh_seen" ] || [ ! -f "$CG_STATUS" ] \
+    if [ "$before" != "$_cg_last_sig$_cg_last_rat" ] || [ ! -f "$CG_STATUS" ] \
         || [ $((${cycle_count:-0} % 150)) -eq 0 ]; then
         _cg_status_write
     fi

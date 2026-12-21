@@ -11,6 +11,7 @@ _BAND_FINDER_LOADED=1
 : "${BF_BASELINE:=/etc/qmanager/band_finder_baseline.json}"
 : "${BF_PID:=/tmp/qmanager_band_finder.pid}"
 : "${BF_PROGRESS:=/tmp/qmanager_band_finder.json}"
+: "${BF_CLIENT:=/tmp/qmanager_band_finder_client.json}"   # figures measured by an open page
 : "${BF_BIN:=/usr/bin/qmanager_band_finder}"
 BF_SANE_EPOCH=1700000000
 

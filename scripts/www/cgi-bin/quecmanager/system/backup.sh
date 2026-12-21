@@ -287,7 +287,6 @@ sync_unit qmanager_discord      discord_bot.json     '.enabled == true'
 sync_unit qmanager_telegram_bot telegram_alerts.json '.enabled == true and .commands == true'
 sync_unit qmanager_sms_forward  sms_forwarding.json  '.enabled == true'
 sync_unit qmanager_dnsguard     dnsguard.json        '.encrypt.enabled == true' /usrdata/qmanager/bin/qmanager_dnsguard
-sync_unit qmanager_rayhunter    cell_guard.json      '.rayhunter == true' /usrdata/rayhunter/rayhunter-daemon
 sync_unit qmanager_watchcat     qmanager.conf        '.watchcat.enabled | . == 1 or . == true or . == "1"'
 
 arm() {  # <label> <helper> <args...>

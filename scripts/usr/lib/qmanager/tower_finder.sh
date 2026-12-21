@@ -11,6 +11,7 @@ _TOWER_FINDER_LOADED=1
 : "${TF_BASELINE:=/etc/qmanager/tower_finder_baseline.json}"
 : "${TF_PID:=/tmp/qmanager_tower_finder.pid}"
 : "${TF_PROGRESS:=/tmp/qmanager_tower_finder.json}"
+: "${TF_CLIENT:=/tmp/qmanager_tower_finder_client.json}"   # figures measured by an open page
 : "${TF_BIN:=/usr/bin/qmanager_tower_finder}"
 TF_SANE_EPOCH=1700000000
 

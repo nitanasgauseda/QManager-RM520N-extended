@@ -269,7 +269,7 @@
   "speedtest": {
     "run_short": "开始测速",
     "view_running": "查看",
-    "dialog_idle_description": "测量当前的下载速度、上传速度和延迟。",
+    "dialog_idle_description": "测量当前的下载速度、上传速度和延迟。测速由调制解调器自身的处理器完成，在高速连接下它会成为瓶颈：手机或电脑可能显示高得多的速度。",
     "title": "速度测试",
     "running_badge": "进行中",
     "server_label": "服务器",

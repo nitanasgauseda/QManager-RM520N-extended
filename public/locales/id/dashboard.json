@@ -269,7 +269,7 @@
   "speedtest": {
     "run_short": "Mulai tes",
     "view_running": "Lihat",
-    "dialog_idle_description": "Ukur kecepatan unduh, kecepatan unggah, dan latensi Anda saat ini.",
+    "dialog_idle_description": "Ukur kecepatan unduh, kecepatan unggah, dan latensi Anda saat ini. Prosesor modem sendiri yang mengukur dan menjadi batas pada koneksi cepat: ponsel atau komputer bisa menunjukkan jauh lebih tinggi.",
     "title": "Tes Kecepatan",
     "running_badge": "Berjalan",
     "server_label": "Server",

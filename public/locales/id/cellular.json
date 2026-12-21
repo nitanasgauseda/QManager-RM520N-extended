@@ -3518,6 +3518,12 @@
     "tower_schedule": "Jadwal kunci menara aktif.",
     "band_finder": "Pencari band sedang berjalan.",
     "busy": "Perubahan lain sedang berlangsung.",
-    "pending_change": "Ada perubahan pengaturan yang menunggu konfirmasi."
+    "pending_change": "Ada perubahan pengaturan yang menunggu konfirmasi.",
+    "cpu_limit": "Koneksi lebih cepat daripada yang dapat diukur prosesor modem, jadi hasilnya tidak bisa dibandingkan. Jalankan secara manual untuk mengukur dari ponsel atau komputer Anda.",
+    "client_gone": "Halaman ditutup atau kehilangan modem selama pengujian."
+  },
+  "finder_client": {
+    "measuring": "Perangkat Anda sedang mengukur. Biarkan halaman ini terbuka.",
+    "keep_open": "Ponsel atau komputer ini mengukur kecepatan, jadi biarkan halaman ini terbuka dan layar menyala. Perangkat harus memakai internet modem, bukan data seluler."
   }
 }

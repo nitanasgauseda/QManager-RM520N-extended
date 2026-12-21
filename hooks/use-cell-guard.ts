@@ -4,10 +4,9 @@ import { useCallback, useEffect, useRef, useState } from "react";
 import { authFetch } from "@/lib/auth-fetch";
 import type { MutationResult } from "@/types/mutation-result";
 
-// Cell Guard: fake base station heuristics plus the optional Rayhunter daemon.
+// Cell Guard: fake base station heuristics.
 const CGI = "/cgi-bin/quecmanager/monitoring/cell_guard.sh";
 const POLL_MS = 15_000;
-const POLL_INSTALL_MS = 2_000;
 
 export interface CellGuardFinding {
   timestamp: number;
@@ -16,14 +15,8 @@ export interface CellGuardFinding {
   severity: "info" | "warning" | "error";
 }
 
-export interface RayhunterWarning {
-  severity: "Low" | "Medium" | "High";
-  message: string;
-  at: string | null;
-}
-
 export interface CellGuardState {
-  config: { enabled: boolean; learn_hours: number; rayhunter: boolean; sms_guard: boolean; jam_guard: boolean };
+  config: { enabled: boolean; learn_hours: number; sms_guard: boolean; jam_guard: boolean };
   status: {
     enabled: boolean;
     learning: boolean;
@@ -33,21 +26,6 @@ export interface CellGuardState {
     updated: number;
   } | null;
   findings: CellGuardFinding[];
-  rayhunter: {
-    installed: boolean;
-    version: string;
-    running: boolean;
-    diag_present: boolean;
-    install: { status: "idle" | "running" | "complete" | "error"; message?: string };
-    log: string;
-    live: {
-      recording: string | null;
-      started: string | null;
-      size_bytes: number | null;
-      recordings: number;
-      warnings: RayhunterWarning[];
-    } | null;
-  };
 }
 
 export interface CellGuardResult extends MutationResult {
@@ -84,11 +62,10 @@ export function useCellGuard() {
     };
   }, [load]);
 
-  const installing = state?.rayhunter.install.status === "running";
   useEffect(() => {
-    const id = setInterval(() => void load(), installing ? POLL_INSTALL_MS : POLL_MS);
+    const id = setInterval(() => void load(), POLL_MS);
     return () => clearInterval(id);
-  }, [load, installing]);
+  }, [load]);
 
   const act = useCallback(
     async (action: string, extra: Record<string, unknown> = {}): Promise<CellGuardResult> => {

@@ -34,6 +34,7 @@ POST `run` / `stop` return the helper's JSON (`already_running`, `not_running`, 
 - **Winner** = best `ok` candidate with `score` (dl + ul) at least 15 % above the baseline mean. The winner is applied only after the restore, only when `apply_best`, then `bands_arm_failover` runs as `bands/lock.sh` does. If data does not return within 180 s the original locks go back and `reason` is `apply_failed`.
 - **A candidate that loses data** (no ping answer within 180 s of its write) is marked `failed` and the original locks are written back at once. If they do not bring data back, the run ends `failed`.
 - **At most 6 candidates** including the baseline: LTE "without band X" for each carrier in use (only when at least 2 LTE bands are aggregated), then NR "only band Y" for each NR band in `AT+QCAINFO`; 2 NR slots are kept when both kinds exist.
+- **Run now measures in the browser, scheduled runs on the modem** and stop with `cpu_limit` when the processor is the limit; see "Who measures" in [tower-finder.md](tower-finder.md).
 - **Fixed Ookla server**, the first of `speedtest --servers`, chosen once per run. Cost is roughly 400 MB per test, up to 7 tests per run.
 - The watchdog already pauses while the pid in `/tmp/qmanager_band_finder.pid` is alive (`qmanager_watchcat` `check_locked`). The pid is checked by name with `pid_is`.
 - `run` returns once the job holds the pid file (up to 5 s); the job runs in its own session. The tick launches `run` detached and never waits.

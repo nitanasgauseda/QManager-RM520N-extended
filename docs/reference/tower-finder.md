@@ -23,4 +23,6 @@ Scheduled or manual speed test of the LTE cells the modem hears, compared with t
 - **LTE and 5G NSA only.** On 5G SA it skips with `nr_sa`: an NR lock needs SCS and band, which the neighbour list does not give.
 - Skips while the band finder, IP rotation, a profile apply, an update, a speed test, a tower schedule or an unconfirmed change is active. The watchdog, stealth, IP rotation, decoy traffic and safe change wait for it, and `tower/lock.sh` answers `tower_finder_running`.
 - **Without "Keep after reboot"** the modem forgets the lock on a reboot; the next run tidies the saved setting. The band finder skips while any tower lock is saved, ours included.
-- Cost: up to 6 Ookla tests, several GB on a fast link.
+- **Who measures.** The modem's single core tops out near 150 Mbit/s with Ookla (owner's RM520N-EU: 146 on the modem, about 600 on a phone through it). So **Run now** runs in *client* mode: the worker switches, sets progress `phase: "client"` with a `test` number and waits `*_CLIENT_WAIT` (90 s); the page that started the run measures against Cloudflare (`lib/browser-speedtest.ts`) and posts `action: "measure"`. No answer ends the run with `client_gone`.
+- **Scheduled runs** still use Ookla on the modem. `_tf_cpu` counts seconds with under 8 % idle; four or more in the first test mark it `capped`, and the run stops there with `cpu_limit` and no winner, because every fast cell would show the same figure. The band finder works the same way.
+- Cost: up to 6 speed tests, several GB on a fast link.

@@ -3518,6 +3518,12 @@
     "tower_schedule": "La programación del bloqueo de torre está activada.",
     "band_finder": "El buscador de bandas estaba en marcha.",
     "busy": "Había otro cambio en curso.",
-    "pending_change": "Hay un cambio de ajustes esperando confirmación."
+    "pending_change": "Hay un cambio de ajustes esperando confirmación.",
+    "cpu_limit": "La conexión es más rápida de lo que puede medir el procesador del módem, así que no se pueden comparar los resultados. Ejecuta la prueba a mano para medir desde tu teléfono u ordenador.",
+    "client_gone": "La página se cerró o perdió el módem durante la prueba."
+  },
+  "finder_client": {
+    "measuring": "Tu dispositivo está midiendo. Mantén esta página abierta.",
+    "keep_open": "Este teléfono u ordenador mide la velocidad: deja esta página abierta y la pantalla encendida. Debe usar el internet del módem, no datos móviles."
   }
 }

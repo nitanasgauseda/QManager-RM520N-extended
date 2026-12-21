@@ -1,6 +1,6 @@
 #!/bin/sh
 # qmanager_band_finder — root worker for the band finder. Verbs (sudoers grants the bare path):
-#   run       start a test run in the background, returns at once
+#   run [client]  start a test run in the background, returns at once; client = an open page measures the speed
 #   stop      stop the running test and put the original band locks back
 #   restore   put the original locks back after a run that died (internal, also called by the poller)
 #   job       internal: the run itself
@@ -34,6 +34,8 @@ if [ -f /usr/lib/qmanager/events.sh ]; then . /usr/lib/qmanager/events.sh; else 
 : "${BF_FAIL_AFTER:=180}"
 : "${BF_SETTLE:=20}"
 : "${BF_ST_TIMEOUT:=120}"
+: "${BF_CLIENT_WAIT:=90}"
+: "${BF_CPU_SECS:=4}"      # this many seconds with an idle share under 8 % = the processor was the limit
 BF_GAIN=1.15
 
 _bf_child=""; _bf_nap=""; _bf_finishing=0; _bf_have_base=0; _bf_started=0
@@ -42,6 +44,7 @@ _bf_b_lte=""; _bf_b_nsa=""; _bf_b_nr=""
 _bf_cur_lte=""; _bf_cur_nsa=""; _bf_cur_nr=""
 _bf_lte_used=""; _bf_nr_used=""
 _bf_dl=""; _bf_ul=""; _bf_ping=""
+_bf_client=0; _bf_test=0; _bf_capped=false; _bf_client_gone=0
 
 _bf_event() { append_event band_finder "$1" "${2:-info}"; return 0; }
 
@@ -71,16 +74,29 @@ _bf_wait_data() {
     done
 }
 
+# Seconds of a run during which the single core had almost nothing left. Builtins only, so watching costs nothing.
+_bf_busy=0; _bf_ct=0; _bf_ci=0
+_bf_cpu() {
+    local c u n sy id io ir so rest tot
+    read -r c u n sy id io ir so rest < /proc/stat 2>/dev/null || return 0
+    tot=$((u + n + sy + id + io + ir + so)); id=$((id + io))
+    [ "$_bf_ct" -gt 0 ] && [ "$tot" -gt "$_bf_ct" ] \
+        && [ $(((id - _bf_ci) * 100)) -lt $(((tot - _bf_ct) * 8)) ] && _bf_busy=$((_bf_busy + 1))
+    _bf_ct=$tot; _bf_ci=$id
+}
+
 # _bf_run <secs> <outfile> <cmd...> — stdout to <outfile>; 0 on a clean exit, 1 on failure or timeout.
 _bf_run() {
     local secs="$1" out="$2" t=0 rc timed=0
     shift 2
     "$@" > "$out" 2>/dev/null </dev/null &
     _bf_child=$!
+    _bf_busy=0; _bf_ct=0
     while kill -0 "$_bf_child" 2>/dev/null; do
         if [ "$t" -ge "$secs" ]; then timed=1; kill "$_bf_child" 2>/dev/null; break; fi
         _bf_sleep 1
         t=$((t + 1))
+        _bf_cpu
     done
     wait "$_bf_child" 2>/dev/null
     rc=$?
@@ -217,16 +233,44 @@ _bf_row() {  # <label> <lte> <nsa> <nr5g> <status> <bands> <outfile> — dl/ul/p
     case "$_bf_ul" in ''|*[!0-9.]*) _bf_ul=null ;; esac
     case "$_bf_ping" in ''|*[!0-9.]*) _bf_ping=null ;; esac
     jq -n -c --arg label "$1" --arg lte "$2" --arg nsa "$3" --arg nr "$4" --arg st "$5" --arg bands "$6" \
-        --argjson dl "$_bf_dl" --argjson ul "$_bf_ul" --argjson ping "$_bf_ping" --argjson score "$score" \
+        --argjson dl "$_bf_dl" --argjson ul "$_bf_ul" --argjson ping "$_bf_ping" --argjson score "$score" --argjson cap "$_bf_capped" \
         '{label: $label, locks: {lte_band: $lte, nsa_nr5g_band: $nsa, nr5g_band: $nr},
-          dl_mbps: $dl, ul_mbps: $ul, ping_ms: $ping, score: $score, bands: $bands, status: $st}' > "$7"
+          dl_mbps: $dl, ul_mbps: $ul, ping_ms: $ping, score: $score, bands: $bands, status: $st, capped: $cap}' > "$7"
+}
+
+# The page that started this run measures from the phone or computer: forwarded traffic takes the modem's
+# hardware path, so its small processor is not the limit. The CGI drops the figures in $BF_CLIENT.
+_bf_client_test() {
+    local t=0 v
+    _bf_test=$((_bf_test + 1))
+    rm -f "$BF_CLIENT"
+    jq -n -c --argjson s "$_bf_step" --argjson t "$_bf_total" --arg l "$1" --argjson n "$_bf_test" \
+        '{step: $s, total: $t, label: $l, phase: "client", test: $n}' | _bf_write "$BF_PROGRESS"
+    while [ "$t" -lt "$BF_CLIENT_WAIT" ]; do
+        _bf_sleep 1
+        t=$((t + 1))
+        [ -f "$BF_CLIENT" ] && [ ! -L "$BF_CLIENT" ] || continue
+        v=$(jq -r --argjson n "$_bf_test" 'select(.test == $n) | [.dl_mbps, .ul_mbps, (.ping_ms // "null")]
+            | if (.[0] | type) == "number" and .[0] > 0 and .[0] < 20000 and (.[1] | type) == "number" and .[1] >= 0 and .[1] < 20000
+              then map(tostring) | join(" ") else "bad" end' "$BF_CLIENT" 2>/dev/null)
+        rm -f "$BF_CLIENT"
+        [ -n "$v" ] || continue
+        [ "$v" = bad ] && return 1
+        set -- $v
+        _bf_dl="$1"; _bf_ul="$2"; _bf_ping="$3"
+        return 0
+    done
+    _bf_client_gone=1
+    return 1
 }
 
 # One Ookla run on the fixed server; sets _bf_dl _bf_ul _bf_ping (Mbps, Mbps, ms).
 _bf_speedtest() {
     local out="$BF_WORK/st.json" v
-    _bf_dl=""; _bf_ul=""; _bf_ping=""
+    _bf_dl=""; _bf_ul=""; _bf_ping=""; _bf_capped=false
+    if [ "$_bf_client" = 1 ]; then _bf_client_test "$1"; return; fi
     _bf_run "$BF_ST_TIMEOUT" "$out" speedtest --accept-license --accept-gdpr -f json $_bf_sid || return 1
+    [ "$_bf_busy" -ge "$BF_CPU_SECS" ] && _bf_capped=true
     v=$(jq -r 'select(.type == "result" and (.download.bandwidth | type) == "number" and (.upload.bandwidth | type) == "number")
         | [(.download.bandwidth * 8 / 1000000 * 10 | round / 10), (.upload.bandwidth * 8 / 1000000 * 10 | round / 10),
            (.ping.latency | if type == "number" then (. * 10 | round / 10) else "null" end)] | map(tostring) | join(" ")' "$out" 2>/dev/null | tail -n 1)
@@ -252,7 +296,7 @@ _bf_measure() {
     _bf_sleep "$BF_SETTLE"
     _bf_ca_scan && bands=$(_bf_ca_summary)
     _bf_progress "$_bf_step" "$1" test
-    if ! _bf_speedtest; then
+    if ! _bf_speedtest "$1"; then
         _bf_row "$1" "$2" "$3" "$4" failed "$bands" "$5"; return 2
     fi
     _bf_row "$1" "$2" "$3" "$4" ok "$bands" "$5"
@@ -260,6 +304,9 @@ _bf_measure() {
 }
 
 # --- Result --------------------------------------------------------------------
+
+# The modem's processor was the limit in the first test, so faster and slower setups would look the same.
+_bf_base_capped() { jq -s -e '.[0].capped == true' "$BF_WORK/final.ndjson" >/dev/null 2>&1; }
 
 # Builds $BF_WORK/final.ndjson (baseline row first) and sets _bf_winner (index or null).
 _bf_assemble() {
@@ -270,6 +317,7 @@ _bf_assemble() {
         def r1: . * 10 | round / 10;
         [.[] | select(.status == "ok")] as $o
         | .[0] + {label: "Current setup", status: (if ($o | length) > 0 then "ok" else "failed" end),
+            capped: any(.[]; .capped == true),
             dl_mbps: (if ($o | length) > 0 then ($o | map(.dl_mbps) | add / length | r1) else null end),
             ul_mbps: (if ($o | length) > 0 then ($o | map(.ul_mbps) | add / length | r1) else null end),
             ping_ms: ($o | map(.ping_ms) | map(select(. != null)) | if length > 0 then (add / length | r1) else null end),
@@ -277,7 +325,7 @@ _bf_assemble() {
     cat "$BF_WORK/rows.ndjson" >> "$BF_WORK/final.ndjson" 2>/dev/null
     _bf_winner=$(jq -s -c --argjson g "$BF_GAIN" '
         . as $c | ($c[0].score) as $b
-        | if $b == null or $b <= 0 then null
+        | if $b == null or $b <= 0 or $c[0].capped == true then null
           else ([range(1; length)] | map(select($c[.].status == "ok" and $c[.].score >= $b * $g)) | sort_by(-$c[.].score) | .[0]) end' "$BF_WORK/final.ndjson")
     [ -n "$_bf_winner" ] || _bf_winner=null
 }
@@ -300,7 +348,7 @@ _bf_finalize() {
     ab=$(band_finder_config | jq -r '.apply_best')
     if [ "$st" = done ]; then
         if [ "$_bf_winner" = null ]; then
-            reason=no_winner
+            reason=no_winner; _bf_base_capped && reason=cpu_limit
         else
             set -- $(jq -s -r --argjson w "$_bf_winner" '.[$w] | [.locks.lte_band, .locks.nsa_nr5g_band, .locks.nr5g_band] | join(" ")' "$BF_WORK/final.ndjson")
             w_lte="$1"; w_nsa="$2"; w_nr="$3"
@@ -324,6 +372,7 @@ _bf_finalize() {
         done)
             if [ "$applied" = true ]; then _bf_event "Band finder applied \"$label\" (${gain}% faster)"
             elif [ "$_bf_winner" != null ]; then _bf_event "Band finder found \"$label\" ${gain}% faster than the current setup"
+            elif [ "$reason" = cpu_limit ]; then _bf_event "The modem's processor is too slow to compare at this speed; use Run now with the page open"
             else _bf_event "Band finder finished, no combination beat the current setup"; fi ;;
         skipped) _bf_event "Band finder did not run ($reason)" ;;
         stopped) _bf_event "Band finder stopped, original band locks restored" warning ;;
@@ -339,6 +388,7 @@ _bf_claim() {
 }
 
 _bf_cleanup() {
+    rm -f "$BF_CLIENT"
     [ "$(cat "$BF_PID" 2>/dev/null)" = "$$" ] && rm -f "$BF_PID"
     rm -f "$BF_PROGRESS"
     rm -rf "$BF_WORK"
@@ -356,7 +406,7 @@ _bf_on_term() {
 _bf_abort() { _bf_finalize "$1" "$2"; exit 0; }
 
 _bf_preflight() {  # sets nothing; calls _bf_abort skipped <reason>
-    command -v speedtest >/dev/null 2>&1 || _bf_abort skipped no_speedtest
+    [ "$_bf_client" = 1 ] || command -v speedtest >/dev/null 2>&1 || _bf_abort skipped no_speedtest
     [ "$(jq -r '(.lte.enabled == true) or (.nr_sa.enabled == true)' "$BF_TOWER_CONF" 2>/dev/null)" = true ] && _bf_abort skipped tower_lock
     pid_is "$(cat /tmp/qmanager_tower_finder.pid 2>/dev/null)" qmanager_tower_finder && _bf_abort skipped speedtest_running
     pid_is "$(cat "$BF_FAILOVER_PID" 2>/dev/null)" qmanager_band_failover && _bf_abort skipped band_failover
@@ -397,13 +447,17 @@ job() {
     [ "$n" -ge 1 ] || _bf_abort skipped no_candidates
     _bf_total=$((n + 2))
 
-    _bf_sid=$(speedtest --servers --accept-license --accept-gdpr -f json 2>/dev/null \
-        | jq -r '.servers[0].id | if type == "number" then tostring else "" end' 2>/dev/null | head -n 1)
-    [ -n "$_bf_sid" ] || _bf_abort skipped no_server
-    _bf_sid="-s $_bf_sid"
+    if [ "$_bf_client" != 1 ]; then
+        _bf_sid=$(speedtest --servers --accept-license --accept-gdpr -f json 2>/dev/null \
+            | jq -r '.servers[0].id | if type == "number" then tostring else "" end' 2>/dev/null | head -n 1)
+        [ -n "$_bf_sid" ] || _bf_abort skipped no_server
+        _bf_sid="-s $_bf_sid"
+    fi
 
     _bf_progress 1 "Current setup" prepare
-    _bf_measure "Current setup" "$_bf_b_lte" "$_bf_b_nsa" "$_bf_b_nr" "$BF_WORK/base1.json" || _bf_abort failed baseline_failed
+    _bf_measure "Current setup" "$_bf_b_lte" "$_bf_b_nsa" "$_bf_b_nr" "$BF_WORK/base1.json" || { [ "$_bf_client_gone" = 1 ] && _bf_abort failed client_gone; _bf_abort failed baseline_failed; }
+    # Nothing to learn from more tests, so save the data and stop here.
+    if [ "$_bf_capped" = true ]; then _bf_finalize done ""; exit 0; fi
 
     while IFS='|' read -r lab l n r; do
         i=$((i + 1))
@@ -415,6 +469,7 @@ job() {
             _bf_apply "$_bf_b_lte" "$_bf_b_nsa" "$_bf_b_nr"
             _bf_wait_data "$BF_FAIL_AFTER" || _bf_abort failed no_data_after_restore
         fi
+        [ "$_bf_client_gone" = 1 ] && _bf_abort failed client_gone
     done < "$BF_WORK/cands"
 
     _bf_progress "$_bf_total" "Current setup" prepare
@@ -424,12 +479,13 @@ job() {
 
 case "$1" in
     run)
+        case "$2" in ''|client) ;; *) echo '{"success":false,"error":"invalid_mode"}'; exit 64 ;; esac
         _bf_running && { echo '{"success":false,"error":"already_running"}'; exit 1; }
         [ -x "$0" ] || { echo '{"success":false,"error":"failed"}'; exit 1; }
         if command -v setsid >/dev/null 2>&1; then
-            ( setsid "$0" job </dev/null >/dev/null 2>&1 & )
+            ( setsid "$0" job "$2" </dev/null >/dev/null 2>&1 & )
         else
-            ( nohup "$0" job </dev/null >/dev/null 2>&1 & )
+            ( nohup "$0" job "$2" </dev/null >/dev/null 2>&1 & )
         fi
         i=0
         while [ "$i" -lt 5 ]; do
@@ -459,6 +515,6 @@ case "$1" in
         _bf_restore_baseline
         _bf_event "Band finder put the original band locks back" warning
         ;;
-    job) job ;;
+    job) [ "$2" = client ] && _bf_client=1; job ;;
     *) echo '{"success":false,"error":"unknown_verb"}'; exit 64 ;;
 esac

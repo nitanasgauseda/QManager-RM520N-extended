@@ -55,7 +55,7 @@ const K = "securityCheck";
 const CARD = "@container/card gap-5 rounded-card border-0 bg-surface py-6 shadow-sm";
 const PAD = "px-7";
 const ITEM = "bg-surface-container flex flex-col gap-2 rounded-card px-4 py-3 @lg/card:flex-row @lg/card:items-center @lg/card:justify-between";
-const KNOWN_SERVICES = ["ssh", "telnet", "web", "web_https", "dns", "console", "rayhunter", "bridge_monitor", "adb", "ftp", "dns_privacy", "upnp"];
+const KNOWN_SERVICES = ["ssh", "telnet", "web", "web_https", "dns", "console", "bridge_monitor", "adb", "ftp", "dns_privacy", "upnp"];
 
 type Severity = "fail" | "warn" | "ok";
 

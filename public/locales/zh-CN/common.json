@@ -1985,47 +1985,9 @@
       "warning": "警告",
       "info": "信息"
     },
-    "rayhunter": {
-      "title": "Rayhunter (EFF)",
-      "description": "可选的深度检查：EFF 的 Rayhunter 读取调制解调器自身的信令，标记伪基站会发出的请求，例如索取你的 IMSI 或强制降到 2G。",
-      "installed": "已安装",
-      "yes": "是",
-      "not_installed": "未安装",
-      "diag": "诊断接口",
-      "diag_yes": "可用",
-      "diag_no": "未找到",
-      "diag_note": "Rayhunter 需要调制解调器的 Qualcomm 诊断接口。此调制解调器未提供该接口，因此 Rayhunter 无法在此录制。其他检查仍然有效。",
-      "service": "服务",
-      "running": "运行中",
-      "stopped": "已停止",
-      "recording": "录制",
-      "no_recording": "未录制",
-      "warnings": "Rayhunter 警告",
-      "no_warnings": "当前录制中没有警告。",
-      "not_running_hint": "开启 Rayhunter 后即可在此查看其警告。",
-      "log": "显示 Rayhunter 日志",
-      "foot": "下载约 21 MB，运行前会先校验。警告也会作为 Cell Guard 提醒发送。",
-      "install": "下载并安装",
-      "installing": "正在安装…",
-      "uninstall": "移除",
-      "enable": "开启",
-      "disable": "关闭",
-      "errors": {
-        "failed": "操作失败，请重试。",
-        "already_running": "已有安装正在进行。",
-        "not_installed": "未安装 Rayhunter。",
-        "start_failed": "无法启动 Rayhunter。",
-        "unit_missing": "缺少 Rayhunter 服务。请重新安装 QManager。",
-        "no_diag": "Rayhunter 无法在此运行：调制解调器没有诊断接口。"
-      }
-    },
     "toast": {
       "saved": "Cell Guard 设置已保存。",
-      "baseline_reset": "已忘记已知小区，重新开始学习。",
-      "install_started": "已开始下载 Rayhunter。",
-      "uninstalled": "已移除 Rayhunter。",
-      "enabled": "已开启 Rayhunter。",
-      "disabled": "已关闭 Rayhunter。"
+      "baseline_reset": "已忘记已知小区，重新开始学习。"
     },
     "errors": {
       "load_failed": "无法加载 Cell Guard。",
@@ -2369,7 +2331,6 @@
       "web_https": "QManager 网页（HTTPS）",
       "dns": "DNS",
       "console": "网页终端",
-      "rayhunter": "Rayhunter",
       "bridge_monitor": "流量监视器",
       "adb": "网络 ADB",
       "ftp": "FTP",

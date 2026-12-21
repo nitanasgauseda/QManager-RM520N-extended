@@ -214,7 +214,7 @@ oa_tls_test() {
 oa_service_name() {
     case "$1/$2" in
         tcp/22) echo ssh ;; tcp/23) echo telnet ;; tcp/80) echo web ;; tcp/443) echo web_https ;;
-        */53) echo dns ;; tcp/7681) echo console ;; tcp/8686) echo rayhunter ;; tcp/8838) echo bridge_monitor ;;
+        */53) echo dns ;; tcp/7681) echo console ;; tcp/8838) echo bridge_monitor ;;
         tcp/5555) echo adb ;; tcp/21) echo ftp ;; */5335) echo dns_privacy ;; udp/1900) echo upnp ;;
         *) echo other ;;
     esac

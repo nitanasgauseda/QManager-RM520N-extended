@@ -3518,6 +3518,12 @@
     "tower_schedule": "La pianificazione del blocco torre è attiva.",
     "band_finder": "La ricerca bande era in corso.",
     "busy": "Era in corso un'altra modifica.",
-    "pending_change": "Una modifica delle impostazioni attende conferma."
+    "pending_change": "Una modifica delle impostazioni attende conferma.",
+    "cpu_limit": "La connessione è più veloce di quanto il processore del modem riesca a misurare, quindi i risultati non sono confrontabili. Avvia il test a mano per misurare dal telefono o dal computer.",
+    "client_gone": "La pagina è stata chiusa o ha perso il modem durante il test."
+  },
+  "finder_client": {
+    "measuring": "Il tuo dispositivo sta misurando. Tieni aperta questa pagina.",
+    "keep_open": "È questo telefono o computer a misurare la velocità: tieni aperta la pagina e lo schermo acceso. Deve usare Internet del modem, non i dati mobili."
   }
 }

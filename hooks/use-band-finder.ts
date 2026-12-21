@@ -2,6 +2,7 @@
 
 import { useCallback, useEffect, useRef, useState } from "react";
 import { authFetch } from "@/lib/auth-fetch";
+import { measureBrowserSpeed } from "@/lib/browser-speedtest";
 import type { MutationResult } from "@/types/mutation-result";
 
 // Band finder: schedule config, live progress and the last result; polls every 3 s only while a run is live.
@@ -40,6 +41,8 @@ export interface BandFinderCandidate {
   ping_ms: number | null;
   bands: string;
   status: "ok" | "failed";
+  /** The modem's own processor was the limit, not the network. */
+  capped?: boolean;
 }
 
 export type BandFinderRunStatus = "done" | "skipped" | "failed" | "stopped";
@@ -58,6 +61,9 @@ export interface BandFinderProgress {
   step: number;
   total: number;
   label: string;
+  phase?: string;
+  /** Set while the modem waits for this page to measure (phase "client"). */
+  test?: number;
 }
 
 export interface BandFinderState {
@@ -66,6 +72,24 @@ export interface BandFinderState {
   progress: BandFinderProgress | null;
   last: BandFinderLast | null;
   next_run: number | null;
+}
+
+// Which run this tab started; survives a reload of the page, not another tab.
+const mineKey = (kind: FinderKind) => `qm-finder-client-${kind}`;
+function setMine(kind: FinderKind, on: boolean) {
+  try {
+    if (on) sessionStorage.setItem(mineKey(kind), "1");
+    else sessionStorage.removeItem(mineKey(kind));
+  } catch {
+    // Without storage the run ends as "page closed".
+  }
+}
+function isMine(kind: FinderKind): boolean {
+  try {
+    return sessionStorage.getItem(mineKey(kind)) === "1";
+  } catch {
+    return false;
+  }
 }
 
 type CgiReply = { success?: boolean; error?: string; detail?: string };
@@ -141,6 +165,29 @@ export function useBandFinder(kind: FinderKind = "band") {
     [cgi],
   );
 
+  // The page that pressed Run now measures each setup; the modem switches and waits.
+  const test = state?.running && state.progress?.phase === "client" ? (state.progress.test ?? 0) : 0;
+  const measured = useRef(0);
+  useEffect(() => {
+    if (!test || measured.current === test || !isMine(kind)) return;
+    measured.current = test;
+    void (async () => {
+      // The first try can meet a router that is still taking over a new address.
+      const speed = await measureBrowserSpeed().catch(async () => {
+        await new Promise((r) => setTimeout(r, 8_000));
+        return measureBrowserSpeed().catch(() => null);
+      });
+      await post({ action: "measure", test, ...(speed ?? {}) });
+      await load();
+    })();
+  }, [test, kind, post, load]);
+  useEffect(() => {
+    if (state && !running && !inGrace) {
+      measured.current = 0;
+      setMine(kind, false);
+    }
+  }, [state, running, inGrace, kind]);
+
   const save = useCallback(
     async (config: BandFinderConfig): Promise<MutationResult> => {
       const res = await post({ action: "save", ...config });
@@ -151,13 +198,14 @@ export function useBandFinder(kind: FinderKind = "band") {
   );
 
   const run = useCallback(async (): Promise<MutationResult> => {
-    const res = await post({ action: "run" });
+    const res = await post({ action: "run", client: true });
     if (res.ok) {
+      setMine(kind, true);
       setGraceUntil(Date.now() + START_GRACE_MS);
       await load();
     }
     return res;
-  }, [post, load]);
+  }, [post, load, kind]);
 
   const stop = useCallback(async (): Promise<MutationResult> => {
     const res = await post({ action: "stop" });

@@ -269,7 +269,7 @@
   "speedtest": {
     "run_short": "Lancer le test",
     "view_running": "Voir",
-    "dialog_idle_description": "Mesurez votre débit descendant, votre débit montant et votre latence actuels.",
+    "dialog_idle_description": "Mesurez votre débit descendant, votre débit montant et votre latence actuels. C'est le processeur du modem qui mesure, et il est la limite sur une connexion rapide : un téléphone ou un ordinateur peut afficher bien plus.",
     "title": "Test de débit",
     "running_badge": "En cours",
     "server_label": "Serveur",

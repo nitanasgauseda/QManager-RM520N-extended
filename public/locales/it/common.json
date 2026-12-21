@@ -1985,47 +1985,9 @@
       "warning": "Avviso",
       "info": "Informazione"
     },
-    "rayhunter": {
-      "title": "Rayhunter (EFF)",
-      "description": "Controllo approfondito opzionale: Rayhunter di EFF legge la segnalazione del modem e segnala le richieste tipiche di una falsa stazione, come la richiesta del tuo IMSI o il passaggio forzato al 2G.",
-      "installed": "Installato",
-      "yes": "Sì",
-      "not_installed": "Non installato",
-      "diag": "Interfaccia diagnostica",
-      "diag_yes": "Disponibile",
-      "diag_no": "Non trovata",
-      "diag_note": "Rayhunter richiede l'interfaccia diagnostica Qualcomm del modem. Questo modem non la mostra, quindi Rayhunter non potrà registrare qui. Gli altri controlli funzionano comunque.",
-      "service": "Servizio",
-      "running": "In esecuzione",
-      "stopped": "Fermo",
-      "recording": "Registrazione",
-      "no_recording": "Non in registrazione",
-      "warnings": "Avvisi di Rayhunter",
-      "no_warnings": "Nessun avviso nella registrazione corrente.",
-      "not_running_hint": "Attiva Rayhunter per vedere qui i suoi avvisi.",
-      "log": "Mostra il log di Rayhunter",
-      "foot": "Download di circa 21 MB, verificato prima dell'esecuzione. Gli avvisi arrivano anche come avvisi di Cell Guard.",
-      "install": "Scarica e installa",
-      "installing": "Installazione…",
-      "uninstall": "Rimuovi",
-      "enable": "Attiva",
-      "disable": "Disattiva",
-      "errors": {
-        "failed": "Non ha funzionato. Riprova.",
-        "already_running": "Un'installazione è già in corso.",
-        "not_installed": "Rayhunter non è installato.",
-        "start_failed": "Impossibile avviare Rayhunter.",
-        "unit_missing": "Il servizio Rayhunter manca. Reinstalla QManager.",
-        "no_diag": "Rayhunter non può funzionare qui: il modem non ha un'interfaccia diagnostica."
-      }
-    },
     "toast": {
       "saved": "Impostazioni di Cell Guard salvate.",
-      "baseline_reset": "Celle conosciute dimenticate. L'apprendimento ricomincia.",
-      "install_started": "Download di Rayhunter avviato.",
-      "uninstalled": "Rayhunter rimosso.",
-      "enabled": "Rayhunter attivato.",
-      "disabled": "Rayhunter disattivato."
+      "baseline_reset": "Celle conosciute dimenticate. L'apprendimento ricomincia."
     },
     "errors": {
       "load_failed": "Impossibile caricare Cell Guard.",
@@ -2369,7 +2331,6 @@
       "web_https": "Pagina web di QManager (HTTPS)",
       "dns": "DNS",
       "console": "Console web",
-      "rayhunter": "Rayhunter",
       "bridge_monitor": "Monitor del traffico",
       "adb": "ADB via rete",
       "ftp": "FTP",

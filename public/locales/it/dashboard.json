@@ -269,7 +269,7 @@
   "speedtest": {
     "run_short": "Avvia test",
     "view_running": "Visualizza",
-    "dialog_idle_description": "Misura la velocità di download, la velocità di upload e la latenza attuali.",
+    "dialog_idle_description": "Misura la velocità di download, la velocità di upload e la latenza attuali. A misurare è il processore del modem, che è il limite su una connessione veloce: un telefono o un computer può mostrare molto di più.",
     "title": "Prova di velocità",
     "running_badge": "In corso",
     "server_label": "Server",

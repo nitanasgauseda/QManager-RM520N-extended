@@ -3518,6 +3518,12 @@
     "tower_schedule": "The tower lock schedule is on.",
     "band_finder": "The band finder was running.",
     "busy": "Another change was in progress.",
-    "pending_change": "A settings change is waiting for confirmation."
+    "pending_change": "A settings change is waiting for confirmation.",
+    "cpu_limit": "The connection is faster than the modem's own processor can measure, so the results cannot be compared. Press Run now to measure from your phone or computer instead.",
+    "client_gone": "The page was closed or lost the modem during the test."
+  },
+  "finder_client": {
+    "measuring": "Your device is measuring. Keep this page open.",
+    "keep_open": "This phone or computer measures the speed, so keep this page open and the screen on. It must use the modem's internet, not mobile data."
   }
 }

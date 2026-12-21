@@ -93,7 +93,7 @@ SSH_BOOTSTRAP_PASSWORD=""  # printed once by print_summary; never logged
 LOG_FILE="/tmp/qmanager_install.log"
 
 # Services gated on config: only re-enable if they were already enabled.
-UCI_GATED_SERVICES="qmanager-watchcat qmanager-tower-failover qmanager-discord qmanager-sms-forward qmanager-rayhunter qmanager-dnsguard qmanager-telegram-bot"
+UCI_GATED_SERVICES="qmanager-watchcat qmanager-tower-failover qmanager-discord qmanager-sms-forward qmanager-dnsguard qmanager-telegram-bot"
 
 # Conflict packages that must be removed before installing
 CONFLICT_PACKAGES="socat socat-at-bridge"
@@ -3053,6 +3053,12 @@ cleanup_legacy_scripts() {
 
     local removed=0
 
+    # Rayhunter was withdrawn in eu.10: it needs /dev/diag, which this modem does not have. Its unit goes with
+    # the loop below; recordings, if any, stay.
+    systemctl stop qmanager-rayhunter 2>/dev/null || true
+    rm -f /usrdata/rayhunter/rayhunter-daemon /usrdata/rayhunter/config.toml /usrdata/rayhunter/VERSION /tmp/qmanager_rayhunter.log /tmp/qmanager_rayhunter_install.json /tmp/qmanager_rayhunter_install.pid 2>/dev/null || true
+    rmdir /usrdata/rayhunter/qmdl /usrdata/rayhunter 2>/dev/null || true
+
     # The overheating detector (eu.6) was withdrawn: it duplicated the High temperature
     # alert. Drop what it left behind; harmless to repeat. (Its lib and CGI are removed by the
     # copy steps because they no longer exist in the source tree.)
@@ -3439,11 +3445,6 @@ enable_services() {
     _apply_gated_symlink /etc/qmanager/telegram_alerts.json '(.enabled == true) and (.commands == true)' qmanager-telegram-bot "Telegram commands"
     if [ -x /usrdata/qmanager/bin/qmanager_dnsguard ]; then
         _apply_gated_symlink /etc/qmanager/dnsguard.json '.encrypt.enabled == true' qmanager-dnsguard "DNS Privacy service"
-    fi
-
-    # Rayhunter is downloaded on demand from Monitoring -> Cell Guard; no daemon, nothing to gate.
-    if [ -x /usrdata/rayhunter/rayhunter-daemon ]; then
-        _apply_gated_symlink /etc/qmanager/cell_guard.json '.rayhunter' qmanager-rayhunter "Rayhunter service"
     fi
 
     sync

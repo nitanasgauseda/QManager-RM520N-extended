@@ -108,9 +108,6 @@ www-data ALL=(root) NOPASSWD: /usr/bin/qmanager_eu_fw
 # Telegram test send: one literal verb, canned text; root only to read the bot token.
 www-data ALL=(root) NOPASSWD: /usr/bin/qmanager_telegram_send
 
-# Rayhunter (optional): fixed verbs, pinned release, sha256-verified download.
-www-data ALL=(root) NOPASSWD: /usr/bin/qmanager_rayhunter_mgr
-
 # Tailscale VPN management
 www-data ALL=(root) NOPASSWD: /usr/bin/qmanager_tailscale_mgr
 # Exact argument forms used by vpn/tailscale.sh (`=` is backslash-escaped).

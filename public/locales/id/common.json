@@ -1985,47 +1985,9 @@
       "warning": "Peringatan",
       "info": "Informasi"
     },
-    "rayhunter": {
-      "title": "Rayhunter (EFF)",
-      "description": "Pemeriksaan mendalam opsional: Rayhunter dari EFF membaca pensinyalan modem sendiri dan menandai permintaan khas stasiun palsu, seperti meminta IMSI Anda atau memaksa turun ke 2G.",
-      "installed": "Terpasang",
-      "yes": "Ya",
-      "not_installed": "Belum terpasang",
-      "diag": "Antarmuka diagnostik",
-      "diag_yes": "Tersedia",
-      "diag_no": "Tidak ditemukan",
-      "diag_note": "Rayhunter memerlukan antarmuka diagnostik Qualcomm milik modem. Modem ini tidak menampilkannya, jadi Rayhunter tidak dapat merekam di sini. Pemeriksaan lain tetap berjalan.",
-      "service": "Layanan",
-      "running": "Berjalan",
-      "stopped": "Berhenti",
-      "recording": "Rekaman",
-      "no_recording": "Tidak merekam",
-      "warnings": "Peringatan Rayhunter",
-      "no_warnings": "Tidak ada peringatan di rekaman saat ini.",
-      "not_running_hint": "Nyalakan Rayhunter untuk melihat peringatannya di sini.",
-      "log": "Tampilkan log Rayhunter",
-      "foot": "Unduhan sekitar 21 MB, diverifikasi sebelum dijalankan. Peringatan juga dikirim sebagai peringatan Cell Guard.",
-      "install": "Unduh dan pasang",
-      "installing": "Memasang…",
-      "uninstall": "Hapus",
-      "enable": "Nyalakan",
-      "disable": "Matikan",
-      "errors": {
-        "failed": "Gagal. Coba lagi.",
-        "already_running": "Pemasangan sedang berjalan.",
-        "not_installed": "Rayhunter belum terpasang.",
-        "start_failed": "Rayhunter tidak dapat dijalankan.",
-        "unit_missing": "Layanan Rayhunter tidak ada. Pasang ulang QManager.",
-        "no_diag": "Rayhunter tidak dapat berjalan di sini: modem tidak memiliki antarmuka diagnostik."
-      }
-    },
     "toast": {
       "saved": "Pengaturan Cell Guard disimpan.",
-      "baseline_reset": "Sel yang dikenal dilupakan. Masa belajar dimulai lagi.",
-      "install_started": "Unduhan Rayhunter dimulai.",
-      "uninstalled": "Rayhunter dihapus.",
-      "enabled": "Rayhunter dinyalakan.",
-      "disabled": "Rayhunter dimatikan."
+      "baseline_reset": "Sel yang dikenal dilupakan. Masa belajar dimulai lagi."
     },
     "errors": {
       "load_failed": "Cell Guard tidak dapat dimuat.",
@@ -2369,7 +2331,6 @@
       "web_https": "Halaman web QManager (HTTPS)",
       "dns": "DNS",
       "console": "Konsol web",
-      "rayhunter": "Rayhunter",
       "bridge_monitor": "Pemantau lalu lintas",
       "adb": "ADB lewat jaringan",
       "ftp": "FTP",

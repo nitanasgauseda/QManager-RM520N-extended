@@ -269,7 +269,7 @@
   "speedtest": {
     "run_short": "Iniciar prueba",
     "view_running": "Ver",
-    "dialog_idle_description": "Mide tu velocidad actual de descarga, de subida y la latencia.",
+    "dialog_idle_description": "Mide tu velocidad actual de descarga, de subida y la latencia. Lo mide el procesador del módem, que es el límite en una conexión rápida: un teléfono u ordenador puede mostrar mucho más.",
     "title": "Prueba de velocidad",
     "running_badge": "En curso",
     "server_label": "Servidor",

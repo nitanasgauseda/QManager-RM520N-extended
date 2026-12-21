@@ -269,7 +269,7 @@
   "speedtest": {
     "run_short": "Run test",
     "view_running": "View",
-    "dialog_idle_description": "Measure your current download speed, upload speed, and latency.",
+    "dialog_idle_description": "Measure your current download speed, upload speed, and latency. The modem's own processor does the work and is the limit on a fast connection: a phone or computer can show much more.",
     "title": "Speed Test",
     "running_badge": "Running",
     "server_label": "Server",

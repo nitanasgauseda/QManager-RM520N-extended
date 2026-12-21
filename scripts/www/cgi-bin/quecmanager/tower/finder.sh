@@ -43,8 +43,21 @@ save)
         || { cgi_error "failed" "Could not save"; exit 0; }
     jq -n -c --argjson c "$cfg" '{success: true, config: $c}'
     ;;
+measure)
+    # Result of a test the page ran while the worker waits (phase "client"). ok=false reports a failed test.
+    _tf_running || { cgi_error "not_running" "No test is running"; exit 0; }
+    m=$(printf '%s' "$POST_DATA" | jq -c '
+        if (.test | type) == "number" then
+            {test, dl_mbps: (.dl_mbps | if type == "number" then . else null end), ul_mbps: (.ul_mbps | if type == "number" then . else null end),
+             ping_ms: (.ping_ms | if type == "number" and . >= 0 and . < 60000 then . else null end)}
+        else empty end' 2>/dev/null)
+    [ -n "$m" ] || { cgi_error "invalid_value" "Invalid result"; exit 0; }
+    printf '%s\n' "$m" | _tf_write "$TF_CLIENT" && cgi_success || cgi_error "failed" "Could not save"
+    ;;
 run|stop)
-    r=$(helper "$HELPER" "$action")
+    mode=""
+    [ "$action" = run ] && [ "$(printf '%s' "$POST_DATA" | jq -r '.client == true' 2>/dev/null)" = true ] && mode=client
+    r=$(helper "$HELPER" "$action" $mode)
     printf '%s' "$r" | jq -e '.success != null' >/dev/null 2>&1 && printf '%s\n' "$r" || cgi_error "failed" "Could not $action"
     ;;
 *) cgi_error "unknown_action" "Unknown action" ;;

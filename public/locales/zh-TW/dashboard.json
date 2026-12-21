@@ -269,7 +269,7 @@
   "speedtest": {
     "run_short": "開始測速",
     "view_running": "查看",
-    "dialog_idle_description": "測量當前的下載速度、上傳速度和延遲。",
+    "dialog_idle_description": "測量當前的下載速度、上傳速度和延遲。測速由數據機本身的處理器完成，在高速連線下它會成為瓶頸：手機或電腦可能顯示高得多的速度。",
     "title": "速度測試",
     "running_badge": "進行中",
     "server_label": "伺服器",

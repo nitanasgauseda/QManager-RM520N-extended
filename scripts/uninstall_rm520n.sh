@@ -434,8 +434,9 @@ info "Systemd units and boot symlinks removed"
 
 step "Removing binaries and shared libraries"
 
-# Optional Rayhunter daemon (recordings in /usrdata/rayhunter/qmdl stay unless --purge)
-rm -f /usrdata/rayhunter/rayhunter-daemon /usrdata/rayhunter/config.toml /tmp/qmanager_rayhunter.log
+# Rayhunter (withdrawn in eu.10; recordings in /usrdata/rayhunter/qmdl stay unless --purge)
+rm -f /usrdata/rayhunter/rayhunter-daemon /usrdata/rayhunter/config.toml /usrdata/rayhunter/VERSION /tmp/qmanager_rayhunter.log /tmp/qmanager_rayhunter_install.json /tmp/qmanager_rayhunter_install.pid
+rmdir /usrdata/rayhunter/qmdl /usrdata/rayhunter 2>/dev/null || true
 [ "$PURGE" = "1" ] && rm -rf /usrdata/rayhunter
 
 # QManager daemons and utilities

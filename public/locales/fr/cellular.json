@@ -3518,6 +3518,12 @@
     "tower_schedule": "La planification du verrouillage d'antenne est activée.",
     "band_finder": "La recherche de bandes était en cours.",
     "busy": "Un autre changement était en cours.",
-    "pending_change": "Un changement de réglages attend votre confirmation."
+    "pending_change": "Un changement de réglages attend votre confirmation.",
+    "cpu_limit": "La connexion est plus rapide que ce que le processeur du modem peut mesurer, les résultats ne sont donc pas comparables. Lancez le test manuellement pour mesurer depuis votre téléphone ou ordinateur.",
+    "client_gone": "La page a été fermée ou a perdu le modem pendant le test."
+  },
+  "finder_client": {
+    "measuring": "Votre appareil mesure. Gardez cette page ouverte.",
+    "keep_open": "Ce téléphone ou ordinateur mesure le débit : gardez cette page ouverte et l'écran allumé. Il doit utiliser l'Internet du modem, pas les données mobiles."
   }
 }

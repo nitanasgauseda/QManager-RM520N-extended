@@ -203,7 +203,9 @@ function LoadedCard({
     if (last.status === "done") {
       toast.success(
         last.winner === null
-          ? t(`${K}.toast.done_no_winner`)
+          ? last.reason === "cpu_limit"
+            ? reasonText(last.reason)
+            : t(`${K}.toast.done_no_winner`)
           : last.applied
             ? t(`${K}.toast.done_applied`)
             : t(`${K}.toast.done_found`),
@@ -368,6 +370,7 @@ function LoadedCard({
                     ? t(`${K}.progress.step`, { step: progress.step, total: progress.total })
                     : t(`${K}.progress.starting`)}
                 </span>
+                {progress?.phase === "client" ? <span className={FINDER_PROGRESS.LABEL}>{t("finder_client.measuring")}</span> : null}
                 {progress?.label ? <span className={FINDER_PROGRESS.LABEL}>{candidateLabel(K, progress.label, t)}</span> : null}
               </div>
               {progress && progress.total > 0 ? (
@@ -402,7 +405,9 @@ function LoadedCard({
               <>
                 {last.reason && last.status !== "done" ? <p className={FINDER_SECTION.REASON}>{reasonText(last.reason)}</p> : null}
                 {last.status === "done" && last.winner === null && last.candidates.length > 0 ? (
-                  <p className={FINDER_SECTION.REASON}>{t(`${K}.result.no_winner`)}</p>
+                  <p className={FINDER_SECTION.REASON}>
+                    {last.reason === "cpu_limit" ? reasonText(last.reason) : t(`${K}.result.no_winner`)}
+                  </p>
                 ) : null}
                 {last.candidates.length > 0 ? (
                   <div className={FINDER_RESULT.STACK}>
@@ -470,7 +475,12 @@ function LoadedCard({
         <AlertDialogContent>
           <AlertDialogHeader>
             <AlertDialogTitle>{t(`${K}.confirm.title`)}</AlertDialogTitle>
-            <AlertDialogDescription>{t(`${K}.confirm.description`)}</AlertDialogDescription>
+            <AlertDialogDescription asChild>
+              <div className="flex flex-col gap-3 text-sm">
+                <p>{t(`${K}.confirm.description`)}</p>
+                <p className="text-on-surface font-medium">{t("finder_client.keep_open")}</p>
+              </div>
+            </AlertDialogDescription>
           </AlertDialogHeader>
           <AlertDialogFooter>
             <AlertDialogCancel>{t(`${K}.confirm.cancel`)}</AlertDialogCancel>

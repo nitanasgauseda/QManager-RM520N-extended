@@ -1985,47 +1985,9 @@
       "warning": "警告",
       "info": "資訊"
     },
-    "rayhunter": {
-      "title": "Rayhunter (EFF)",
-      "description": "選用的深度檢查：EFF 的 Rayhunter 讀取數據機本身的信令，標記偽基地台會發出的請求，例如索取你的 IMSI 或強制降到 2G。",
-      "installed": "已安裝",
-      "yes": "是",
-      "not_installed": "未安裝",
-      "diag": "診斷介面",
-      "diag_yes": "可用",
-      "diag_no": "找不到",
-      "diag_note": "Rayhunter 需要數據機的 Qualcomm 診斷介面。此數據機未提供該介面，因此 Rayhunter 無法在此錄製。其他檢查仍然有效。",
-      "service": "服務",
-      "running": "執行中",
-      "stopped": "已停止",
-      "recording": "錄製",
-      "no_recording": "未錄製",
-      "warnings": "Rayhunter 警告",
-      "no_warnings": "目前錄製中沒有警告。",
-      "not_running_hint": "開啟 Rayhunter 後即可在此查看其警告。",
-      "log": "顯示 Rayhunter 日誌",
-      "foot": "下載約 21 MB，執行前會先驗證。警告也會作為 Cell Guard 提醒傳送。",
-      "install": "下載並安裝",
-      "installing": "正在安裝…",
-      "uninstall": "移除",
-      "enable": "開啟",
-      "disable": "關閉",
-      "errors": {
-        "failed": "操作失敗，請重試。",
-        "already_running": "已有安裝正在進行。",
-        "not_installed": "尚未安裝 Rayhunter。",
-        "start_failed": "無法啟動 Rayhunter。",
-        "unit_missing": "缺少 Rayhunter 服務。請重新安裝 QManager。",
-        "no_diag": "Rayhunter 無法在此執行：數據機沒有診斷介面。"
-      }
-    },
     "toast": {
       "saved": "Cell Guard 設定已儲存。",
-      "baseline_reset": "已忘記已知細胞，重新開始學習。",
-      "install_started": "已開始下載 Rayhunter。",
-      "uninstalled": "已移除 Rayhunter。",
-      "enabled": "已開啟 Rayhunter。",
-      "disabled": "已關閉 Rayhunter。"
+      "baseline_reset": "已忘記已知細胞，重新開始學習。"
     },
     "errors": {
       "load_failed": "無法載入 Cell Guard。",
@@ -2369,7 +2331,6 @@
       "web_https": "QManager 網頁（HTTPS）",
       "dns": "DNS",
       "console": "網頁終端機",
-      "rayhunter": "Rayhunter",
       "bridge_monitor": "流量監視器",
       "adb": "網路 ADB",
       "ftp": "FTP",

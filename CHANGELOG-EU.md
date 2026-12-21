@@ -6,6 +6,7 @@ Install: copy `qmanager.tar.gz` to the modem, then `cd /tmp && tar xzf qmanager.
 
 ## ✨ New Features
 
+- **Tower and band finder measure from your phone.** **Run now** uses the open page, because the modem's own processor stops near 150 Mbps; a scheduled run says so instead of guessing.
 - **Tower finder (off by default).** **Cellular → Tower Locking** speed-tests up to four cells around you on a schedule and reports or locks the fastest; a lock you set yourself is never touched.
 - **Keep this change?** APN, band lock and IP Passthrough changes undo themselves unless you confirm them (**System Settings → Protection**).
 - **TR-069 block and a stealth radio-off switch** (both off by default).
@@ -42,7 +43,6 @@ Install: copy `qmanager.tar.gz` to the modem, then `cd /tmp && tar xzf qmanager.
 - **Firmware update check.** **About Device** has a new Firmware update card that shows the installed build and its GL/EU variant, checks a firmware package name before you flash it (wrong variant, older, same or newer), and lists the QFirehose steps for flashing from a computer over USB. (The modem cannot flash itself: it reboots into download mode and QManager goes offline with it.)
 - **Tower Map.** **Cellular → Cellular Information → Tower Map** shows your serving tower on a map or satellite view, how far it is, the distance the modem itself measures, and the true and compass direction to aim an antenna. Tap the map to set your location and drag the tower onto its real mast; corrections stay on the modem. (Tower positions come from OpenCelliD, CC BY-SA 4.0: a mirror checked by sha256, or, with your own free OpenCelliD key entered on the page, OpenCelliD's daily export, refreshed weekly when you open the page.)
 - **Cell Guard.** A new **Monitoring → Cell Guard** page warns when the modem connects to a cell that behaves like a fake base station: a drop to 3G, a cell never seen here and not in the tower database, a known cell reporting a new area code, or a "far" tower the timing advance places next door. Warnings appear in Network Events and can be sent by SMS, email, Telegram or Discord (**Suspicious cell** in **Monitoring → Alerts**). The first 24 hours learn your usual cells.
-- **Optional Rayhunter.** From Cell Guard you can download EFF's Rayhunter (pinned v0.13.0, sha256-verified) for signalling-level checks such as IMSI requests and forced 2G downgrades; its warnings join Cell Guard's. It needs the modem's Qualcomm diagnostic interface, which the page checks for. (Runs as an off-by-default service; its port is closed to everything but the modem itself.)
 - **Signal History.** **Monitoring → Connection Quality → Signal History** charts signal strength, signal quality, traffic and modem temperature over 24 hours, 7 or 30 days, recorded every minute and kept on the modem. (About 100 KB a day under `/usrdata`, written to flash every 15 minutes; nothing is recorded before the clock is set.)
 - **Best cells advisor.** The same page ranks every cell the modem used by its average signal quality and, when one averaged 3 dB or more better than the cell you are on, suggests locking to it with links to Band and Tower Locking.
 - **Data plan tracking.** **Monitoring → Data Plan & Temperature** counts this billing period's traffic against your plan size, shows when it resets, and warns at 80 or 90 % and at 100 % by SMS, email, Telegram or Discord (**Data plan limit** in **Monitoring → Alerts**). Enter what your operator shows once to line the count up.
@@ -108,12 +108,10 @@ Install: copy `qmanager.tar.gz` to the modem, then `cd /tmp && tar xzf qmanager.
 - **dnsguard builds from a clean checkout.** `build-dnsguard.sh` now fetches Mozilla's CA bundle (sha256-checked), or uses `DNSGUARD_CA_BUNDLE` or the build host's bundle, so the embedded trust roots are current on every build.
 - **Traffic Engine no longer cuts the internet in IP Passthrough mode.** With **Local Network → Traffic Engine** on, devices behind a router in IP Passthrough lost every web page while the modem itself stayed online; the engine now listens on, and redirects to, the modem's LAN address. (tpws bound to, and REDIRECT rewrote to, the carrier IP that the router also uses.)
 - **The QManager page is no longer reachable over the carrier's IPv6.** The firewall that limits the web page to your own network now covers IPv6 as well as IPv4; before, a modem with a public IPv6 address served the sign-in page to the internet.
-- **Cell Guard no longer asks you to turn Rayhunter on when it cannot run.** On a modem without the Qualcomm diagnostic interface, the misleading "Turn Rayhunter on to see its warnings" line is gone.
 
 ## 📦 Third-party software
 
 - **lpac v2.3.0** (AGPL-3.0, estkme-group) for eSIM, shipped as a static ARMv7 build with a one-line fix to its stdio driver; source and patch notes in `dependencies/NOTICE` and `dependencies/lpac-stdio.patch`.
-- **Rayhunter v0.13.0** (EFF) is downloaded only on request and verified by sha256; it is not bundled.
 - OpenCelliD tower data is downloaded with your own API key; no data is bundled.
 
 ## License
