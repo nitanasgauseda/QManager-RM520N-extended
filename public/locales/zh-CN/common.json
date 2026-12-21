@@ -2269,7 +2269,6 @@
       "part_ok": "已读取",
       "part_error": "失败",
       "create": "创建备份",
-      "download": "下载",
       "delete": "删除",
       "confirm_title": "删除校准备份？",
       "confirm_body": "该文件将从模块中移除。如需保留，请先下载。",
@@ -2289,11 +2288,19 @@
         "space_unknown": "无法读取模块上的可用空间。",
         "read_failed": "没有任何分区可以读取。",
         "pack_failed": "无法写入备份文件。",
-        "efs2_failed": "无法读取 efs2，因此保留了之前的完整备份。"
+        "efs2_failed": "无法读取 efs2，因此保留了之前的完整备份。",
+        "save_incomplete": "下载被中断，因此未删除任何内容。"
       },
       "running_pack": "正在打包归档…",
       "verdict_no_efs2": "无法读取 efs2：此备份不含 IMEI 和校准数据",
-      "no_space_detail": "需要约 {{need}} MB，仅剩 {{free}} MB 可用。"
+      "no_space_detail": "需要约 {{need}} MB，仅剩 {{free}} MB 可用。",
+      "save_here": "保存到此设备",
+      "remove_after": "保存后从调制解调器删除",
+      "remove_after_hint": "释放调制解调器上的空间。此设备上的文件将是唯一副本，你随时可以重新创建。",
+      "toast_saved": "备份已保存到此设备。",
+      "toast_saved_removed": "备份已保存到此设备，并已从调制解调器删除。",
+      "toast_saved_not_removed": "已保存到此设备，但无法从调制解调器删除。",
+      "toast_save_failed": "无法将备份保存到此设备。"
     }
   },
   "dnsPrivacy": {

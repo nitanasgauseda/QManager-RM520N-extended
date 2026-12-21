@@ -39,3 +39,7 @@ POST replies carry the helper's verdict: `create` → `{success:true, started:tr
 
 - sudoers: `www-data ALL=(root) NOPASSWD: /usr/bin/qmanager_efs_backup`
 - uninstall: remove `/tmp/qmanager_efs_backup*`. Keep `/usrdata/qmanager/efs_backup/` (it can be the only copy of the owner's IMEI and calibration) and say where it is; the final `rmdir` of `/usrdata/qmanager` then fails harmlessly.
+
+## Saving to the device you browse from
+
+The card's **Save to this device** button (also an action on the "backup created" toast) fetches the archive with `authFetch` (`useEfsBackup().download()`), checks that the byte count equals `Content-Length` and is not zero, and only then hands it to the browser's own save dialog through an object URL, so the file lands on the phone or computer that opened QManager. If the **Remove it from the modem after saving** checkbox is ticked (default), the modem's copy is then deleted with the normal `delete` action; a cut-short download (`save_incomplete`) never deletes anything. One toast announces the whole outcome (saved; saved and removed; saved but not removed; or failed). The modem still needs the temporary space from the Space rule while the backup is being built.

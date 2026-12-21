@@ -2269,7 +2269,6 @@
       "part_ok": "Terbaca",
       "part_error": "Gagal",
       "create": "Buat cadangan",
-      "download": "Unduh",
       "delete": "Hapus",
       "confirm_title": "Hapus cadangan kalibrasi?",
       "confirm_body": "File akan dihapus dari modem. Unduh terlebih dahulu jika ingin menyimpannya.",
@@ -2289,11 +2288,19 @@
         "space_unknown": "Ruang kosong di modem tidak dapat dibaca.",
         "read_failed": "Tidak ada partisi yang dapat dibaca.",
         "pack_failed": "File cadangan tidak dapat ditulis.",
-        "efs2_failed": "efs2 tidak dapat dibaca, jadi cadangan lengkap sebelumnya tetap disimpan."
+        "efs2_failed": "efs2 tidak dapat dibaca, jadi cadangan lengkap sebelumnya tetap disimpan.",
+        "save_incomplete": "Unduhan terputus, jadi tidak ada yang dihapus."
       },
       "running_pack": "Mengemas arsip…",
       "verdict_no_efs2": "efs2 tidak dapat dibaca: cadangan ini tanpa IMEI dan kalibrasi",
-      "no_space_detail": "Butuh sekitar {{need}} MB, hanya {{free}} MB yang kosong."
+      "no_space_detail": "Butuh sekitar {{need}} MB, hanya {{free}} MB yang kosong.",
+      "save_here": "Simpan ke perangkat ini",
+      "remove_after": "Hapus dari modem setelah disimpan",
+      "remove_after_hint": "Mengosongkan ruang di modem. File di perangkat ini jadi satu-satunya salinan; Anda bisa membuat yang baru kapan saja.",
+      "toast_saved": "Cadangan disimpan ke perangkat ini.",
+      "toast_saved_removed": "Cadangan disimpan ke perangkat ini dan dihapus dari modem.",
+      "toast_saved_not_removed": "Disimpan ke perangkat ini, tetapi tidak dapat dihapus dari modem.",
+      "toast_save_failed": "Tidak dapat menyimpan cadangan ke perangkat ini."
     }
   },
   "dnsPrivacy": {

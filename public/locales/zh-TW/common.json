@@ -2269,7 +2269,6 @@
       "part_ok": "已讀取",
       "part_error": "失敗",
       "create": "建立備份",
-      "download": "下載",
       "delete": "刪除",
       "confirm_title": "刪除校準備份？",
       "confirm_body": "此檔案將從模組中移除。如需保留，請先下載。",
@@ -2289,11 +2288,19 @@
         "space_unknown": "無法讀取模組上的可用空間。",
         "read_failed": "沒有任何分割區可以讀取。",
         "pack_failed": "無法寫入備份檔案。",
-        "efs2_failed": "無法讀取 efs2，因此保留了先前的完整備份。"
+        "efs2_failed": "無法讀取 efs2，因此保留了先前的完整備份。",
+        "save_incomplete": "下載被中斷，因此未刪除任何內容。"
       },
       "running_pack": "正在封裝封存檔…",
       "verdict_no_efs2": "無法讀取 efs2：此備份不含 IMEI 與校準資料",
-      "no_space_detail": "需要約 {{need}} MB，僅剩 {{free}} MB 可用。"
+      "no_space_detail": "需要約 {{need}} MB，僅剩 {{free}} MB 可用。",
+      "save_here": "儲存到此裝置",
+      "remove_after": "儲存後從數據機刪除",
+      "remove_after_hint": "釋放數據機上的空間。此裝置上的檔案將是唯一副本，你隨時可以重新建立。",
+      "toast_saved": "備份已儲存到此裝置。",
+      "toast_saved_removed": "備份已儲存到此裝置，並已從數據機刪除。",
+      "toast_saved_not_removed": "已儲存到此裝置，但無法從數據機刪除。",
+      "toast_save_failed": "無法將備份儲存到此裝置。"
     }
   },
   "dnsPrivacy": {

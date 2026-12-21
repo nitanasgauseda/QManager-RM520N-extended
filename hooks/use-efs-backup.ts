@@ -231,8 +231,27 @@ export function useEfsBackup() {
     [load, state?.archive?.created, state?.lastError],
   );
 
+  /**
+   * Fetches the archive into memory and checks its length before the caller saves it, so a download
+   * that was cut short is never mistaken for a good copy (and the modem's copy is never removed for it).
+   */
+  const download = useCallback(async (): Promise<{ ok: true; blob: Blob } | { ok: false; error: string }> => {
+    try {
+      const res = await authFetch(EFS_DOWNLOAD_URL);
+      if (!res.ok) return { ok: false, error: "failed" };
+      const blob = await res.blob();
+      const expected = Number(res.headers.get("Content-Length"));
+      if (blob.size === 0 || (Number.isFinite(expected) && expected > 0 && blob.size !== expected)) {
+        return { ok: false, error: "save_incomplete" };
+      }
+      return { ok: true, blob };
+    } catch {
+      return { ok: false, error: "failed" };
+    }
+  }, []);
+
   const create = useCallback(() => post("create"), [post]);
   const remove = useCallback(() => post("delete"), [post]);
 
-  return { state, isLoading, busy, outcome, refresh: load, create, remove };
+  return { state, isLoading, busy, outcome, refresh: load, create, remove, download };
 }

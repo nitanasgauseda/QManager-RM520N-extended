@@ -27,18 +27,20 @@ import {
   AlertDialogTitle,
 } from "@/components/ui/alert-dialog";
 import { Badge } from "@/components/ui/badge";
+import { Checkbox } from "@/components/ui/checkbox";
+import { Label } from "@/components/ui/label";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { CardFoot } from "@/components/ui/card-foot";
 import { Progress } from "@/components/ui/progress";
 import { Skeleton } from "@/components/ui/skeleton";
-import { EFS_DOWNLOAD_URL, useEfsBackup, type EfsArchive } from "@/hooks/use-efs-backup";
+import { useEfsBackup, type EfsArchive } from "@/hooks/use-efs-backup";
 import { cn } from "@/lib/utils";
 
 import { EFS, EFS_PARTITION_ROWS, EFS_RECEIPT_ROWS } from "./shapes";
 
 const K = "backup.efs";
-const KNOWN_ERRORS = new Set(["no_space", "busy", "no_mtd", "space_unknown", "read_failed", "pack_failed", "efs2_failed"]);
+const KNOWN_ERRORS = new Set(["no_space", "busy", "no_mtd", "space_unknown", "read_failed", "pack_failed", "efs2_failed", "save_incomplete"]);
 const UNITS = ["B", "KB", "MB", "GB"] as const;
 
 /** A unit suffix needs no translator; the figure follows the reader's locale. */
@@ -57,7 +59,11 @@ export function EfsBackupCard() {
   const { t, i18n } = useTranslation("common");
   const api = useEfsBackup();
   const [confirmOpen, setConfirmOpen] = useState(false);
+  // Default on: the copy that matters is the one on this device, so the modem's space is freed.
+  const [removeAfter, setRemoveAfter] = useState(true);
+  const [saving, setSaving] = useState(false);
 
+  const saveRef = useRef<() => Promise<void>>(async () => {});
   const errText = (code: string | null) => t(`${K}.errors.${code && KNOWN_ERRORS.has(code) ? code : "failed"}`);
   // Read through a ref so a language switch (new `t`) never re-announces a finished run.
   const tRef = useRef(t);
@@ -65,13 +71,52 @@ export function EfsBackupCard() {
     tRef.current = t;
   }, [t]);
 
+  // Hands the archive to this device (the browser's own save dialog: phone or computer, wherever
+  // QManager is open), then, if asked, deletes the modem's copy so it stops using space.
+  const onSave = async () => {
+    const arch = api.state?.archive;
+    if (!arch || saving) return;
+    setSaving(true);
+    const got = await api.download();
+    if (!got.ok) {
+      toast.error(t(`${K}.toast_save_failed`), { description: errText(got.error) });
+      setSaving(false);
+      return;
+    }
+    const url = URL.createObjectURL(got.blob);
+    const link = document.createElement("a");
+    link.href = url;
+    link.download = arch.name;
+    document.body.appendChild(link);
+    link.click();
+    link.remove();
+    setTimeout(() => URL.revokeObjectURL(url), 60_000);
+    if (!removeAfter) {
+      toast.success(t(`${K}.toast_saved`));
+    } else {
+      const del = await api.remove();
+      if (del.ok) toast.success(t(`${K}.toast_saved_removed`));
+      else toast.error(t(`${K}.toast_saved_not_removed`), { description: errText(del.error) });
+    }
+    setSaving(false);
+  };
+  useEffect(() => {
+    saveRef.current = onSave;
+  });
+
   // A job this page started has settled; the hook arms only on create(), and the id is per run.
   const outcome = api.outcome;
   useEffect(() => {
     if (!outcome) return;
     const tt = tRef.current;
     const code = outcome.error && KNOWN_ERRORS.has(outcome.error) ? outcome.error : "failed";
-    if (outcome.result === "ok") toast.success(tt(`${K}.toast_created`), { id: outcome.id });
+    if (outcome.result === "ok") {
+      // The click on the toast's action is the user gesture the browser needs to open its save dialog.
+      toast.success(tt(`${K}.toast_created`), {
+        id: outcome.id,
+        action: { label: tt(`${K}.save_here`), onClick: () => void saveRef.current() },
+      });
+    }
     else if (outcome.result === "partial") toast.error(tt(`${K}.toast_partial`), { id: outcome.id });
     else toast.error(tt(`${K}.toast_create_failed`), { id: outcome.id, description: tt(`${K}.errors.${code}`) });
   }, [outcome]);
@@ -229,6 +274,21 @@ export function EfsBackupCard() {
           {a ? (
             <>
               <div className={EFS.ROW}>
+                <Label htmlFor="efs-remove-after" className={cn(EFS.ROW_LABEL, "min-w-0 shrink whitespace-normal")}>
+                  {t(`${K}.remove_after`)}
+                </Label>
+                <Checkbox
+                  id="efs-remove-after"
+                  checked={removeAfter}
+                  onCheckedChange={(v) => setRemoveAfter(v === true)}
+                  aria-describedby="efs-remove-after-hint"
+                />
+              </div>
+              <p id="efs-remove-after-hint" className={EFS.NOTE}>
+                <InfoIcon className={EFS.NOTE_ICON} aria-hidden />
+                <span>{t(`${K}.remove_after_hint`)}</span>
+              </p>
+              <div className={EFS.ROW}>
                 <span className={EFS.ROW_LABEL}>{t(`${K}.created`)}</span>
                 <span className={EFS.ROW_VALUE}>{a.created !== null ? when(a.created) : "—"}</span>
               </div>
@@ -284,12 +344,13 @@ export function EfsBackupCard() {
               </Button>
             ) : null}
             {a && !s.running ? (
-              <Button variant="tonal-neutral" size="action" asChild>
-                {/* A file stream from the CGI, not a route: the browser saves it, so a plain anchor. */}
-                <a href={EFS_DOWNLOAD_URL} download={a.name}>
+              <Button type="button" variant="tonal-neutral" size="action" disabled={busy || saving} onClick={() => void onSave()}>
+                {saving ? (
+                  <Loader2Icon className="size-4 motion-safe:animate-spin" aria-hidden />
+                ) : (
                   <DownloadIcon className="size-4" aria-hidden />
-                  {t(`${K}.download`)}
-                </a>
+                )}
+                {t(`${K}.save_here`)}
               </Button>
             ) : null}
             <Button type="button" size="action" disabled={busy} onClick={() => void onCreate()}>

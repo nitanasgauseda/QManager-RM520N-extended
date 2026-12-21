@@ -2269,7 +2269,6 @@
       "part_ok": "Letta",
       "part_error": "Errore",
       "create": "Crea backup",
-      "download": "Scarica",
       "delete": "Elimina",
       "confirm_title": "Eliminare il backup della calibrazione?",
       "confirm_body": "Il file viene rimosso dal modem. Scaricalo prima se vuoi conservarlo.",
@@ -2289,11 +2288,19 @@
         "space_unknown": "Impossibile leggere lo spazio libero sul modem.",
         "read_failed": "Nessuna partizione è stata letta.",
         "pack_failed": "Impossibile scrivere il file di backup.",
-        "efs2_failed": "Impossibile leggere efs2, quindi è stato mantenuto il backup completo precedente."
+        "efs2_failed": "Impossibile leggere efs2, quindi è stato mantenuto il backup completo precedente.",
+        "save_incomplete": "Il download si è interrotto, quindi nulla è stato rimosso."
       },
       "running_pack": "Creazione dell'archivio…",
       "verdict_no_efs2": "Impossibile leggere efs2: questo backup non contiene IMEI né calibrazione",
-      "no_space_detail": "Servono circa {{need}} MB, ne restano solo {{free}} MB liberi."
+      "no_space_detail": "Servono circa {{need}} MB, ne restano solo {{free}} MB liberi.",
+      "save_here": "Salva su questo dispositivo",
+      "remove_after": "Rimuovila dal modem dopo il salvataggio",
+      "remove_after_hint": "Libera lo spazio sul modem. Il file su questo dispositivo sarà l'unica copia; puoi crearne una nuova quando vuoi.",
+      "toast_saved": "Backup salvato su questo dispositivo.",
+      "toast_saved_removed": "Backup salvato su questo dispositivo e rimosso dal modem.",
+      "toast_saved_not_removed": "Salvato su questo dispositivo, ma non è stato possibile rimuoverlo dal modem.",
+      "toast_save_failed": "Impossibile salvare il backup su questo dispositivo."
     }
   },
   "dnsPrivacy": {

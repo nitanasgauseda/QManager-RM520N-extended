@@ -2269,7 +2269,6 @@
       "part_ok": "Leída",
       "part_error": "Error",
       "create": "Crear copia",
-      "download": "Descargar",
       "delete": "Eliminar",
       "confirm_title": "¿Eliminar la copia de seguridad de la calibración?",
       "confirm_body": "El archivo se elimina del módem. Descárgalo antes si quieres conservarlo.",
@@ -2289,11 +2288,19 @@
         "space_unknown": "No se pudo leer el espacio libre del módem.",
         "read_failed": "No se pudo leer ninguna partición.",
         "pack_failed": "No se pudo escribir el archivo de copia.",
-        "efs2_failed": "No se pudo leer efs2, así que se conservó la copia completa anterior."
+        "efs2_failed": "No se pudo leer efs2, así que se conservó la copia completa anterior.",
+        "save_incomplete": "La descarga se cortó, así que no se quitó nada."
       },
       "running_pack": "Empaquetando el archivo…",
       "verdict_no_efs2": "No se pudo leer efs2: esta copia no incluye el IMEI ni la calibración",
-      "no_space_detail": "Necesita unos {{need}} MB y solo hay {{free}} MB libres."
+      "no_space_detail": "Necesita unos {{need}} MB y solo hay {{free}} MB libres.",
+      "save_here": "Guardar en este dispositivo",
+      "remove_after": "Quitarla del módem tras guardar",
+      "remove_after_hint": "Libera el espacio del módem. El archivo de este dispositivo será tu única copia; puedes crear otra cuando quieras.",
+      "toast_saved": "Copia guardada en este dispositivo.",
+      "toast_saved_removed": "Copia guardada en este dispositivo y quitada del módem.",
+      "toast_saved_not_removed": "Guardada en este dispositivo, pero no se pudo quitar del módem.",
+      "toast_save_failed": "No se pudo guardar la copia en este dispositivo."
     }
   },
   "dnsPrivacy": {
