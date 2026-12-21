@@ -3057,5 +3057,40 @@
       "failed": "Tidak dapat mengubah pencatatan cuaca."
     },
     "precip_legend": "Curah hujan (mm)"
+  },
+  "safe_change": {
+    "title": "Pertahankan perubahan ini? {{time}}",
+    "body": "{{what}}: jika tidak dikonfirmasi, modem mengembalikan pengaturan lama.",
+    "body_ippt": "{{what}}: jika tidak dikonfirmasi, modem mengembalikan pengaturan lama lalu memulai ulang.",
+    "keep": "Pertahankan",
+    "revert": "Batalkan sekarang",
+    "reverting_title": "Mengembalikan pengaturan lama…",
+    "reverting_body": "{{what}}. Koneksi mungkin terputus sebentar.",
+    "reverted_title": "Perubahan dibatalkan",
+    "reverted_body": "Tidak ada yang mengonfirmasi tepat waktu, jadi pengaturan lama kembali: {{what}}.",
+    "failed_title": "Perubahan tidak dapat dibatalkan",
+    "failed_body": "Periksa sendiri pengaturan ini: {{what}}.",
+    "ok": "OK",
+    "kind": {
+      "lte_band": "Band LTE",
+      "nsa_nr5g_band": "Band 5G NSA",
+      "nr5g_band": "Band 5G SA",
+      "apn": "APN",
+      "ippt": "IP Passthrough"
+    },
+    "toast": {
+      "kept": "Perubahan dipertahankan",
+      "too_late": "Terlambat: pengaturan lama sudah dikembalikan",
+      "failed": "Tidak dapat menghubungi modem. Coba lagi."
+    },
+    "ippt_note": "Setelah mulai ulang, buka QManager dan tekan Pertahankan dalam 5 menit. Jika tidak, modem mengembalikan pengaturan lama dan memulai ulang lagi.",
+    "setting": {
+      "section": "Perlindungan",
+      "label": "Batalkan perubahan yang tidak dikonfirmasi",
+      "hint": "Setelah mengubah APN, kunci band, atau IP Passthrough, pengaturan lama kembali jika Anda tidak menekan Pertahankan tepat waktu.",
+      "on": "Perubahan yang tidak dikonfirmasi akan dibatalkan",
+      "off": "Perubahan akan tetap berlaku tanpa konfirmasi",
+      "failed": "Tidak dapat menyimpan pengaturan perlindungan"
+    }
   }
 }

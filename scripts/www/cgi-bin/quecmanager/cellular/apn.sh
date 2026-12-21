@@ -22,6 +22,22 @@ APN_APPLY_LOCK_WAIT=5
 . /usr/lib/qmanager/apn_apply.sh
 . /usr/lib/qmanager/connection_validate.sh
 . /usr/lib/qmanager/connection_store.sh
+. /usr/lib/qmanager/safe_change.sh
+
+# sc_arm_apn <cid> <new apn> <new pdp AT> — remember the live APN before a single-APN write (safe-change.md).
+sc_first=1
+sc_arm_apn() {
+    local live
+    safe_change_enabled || return 0
+    sc_has apn && sc_first=0
+    live=$(sc_live_apn "$1") || return 0
+    [ "$live" = "$(jq -cn --arg p "$3" --arg a "$2" '{pdp: $p, apn: $a}')" ] && return 0
+    sc_arm apn "$(printf '%s' "$live" | jq -c --arg c "$1" --arg s "$(sc_iccid)" --argjson set "$(apn_setting_read)" \
+        '. + {cid: $c, iccid: $s, setting: $set}')" "$(jq -cn --arg c "$1" --arg a "$2" '{cid: $c, apn: $a}')" 150
+    return 0
+}
+# The modem was not touched: drop the protection. Any other failure may have cut the link, so it stays.
+sc_apn_failed() { case "$APN_ERR_CODE" in cgdcont_failed|apn_busy) sc_failed apn "$sc_first" ;; esac; }
 # =============================================================================
 # apn.sh — CGI Endpoint: WAN Profile Management (GET + POST), AT-only
 # =============================================================================
@@ -389,7 +405,13 @@ if [ "$REQUEST_METHOD" = "POST" ]; then
     # -----------------------------------------------------------------------
     if [ "$ACTION" = "deactivate" ]; then
         # Shared with the config-backup applier (connection_store.sh).
-        apn_setting_deactivate || die "$APN_ERR_CODE" "$APN_ERR_DETAIL"
+        sc_set=$(apn_setting_read)
+        if [ "$(printf '%s' "$sc_set" | jq -r '.active')" = "1" ]; then
+            sc_pdp=$(pdp_to_at "$(printf '%s' "$sc_set" | jq -r '.pdp_type // "ipv4v6"')")
+            sc_arm_apn "$(printf '%s' "$sc_set" | jq -r '.cid // 1')" "" "${sc_pdp:-IPV4V6}"
+        fi
+        apn_setting_deactivate || { sc_apn_failed; die "$APN_ERR_CODE" "$APN_ERR_DETAIL"; }
+        sc_restart_window
         if [ "$APN_SAVE_PERSISTED" != "1" ]; then
             jq -n '{success: true, active: 0, persisted: false}'
             exit 0
@@ -450,7 +472,9 @@ if [ "$REQUEST_METHOD" = "POST" ]; then
 
             # Attach cycle, TTL/HL re-apply and sidecar write: shared with the
             # config-backup applier (connection_store.sh).
-            apn_setting_apply "$IDX" "$WS_PDP" "$WS_APN" || die "$APN_ERR_CODE" "$APN_ERR_DETAIL"
+            sc_arm_apn "$IDX" "$WS_APN" "$WS_PDP_AT"
+            apn_setting_apply "$IDX" "$WS_PDP" "$WS_APN" || { sc_apn_failed; die "$APN_ERR_CODE" "$APN_ERR_DETAIL"; }
+            sc_restart_window
             if [ "$APN_SAVE_PERSISTED" != "1" ]; then
                 jq -n '{success: true, active: 1, persisted: false}'
                 exit 0

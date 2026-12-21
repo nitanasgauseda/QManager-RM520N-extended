@@ -1,0 +1,97 @@
+#!/bin/sh
+# qmanager_safe_change revert — put back the settings nobody confirmed (root, started by the poller).
+# Order: bands, APN, IP Passthrough last because it ends in a reboot. See docs/reference/safe-change.md.
+PATH=/opt/bin:/opt/sbin:/usr/bin:/usr/sbin:/bin:/sbin:$PATH; export PATH
+umask 022
+L="${SC_LIB:-/usr/lib/qmanager}"
+[ -f "$L/qlog.sh" ] && . "$L/qlog.sh"
+command -v qlog_info >/dev/null 2>&1 || { qlog_init() { :; }; qlog_debug() { :; }; qlog_info() { :; }; qlog_warn() { :; }; qlog_error() { :; }; }
+qlog_init safe_change
+for f in platform cgi_at ttl_state; do . "$L/$f.sh"; done
+EVENTS_FILE="${EVENTS_FILE:-/tmp/qmanager_events.json}"; MAX_EVENTS="${MAX_EVENTS:-50}"
+if [ -f "$L/events.sh" ]; then . "$L/events.sh"; else append_event() { :; }; fi
+for f in apn_apply connection_validate connection_store radio_validate safe_change; do . "$L/$f.sh"; done
+
+[ "$1" = revert ] || { echo "usage: qmanager_safe_change revert" >&2; exit 2; }
+
+claim() {
+    local tries
+    [ -f "$SC_PENDING" ] || return 1
+    if jq -e '.state == "reverting"' "$SC_PENDING" >/dev/null 2>&1; then
+        pid_is "$(jq -r '.pid // 0' "$SC_PENDING")" qmanager_safe_change && return 1
+    else
+        # Confirmed or extended since the poller looked.
+        [ "$(_sc_uptime)" -ge "$(jq -r '.deadline // 0 | floor' "$SC_PENDING" 2>/dev/null)" ] 2>/dev/null || return 1
+    fi
+    tries=$(jq -r '.tries // 0' "$SC_PENDING"); case "$tries" in ''|*[!0-9]*) tries=0 ;; esac
+    jq -c --argjson p "$$" --argjson t "$((tries + 1))" '.state = "reverting" | .pid = $p | .tries = $t' "$SC_PENDING" | _sc_write "$SC_PENDING"
+}
+sc_locked claim || exit 0
+
+job=$(cat "$SC_PENDING")
+get() { printf '%s' "$job" | jq -r "$1 // \"\" | tostring"; }
+done_k=""; fail_k=""; keep_k=""; reboot=0
+qlog_warn "Change not confirmed, restoring: $(get '.items | keys | join(" ")')"
+
+if [ "$(get '.tries')" -gt 2 ]; then
+    fail_k=$(get '.items | keys | join(" ")')
+else
+    for k in $(get '.items | keys | join(" ")'); do
+        case "$k" in lte_band|nsa_nr5g_band|nr5g_band) ;; *) continue ;; esac
+        b=$(get ".items.$k.before.bands"); a=$(get ".items.$k.after.bands")
+        live=$(sc_bands_norm "$(sc_live_bands "$k")")
+        [ "$live" = "$b" ] && [ -n "$b" ] && { done_k="$done_k $k"; continue; }
+        # Something else (scenario, SIM profile) changed it since: leave that alone. Band failover is not "something else".
+        if [ -n "$live" ] && [ "$live" != "$a" ] && [ ! -f "$BANDS_FAILOVER_ACTIVATED_FLAG" ]; then keep_k="$keep_k $k"; continue; fi
+        if [ -n "$b" ] && rv_bands_format "$b" && bands_lock_write "$k" "$b"; then done_k="$done_k $k"; else fail_k="$fail_k $k"; fi
+        sleep "${SC_GAP:-1}"
+    done
+    case "$done_k" in *band*) rm -f "$BANDS_FAILOVER_ACTIVATED_FLAG" ;; esac
+
+    if [ -n "$(get '.items.apn.before')" ]; then
+        cid=$(get '.items.apn.before.cid'); pdp=$(get '.items.apn.before.pdp'); apn=$(get '.items.apn.before.apn')
+        want=$(get '.items.apn.after.apn'); sim=$(get '.items.apn.before.iccid')
+        now_sim=$(sc_iccid); live=$(sc_live_apn "$cid")
+        live_apn=$(printf '%s' "$live" | jq -r '.apn' 2>/dev/null); live_pdp=$(printf '%s' "$live" | jq -r '.pdp' 2>/dev/null)
+        if [ -n "$sim" ] && [ -n "$now_sim" ] && [ "$sim" != "$now_sim" ]; then keep_k="$keep_k apn"
+        elif [ -n "$live" ] && [ "$live_apn" != "$want" ] && ! { [ "$live_apn" = "$apn" ] && [ "$live_pdp" = "$pdp" ]; }; then keep_k="$keep_k apn"
+        else
+            case "$cid$apn" in *'"'*) APN_APPLY_RC=1 ;; *) apn_apply_write "$cid" "$pdp" "$apn" 1 ;; esac
+            # A slow attach or a carrier that grants another name still counts: the old APN is back in the modem.
+            [ "$APN_APPLY_RC" = 0 ] || { [ "$(sc_live_apn "$cid")" = "$(jq -cn --arg p "$pdp" --arg a "$apn" '{pdp: $p, apn: $a}')" ] && APN_APPLY_RC=0; }
+            if [ "${APN_APPLY_RC:-1}" = 0 ]; then
+                done_k="$done_k apn"
+                if [ "$(get '.items.apn.before.setting.active')" = 1 ]; then
+                    printf '%s' "$job" | jq -c '.items.apn.before.setting' | _sc_write "$APN_SETTING_FILE"
+                else rm -f "$APN_SETTING_FILE"; fi
+            else fail_k="$fail_k apn"; fi
+        fi
+    fi
+
+    if [ -n "$(get '.items.ippt.before')" ]; then
+        P=.items.ippt.before
+        cur=$(jq -c '{mode, mac, nat, usb_mode, dns_proxy}' "$IPPT_CONFIG" 2>/dev/null)
+        if [ "$cur" != "$(printf '%s' "$job" | jq -c '.items.ippt.after')" ]; then keep_k="$keep_k ippt"
+        elif conn_validate_ippt "$(get $P.mode)" "$(get $P.mac)" "$(get $P.nat)" "$(get $P.usb_mode)" "$(get $P.dns_proxy)" \
+            && conn_ippt_apply "$(get $P.mode)" "$(get $P.mac)" "$(get $P.nat)" "$(get $P.usb_mode)" "$(get $P.dns_proxy)"; then
+            done_k="$done_k ippt"; reboot=1
+        else fail_k="$fail_k ippt"; fi
+    fi
+fi
+
+result=reverted; [ -n "$keep_k" ] && [ -z "$done_k$fail_k" ] && result=superseded
+[ -n "$fail_k" ] && result=failed
+jq -cn --arg r "$result" --arg d "$done_k" --arg f "$fail_k" --arg k "$keep_k" --argjson t "$(date +%s)" \
+    'def w: split(" ") | map(select(. != "")); {result: $r, restored: ($d | w), failed: ($f | w), kept: ($k | w), at: $t}' | _sc_write "$SC_LAST"
+# Removed before the reboot, so a revert can never repeat itself after it.
+rm -f "$SC_PENDING"; sync
+case "$result" in
+    reverted) append_event safe_change_reverted "Unconfirmed change undone:$done_k" warning ;;
+    failed)   append_event safe_change_failed "Could not undo an unconfirmed change:$fail_k" error ;;
+esac
+qlog_warn "Unconfirmed change: result=$result restored=[$done_k ] failed=[$fail_k ] kept=[$keep_k ]"
+if [ "$reboot" = 1 ]; then
+    /usr/bin/qmanager_crash_log_append user >/dev/null 2>&1
+    sync; ${SC_REBOOT:-/sbin/reboot}
+fi
+exit 0

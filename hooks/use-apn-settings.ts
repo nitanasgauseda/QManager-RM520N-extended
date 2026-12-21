@@ -3,6 +3,7 @@
 import { useState, useCallback, useRef, useEffect } from "react";
 import { useTranslation } from "react-i18next";
 import { authFetch } from "@/lib/auth-fetch";
+import { notifySafeChange, useOnSafeChangeRestored } from "@/hooks/use-safe-change";
 import { resolveErrorMessage } from "@/lib/i18n/resolve-error";
 import type {
   ApnActionResult,
@@ -145,6 +146,8 @@ export function useApnSettings(): UseApnSettingsReturn {
     }
   }, []);
 
+  useOnSafeChangeRestored(() => void fetchSettings(true));
+
   // Fetch on mount
   useEffect(() => {
     fetchSettings();
@@ -254,6 +257,8 @@ export function useApnSettings(): UseApnSettingsReturn {
       }
       return { outcome: "failed", error: t(`${K}.save_failed`) };
     } finally {
+      // Also after a failure: a lost or refused attach leaves the old APN waiting to come back.
+      notifySafeChange();
       if (mountedRef.current) setIsSaving(false);
     }
   }, [postAction, patchCidApn, scheduleReconcile, t]);
@@ -289,6 +294,8 @@ export function useApnSettings(): UseApnSettingsReturn {
       }
       return { outcome: "failed", error: t(`${K}.deactivate_failed`) };
     } finally {
+      // Also after a failure: a lost or refused attach leaves the old APN waiting to come back.
+      notifySafeChange();
       if (mountedRef.current) setIsSaving(false);
     }
   }, [postAction, scheduleReconcile, t]);

@@ -3057,5 +3057,40 @@
       "failed": "Impossible de modifier l'enregistrement de la météo."
     },
     "precip_legend": "Précipitations (mm)"
+  },
+  "safe_change": {
+    "title": "Conserver ce changement ? {{time}}",
+    "body": "{{what}} : sans confirmation, le modem rétablit les anciens réglages.",
+    "body_ippt": "{{what}} : sans confirmation, le modem rétablit les anciens réglages et redémarre.",
+    "keep": "Conserver",
+    "revert": "Annuler maintenant",
+    "reverting_title": "Rétablissement des anciens réglages…",
+    "reverting_body": "{{what}}. La connexion peut se couper un instant.",
+    "reverted_title": "Le changement a été annulé",
+    "reverted_body": "Personne ne l'a confirmé à temps, les anciens réglages sont de retour : {{what}}.",
+    "failed_title": "Le changement n'a pas pu être annulé",
+    "failed_body": "Vérifiez vous-même ces réglages : {{what}}.",
+    "ok": "OK",
+    "kind": {
+      "lte_band": "Bandes LTE",
+      "nsa_nr5g_band": "Bandes 5G NSA",
+      "nr5g_band": "Bandes 5G SA",
+      "apn": "APN",
+      "ippt": "IP Passthrough"
+    },
+    "toast": {
+      "kept": "Changement conservé",
+      "too_late": "Trop tard : les anciens réglages sont déjà en cours de rétablissement",
+      "failed": "Impossible de joindre le modem. Réessayez."
+    },
+    "ippt_note": "Après le redémarrage, ouvrez QManager et appuyez sur Conserver dans les 5 minutes. Sinon, le modem rétablit les anciens réglages et redémarre encore.",
+    "setting": {
+      "section": "Protection",
+      "label": "Annuler les changements non confirmés",
+      "hint": "Après un changement d'APN, de verrouillage de bandes ou d'IP Passthrough, les anciens réglages reviennent si vous n'appuyez pas sur Conserver à temps.",
+      "on": "Les changements non confirmés seront annulés",
+      "off": "Les changements resteront sans confirmation",
+      "failed": "Impossible d'enregistrer le réglage de protection"
+    }
   }
 }

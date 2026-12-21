@@ -3,6 +3,7 @@
 . /usr/lib/qmanager/cgi_at.sh
 . /usr/lib/qmanager/connection_validate.sh
 . /usr/lib/qmanager/connection_store.sh
+. /usr/lib/qmanager/safe_change.sh
 # =============================================================================
 # ip_passthrough.sh — CGI Endpoint: IP Passthrough (IPPT) Settings (GET + POST)
 # =============================================================================
@@ -128,7 +129,19 @@ if [ "$REQUEST_METHOD" = "POST" ]; then
         fi
 
         # AT writes + ippt_config.json (shared with config restore); the reboot is ours.
+        # The old values come from the config file, else the poller's boot read; unknown means no protection.
+        sc_first=1; sc_has ippt && sc_first=0
+        sc_old=$(jq -c '{mode, mac, nat, usb_mode, dns_proxy}' "$IPPT_CONFIG" 2>/dev/null)
+        [ -n "$sc_old" ] || sc_old=$(jq -c '.device | {mode: .ippt_mode, mac: (.ippt_mac // ""), nat: .ippt_nat, usb_mode: .ippt_usbnet, dns_proxy: .ippt_dhcpv4dns}
+            | map_values(tostring)' "$POLLER_CACHE" 2>/dev/null)
+        sc_f() { printf '%s' "$sc_old" | jq -r ".$1 // \"\""; }
+        if conn_validate_ippt "$(sc_f mode)" "$(sc_f mac)" "$(sc_f nat)" "$(sc_f usb_mode)" "$(sc_f dns_proxy)"; then
+            sc_arm ippt "$sc_old" "$(jq -cn --arg m "$PASSTHROUGH_MODE" --arg c "$TARGET_MAC" --arg n "$IPPT_NAT" --arg u "$USB_MODE" --arg d "$DNS_PROXY" \
+                '{mode: $m, mac: $c, nat: $n, usb_mode: $u, dns_proxy: $d}')" "$SC_WINDOW_IPPT"
+        fi
+
         if ! conn_ippt_apply "$PASSTHROUGH_MODE" "$TARGET_MAC" "$IPPT_NAT" "$USB_MODE" "$DNS_PROXY"; then
+            sc_failed ippt "$sc_first"
             cgi_error "$IPPT_ERR_CODE" "$IPPT_ERR_DETAIL"
             exit 0
         fi

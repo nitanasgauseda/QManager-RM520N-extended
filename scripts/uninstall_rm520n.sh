@@ -294,6 +294,8 @@ rm -f /etc/qmanager/outage_open /tmp/qmanager_outage_open
 rm -f /tmp/qmanager_efs_backup*
 rm -rf /usrdata/qmanager/efs_backup/.work /usrdata/qmanager/efs_backup/state.json
 rmdir /usrdata/qmanager/efs_backup 2>/dev/null || true
+# Unconfirmed settings change (safe_change.sh): runtime state.
+rm -f /etc/qmanager/safe_change.json* /etc/qmanager/safe_change_last.json* /etc/qmanager/safe_change.lock
 # IP rotation and decoy traffic.
 rm -f /tmp/qmanager_ip_rotate* /tmp/qmanager_chaff*
 # Duress password.

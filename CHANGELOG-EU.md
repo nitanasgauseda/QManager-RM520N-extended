@@ -6,6 +6,7 @@ Install: copy `qmanager.tar.gz` to the modem, then `cd /tmp && tar xzf qmanager.
 
 ## ✨ New Features
 
+- **Keep this change?** APN, band lock and IP Passthrough changes undo themselves unless you confirm them (**System Settings → Protection**).
 - **TR-069 block and a stealth radio-off switch** (both off by default).
 - **Sidebar logo breathes while connected.** (A partition backup added in eu.5 was removed in eu.7: reading `efs2` reboots the RM520N-EU.)
 - **Sidebar logo shows the connection state** (steady, connecting arc, offline fade).

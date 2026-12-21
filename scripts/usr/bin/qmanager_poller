@@ -532,6 +532,13 @@ else
     watch_check() { :; }
 fi
 
+# Undo a settings change nobody confirmed (optional).
+if [ -f /usr/lib/qmanager/safe_change.sh ]; then
+    . /usr/lib/qmanager/safe_change.sh
+else
+    safe_change_tick() { :; }
+fi
+
 # Band finder schedule, Home Assistant / MQTT publishing and GPS sampling (optional, time-gated).
 if [ -f /usr/lib/qmanager/band_finder.sh ]; then
     . /usr/lib/qmanager/band_finder.sh
@@ -2934,6 +2941,7 @@ poll_cycle() {
     fi
     update_conn_uptime
     # EU edition checks; each throttles itself, so calling them every cycle costs builtins only.
+    safe_change_tick
     cell_guard_check
     insights_check
     dns_privacy_watch

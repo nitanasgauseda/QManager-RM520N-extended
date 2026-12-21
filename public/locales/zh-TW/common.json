@@ -3057,5 +3057,40 @@
       "failed": "無法變更天氣記錄設定。"
     },
     "precip_legend": "降水量（毫米）"
+  },
+  "safe_change": {
+    "title": "保留此變更？{{time}}",
+    "body": "{{what}}：如果不確認，數據機會還原舊設定。",
+    "body_ippt": "{{what}}：如果不確認，數據機會還原舊設定並重新啟動。",
+    "keep": "保留",
+    "revert": "立即復原",
+    "reverting_title": "正在還原舊設定…",
+    "reverting_body": "{{what}}。連線可能會短暫中斷。",
+    "reverted_title": "變更已復原",
+    "reverted_body": "未及時確認，已還原舊設定：{{what}}。",
+    "failed_title": "無法復原變更",
+    "failed_body": "請自行檢查這些設定：{{what}}。",
+    "ok": "確定",
+    "kind": {
+      "lte_band": "LTE 頻段",
+      "nsa_nr5g_band": "5G NSA 頻段",
+      "nr5g_band": "5G SA 頻段",
+      "apn": "APN",
+      "ippt": "IP Passthrough"
+    },
+    "toast": {
+      "kept": "已保留變更",
+      "too_late": "太晚了：正在還原舊設定",
+      "failed": "無法連線到數據機，請再試一次。"
+    },
+    "ippt_note": "重新啟動後，請在 5 分鐘內開啟 QManager 並點選「保留」，否則數據機會還原舊設定並再次重新啟動。",
+    "setting": {
+      "section": "保護",
+      "label": "復原未確認的變更",
+      "hint": "變更 APN、頻段鎖定或 IP Passthrough 後，如果未及時點選「保留」，將還原舊設定。",
+      "on": "未確認的變更將被復原",
+      "off": "變更無需確認即可保留",
+      "failed": "無法儲存保護設定"
+    }
   }
 }

@@ -55,6 +55,7 @@ import {
 import { DUR, EASE_STANDARD } from "@/lib/motion";
 import { enterRebootFlow } from "@/lib/reboot";
 import { cn } from "@/lib/utils";
+import { useSafeChange } from "@/hooks/use-safe-change";
 import type { IpPassthroughApplyData } from "@/hooks/use-ip-passthrough";
 import type {
   DnsProxy,
@@ -326,6 +327,7 @@ export function IPPassthroughCard({
   saveSettings,
 }: IpPassthroughCardProps) {
   const { t } = useTranslation("common");
+  const { state: safeChange } = useSafeChange();
   const { saved, markSaved } = useSaveFlash();
   const reduced = useMotionReduced();
   const formId = useId();
@@ -711,6 +713,9 @@ export function IPPassthroughCard({
                   </p>
                 ) : null}
                 <p>{t(`${K}.dialog.body_persist`)}</p>
+                {safeChange?.enabled ? (
+                  <p className="text-on-surface font-medium">{t("safe_change.ippt_note", { ns: "common" })}</p>
+                ) : null}
               </div>
             </AlertDialogDescription>
           </AlertDialogHeader>

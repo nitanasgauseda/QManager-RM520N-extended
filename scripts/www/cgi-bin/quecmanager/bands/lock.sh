@@ -25,6 +25,7 @@ cgi_handle_options
 
 # --- Libraries ---------------------------------------------------------------
 . /usr/lib/qmanager/radio_validate.sh
+. /usr/lib/qmanager/safe_change.sh
 
 # --- Validate method ---------------------------------------------------------
 if [ "$REQUEST_METHOD" != "POST" ]; then
@@ -78,7 +79,13 @@ fi
 qlog_info "Band lock request: type=$BAND_TYPE param=$AT_PARAM bands=$BANDS"
 
 # --- Send AT command ---------------------------------------------------------
+# Remember the current list first: an unconfirmed change is put back (safe-change.md).
+sc_first=1; sc_has "$AT_PARAM" && sc_first=0
+sc_old=$(sc_bands_norm "$(sc_live_bands "$AT_PARAM")")
+[ -n "$sc_old" ] && sc_arm "$AT_PARAM" "$(jq -cn --arg b "$sc_old" '{bands: $b}')" "$(jq -cn --arg b "$(sc_bands_norm "$BANDS")" '{bands: $b}')"
+
 if ! bands_lock_write "$AT_PARAM" "$BANDS"; then
+    sc_failed "$AT_PARAM" "$sc_first"
     cgi_error "modem_error" "Failed to send band lock command"
     exit 0
 fi

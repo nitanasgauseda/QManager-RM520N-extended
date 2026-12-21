@@ -419,7 +419,9 @@
       "monthly_report": "Ежемесячный отчёт",
       "telegram_command": "Команда Telegram",
       "router_down": "Роутер не отвечает",
-      "router_up": "Роутер снова на связи"
+      "router_up": "Роутер снова на связи",
+      "safe_change_reverted": "Изменение отменено",
+      "safe_change_failed": "Изменение не отменено"
     }
   },
   "connection_quality": {

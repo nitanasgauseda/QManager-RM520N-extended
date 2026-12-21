@@ -3057,5 +3057,40 @@
       "failed": "Could not change weather recording."
     },
     "precip_legend": "Precipitation (mm)"
+  },
+  "safe_change": {
+    "title": "Keep this change? {{time}}",
+    "body": "{{what}}: if you do not confirm, the modem puts the old settings back.",
+    "body_ippt": "{{what}}: if you do not confirm, the modem puts the old settings back and restarts.",
+    "keep": "Keep",
+    "revert": "Undo now",
+    "reverting_title": "Putting the old settings back…",
+    "reverting_body": "{{what}}. The connection may drop for a moment.",
+    "reverted_title": "The change was undone",
+    "reverted_body": "Nobody confirmed it in time, so the old settings are back: {{what}}.",
+    "failed_title": "The change could not be undone",
+    "failed_body": "Check these settings yourself: {{what}}.",
+    "ok": "OK",
+    "kind": {
+      "lte_band": "LTE bands",
+      "nsa_nr5g_band": "5G NSA bands",
+      "nr5g_band": "5G SA bands",
+      "apn": "APN",
+      "ippt": "IP Passthrough"
+    },
+    "toast": {
+      "kept": "Change kept",
+      "too_late": "Too late: the old settings are already coming back",
+      "failed": "Could not reach the modem. Try again."
+    },
+    "ippt_note": "After the restart, open QManager and press Keep within 5 minutes. Otherwise the modem restores the old settings and restarts again.",
+    "setting": {
+      "section": "Protection",
+      "label": "Undo unconfirmed changes",
+      "hint": "After an APN, band lock or IP Passthrough change, the old settings come back unless you press Keep in time.",
+      "on": "Unconfirmed changes will be undone",
+      "off": "Changes will stay without confirmation",
+      "failed": "Could not save the protection setting"
+    }
   }
 }

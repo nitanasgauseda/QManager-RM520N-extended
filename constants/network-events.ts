@@ -50,6 +50,8 @@ export const EVENT_LABELS: Record<NetworkEventType, string> = {
   config_restore_section_skipped: "Section Skipped",
   config_restore_section_failed: "Section Not Restored",
   ping_daemon_stale: "Ping Monitor Stalled",
+  safe_change_reverted: "Change Undone",
+  safe_change_failed: "Change Not Undone",
 };
 
 /** Tab categories used by the monitoring Network Events card */
@@ -106,6 +108,8 @@ export const EVENT_TAB_CATEGORIES: Record<NetworkEventType, EventTabCategory> =
     config_restore_section_skipped: "dataConnection",
     config_restore_section_failed: "dataConnection",
     ping_daemon_stale: "dataConnection",
+    safe_change_reverted: "dataConnection",
+    safe_change_failed: "dataConnection",
   };
 
 /** The filter rail on `/monitoring`, in render order. `all` is not a category. */

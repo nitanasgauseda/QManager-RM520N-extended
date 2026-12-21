@@ -419,7 +419,9 @@
       "monthly_report": "Monthly Report",
       "telegram_command": "Telegram Command",
       "router_down": "Router Not Responding",
-      "router_up": "Router Back"
+      "router_up": "Router Back",
+      "safe_change_reverted": "Change Undone",
+      "safe_change_failed": "Change Not Undone"
     }
   },
   "connection_quality": {

@@ -419,7 +419,9 @@
       "monthly_report": "Informe mensual",
       "telegram_command": "Comando de Telegram",
       "router_down": "El router no responde",
-      "router_up": "Router recuperado"
+      "router_up": "Router recuperado",
+      "safe_change_reverted": "Cambio deshecho",
+      "safe_change_failed": "Cambio no deshecho"
     }
   },
   "connection_quality": {

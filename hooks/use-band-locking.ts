@@ -3,6 +3,7 @@
 import { useState, useEffect, useCallback, useRef } from "react";
 import { useTranslation } from "react-i18next";
 import { authFetch } from "@/lib/auth-fetch";
+import { notifySafeChange, useOnSafeChangeRestored } from "@/hooks/use-safe-change";
 import { resolveErrorMessage } from "@/lib/i18n/resolve-error";
 import type {
   BandActionResult,
@@ -156,6 +157,8 @@ export function useBandLocking(): UseBandLockingReturn {
     }
   }, []);
 
+  useOnSafeChangeRestored(() => void fetchCurrent());
+
   // Initial fetch
   useEffect(() => {
     fetchCurrent();
@@ -268,6 +271,7 @@ export function useBandLocking(): UseBandLockingReturn {
           };
         }
 
+        notifySafeChange();
         if (!mountedRef.current) return { ok: true };
 
         // Re-fetch current state to confirm the lock took effect. A failed

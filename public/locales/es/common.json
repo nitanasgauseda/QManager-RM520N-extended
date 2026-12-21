@@ -3057,5 +3057,40 @@
       "failed": "No se pudo cambiar el registro del clima."
     },
     "precip_legend": "Precipitación (mm)"
+  },
+  "safe_change": {
+    "title": "¿Conservar este cambio? {{time}}",
+    "body": "{{what}}: si no lo confirmas, el módem restaura los ajustes anteriores.",
+    "body_ippt": "{{what}}: si no lo confirmas, el módem restaura los ajustes anteriores y se reinicia.",
+    "keep": "Conservar",
+    "revert": "Deshacer ahora",
+    "reverting_title": "Restaurando los ajustes anteriores…",
+    "reverting_body": "{{what}}. La conexión puede cortarse un momento.",
+    "reverted_title": "El cambio se ha deshecho",
+    "reverted_body": "Nadie lo confirmó a tiempo, así que han vuelto los ajustes anteriores: {{what}}.",
+    "failed_title": "No se pudo deshacer el cambio",
+    "failed_body": "Revisa tú mismo estos ajustes: {{what}}.",
+    "ok": "Aceptar",
+    "kind": {
+      "lte_band": "Bandas LTE",
+      "nsa_nr5g_band": "Bandas 5G NSA",
+      "nr5g_band": "Bandas 5G SA",
+      "apn": "APN",
+      "ippt": "IP Passthrough"
+    },
+    "toast": {
+      "kept": "Cambio conservado",
+      "too_late": "Demasiado tarde: ya se están restaurando los ajustes anteriores",
+      "failed": "No se pudo contactar con el módem. Inténtalo de nuevo."
+    },
+    "ippt_note": "Tras el reinicio, abre QManager y pulsa Conservar en 5 minutos. Si no, el módem restaura los ajustes anteriores y se reinicia otra vez.",
+    "setting": {
+      "section": "Protección",
+      "label": "Deshacer cambios sin confirmar",
+      "hint": "Tras cambiar el APN, el bloqueo de bandas o IP Passthrough, vuelven los ajustes anteriores si no pulsas Conservar a tiempo.",
+      "on": "Los cambios sin confirmar se desharán",
+      "off": "Los cambios se mantendrán sin confirmación",
+      "failed": "No se pudo guardar el ajuste de protección"
+    }
   }
 }

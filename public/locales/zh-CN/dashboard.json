@@ -419,7 +419,9 @@
       "monthly_report": "月度报告",
       "telegram_command": "Telegram 命令",
       "router_down": "路由器无响应",
-      "router_up": "路由器恢复"
+      "router_up": "路由器恢复",
+      "safe_change_reverted": "更改已撤销",
+      "safe_change_failed": "更改未能撤销"
     }
   },
   "connection_quality": {

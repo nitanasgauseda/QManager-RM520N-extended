@@ -62,6 +62,7 @@ import { TIMEZONES } from "@/types/system-settings";
 
 import { ConditionBlock } from "./condition-block";
 import { formatOffset } from "./derive";
+import { SafeChangeRow } from "./safe-change-row";
 import TrackedSimsGroup, {
   type TrackedSimsGroupProps,
 } from "./tracked-sims-group";
@@ -113,7 +114,12 @@ export default function SystemSettingsCard({
   sims,
 }: SystemSettingsCardProps) {
   const { t } = useTranslation("system-settings");
-  const simsGroup = <TrackedSimsGroup {...sims} />;
+  const simsGroup = (
+    <>
+      <TrackedSimsGroup {...sims} />
+      <SafeChangeRow />
+    </>
+  );
 
   return (
     <Card className={CARD_SHELL}>

@@ -3057,5 +3057,40 @@
       "failed": "无法更改天气记录设置。"
     },
     "precip_legend": "降水量（毫米）"
+  },
+  "safe_change": {
+    "title": "保留此更改？{{time}}",
+    "body": "{{what}}：如果不确认，调制解调器会恢复旧设置。",
+    "body_ippt": "{{what}}：如果不确认，调制解调器会恢复旧设置并重启。",
+    "keep": "保留",
+    "revert": "立即撤销",
+    "reverting_title": "正在恢复旧设置…",
+    "reverting_body": "{{what}}。连接可能会短暂中断。",
+    "reverted_title": "更改已撤销",
+    "reverted_body": "未及时确认，已恢复旧设置：{{what}}。",
+    "failed_title": "无法撤销更改",
+    "failed_body": "请自行检查这些设置：{{what}}。",
+    "ok": "确定",
+    "kind": {
+      "lte_band": "LTE 频段",
+      "nsa_nr5g_band": "5G NSA 频段",
+      "nr5g_band": "5G SA 频段",
+      "apn": "APN",
+      "ippt": "IP Passthrough"
+    },
+    "toast": {
+      "kept": "已保留更改",
+      "too_late": "太晚了：正在恢复旧设置",
+      "failed": "无法连接调制解调器，请重试。"
+    },
+    "ippt_note": "重启后，请在 5 分钟内打开 QManager 并点击“保留”，否则调制解调器会恢复旧设置并再次重启。",
+    "setting": {
+      "section": "保护",
+      "label": "撤销未确认的更改",
+      "hint": "更改 APN、频段锁定或 IP Passthrough 后，如果未及时点击“保留”，将恢复旧设置。",
+      "on": "未确认的更改将被撤销",
+      "off": "更改无需确认即可保留",
+      "failed": "无法保存保护设置"
+    }
   }
 }

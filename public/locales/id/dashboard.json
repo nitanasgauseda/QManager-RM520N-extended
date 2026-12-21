@@ -419,7 +419,9 @@
       "monthly_report": "Laporan Bulanan",
       "telegram_command": "Perintah Telegram",
       "router_down": "Router Tidak Merespons",
-      "router_up": "Router Kembali"
+      "router_up": "Router Kembali",
+      "safe_change_reverted": "Perubahan Dibatalkan",
+      "safe_change_failed": "Perubahan Gagal Dibatalkan"
     }
   },
   "connection_quality": {

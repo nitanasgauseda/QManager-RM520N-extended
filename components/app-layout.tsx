@@ -30,6 +30,7 @@ import { isLoggedIn } from "@/hooks/use-auth";
 import { useAutoLogout } from "@/hooks/use-auto-logout";
 import { ReconnectingBanner } from "@/components/reboot/reconnecting-banner";
 import { PendingRebootBanner } from "@/components/reboot/pending-reboot-banner";
+import { SafeChangeBanner } from "@/components/safe-change-banner";
 
 export function AppLayout({ children }: { children: React.ReactNode }) {
   const { t } = useTranslation("sidebar");
@@ -98,6 +99,7 @@ export function AppLayout({ children }: { children: React.ReactNode }) {
         <SimSwapBanner />
         <ReconnectingBanner />
         <PendingRebootBanner />
+        <SafeChangeBanner />
         <motion.div
           id="main-content"
           key={pathname}
