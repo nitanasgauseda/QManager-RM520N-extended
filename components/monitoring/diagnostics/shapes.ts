@@ -40,3 +40,29 @@ export const EMPTY = "text-on-surface-variant text-sm text-pretty";
 export const SKELETON_ROW = "h-10 rounded-pill";
 export const SKELETON_HOP = "h-9 rounded-pill";
 export const SKELETON_CHIP = "h-[1.375rem] w-24 rounded-pill";
+
+/** Throttling check: the full-width card above the tools. */
+export const THROTTLE = {
+  SPAN: "@4xl/main:col-span-2",
+  GRID: "grid grid-cols-1 items-stretch gap-3 @3xl/card:grid-cols-3",
+  BLOCK: "flex min-w-0 flex-col gap-3 rounded-card bg-surface-container px-4 py-4",
+  HEAD: "flex flex-wrap items-center justify-between gap-x-3 gap-y-2",
+  QUESTION: "text-sm font-semibold text-pretty",
+  WHY: "text-on-surface-variant text-[0.8125rem] text-pretty",
+  FIGURES: "mt-auto flex flex-col gap-1.5",
+  FIGURE: "flex flex-wrap items-baseline justify-between gap-x-3",
+  FIGURE_LABEL: "text-on-surface-variant text-[0.8125rem]",
+  FIGURE_VALUE: "ml-auto text-right text-[0.8125rem] font-semibold tabular-nums",
+  PROGRESS: "flex flex-wrap items-center gap-x-4 gap-y-3 rounded-card bg-surface-container px-4 py-4",
+  PROGRESS_TEXT: "flex min-w-48 flex-1 flex-col gap-1 text-sm",
+  DOTS: "flex gap-1.5",
+  DOT: "size-2 rounded-pill",
+  HISTORY: "flex flex-col gap-1",
+  HISTORY_ROW: "grid grid-cols-[minmax(0,1.5fr)_minmax(0,1fr)_minmax(0,1fr)] items-center gap-2 px-4",
+  HISTORY_HEAD: "text-on-surface-variant pb-1 text-xs font-semibold",
+  HISTORY_ITEM:
+    "min-h-10 w-full rounded-pill text-left text-[0.8125rem] tabular-nums outline-none focus-visible:ring-[3px] focus-visible:ring-ring",
+  HISTORY_ON: "bg-primary-container text-on-primary-container font-semibold",
+  HISTORY_OFF: "hover:bg-surface-container",
+  SKELETON: "h-40 rounded-card",
+} as const;

@@ -2985,6 +2985,118 @@
       "unsupported": "Questo test non è disponibile su questo modem.",
       "busy": "È già in corso un altro test.",
       "network": "Impossibile raggiungere il modem."
+    },
+    "throttle": {
+      "title": "La mia linea è rallentata?",
+      "description": "Misura da questo telefono o computer se l'operatore rallenta la linea, e come.",
+      "test": "Verifica",
+      "again": "Verifica di nuovo",
+      "stop": "Interrompi",
+      "cost": "Richiede circa un minuto e fino a 450 MB di dati mobili.",
+      "used": "Questo test ha usato {{mb}} MB.",
+      "q": {
+        "video": "Il video è rallentato?",
+        "cap": "C'è un tetto di velocità fisso?",
+        "plan": "È più lenta dopo il limite di dati?"
+      },
+      "verdict": {
+        "video_yes": "Sembra rallentato",
+        "video_no": "Non rallentato",
+        "cap_yes": "Sembra limitata",
+        "cap_no": "Nessun tetto fisso visibile",
+        "plan_yes": "Sembra più lenta",
+        "plan_no": "Non più lenta",
+        "unclear": "Non chiaro",
+        "untested": "Non testato"
+      },
+      "video": {
+        "slowed": "I server video di Netflix sono stati molto più lenti del server neutrale in ogni giro.",
+        "same": "Il video è stato veloce circa quanto il server neutrale.",
+        "fast_enough": "Il video è stato un po' più lento, ma molto più veloce di quanto serva allo streaming.",
+        "gap": "Il video è stato più lento, ma non abbastanza o non in ogni giro.",
+        "gap_fast": "Il video è stato molto più lento, ma basta per lo streaming. È più probabile un server video lontano che un rallentamento.",
+        "few_runs": "Troppi pochi giri riusciti per un confronto.",
+        "too_slow": "Tutta la linea è ora troppo lenta per confrontare il video con il resto.",
+        "bypass": "Il video non è stato più lento, ma il bypass del Motore di traffico è attivo e può nascondere il rallentamento.",
+        "no_list": "Il test di Netflix non ha fornito alcun indirizzo. Il Motore di traffico può testare il video dal modem.",
+        "blocked": "Questo browser non è riuscito a scaricare dai server di Netflix. Il Motore di traffico può testare il video dal modem."
+      },
+      "cap": {
+        "ambr": "Entrambi i server si sono fermati al limite di velocità impostato dall'operatore per questa SIM.",
+        "steady": "Entrambi i server hanno dato la stessa velocità costante, anche se la linea dovrebbe poter fare di più.",
+        "varies": "La velocità è salita e scesa tra le misure, quindi non si vede un tetto fisso.",
+        "steady_unknown": "La velocità era costante, ma nulla indica che la linea possa fare di più.",
+        "mixed": "Alcune misure hanno raggiunto la stessa velocità, altre no.",
+        "one_server": "Il server neutrale era costante, ma manca un risultato video che lo confermi.",
+        "servers_differ": "Il server neutrale era costante, ma il video andava a un'altra velocità, quindi non è un tetto unico per tutto.",
+        "local_link": "La velocità corrisponde al collegamento Ethernet del modem, quindi il limite può essere il cavo.",
+        "bypass": "Il bypass del Motore di traffico è attivo, quindi il limite può essere il processore del modem.",
+        "wifi": "Il limite può essere il collegamento tra questo dispositivo e il modem.",
+        "few_runs": "Troppe poche misure riuscite per giudicare."
+      },
+      "plan": {
+        "slower": "La linea è nettamente più lenta di prima del limite raggiunto questo mese.",
+        "as_fast": "La linea è veloce circa quanto prima di raggiungere il limite.",
+        "between": "La linea è più lenta di prima del limite, ma non abbastanza per esserne certi.",
+        "thin": "Lo storico delle velocità di questo mese non basta per un confronto.",
+        "no_plan": "Imposta il piano dati nella pagina Piano dati e temperatura per avere una risposta.",
+        "not_over": "Il piano dati non è ancora esaurito. Verifica ora e di nuovo dopo il limite per confrontare."
+      },
+      "shared": {
+        "no_neutral": "Impossibile raggiungere il server neutrale.",
+        "off_path": "La maggior parte dei dati del test non è passata da questo modem. Controlla quale rete usa questo dispositivo."
+      },
+      "row": {
+        "video": "Video (Netflix)",
+        "neutral": "Neutrale (Cloudflare)",
+        "gap": "Neutrale rispetto al video",
+        "runs": "Ogni misura",
+        "range": "Dalla più lenta alla più veloce",
+        "ambr": "Limite dell'operatore per questa SIM",
+        "lan": "Da questo dispositivo al modem",
+        "best": "Minuto veloce, ultimi 30 giorni",
+        "radio": "La radio potrebbe dare (stima approssimativa)",
+        "plan": "Piano dati",
+        "plan_value": "{{used}} di {{limit}} GB",
+        "before": "Prima del limite",
+        "after": "Dopo il limite",
+        "now": "Questo test"
+      },
+      "causes": "Una cella affollata o un server lontano possono dare lo stesso risultato. Ripeti a un'altra ora prima di dare la colpa all'operatore.",
+      "open_engine": "Apri il Motore di traffico",
+      "progress": {
+        "prepare": "Preparazione del test…",
+        "neutral": "Server neutrale, misura {{step}} di {{total}}",
+        "video": "Server video, misura {{step}} di {{total}}",
+        "save": "Salvataggio del risultato…",
+        "keep_open": "Tieni aperta questa pagina e intanto non usare Internet."
+      },
+      "history": {
+        "title": "Ultimi risultati",
+        "when": "Ora",
+        "show": "Mostra il risultato di {{when}}"
+      },
+      "load_failed": "Impossibile caricare i risultati precedenti.",
+      "retry": "Riprova",
+      "errors": {
+        "speedtest": "È in corso un test di velocità. Riprova quando finisce.",
+        "bypass_test": "È in corso il test del Motore di traffico. Riprova quando finisce.",
+        "band_finder": "La ricerca bande è in corso. Riprova quando finisce.",
+        "tower_finder": "La ricerca torre è in corso. Riprova quando finisce.",
+        "ip_rotate": "L'indirizzo IP sta cambiando. Riprova tra un minuto.",
+        "update": "È in corso l'installazione di un aggiornamento. Riprova quando finisce.",
+        "profile_apply": "È in corso l'applicazione di un profilo SIM. Riprova quando finisce.",
+        "already_running": "Questo test è già in corso in un'altra pagina. Riprova tra qualche minuto.",
+        "not_running": "Il test ha richiesto troppo tempo e il risultato non è stato salvato.",
+        "disturbed": "Qualcos'altro ha iniziato a usare la connessione, quindi il risultato è stato scartato.",
+        "hidden": "La pagina è stata nascosta e il test si è fermato. La prossima volta tienila aperta.",
+        "network": "Impossibile raggiungere il modem.",
+        "failed": "Impossibile eseguire il test."
+      },
+      "toast": {
+        "not_started": "Il test di rallentamento non è stato completato.",
+        "stopped": "Test interrotto."
+      }
     }
   },
   "signalWeather": {

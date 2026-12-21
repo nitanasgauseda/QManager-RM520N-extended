@@ -60,7 +60,9 @@ import {
   SKELETON_CHIP,
   SKELETON_HOP,
   SKELETON_ROW,
+  THROTTLE,
 } from "./shapes";
+import { ThrottleCard } from "./throttle-card";
 
 const K = "netDiagnostics";
 
@@ -515,6 +517,9 @@ export default function NetworkDiagnostics() {
         <MonitoringPageHeader title={t(`${K}.page.title`)} description={t(`${K}.page.description`)} />
       </motion.div>
       <motion.div className={CARD_GRID} variants={staggerContainer}>
+        <motion.div variants={staggerItem} className={THROTTLE.SPAN}>
+          <ThrottleCard otherRunning={diag.running !== null} />
+        </motion.div>
         <motion.div variants={staggerItem}>
           <PingCard diag={diag} />
         </motion.div>

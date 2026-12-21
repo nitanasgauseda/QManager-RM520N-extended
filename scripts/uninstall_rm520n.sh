@@ -309,6 +309,8 @@ rm -rf /tmp/qmanager_gnss*
 # Band finder, Home Assistant / Prometheus.
 rm -rf /tmp/qmanager_band_finder.work /tmp/qmanager_tower_finder.work
 rm -f /tmp/qmanager_tower_finder* /tmp/qmanager_band_finder* /tmp/qmanager_homeauto*
+# Throttling check (its history is in $CONF_DIR and goes with --purge).
+rm -f /tmp/qmanager_throttle_check*
 
 # Scenario schedule timer teardown — this .timer is armed live at runtime
 # by qmanager_scenario_schedule_arm (see the profile Connection Scenario

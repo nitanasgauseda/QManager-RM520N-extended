@@ -2985,6 +2985,118 @@
       "unsupported": "Pengujian ini tidak tersedia di modem ini.",
       "busy": "Pengujian lain sudah berjalan.",
       "network": "Modem tidak dapat dijangkau."
+    },
+    "throttle": {
+      "title": "Apakah koneksi saya diperlambat?",
+      "description": "Mengukur dari ponsel atau komputer ini apakah operator memperlambat koneksi Anda, dan bagaimana caranya.",
+      "test": "Uji",
+      "again": "Uji lagi",
+      "stop": "Hentikan",
+      "cost": "Butuh sekitar satu menit dan hingga 450 MB data seluler.",
+      "used": "Pengujian ini memakai {{mb}} MB.",
+      "q": {
+        "video": "Apakah video diperlambat?",
+        "cap": "Apakah ada batas kecepatan tetap?",
+        "plan": "Apakah lebih lambat setelah batas data?"
+      },
+      "verdict": {
+        "video_yes": "Tampak diperlambat",
+        "video_no": "Tidak diperlambat",
+        "cap_yes": "Tampak dibatasi",
+        "cap_no": "Tidak terlihat batas tetap",
+        "plan_yes": "Tampak lebih lambat",
+        "plan_no": "Tidak lebih lambat",
+        "unclear": "Belum jelas",
+        "untested": "Tidak diuji"
+      },
+      "video": {
+        "slowed": "Server video Netflix jauh lebih lambat daripada server netral di setiap putaran.",
+        "same": "Video kira-kira secepat server netral.",
+        "fast_enough": "Video sedikit lebih lambat, tetapi jauh lebih cepat dari kebutuhan streaming.",
+        "gap": "Video lebih lambat, tetapi selisihnya kurang besar atau tidak di setiap putaran.",
+        "gap_fast": "Video jauh lebih lambat, tetapi masih cukup untuk streaming. Server video yang jauh lebih mungkin daripada perlambatan.",
+        "few_runs": "Terlalu sedikit putaran yang berhasil untuk dibandingkan.",
+        "too_slow": "Seluruh koneksi sekarang terlalu lambat untuk membandingkan video dengan yang lain.",
+        "bypass": "Video tidak lebih lambat, tetapi bypass di Mesin Lalu Lintas aktif dan bisa menyembunyikan perlambatan.",
+        "no_list": "Tes kecepatan Netflix tidak memberi alamat server. Mesin Lalu Lintas dapat menguji video dari modem.",
+        "blocked": "Browser ini tidak dapat mengunduh dari server Netflix. Mesin Lalu Lintas dapat menguji video dari modem."
+      },
+      "cap": {
+        "ambr": "Kedua server berhenti di batas kecepatan yang ditetapkan operator untuk SIM ini.",
+        "steady": "Kedua server memberi kecepatan stabil yang sama, padahal koneksi seharusnya bisa lebih cepat.",
+        "varies": "Kecepatan naik turun antarpengukuran, jadi tidak terlihat batas tetap.",
+        "steady_unknown": "Kecepatan stabil, tetapi tidak ada tanda bahwa koneksi bisa lebih cepat.",
+        "mixed": "Sebagian pengukuran mencapai kecepatan yang sama dan sebagian tidak.",
+        "one_server": "Server netral stabil, tetapi tidak ada hasil video untuk memastikannya.",
+        "servers_differ": "Server netral stabil, tetapi video berjalan pada kecepatan lain, jadi ini bukan satu batas untuk semuanya.",
+        "local_link": "Kecepatan sesuai dengan tautan Ethernet modem, jadi kabel mungkin menjadi batasnya.",
+        "bypass": "Bypass di Mesin Lalu Lintas aktif, jadi prosesor modem mungkin menjadi batasnya.",
+        "wifi": "Sambungan antara perangkat ini dan modem mungkin menjadi batasnya.",
+        "few_runs": "Terlalu sedikit pengukuran yang berhasil untuk dinilai."
+      },
+      "plan": {
+        "slower": "Koneksi jelas lebih lambat daripada sebelum batas tercapai bulan ini.",
+        "as_fast": "Koneksi kira-kira secepat sebelum batas tercapai.",
+        "between": "Koneksi lebih lambat daripada sebelum batas, tetapi selisihnya belum cukup untuk memastikan.",
+        "thin": "Riwayat kecepatan bulan ini belum cukup untuk dibandingkan.",
+        "no_plan": "Atur paket data Anda di halaman Paket Data & Suhu untuk menjawab ini.",
+        "not_over": "Paket data belum habis. Uji sekarang dan lagi setelah batas tercapai untuk membandingkan."
+      },
+      "shared": {
+        "no_neutral": "Server netral tidak dapat dijangkau.",
+        "off_path": "Sebagian besar data pengujian tidak melewati modem ini. Periksa jaringan yang dipakai perangkat ini."
+      },
+      "row": {
+        "video": "Video (Netflix)",
+        "neutral": "Netral (Cloudflare)",
+        "gap": "Netral dibanding video",
+        "runs": "Tiap pengukuran",
+        "range": "Paling lambat hingga paling cepat",
+        "ambr": "Batas operator untuk SIM ini",
+        "lan": "Perangkat ini ke modem",
+        "best": "Menit cepat, 30 hari terakhir",
+        "radio": "Kemampuan radio (perkiraan kasar)",
+        "plan": "Paket data",
+        "plan_value": "{{used}} dari {{limit}} GB",
+        "before": "Sebelum batas",
+        "after": "Setelah batas",
+        "now": "Pengujian ini"
+      },
+      "causes": "Sel yang padat atau server yang jauh bisa tampak sama. Ulangi pada jam lain sebelum menyalahkan operator.",
+      "open_engine": "Buka Mesin Lalu Lintas",
+      "progress": {
+        "prepare": "Menyiapkan pengujian…",
+        "neutral": "Server netral, pengukuran {{step}} dari {{total}}",
+        "video": "Server video, pengukuran {{step}} dari {{total}}",
+        "save": "Menyimpan hasil…",
+        "keep_open": "Biarkan halaman ini terbuka dan jangan pakai internet dulu."
+      },
+      "history": {
+        "title": "Hasil terakhir",
+        "when": "Waktu",
+        "show": "Tampilkan hasil dari {{when}}"
+      },
+      "load_failed": "Hasil sebelumnya tidak dapat dimuat.",
+      "retry": "Coba lagi",
+      "errors": {
+        "speedtest": "Tes kecepatan sedang berjalan. Coba lagi setelah selesai.",
+        "bypass_test": "Tes Mesin Lalu Lintas sedang berjalan. Coba lagi setelah selesai.",
+        "band_finder": "Pencari band sedang berjalan. Coba lagi setelah selesai.",
+        "tower_finder": "Pencari menara sedang berjalan. Coba lagi setelah selesai.",
+        "ip_rotate": "Alamat IP sedang diganti. Coba lagi sebentar lagi.",
+        "update": "Pembaruan sedang dipasang. Coba lagi setelah selesai.",
+        "profile_apply": "Profil SIM sedang diterapkan. Coba lagi setelah selesai.",
+        "already_running": "Pengujian ini sudah berjalan di halaman lain. Coba lagi dalam beberapa menit.",
+        "not_running": "Pengujian terlalu lama, jadi hasilnya tidak disimpan.",
+        "disturbed": "Ada proses lain yang mulai memakai koneksi, jadi hasilnya dibuang.",
+        "hidden": "Halaman tersembunyi, jadi pengujian berhenti. Biarkan terbuka lain kali.",
+        "network": "Modem tidak dapat dijangkau.",
+        "failed": "Pengujian tidak dapat dijalankan."
+      },
+      "toast": {
+        "not_started": "Uji perlambatan tidak selesai.",
+        "stopped": "Pengujian dihentikan."
+      }
     }
   },
   "signalWeather": {

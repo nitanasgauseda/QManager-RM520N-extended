@@ -2985,6 +2985,118 @@
       "unsupported": "This test is not available on this modem.",
       "busy": "Another test is already running.",
       "network": "The modem could not be reached."
+    },
+    "throttle": {
+      "title": "Is my line slowed?",
+      "description": "Measures from this phone or computer whether the operator slows your line, and how.",
+      "test": "Test",
+      "again": "Test again",
+      "stop": "Stop",
+      "cost": "Takes about a minute and up to 450 MB of mobile data.",
+      "used": "This test used {{mb}} MB.",
+      "q": {
+        "video": "Is video slowed?",
+        "cap": "Is there a fixed speed cap?",
+        "plan": "Is it slower after the data limit?"
+      },
+      "verdict": {
+        "video_yes": "Looks slowed",
+        "video_no": "Not slowed",
+        "cap_yes": "Looks capped",
+        "cap_no": "No fixed cap seen",
+        "plan_yes": "Looks slower",
+        "plan_no": "Not slower",
+        "unclear": "Unclear",
+        "untested": "Not tested"
+      },
+      "video": {
+        "slowed": "Netflix's video servers were much slower than the neutral server in every round.",
+        "same": "Video was about as fast as the neutral server.",
+        "fast_enough": "Video was a little slower, but far faster than streaming needs.",
+        "gap": "Video was slower, but not by enough or not in every round.",
+        "gap_fast": "Video was much slower, but still fast enough for streaming. A far video server is more likely than slowing.",
+        "few_runs": "Too few rounds worked to compare.",
+        "too_slow": "The whole line is too slow now to compare video with the rest.",
+        "bypass": "Video was not slower, but the bypass in Traffic Engine is on and may hide the slowing.",
+        "no_list": "Netflix's speed test gave no server address. Traffic Engine can test video from the modem.",
+        "blocked": "This browser could not download from Netflix's servers. Traffic Engine can test video from the modem."
+      },
+      "cap": {
+        "ambr": "Both servers stopped at the speed limit your operator set for this SIM.",
+        "steady": "Both servers gave the same steady speed, although the line should manage more.",
+        "varies": "The speed moved up and down between runs, so no fixed ceiling shows.",
+        "steady_unknown": "The speed was steady, but nothing shows that the line could do more.",
+        "mixed": "Some runs reached the same speed and some did not.",
+        "one_server": "The neutral server was steady, but there is no video result to confirm it.",
+        "servers_differ": "The neutral server was steady, but video ran at another speed, so this is not one cap for everything.",
+        "local_link": "The speed matches the modem's Ethernet link, so the cable may be the limit.",
+        "bypass": "The bypass in Traffic Engine is on, so the modem's processor may be the limit.",
+        "wifi": "The link between this device and the modem may be the limit.",
+        "few_runs": "Too few runs worked to judge."
+      },
+      "plan": {
+        "slower": "The line is clearly slower than before the limit was reached this month.",
+        "as_fast": "The line is about as fast as before the limit was reached.",
+        "between": "The line is slower than before the limit, but not by enough to be sure.",
+        "thin": "There is not enough speed history from this month to compare.",
+        "no_plan": "Set your data plan on the Data Plan & Temperature page to answer this.",
+        "not_over": "The data plan is not used up yet. Test now and again after the limit to compare."
+      },
+      "shared": {
+        "no_neutral": "The neutral server could not be reached.",
+        "off_path": "Most of the test data did not go through this modem. Check which network this device uses."
+      },
+      "row": {
+        "video": "Video (Netflix)",
+        "neutral": "Neutral (Cloudflare)",
+        "gap": "Neutral compared with video",
+        "runs": "Each run",
+        "range": "Slowest to fastest run",
+        "ambr": "Operator's limit for this SIM",
+        "lan": "This device to the modem",
+        "best": "Fast minute, last 30 days",
+        "radio": "Radio could carry (rough estimate)",
+        "plan": "Data plan",
+        "plan_value": "{{used}} of {{limit}} GB",
+        "before": "Before the limit",
+        "after": "After the limit",
+        "now": "This test"
+      },
+      "causes": "A busy cell or a far server can look the same. Repeat at another time of day before you blame the operator.",
+      "open_engine": "Open Traffic Engine",
+      "progress": {
+        "prepare": "Preparing the test…",
+        "neutral": "Neutral server, run {{step}} of {{total}}",
+        "video": "Video server, run {{step}} of {{total}}",
+        "save": "Saving the result…",
+        "keep_open": "Keep this page open and do not use the internet meanwhile."
+      },
+      "history": {
+        "title": "Last results",
+        "when": "Time",
+        "show": "Show the result from {{when}}"
+      },
+      "load_failed": "Could not load the earlier results.",
+      "retry": "Try again",
+      "errors": {
+        "speedtest": "A speed test is running. Try again when it ends.",
+        "bypass_test": "The Traffic Engine test is running. Try again when it ends.",
+        "band_finder": "The band finder is running. Try again when it ends.",
+        "tower_finder": "The tower finder is running. Try again when it ends.",
+        "ip_rotate": "The IP address is being changed. Try again in a minute.",
+        "update": "An update is being installed. Try again when it ends.",
+        "profile_apply": "A SIM profile is being applied. Try again when it ends.",
+        "already_running": "This test is already running on another page. Try again in a few minutes.",
+        "not_running": "The test took too long, so its result was not saved.",
+        "disturbed": "Something else started using the connection, so the result was thrown away.",
+        "hidden": "The page was hidden, so the test stopped. Keep it open next time.",
+        "network": "The modem could not be reached.",
+        "failed": "The test could not run."
+      },
+      "toast": {
+        "not_started": "The throttling test did not finish.",
+        "stopped": "Test stopped."
+      }
     }
   },
   "signalWeather": {
