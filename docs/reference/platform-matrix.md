@@ -1751,3 +1751,8 @@ Each becomes a filled cell above once measured:
   bootstrap — that completed over plain HTTP on 2026-08-25 — but it is still
   unexplained and still a risk for anything needing outbound **HTTPS**.
 - Is `AT+CGAUTH` supported, and is there a per-context MTU write?
+
+## RM520N-EU: do not read the `efs2` partition
+
+Measured 2026-12-21 on an RM520N-EU (`RM520NEUDAR03A09M4G_A0.300.A0.300`, SDXLEMUR): **reading `efs2` (`mtd2`, 22 MB; IMEI, RF calibration, NV items) resets the modem within seconds, every time**. A plain `dd if=/dev/mtd2ro of=/dev/null bs=256k` is enough, so it is not `nanddump`, memory or flash space (about 56 MB RAM and 80 MB flash were free; a `sync`-ed step log showed the `dd efs2 start` line as the last one before the reset). The other seven calibration-area partitions (`mibib`, `rawdata`, `sys_rev`, `cust_info`, `devinfo`, `sec`, `misc`) read fine through both `dd` and `nanddump`. The cause is unknown (the modem's own subsystem uses that region). The partition-backup feature built on this (eu.5/eu.6) was removed in eu.7 for that reason; do not read `efs2` from QManager without a read method proven safe on the device.
+

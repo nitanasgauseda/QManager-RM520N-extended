@@ -7,7 +7,7 @@ Install: copy `qmanager.tar.gz` to the modem, then `cd /tmp && tar xzf qmanager.
 ## ✨ New Features
 
 - **TR-069 block and a stealth radio-off switch** (both off by default).
-- **Modem partition backup** (7 small partitions, read-only; `efs2` is excluded because reading it reboots the modem) in System Settings → Backup; sidebar logo breathes while connected.
+- **Sidebar logo breathes while connected.** (A partition backup added in eu.5 was removed in eu.7: reading `efs2` reboots the RM520N-EU.)
 - **Sidebar logo shows the connection state** (steady, connecting arc, offline fade).
 - **Pages no longer crash** when the modem's status reply is incomplete (Dashboard, Band Locking, About Device).
 - **Holiday greeting removed** (came with upstream v0.1.20); first-install summary mentions creating a password again.

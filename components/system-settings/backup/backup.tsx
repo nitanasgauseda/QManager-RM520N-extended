@@ -36,7 +36,6 @@ import {
 } from "@/hooks/use-settings-backup";
 import { cn } from "@/lib/utils";
 
-import { EfsBackupCard } from "./efs-backup-card";
 
 const K = "backup";
 const CARD = "@container/card gap-5 rounded-card border-0 bg-surface py-6 shadow-sm";
@@ -311,8 +310,6 @@ export default function BackupComponent() {
             }
           />
         </Card>
-
-        <EfsBackupCard />
       </div>
 
       <AlertDialog open={confirm} onOpenChange={setConfirm}>

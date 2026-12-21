@@ -3039,6 +3039,12 @@ cleanup_legacy_scripts() {
     rm -f /etc/qmanager/thermal.json /usrdata/qmanager/thermal.csv /usrdata/qmanager/thermal_events.log \
         /usrdata/qmanager/thermal_baseline.json /tmp/qmanager_thermal.json /tmp/qmanager_thermal_reload 2>/dev/null || true
 
+    # The partition backup (eu.6) was withdrawn: reading efs2 reset the modem. Its helper, CGI and sudoers
+    # line go with the copy steps; clear its runtime files and any empty data dir. An archive stays.
+    rm -f /tmp/qmanager_efs_backup* 2>/dev/null || true
+    rm -rf /usrdata/qmanager/efs_backup/.work /usrdata/qmanager/efs_backup/state.json 2>/dev/null || true
+    rmdir /usrdata/qmanager/efs_backup 2>/dev/null || true
+
     # qcmd_test was the atcli smoke test; retired with the qcmd cut-over.
     if [ -f "$BIN_DIR/qcmd_test" ]; then
         rm -f "$BIN_DIR/qcmd_test" || warn "Could not remove $BIN_DIR/qcmd_test"

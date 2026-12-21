@@ -56,7 +56,6 @@ This file is the **router**. One row per reference doc, and each row lists only 
 | [operator-view.md](operator-view.md) | GPS → what the operator knows, `cellular/operator_view.sh`, `ring_m`, `estimate.method`, TA ring | RM520N |
 | [tr069-block.md](tr069-block.md) | System Settings → Security → TR-069 block, `network/tr069_block.sh`, `tr069_block.sh`, `tr069_block_apply`, `QMANAGER_TR069`, `qmanager_fw_apply` filter shapes, `/etc/qmanager/tr069_block`, `qmanager-ttl.service` replay | RM520N |
 | [stealth.md](stealth.md) | Stealth RF-off, `cellular/stealth.sh`, `qmanager_stealth`, `AT+CFUN=4`/`AT+COPS=2`, `/tmp/qmanager_stealth.json`, watchdog pause | RM520N |
-| [efs-backup.md](efs-backup.md) | System Settings → backup → Modem calibration backup, `system/efs_backup.sh`, `qmanager_efs_backup`, `use-efs-backup.ts`, `/usrdata/qmanager/efs_backup/`, `nanddump`, `/proc/mtd`, `efs2` | RM520N-EU |
 | [ip-rotate.md](ip-rotate.md) | Privacy → new public IP, `network/ip_rotate.sh`, `qmanager_ip_rotate`, `ip_rotate.sh` (`ip_rotate_tick`), `ip_rotate*.json`, `ip_rotate_history.ndjson`, watchdog `check_locked` pause | RM520N |
 | [chaff.md](chaff.md) | Privacy → decoy traffic, `network/chaff.sh`, `chaff.sh` (`chaff_tick`), `chaff.json`, `chaff_usage.json`, `CH_URLS` | RM520N |
 | [honeypot.md](honeypot.md) | Security → honeypot, `system/honeypot.sh`, `qmanager_honeypot`, `honeypot.sh`, `honeypot_handler.sh`, `honeypot_tick`, `honeypot*.json`, `honeypot.log`, `QMANAGER_HP*`, `honeypot_on`, alert event `honeypot` | RM520N |

@@ -280,9 +280,11 @@ done || true
 rm -f /etc/qmanager/thermal.json /tmp/qmanager_thermal.json /tmp/qmanager_thermal_reload
 rm -f /usrdata/qmanager/thermal.csv /usrdata/qmanager/thermal_events.log /usrdata/qmanager/thermal_baseline.json
 rm -f /etc/qmanager/tr069_block /etc/qmanager/stealth_state.json /tmp/qmanager_stealth.json
-# Modem calibration (EFS) backup runtime files. The archive under
-# /usrdata/qmanager/efs_backup is left in place: it may be the only copy of the IMEI.
+# The withdrawn partition backup (eu.6): runtime files go; an archive under /usrdata/qmanager/efs_backup
+# is left in place on purpose, since it may be the only copy the owner has.
 rm -f /tmp/qmanager_efs_backup*
+rm -rf /usrdata/qmanager/efs_backup/.work /usrdata/qmanager/efs_backup/state.json
+rmdir /usrdata/qmanager/efs_backup 2>/dev/null || true
 # IP rotation and decoy traffic.
 rm -f /etc/qmanager/ip_rotate.json /etc/qmanager/ip_rotate_state.json /etc/qmanager/ip_rotate_last.json /etc/qmanager/chaff.json /usrdata/qmanager/ip_rotate_history.ndjson /usrdata/qmanager/chaff_usage.json /tmp/qmanager_ip_rotate* /tmp/qmanager_chaff*
 # Duress password.
