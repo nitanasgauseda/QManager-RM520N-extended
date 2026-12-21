@@ -732,11 +732,19 @@ apply_apn() {
     local pdp="${p_pdp_type:-IPV4V6}"
 
     # --- Empty-APN early-skip, BEFORE any AT call ---------------------------
-    # profile_mgr.sh validates only cid/pdp_type, not apn_name (:269-273 in
-    # profile_save) — an IMEI-only or TTL-only profile can legitimately carry
-    # no APN. Never bracket-cycle the modem for a profile with nothing to say.
+    # profile_save accepts an empty apn_name: an IMEI-only or TTL-only profile
+    # can legitimately carry no APN. Never bracket-cycle the modem for a profile with nothing to say.
     if [ -z "$p_apn_name" ]; then
         mark_step_skipped "apn" "No APN configured in this profile (CID ${p_apn_cid})"
+        return
+    fi
+
+    # A stored profile can predate the save checks or come from a restore: fail this step
+    # alone rather than let a quote or control character break out of the AT string.
+    case "$p_apn_cid" in *[!0-9]*) mark_step_failed "apn" "Invalid CID in this profile"; return ;; esac
+    case "$pdp" in IP|IPV6|IPV4V6) ;; *) mark_step_failed "apn" "Invalid PDP type in this profile"; return ;; esac
+    if ! profile_apn_safe "$p_apn_name"; then
+        mark_step_failed "apn" "The APN in this profile contains characters that are not allowed"
         return
     fi
 

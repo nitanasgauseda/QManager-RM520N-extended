@@ -41,4 +41,4 @@ GET: `{success, config, status|null, events[], home{lat,lon}|null, track_days[],
 ## Needs from the installer (not in this change)
 
 - sudoers: `www-data ALL=(root) NOPASSWD: /usr/bin/qmanager_gnss`
-- uninstall: remove `/etc/qmanager/gnss.json`, `/usrdata/qmanager/gnss_baseline.json`, `gnss_events.log`, `gnss_home_auto`, `gnss_track/`, and `/tmp/qmanager_gnss*`.
+- uninstall: remove `/etc/qmanager/gnss.json`, `/usrdata/qmanager/gnss_baseline.json`, `gnss_events.log`, `gnss_home_auto`, `gnss_track/`, and `/tmp/qmanager_gnss*`. Settings and history go only with `--purge`; rules and `/tmp`, `/run` files go on every uninstall.

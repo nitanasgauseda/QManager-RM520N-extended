@@ -7,6 +7,7 @@ import { toast } from "sonner";
 import { RefreshCcwIcon } from "lucide-react";
 
 import { authFetch } from "@/lib/auth-fetch";
+import { resolveErrorMessage } from "@/lib/i18n/resolve-error";
 import { Button } from "@/components/ui/button";
 import { staggerContainer, staggerItem } from "@/lib/motion";
 
@@ -230,7 +231,9 @@ const EthernetStatusComponent = () => {
       }
       // Drop the optimistic value: the write did not land.
       await fetchStatus();
-      toast.error(data.detail || t(`${K}.settings.toast_error`));
+      toast.error(
+        resolveErrorMessage(t, data.error, data.detail, t(`${K}.settings.toast_error`)),
+      );
       return false;
     } catch {
       // Network error during POST likely means the PHY bounced mid-request.

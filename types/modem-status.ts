@@ -958,7 +958,18 @@ export type NetworkEventType =
   | "monthly_report"      // Monthly report sent
   | "router_down"         // The router behind the modem stopped answering
   | "router_up"           // The router behind the modem answers again
-  | "telegram_command";   // A command (reboot) arrived over Telegram
+  | "telegram_command"    // A command (reboot) arrived over Telegram
+  | "apn_apply_started" // APN write started, the link may drop
+  | "apn_apply_done" // APN written and the link is back
+  | "apn_apply_mismatch" // APN read-back differs from the request
+  | "apn_apply_critical" // APN write left the radio in a bad state
+  | "config_backup_collected" // Configuration backup collected
+  | "config_restore_started" // Configuration restore started
+  | "config_restore_completed" // Configuration restore finished
+  | "config_restore_section_success" // One backup section was restored
+  | "config_restore_section_skipped" // One backup section was skipped
+  | "config_restore_section_failed" // One backup section failed to restore
+  | "ping_daemon_stale"; // The ping daemon stopped writing results
 
 /** Severity level for UI icon coloring */
 export type EventSeverity = "info" | "warning" | "error";

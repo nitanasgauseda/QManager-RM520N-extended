@@ -58,6 +58,21 @@ if [ -z "$SCENARIO_NAME" ]; then
     exit 0
 fi
 
+# --- Validate mode and bands (they end up inside AT commands) ------------------
+# Empty values are normal: no band lock, or a scenario saved without a mode.
+SC_MODE=$(printf '%s' "$POST_DATA" | jq -r '.config.atModeValue // empty | tostring')
+if [ -n "$SC_MODE" ] && ! rv_scenario_mode "$SC_MODE"; then
+    cgi_error "invalid_mode" "Mode must be AUTO, LTE, NR5G or LTE:NR5G"
+    exit 0
+fi
+for SC_KEY in lte_bands nsa_nr_bands sa_nr_bands; do
+    SC_BANDS=$(printf '%s' "$POST_DATA" | jq -r --arg k "$SC_KEY" '.config[$k] // empty | tostring')
+    if ! rv_bands_format "$SC_BANDS"; then
+        cgi_error "invalid_bands" "$SC_KEY may only contain band numbers separated by colons"
+        exit 0
+    fi
+done
+
 # --- Create directory --------------------------------------------------------
 mkdir -p "$SCENARIOS_DIR" 2>/dev/null
 

@@ -132,13 +132,21 @@ _in_cycle_bounds() {
 }
 
 _in_check_data_limit() {
-    local total used limit pct changed=0 now
+    local total used limit pct changed=0 now shift_s
     [ "$_in_dl_enabled" = "true" ] || return 0
     [ "$_in_dl_limit_gb" -gt 0 ] 2>/dev/null || return 0
+    # The 1970 boot window would start a cycle of its own and drop this month's usage.
+    [ "$(date +%s)" -ge "$IN_SANE_EPOCH" ] || return 0
     total=$(( ${du_accumulated_rx:-0} + ${du_accumulated_tx:-0} ))
     _in_cycle_bounds || return 0
 
-    if [ "$_in_cycle_start" != "$IN_CYCLE_START" ]; then
+    # A timezone change moves local midnight by up to 26 h: that is the same cycle, not a new one.
+    _in_int "$_in_cycle_start" || _in_cycle_start=0
+    shift_s=$(( IN_CYCLE_START - _in_cycle_start ))
+    [ "$shift_s" -lt 0 ] && shift_s=$(( -shift_s ))
+    if [ "$shift_s" -gt 0 ] && [ "$shift_s" -le 93600 ]; then
+        _in_cycle_start="$IN_CYCLE_START"; changed=1
+    elif [ "$shift_s" -gt 0 ]; then
         [ "$_in_cycle_start" -gt 0 ] 2>/dev/null && append_event "data_limit" "New billing cycle started" "info"
         _in_cycle_start="$IN_CYCLE_START"; _in_cycle_base="$total"; _in_warned=0; changed=1
     fi

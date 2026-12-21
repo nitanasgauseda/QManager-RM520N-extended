@@ -96,9 +96,13 @@ The state is written atomically (`jq -n … > "$file.tmp" && mv "$file.tmp" "$fi
 | `qm_check_rate_limit()` | Yes | Login-path gate. Same read, plus the level-0 → level-1 engage and the expired-window reset. Signature unchanged from before the ladder |
 | `qm_record_failed_attempt()` | Yes | Called after a failed `qm_verify_password`. Bumps `count`; if the ladder is already engaged, escalates a rung and re-locks |
 | `qm_clear_attempts()` | Yes | Called on successful login and on a correct current password in `password.sh` or `ssh_password.sh`. Deletes the state file — level, count and lock all gone |
-| `qm_attempts_flock_wait <fd> <timeout>` | — | Bounded lock acquisition, see below |
+| `qm_attempts_flock_wait <fd> <timeout>` | — | Bounded lock acquisition for a write made outside a login attempt, see below |
 
 `cgi_base.sh` gained a stub for `qm_get_rate_limit_status` alongside the existing auth stubs, so a script sourcing the base without the auth library still resolves the symbol.
+
+### Check, verify and count are one step
+
+`qm_check_rate_limit` returns `0` **with the lock held** on fd 8; `qm_record_failed_attempt` and `qm_clear_attempts` release it, and so does process exit. All three callers (`login.sh`, `password.sh`, `ssh_password.sh`) already follow that order, so none needed a change. Without it, 200 parallel logins all passed the gate before the first failure was counted. A new caller must not run anything slow between the check and the record or clear call.
 
 ### Two invariants that a future edit will otherwise break
 
@@ -108,13 +112,13 @@ The state is written atomically (`jq -n … > "$file.tmp" && mv "$file.tmp" "$fi
 
 **2. Mutations happen inside a subshell, so their variables do not survive.**
 
-Every write is wrapped like this:
+A write made without the lock already held is wrapped like this (with it held, the inner function is called directly):
 
 ```sh
 _qm_ensure_attempts_lock
 (
     qm_attempts_flock_wait 9 3
-    _qm_engage_lockout 1
+    _qm_record_failed_attempt_locked
 ) 9<"$ATTEMPTS_LOCK"
 ```
 
@@ -124,7 +128,7 @@ The `( … ) 9<"$lock"` form is what holds the flock for the duration of the blo
 
 The device ships BusyBox v1.31.1, whose `flock` applet has **no `-w` / `--timeout`** flag. `qm_attempts_flock_wait` therefore polls `flock -x -n` in a one-second loop for a bounded number of seconds, mirroring `sim_registry_flock_wait` in `sim_registry.sh`.
 
-If the lock is still held when the window expires, the write **proceeds unlocked** rather than hanging or failing. That is the deliberate tradeoff: losing one counted attempt to a race is better than a login endpoint that blocks a request or returns a 500. Concurrent login attempts on a single-admin device are rare enough that the exposure is theoretical.
+`qm_check_rate_limit` polls every 0.2 s, 40 times (about 8 s). If the lock is still held then, the attempt is **refused** as `rate_limited` with `retry_after: 2`. A client that is already locked out is answered before the lock is touched, so it never waits. A leftover lock file is harmless, because the kernel drops the lock with its holder; an unreadable lock path falls back to locking `auth.json`; without a `flock` binary the attempt runs unlocked.
 
 The lock file is created lazily by the CGI (running as `www-data`) and `chmod 666`'d, because the same file may later be touched by a differently-owned process. `/tmp` is world-writable, so no installer or sudoers change was needed.
 

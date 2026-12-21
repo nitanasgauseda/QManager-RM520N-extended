@@ -1372,6 +1372,8 @@
       "blockedIn": "Vérifiez {{fields}} avant d'enregistrer",
       "toastOk": "Paramètres du watchdog enregistrés",
       "toastFail": "Impossible d'enregistrer les paramètres du watchdog",
+      "bootEnableFailed": "Le watchdog n'a pas pu être configuré pour démarrer avec le modem ; il n'est peut-être pas actif.",
+      "bootDisableFailed": "Le watchdog est arrêté, mais son démarrage automatique n'a pas pu être désactivé ; il redémarrera au prochain redémarrage du modem.",
       "confirmReboot": {
         "title": "Autoriser le watchdog à redémarrer le modem ?",
         "body": "L'enregistrement permet au watchdog de redémarrer le modem de lui-même quand toutes les étapes plus douces ont échoué. Cette page devient indisponible pendant environ une minute, le temps du retour du modem.",
@@ -2213,7 +2215,7 @@
       "title": "Sauvegarder",
       "description": "Télécharge un petit fichier contenant vos paramètres.",
       "included_title": "Inclus",
-      "included": "Profils, scénarios, APN, verrouillages de bande et de tour, alertes, Watchdog, Cell Guard, carte des tours, forfait de données, paramètres réseau et TTL.",
+      "included": "Profils, scénarios, retour automatique des bandes, alertes, Watchdog, Cell Guard, carte des antennes, forfait de données, TTL, confidentialité DNS, fonctions de sécurité, GPS, Home Assistant et DNS dynamique. L'APN, l'IP Passthrough et les verrouillages d'antenne sont dans le fichier mais ne sont pas restaurés : réglez-les à nouveau sur leurs pages.",
       "excluded": "Les mots de passe et jetons de bot ne sont jamais placés dans le fichier. Saisissez-les à nouveau après une restauration.",
       "download": "Télécharger la sauvegarde"
     },
@@ -2232,12 +2234,18 @@
       "pick_hint": "Choisissez un fichier de sauvegarde créé avec Télécharger la sauvegarde.",
       "cancel": "Annuler",
       "restore": "Restaurer",
-      "choose": "Choisir un fichier"
+      "choose": "Choisir un fichier",
+      "imei_note": "L'IMEI enregistré dans un profil SIM appartenait à un autre modem, il a donc été laissé vide.",
+      "skipped": "Non restauré : {{files}}",
+      "not_applied": "Impossible d'aligner sur la sauvegarde : {{services}}. Ouvrez leurs pages et enregistrez à nouveau."
     },
     "secret": {
       "telegram_bot_token": "Jeton du bot Telegram",
       "email_app_password": "Mot de passe d'application e-mail",
-      "discord_bot_token": "Jeton du bot Discord"
+      "discord_bot_token": "Jeton du bot Discord",
+      "mqtt_password": "Mot de passe MQTT",
+      "metrics_token": "Jeton des métriques",
+      "ddns_token": "Jeton DNS dynamique"
     },
     "confirm": {
       "title": "Restaurer ces paramètres ?",

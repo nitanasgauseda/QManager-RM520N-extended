@@ -203,7 +203,9 @@ const ConnectionScenariosCard = ({
   const handleActivate = async () => {
     if (!selected || isActivating || isSelectedActive || locked) return;
     const result = await activateScenario(selected.id, selected.config);
-    if (result.ok) {
+    if (result.ok && result.partial) {
+      toast.warning(t("scenarios.toast.activate_partial", { name: selected.name }));
+    } else if (result.ok) {
       toast.success(t("scenarios.toast.activate_success", { name: selected.name }));
     } else {
       toast.error(result.error);

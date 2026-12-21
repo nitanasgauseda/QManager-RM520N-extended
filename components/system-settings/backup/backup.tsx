@@ -48,6 +48,9 @@ const SECRET_WHERE: Record<string, string> = {
   telegram_bot_token: "/monitoring/alerts",
   email_app_password: "/monitoring/alerts",
   discord_bot_token: "/monitoring/discord-bot",
+  mqtt_password: "/system-settings/home-assistant",
+  metrics_token: "/system-settings/home-assistant",
+  ddns_token: "/system-settings/remote-access",
 };
 
 function Row({ label, value }: { label: string; value: string }) {
@@ -254,6 +257,19 @@ export default function BackupComponent() {
                       ))}
                     </ul>
                   </div>
+                ) : null}
+                {(result.imei_cleared ?? 0) > 0 ? (
+                  <p className="text-on-surface-variant text-sm text-pretty">{t(`${K}.restore.imei_note`)}</p>
+                ) : null}
+                {result.skipped?.length ? (
+                  <p className="text-on-surface-variant text-sm break-words">
+                    {t(`${K}.restore.skipped`, { files: result.skipped.join(", ") })}
+                  </p>
+                ) : null}
+                {result.not_applied?.length ? (
+                  <p className="text-warning-on-surface text-sm break-words">
+                    {t(`${K}.restore.not_applied`, { services: result.not_applied.join(", ") })}
+                  </p>
                 ) : null}
                 <p className="text-on-surface-variant text-sm text-pretty">{t(`${K}.restore.reboot_note`)}</p>
               </div>

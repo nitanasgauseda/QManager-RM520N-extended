@@ -2071,6 +2071,7 @@
     },
     "toast": {
       "activate_success": "Beralih ke skenario {{name}}.",
+      "activate_partial": "Beralih ke skenario {{name}}, tetapi modem menolak beberapa penguncian band.",
       "activate_error": "Gagal mengaktifkan skenario {{name}}.",
       "create_success": "Skenario berhasil dibuat.",
       "create_success_from_profile": "Skenario dibuat. Kembali ke profil Anda dan pilih skenario ini.",

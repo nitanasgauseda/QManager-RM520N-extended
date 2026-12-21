@@ -97,6 +97,15 @@ _ae_down=0            # 1 while an outage is being tracked
 _ae_down_start=0      # /proc/uptime seconds at the down transition
 _ae_lost_sent_sms=0   # connection_lost dispatched for this outage already?
 _ae_reboot_pending=0  # a reboot was detected this boot and not yet alerted
+_ae_reboot_left=""    # channels still owed the reboot alert
+_ae_reboot_tries=0
+_ae_reboot_next=0     # uptime second of the next delivery try
+_AE_REBOOT_RETRY_SECS=60
+_AE_REBOOT_MAX_TRIES=3
+_ae_sms_deferred=0    # one log line per wait for registration
+_ae_restored_sms=""   # restored text held until the modem is registered
+_ae_restored_until=0  # uptime second after which it is dropped as stale
+_AE_RESTORED_SMS_HOLD=600
 _ae_boot_unresolved=""  # new boot_id held until the wall clock is sane (classify + ledger wait)
 _ae_cfg_pending=0     # 1 while init ran before jq was available (retried in check_alerts)
 _ae_discord_trim_tick=0
@@ -607,11 +616,31 @@ _ae_dispatch() {
     return "$rc"
 }
 
+# _ae_sms_ready — 0 when an SMS can be tried now. The poller's radio state is up to one poll
+# interval old, so "not registered" means wait for the next cycle, not a failed alert.
+_ae_sms_ready() {
+    if ! command -v _sa_is_registered >/dev/null 2>&1 || _sa_is_registered; then
+        _ae_sms_deferred=0
+        return 0
+    fi
+    [ "$_ae_sms_deferred" = "1" ] || qlog_info "alert_engine: SMS held until the modem is registered"
+    _ae_sms_deferred=1
+    return 1
+}
+
 # =============================================================================
 # Reboot alert delivery (with trailing-hour coalescing)
 # =============================================================================
+# Tries every channel still owed the alert. SMS waits for registration and gets one real attempt
+# (it retries inside, and a second one could deliver twice); the others get _AE_REBOOT_MAX_TRIES.
 _ae_deliver_reboot() {
-    local cause count now cutoff msg
+    local cause count now cutoff msg ch left="" now_up
+    now_up=$(_ae_uptime_secs)
+    case "$now_up" in ''|*[!0-9]*) now_up=0 ;; esac
+    [ "$now_up" -ge "$_ae_reboot_next" ] || return 0
+    _ae_reboot_next=$((now_up + _AE_REBOOT_RETRY_SECS))
+    _ae_reboot_tries=$((_ae_reboot_tries + 1))
+    [ "$_ae_reboot_tries" -eq 1 ] && _ae_reboot_left="sms email discord telegram"
 
     cause=$(tail -n 1 "$_AE_REBOOT_HISTORY_FILE" 2>/dev/null | jq -r '.cause // empty' 2>/dev/null)
     if [ -z "$cause" ] || [ "$cause" = "null" ]; then
@@ -634,10 +663,25 @@ _ae_deliver_reboot() {
         msg="Device rebooted (cause: ${cause})"
     fi
 
-    _ae_effective_send reboot sms     && _ae_dispatch sms     reboot "$msg"
-    _ae_effective_send reboot email   && _ae_dispatch email   reboot "$msg"
-    _ae_effective_send reboot discord && _ae_dispatch discord reboot "$msg"
-    _ae_effective_send reboot telegram && _ae_dispatch telegram reboot "$msg"
+    for ch in $_ae_reboot_left; do
+        _ae_effective_send reboot "$ch" || continue
+        if [ "$ch" = "sms" ]; then
+            if _ae_sms_ready || [ "$_ae_reboot_tries" -ge "$_AE_REBOOT_MAX_TRIES" ]; then
+                _ae_dispatch sms reboot "$msg"
+            else
+                left="$left sms"
+            fi
+        else
+            _ae_dispatch "$ch" reboot "$msg" || left="$left $ch"
+        fi
+    done
+    _ae_reboot_left="$left"
+    if [ -z "$left" ] || [ "$_ae_reboot_tries" -ge "$_AE_REBOOT_MAX_TRIES" ]; then
+        _ae_reboot_pending=0
+        _ae_reboot_tries=0
+        _ae_reboot_next=0
+    fi
+    return 0
 }
 
 # =============================================================================
@@ -659,6 +703,9 @@ _ae_check_connection_lost() {
     [ "$elapsed" -lt 0 ] && elapsed=0
     [ "$elapsed" -ge "$thr_sec" ] || return 0
 
+    # Not latched while unregistered: the alert goes out if the modem registers during this outage.
+    [ "$_sa_enabled" = "true" ] || return 0
+    _ae_sms_ready || return 0
     _ae_effective_send connection_lost sms || return 0
 
     dur_text=$(_ae_format_duration "$elapsed")
@@ -680,7 +727,23 @@ _ae_maybe_restore() {
 
     dur_text=$(_ae_format_duration "$elapsed")
     msg="Connection recovered (down ${dur_text})"
+    if [ "$channel" = "sms" ] && ! _ae_sms_ready; then
+        _ae_restored_sms="$msg"
+        _ae_restored_until=$(($(_ae_uptime_secs) + _AE_RESTORED_SMS_HOLD))
+        return 0
+    fi
     _ae_dispatch "$channel" connection_restored "$msg"
+}
+
+# The held restored SMS: sent on the first registered cycle; tried (and logged) once more, then
+# dropped, when it is stale or the link went down again.
+_ae_flush_restored_sms() {
+    local msg="$_ae_restored_sms"
+    [ -n "$msg" ] || return 0
+    _ae_sms_ready || [ "$1" -ge "$_ae_restored_until" ] || [ "$_ae_down" = "1" ] || return 0
+    _ae_restored_sms=""
+    _ae_dispatch sms connection_restored "$msg"
+    return 0
 }
 
 _ae_handle_restore() {
@@ -696,10 +759,8 @@ _ae_handle_restore() {
     _ae_maybe_restore telegram "$elapsed"
     _ae_outage_record "$elapsed" "$now_up"
 
-    if [ "$_ae_reboot_pending" = "1" ]; then
-        _ae_deliver_reboot
-        _ae_reboot_pending=0
-    fi
+    [ "$_ae_reboot_pending" = "1" ] && _ae_deliver_reboot
+    return 0
 }
 
 # =============================================================================
@@ -783,6 +844,8 @@ check_alerts() {
         _ae_wan_seen_refresh "$now_up"
     fi
 
+    _ae_flush_restored_sms "$now_up"
+
     # While an outage is ongoing, send connection_lost once it passes the configured wait.
     if [ "$_ae_down" = "1" ]; then
         _ae_check_connection_lost "$now_up"
@@ -790,11 +853,12 @@ check_alerts() {
 
     # A reboot was detected at startup but the device came back up already
     # connected (never observed as "down" by this engine) — e.g. a clean
-    # user-initiated reboot with a fast reconnect. Deliver once, here.
+    # user-initiated reboot with a fast reconnect. Deliver here, and retry a channel that failed.
+    # The ping daemon starts out "reachable" before its first answer, so an answer is required too.
     if [ "$did_restore" != "1" ] && [ "$_ae_reboot_pending" = "1" ] \
-        && [ "$_ae_down" != "1" ] && [ "$conn_internet_available" = "true" ]; then
+        && [ "$_ae_down" != "1" ] && [ "$conn_internet_available" = "true" ] \
+        && [ "${CQ_STREAK_SUCCESS:-0}" -ge 1 ]; then
         _ae_deliver_reboot
-        _ae_reboot_pending=0
     fi
 }
 
@@ -823,6 +887,10 @@ _ae_load_all_config() {
 
 alert_engine_init() {
     _ae_reboot_pending=0
+    _ae_reboot_left=""
+    _ae_reboot_tries=0
+    _ae_reboot_next=0
+    _ae_restored_sms=""
     _ae_boot_unresolved=""
     _ae_down=0
     _ae_down_start=0

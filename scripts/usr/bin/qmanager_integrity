@@ -83,7 +83,7 @@ _it_clear_state() { rm -f "$IT_CURRENT" "$IT_ALERT" "$IT_ALERTED"; }
 
 # The job. Writes the baseline (kind baseline) or the comparison (kind check) and hands off the alert.
 _it_job() {
-    local kind="$1" t0 t1 files iv bat bv old rebased=false fp prev
+    local kind="$1" t0 t1 files iv bat bv old rebased=false fp prev qm=true
     _it_kind="$kind"
     _it_ensure_dir || exit 1
     _it_claim || exit 0
@@ -95,13 +95,20 @@ _it_job() {
     _it_work=$(mktemp -d /tmp/qmanager_integrity.XXXXXX 2>/dev/null) || exit 1
     t0=$(date +%s)
     _it_progress 0
+    iv=$(integrity_version)
+    [ -e "$IT_PENDING" ] && qm=false
     if ! integrity_scan "$_it_work/cur" "$_it_work" || [ "$_it_stop" = "1" ]; then
         qlog_warn "integrity: scan stopped or failed"
         exit 1
     fi
     files=$(wc -l < "$_it_work/cur")
     files=$((files + 0))
-    iv=$(integrity_version)
+    # Scanned across an install: part old files, part new ones. No verdict, no baseline; the next run has one.
+    if [ "$iv" != "$(integrity_version)" ]; then
+        qlog_info "integrity: QManager was updated during the scan, result dropped"
+        exit 1
+    fi
+    [ -e "$IT_PENDING" ] && qm=false
 
     if [ "$kind" = "check" ] && ! _it_valid_baseline; then kind=baseline; fi
 
@@ -119,7 +126,7 @@ _it_job() {
     bat="$1"; bv="$3"
     case "$bat" in ''|*[!0-9]*) bat=0 ;; esac
     sed '/^#/d' "$IT_BASELINE" > "$_it_work/old"
-    if [ "$bv" != "$iv" ]; then
+    if [ "$bv" != "$iv" ] && [ "$qm" = true ]; then
         integrity_rebase_group "$_it_work/old" "$_it_work/cur" "$_it_work/rebased" || exit 1
         integrity_write_set "$IT_BASELINE" "$_it_work/rebased" "$iv" "$bat" || exit 1
         old="$_it_work/rebased"
@@ -138,8 +145,8 @@ _it_job() {
         rm -f "$IT_CURRENT"
     fi
 
-    # One alert per distinct set of changes outside qmanager; it goes out through the poller.
-    awk -F'\t' '$4 != "qmanager"' "$_it_work/diff" > "$_it_work/out"
+    # One alert per distinct set of unexpected changes; it goes out through the poller.
+    integrity_alertable "$_it_work/diff" "$_it_work/cur" "$qm" > "$_it_work/out"
     if [ -s "$_it_work/out" ]; then
         fp=$(sha256sum < "$_it_work/out" | cut -d' ' -f1)
         prev=$(cat "$IT_ALERTED" 2>/dev/null)

@@ -23,7 +23,7 @@ Card on `/system-settings/security` (`OperatorCard` in `security-check.tsx`, hoo
 | Action | How | Result |
 |--------|-----|--------|
 | `dns_test` | `nslookup example.com 203.0.113.1` (a documentation address that runs no DNS: any answer was made on the path); `nslookup qm-nx-<time>-<pid>.com` through the modem's own resolver | `intercepted`, `nx_redirect` |
-| `content_test` | the same page (`httpbin.org/html`, `QM_CONTENT_URL`) over HTTP and HTTPS, SHA-256 compared | `changed` |
+| `content_test` | the same page (`httpbin.org/html`, `QM_CONTENT_URL`) over HTTP and HTTPS, SHA-256 compared; an HTTP 4xx/5xx is an error, not a change, and a difference must show twice | `changed` |
 | `ports_test` | parallel `curl --connect-timeout 5` to `portquiz.net` (listens on every TCP port; `QM_PORTS_HOST`) on 18 ports; curl exit 7/28 = blocked; port 80 must connect or the test fails | `tested[]`, `blocked[]` |
 
 - All run only on request, from the modem itself. UDP (WireGuard) is not tested.

@@ -1372,6 +1372,8 @@
       "blockedIn": "Check {{fields}} before saving",
       "toastOk": "Watchdog settings saved",
       "toastFail": "Could not save the watchdog settings",
+      "bootEnableFailed": "The watchdog could not be set to start with the modem, so it may not be running.",
+      "bootDisableFailed": "The watchdog is stopped, but it could not be turned off at boot and will start again after a reboot.",
       "confirmReboot": {
         "title": "Let the watchdog reboot the modem?",
         "body": "Saving this lets the watchdog restart the modem on its own when every gentler step has failed. This page goes away for about a minute while the modem comes back.",
@@ -2213,7 +2215,7 @@
       "title": "Back up",
       "description": "Downloads one small file with your settings.",
       "included_title": "Included",
-      "included": "Profiles, scenarios, APN, band and tower locks, alerts, Watchdog, Cell Guard, tower map, data plan, network and TTL settings.",
+      "included": "Profiles, scenarios, band failover, alerts, Watchdog, Cell Guard, tower map, data plan, TTL, DNS Privacy, security features, GPS, Home Assistant and Dynamic DNS. APN, IP Passthrough and tower locks are in the file but are not restored: set them again on their pages.",
       "excluded": "Passwords and bot tokens are never put in the file. Enter them again after a restore.",
       "download": "Download backup"
     },
@@ -2232,12 +2234,18 @@
       "pick_hint": "Choose a backup file made with Download backup.",
       "cancel": "Cancel",
       "restore": "Restore",
-      "choose": "Choose file"
+      "choose": "Choose file",
+      "imei_note": "The IMEI saved in a SIM profile belonged to another modem, so it was left empty.",
+      "skipped": "Not restored: {{files}}",
+      "not_applied": "Could not be switched to match the backup: {{services}}. Open their pages and save again."
     },
     "secret": {
       "telegram_bot_token": "Telegram bot token",
       "email_app_password": "Email app password",
-      "discord_bot_token": "Discord bot token"
+      "discord_bot_token": "Discord bot token",
+      "mqtt_password": "MQTT password",
+      "metrics_token": "Metrics token",
+      "ddns_token": "Dynamic DNS token"
     },
     "confirm": {
       "title": "Restore these settings?",

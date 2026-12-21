@@ -2071,6 +2071,7 @@
     },
     "toast": {
       "activate_success": "Passato allo scenario {{name}}.",
+      "activate_partial": "Passato allo scenario {{name}}, ma il modem ha rifiutato alcuni blocchi di banda.",
       "activate_error": "Impossibile attivare lo scenario {{name}}.",
       "create_success": "Scenario creato con successo.",
       "create_success_from_profile": "Scenario creato. Torna al tuo profilo e selezionalo.",

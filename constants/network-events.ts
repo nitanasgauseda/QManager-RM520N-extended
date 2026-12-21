@@ -39,6 +39,17 @@ export const EVENT_LABELS: Record<NetworkEventType, string> = {
   router_down: "Router Not Responding",
   router_up: "Router Back",
   telegram_command: "Telegram Command",
+  apn_apply_started: "APN Change Started",
+  apn_apply_done: "APN Applied",
+  apn_apply_mismatch: "APN Not Confirmed",
+  apn_apply_critical: "APN Change Failed",
+  config_backup_collected: "Backup Created",
+  config_restore_started: "Restore Started",
+  config_restore_completed: "Restore Finished",
+  config_restore_section_success: "Section Restored",
+  config_restore_section_skipped: "Section Skipped",
+  config_restore_section_failed: "Section Not Restored",
+  ping_daemon_stale: "Ping Monitor Stalled",
 };
 
 /** Tab categories used by the monitoring Network Events card */
@@ -84,6 +95,17 @@ export const EVENT_TAB_CATEGORIES: Record<NetworkEventType, EventTabCategory> =
     router_down: "dataConnection",
     router_up: "dataConnection",
     telegram_command: "dataConnection",
+    apn_apply_started: "dataConnection",
+    apn_apply_done: "dataConnection",
+    apn_apply_mismatch: "dataConnection",
+    apn_apply_critical: "dataConnection",
+    config_backup_collected: "dataConnection",
+    config_restore_started: "dataConnection",
+    config_restore_completed: "dataConnection",
+    config_restore_section_success: "dataConnection",
+    config_restore_section_skipped: "dataConnection",
+    config_restore_section_failed: "dataConnection",
+    ping_daemon_stale: "dataConnection",
   };
 
 /** The filter rail on `/monitoring`, in render order. `all` is not a category. */

@@ -62,7 +62,9 @@ catalogState({error,view}) -> unreachable | updates | available | none
 
 `install.sh` returns `202 {state:"pending"}` or `409 {error:"install_in_progress"}`; the hook
 then arms a 1.5 s poll against `install_status.sh` and stops on any terminal state
-(`done` / `cancelled` / `failed` / `idle`), refetching the list silently as it stops.
+(`done` / `cancelled` / `failed` / `idle`), refetching the list silently as it stops. The worker
+runs on the modem, so a lost reply says nothing about it: only `STATUS_POLL_MAX_MISSES = 10`
+failed reads in a row (~15 s) report the install as failed.
 
 ---
 

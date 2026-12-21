@@ -283,12 +283,12 @@ qm_cleanup_sessions() {
 # qm_record_failed_attempt() performs the level>=1 escalate-on-failure
 # mutation, also under ATTEMPTS_LOCK.
 #
-# Concurrency: BusyBox flock has no -w/--timeout, so qm_attempts_flock_wait
-# polls a bounded `flock -x -n` loop (mirrors sim_registry.sh's
-# sim_registry_flock_wait). If the lock is still held after the poll window,
-# the write proceeds UNLOCKED rather than hanging or failing the request —
-# losing one counted attempt to a race is preferable to a login endpoint that
-# blocks or 500s.
+# Concurrency: qm_check_rate_limit takes ATTEMPTS_LOCK and KEEPS it (fd 8) when it
+# allows the attempt; qm_record_failed_attempt / qm_clear_attempts release it, and
+# so does process exit. Check, password test and count are therefore one step, so
+# parallel requests cannot all pass the gate before the first failure is counted.
+# A lock that stays busy for QM_AUTH_LOCK_TRIES polls refuses the attempt.
+# BusyBox flock has no -w/--timeout, hence the `flock -x -n` polling.
 
 # _qm_lockout_seconds <level> — seconds for ladder level N (1-based), clamped
 # to the last LOCKOUT_STEPS entry for any level beyond the ladder's length.
@@ -374,8 +374,42 @@ qm_attempts_flock_wait() {
     flock -x -n "$_qm_fw_fd" 2>/dev/null
 }
 
+QM_AUTH_LOCK_TRIES=40     # x 0.2 s
+_QM_AUTH_LOCKED=0
+
+# _qm_auth_lock — take the attempt lock on fd 8 for the rest of this attempt; 1 = busy.
+# A leftover lock file is harmless (the kernel drops the lock with its holder). An unusable
+# one falls back to auth.json. Without a flock binary the attempt runs unlocked.
+_qm_auth_lock() {
+    [ "$_QM_AUTH_LOCKED" = 1 ] && return 0
+    command -v flock >/dev/null 2>&1 || return 0
+    _qm_ensure_attempts_lock
+    _qm_al_file="$ATTEMPTS_LOCK"
+    [ -f "$_qm_al_file" ] && [ -r "$_qm_al_file" ] || _qm_al_file="$AUTH_CONFIG"
+    [ -f "$_qm_al_file" ] && [ -r "$_qm_al_file" ] || return 0
+    exec 8<"$_qm_al_file"
+    _qm_al_n=0
+    while ! flock -x -n 8 2>/dev/null; do
+        _qm_al_n=$(( _qm_al_n + 1 ))
+        if [ "$_qm_al_n" -ge "$QM_AUTH_LOCK_TRIES" ]; then
+            exec 8<&-
+            return 1
+        fi
+        sleep 0.2
+    done
+    _QM_AUTH_LOCKED=1
+}
+
+# LOCK_UN, not just a close: a child that inherited fd 8 must not keep the lock.
+_qm_auth_unlock() {
+    [ "$_QM_AUTH_LOCKED" = 1 ] || return 0
+    flock -u 8 2>/dev/null
+    exec 8<&-
+    _QM_AUTH_LOCKED=0
+}
+
 _qm_ensure_attempts_lock() {
-    [ -e "$ATTEMPTS_LOCK" ] || : > "$ATTEMPTS_LOCK" 2>/dev/null
+    [ -e "$ATTEMPTS_LOCK" ] || ( : > "$ATTEMPTS_LOCK" ) 2>/dev/null   # subshell: a failed `: >` exits ash
     chmod 666 "$ATTEMPTS_LOCK" 2>/dev/null
 }
 
@@ -424,14 +458,21 @@ qm_get_rate_limit_status() {
 }
 
 # qm_check_rate_limit — LOGIN-PATH gate, called before qm_verify_password.
+# Returns 0 with ATTEMPTS_LOCK held (see Concurrency above), 1 with it released.
 # Same read as qm_get_rate_limit_status, plus two mutations under
 # ATTEMPTS_LOCK: resetting a fully-expired pre-ladder counting window, and
 # engaging the level 0 -> 1 lockout the first time count reaches
 # MAX_ATTEMPTS. Level >= 1 re-lockouts are engaged by qm_record_failed_attempt
 # instead (a single failure re-locks once the ladder is engaged).
 qm_check_rate_limit() {
-    qm_get_rate_limit_status
-    [ $? -eq 1 ] && return 1
+    # Cheap unlocked read first: a locked-out client never waits for the lock.
+    qm_get_rate_limit_status || return 1
+    if ! _qm_auth_lock; then
+        RATE_LIMIT_RETRY_AFTER=2
+        return 1
+    fi
+    # Again under the lock: the attempt we waited for may have engaged the lockout.
+    qm_get_rate_limit_status || { _qm_auth_unlock; return 1; }
 
     [ ! -f "$ATTEMPTS_FILE" ] && return 0
 
@@ -449,11 +490,8 @@ qm_check_rate_limit() {
 
     # First-time ladder trigger: MAX_ATTEMPTS reached, never locked before.
     if [ "$_RL_LEVEL" -eq 0 ] 2>/dev/null && [ "$_RL_COUNT" -ge "$MAX_ATTEMPTS" ] 2>/dev/null; then
-        _qm_ensure_attempts_lock
-        (
-            qm_attempts_flock_wait 9 3
-            _qm_engage_lockout 1
-        ) 9<"$ATTEMPTS_LOCK"
+        _qm_engage_lockout 1
+        _qm_auth_unlock
 
         _qm_rate_limit_read_state
         _qm_crl_now=$(date +%s)
@@ -471,6 +509,11 @@ qm_check_rate_limit() {
 # and if the ladder is already engaged (level >= 1), immediately escalates to
 # the next level and re-locks — the "next failure -> longer lockout" rule.
 qm_record_failed_attempt() {
+    if [ "$_QM_AUTH_LOCKED" = 1 ]; then
+        _qm_record_failed_attempt_locked
+        _qm_auth_unlock
+        return 0
+    fi
     _qm_ensure_attempts_lock
     (
         qm_attempts_flock_wait 9 3
@@ -527,6 +570,7 @@ _qm_record_failed_attempt_locked() {
 
 qm_clear_attempts() {
     rm -f "$ATTEMPTS_FILE"
+    _qm_auth_unlock
 }
 
 # ---------------------------------------------------------------------------

@@ -81,6 +81,8 @@
   "invalid_scs": "Invalid subcarrier spacing value",
   "invalid_sim_slot": "Invalid SIM slot number",
   "invalid_sim_detect": "Invalid SIM hot-swap detection value",
+  "invalid_speed": "Invalid Ethernet speed limit",
+  "unsupported_speed": "This Ethernet port does not support 2.5 Gbps",
   "invalid_start_time": "Invalid start time (use HH:MM format)",
   "invalid_target_mac": "Invalid target MAC address format",
   "invalid_temp_unit": "Invalid temperature unit — must be C or F",
@@ -271,5 +273,6 @@
   "ota_no_staged": "No downloaded update was found. Download it again.",
   "ota_staged_changed": "The downloaded update changed after it was checked. Download it again.",
   "ota_check_failed": "Could not reach the release server. Check the internet connection.",
-  "ota_rate_limited": "The release server is limiting requests. Try again later."
+  "ota_rate_limited": "The release server is limiting requests. Try again later.",
+  "invalid_mode": "Unknown network mode"
 }

@@ -1372,6 +1372,8 @@
       "blockedIn": "Controlla {{fields}} prima di salvare",
       "toastOk": "Impostazioni del watchdog salvate",
       "toastFail": "Impossibile salvare le impostazioni del watchdog",
+      "bootEnableFailed": "Non è stato possibile impostare l'avvio del watchdog insieme al modem, quindi potrebbe non essere attivo.",
+      "bootDisableFailed": "Il watchdog è fermo, ma non è stato possibile disattivarne l'avvio automatico: ripartirà dopo un riavvio.",
       "confirmReboot": {
         "title": "Consentire al watchdog di riavviare il modem?",
         "body": "Salvando, il watchdog potrà riavviare il modem da solo quando tutti i passaggi più leggeri hanno fallito. Questa pagina non sarà raggiungibile per circa un minuto, mentre il modem si riavvia.",
@@ -2213,7 +2215,7 @@
       "title": "Backup",
       "description": "Scarica un piccolo file con le tue impostazioni.",
       "included_title": "Incluso",
-      "included": "Profili, scenari, APN, blocchi di banda e torre, avvisi, Watchdog, Cell Guard, mappa torri, piano dati, impostazioni di rete e TTL.",
+      "included": "Profili, scenari, ripristino bande, avvisi, Watchdog, Cell Guard, mappa delle torri, piano dati, TTL, privacy DNS, funzioni di sicurezza, GPS, Home Assistant e DNS dinamico. APN, IP Passthrough e blocchi delle torri sono nel file ma non vengono ripristinati: impostali di nuovo nelle loro pagine.",
       "excluded": "Password e token dei bot non vengono mai inseriti nel file. Inseriscili di nuovo dopo il ripristino.",
       "download": "Scarica backup"
     },
@@ -2232,12 +2234,18 @@
       "pick_hint": "Scegli un file creato con Scarica backup.",
       "cancel": "Annulla",
       "restore": "Ripristina",
-      "choose": "Scegli file"
+      "choose": "Scegli file",
+      "imei_note": "L'IMEI salvato in un profilo SIM apparteneva a un altro modem, quindi è stato lasciato vuoto.",
+      "skipped": "Non ripristinato: {{files}}",
+      "not_applied": "Impossibile allineare al backup: {{services}}. Apri le loro pagine e salva di nuovo."
     },
     "secret": {
       "telegram_bot_token": "Token del bot Telegram",
       "email_app_password": "Password app email",
-      "discord_bot_token": "Token del bot Discord"
+      "discord_bot_token": "Token del bot Discord",
+      "mqtt_password": "Password MQTT",
+      "metrics_token": "Token delle metriche",
+      "ddns_token": "Token DNS dinamico"
     },
     "confirm": {
       "title": "Ripristinare queste impostazioni?",

@@ -32,4 +32,4 @@ Log line: `{"t","sender","kind","pid","dcs","port","len"}` — `t` is the messag
 
 ## Needs from the installer
 
-Ship `stealth_sms.sh` and the CGI; uninstall removes `/etc/qmanager/stealth_sms.json`, `/usrdata/qmanager/stealth_sms*` and `/tmp/qmanager_stealth_sms*`.
+Ship `stealth_sms.sh` and the CGI; uninstall removes `/etc/qmanager/stealth_sms.json`, `/usrdata/qmanager/stealth_sms*` and `/tmp/qmanager_stealth_sms*`. Settings and history go only with `--purge`; rules and `/tmp`, `/run` files go on every uninstall.

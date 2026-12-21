@@ -77,14 +77,23 @@ oa_dns_test() {
 
 # --- Content test --------------------------------------------------------------------
 
+# _oa_page <url> — the page's SHA-256; fails on an HTTP error (-f), a cut transfer or an empty page.
+_oa_page() {
+    local b
+    b=$(curl -sf --max-time 12 -A "$OA_UA" "$1" 2>/dev/null) && [ -n "$b" ] || return 1
+    printf '%s' "$b" | sha256sum | cut -d' ' -f1
+}
+
+# A server error is no verdict, and a difference counts only when a second pair of requests shows it too.
 oa_content_test() {
-    local url h1 h2 empty changed
+    local url h1 h2 n=0 changed=true
     url="${QM_CONTENT_URL:-httpbin.org/html}"
-    h1=$(oa_fetch "http://$url" | sha256sum | cut -d' ' -f1)
-    h2=$(curl -s --max-time 12 -A "$OA_UA" "https://$url" 2>/dev/null | sha256sum | cut -d' ' -f1)
-    empty=$(printf '' | sha256sum | cut -d' ' -f1)
-    [ "$h1" != "$empty" ] && [ "$h2" != "$empty" ] || { echo "The test page could not be fetched"; return 1; }
-    changed=false; [ "$h1" = "$h2" ] || changed=true
+    while [ "$n" -lt 2 ]; do
+        h1=$(_oa_page "http://$url") && h2=$(_oa_page "https://$url") \
+            || { echo "The test page could not be fetched"; return 1; }
+        [ "$h1" = "$h2" ] && { changed=false; break; }
+        n=$((n + 1))
+    done
     printf '{"changed":%s}\n' "$changed"
 }
 

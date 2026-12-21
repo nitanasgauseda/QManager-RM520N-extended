@@ -586,14 +586,14 @@ All card copy is keyed under the `dashboard` namespace, `activities.*`, at 100% 
 | `activities.chip.quiet`, `activities.chip.unresolved_one` / `_other` | Header chip |
 | `activities.severity.{routine,recovered,warning,error,unresolved}` | The `sr-only` word |
 | `activities.time.{just_now,minutes_*,hours_*,days_*}` | Relative timestamps |
-| `activities.events.<type>` | Row label, one key per `NetworkEventType` member (22 total) |
+| `activities.events.<type>` | Row label, one key per `NetworkEventType` member |
 
 Two deliberate non-changes:
 
-- **`constants/network-events.ts` was not modified.** `EVENT_LABELS` is still exported but no component reads it. `/monitoring/events` passes the raw type as the `defaultValue` (`t("activities.events.<type>", { defaultValue: event.type })`), so a type with no locale key renders as e.g. `ca_change`, not a dotted key path.
+- **`EVENT_LABELS` (`constants/network-events.ts`) is an unused fallback.** It is still exported but no component reads it. `/monitoring/events` passes the raw type as the `defaultValue` (`t("activities.events.<type>", { defaultValue: event.type })`), so a type with no locale key renders as e.g. `ca_change`, not a dotted key path.
 - **`formatTimeAgo` in `types/modem-status.ts` was not modified.** It has three live call sites in `watchdog-status-card.tsx` and returns a hard-coded English string by design. The card carries a local `useTimeAgo()` hook whose thresholds (60s, 3600s, 86400s) mirror it exactly, so the two can never disagree about when "1h ago" starts.
 
-Adding a new `NetworkEventType` therefore means: extend the union in `types/modem-status.ts`, add the English label to `EVENT_LABELS`, and add `activities.events.<type>` to all five locale files. Classify it in `lib/event-presentation.ts` only if it is a condition rather than a one-shot.
+Adding a new `NetworkEventType` therefore means: extend the union in `types/modem-status.ts`, add the English label to `EVENT_LABELS` and a filter to `EVENT_TAB_CATEGORIES` (both in `constants/network-events.ts`), and add `activities.events.<type>` to all eight locale files. This holds for every `append_event` type, not only the poller's: a type outside the map shows as a raw token and appears only under "All". Classify it in `lib/event-presentation.ts` only if it is a condition rather than a one-shot.
 
 ## Gotchas
 

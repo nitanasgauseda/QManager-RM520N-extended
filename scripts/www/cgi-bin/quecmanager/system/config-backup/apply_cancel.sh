@@ -19,5 +19,5 @@ if [ -z "$pid" ] || [ ! -d "/proc/$pid" ]; then
     cgi_error "not_running" ""
     exit 0
 fi
-: > /tmp/qmanager_config_restore.cancel 2>/dev/null || { cgi_error "cancel_failed" ""; exit 0; }
+( : > /tmp/qmanager_config_restore.cancel ) 2>/dev/null || { cgi_error "cancel_failed" ""; exit 0; }
 echo '{"success":true,"status":"cancel_requested"}'

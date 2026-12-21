@@ -1372,6 +1372,8 @@
       "blockedIn": "Periksa {{fields}} sebelum menyimpan",
       "toastOk": "Pengaturan watchdog tersimpan",
       "toastFail": "Tidak dapat menyimpan pengaturan watchdog",
+      "bootEnableFailed": "Watchdog tidak dapat diatur untuk mulai bersama modem, jadi mungkin tidak berjalan.",
+      "bootDisableFailed": "Watchdog sudah berhenti, tetapi tidak dapat dinonaktifkan saat boot dan akan berjalan lagi setelah reboot.",
       "confirmReboot": {
         "title": "Izinkan watchdog me-reboot modem?",
         "body": "Setelah disimpan, watchdog dapat memulai ulang modem sendiri ketika semua langkah yang lebih ringan telah gagal. Halaman ini akan hilang sekitar satu menit selama modem kembali aktif.",
@@ -2213,7 +2215,7 @@
       "title": "Cadangkan",
       "description": "Mengunduh satu file kecil berisi pengaturan Anda.",
       "included_title": "Termasuk",
-      "included": "Profil, skenario, APN, kunci band dan menara, peringatan, Watchdog, Cell Guard, peta menara, paket data, pengaturan jaringan dan TTL.",
+      "included": "Profil, skenario, failover band, peringatan, Watchdog, Cell Guard, peta menara, paket data, TTL, Privasi DNS, fitur keamanan, GPS, Home Assistant, dan DNS Dinamis. APN, IP Passthrough, dan kunci menara ada di file tetapi tidak dipulihkan: atur lagi di halamannya.",
       "excluded": "Kata sandi dan token bot tidak pernah dimasukkan ke file. Masukkan lagi setelah pemulihan.",
       "download": "Unduh cadangan"
     },
@@ -2232,12 +2234,18 @@
       "pick_hint": "Pilih file cadangan yang dibuat dengan Unduh cadangan.",
       "cancel": "Batal",
       "restore": "Pulihkan",
-      "choose": "Pilih file"
+      "choose": "Pilih file",
+      "imei_note": "IMEI yang tersimpan di profil SIM milik modem lain, jadi dikosongkan.",
+      "skipped": "Tidak dipulihkan: {{files}}",
+      "not_applied": "Tidak dapat disesuaikan dengan cadangan: {{services}}. Buka halamannya dan simpan lagi."
     },
     "secret": {
       "telegram_bot_token": "Token bot Telegram",
       "email_app_password": "Kata sandi aplikasi email",
-      "discord_bot_token": "Token bot Discord"
+      "discord_bot_token": "Token bot Discord",
+      "mqtt_password": "Kata sandi MQTT",
+      "metrics_token": "Token metrik",
+      "ddns_token": "Token DNS Dinamis"
     },
     "confirm": {
       "title": "Pulihkan pengaturan ini?",

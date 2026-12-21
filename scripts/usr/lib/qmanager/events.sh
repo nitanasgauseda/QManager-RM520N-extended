@@ -57,7 +57,7 @@ fi
 # helper only stops the common case of a total silent loss.
 _events_ensure_file() {
     [ -e "$EVENTS_FILE" ] && return 0
-    : > "$EVENTS_FILE" 2>/dev/null || return 1
+    ( : > "$EVENTS_FILE" ) 2>/dev/null || return 1
     chmod 666 "$EVENTS_FILE" 2>/dev/null
     return 0
 }

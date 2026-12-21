@@ -59,11 +59,27 @@ Every cycle starts with `conn_state_read` (`conn_state.sh`). A stale or missing 
 > ℹ️ NOTE — the trigger is wall-clock, not a probe count. During an outage a failing cycle costs up to ~12 s (four legs × 3 s) whatever `interval_sec` says, so counting `streak_fail` against `fail_threshold` stretched the real time to recovery well past the "~N s" the page promises. `fail_elapsed_sec` measures the outage directly. Because `reachable` only turns `false` after the profile's `fail_secs`, the real trigger is the **later** of `fail_secs` and `fail_threshold × interval_sec` (relaxed defaults: 30 s vs 5 × 5 = 25 s → 30 s). `streak_fail` survives only as the MONITOR → SUSPECT cue and the `failure_count` readout in the state file. `check_interval` is purely the watchdog's sampling cadence.
 - **RECOVERY** — runs the current tier's action (see the ladder below), then drops into COOLDOWN. It doesn't linger here.
 - **COOLDOWN** — waits for the action to settle, then re-reads the ping verdict to decide success or escalation (see *Cooldown adjudication*).
-- **LOCKED** — set whenever a maintenance condition is present: the lock file `/tmp/qmanager_watchcat.lock` exists (touched by the OTA updater and installer), a long-running AT command is in flight (a trusted `/run/qmanager_at/long_running`, checked with `qm_long_flag_up`), or a SIM-profile apply is running (`/tmp/qmanager_profile_apply.pid` points at a live process). The watchdog parks here so its AT commands never race those operations.
+- **LOCKED** — set whenever a maintenance condition is present: the lock file `/tmp/qmanager_watchcat.lock` exists (touched by the OTA updater and installer), a long-running AT command is in flight (a trusted `/run/qmanager_at/long_running`, checked with `qm_long_flag_up`), a SIM-profile apply is running (`/tmp/qmanager_profile_apply.pid` points at a live process), or the radio is [off on purpose](#radio-off-on-purpose). The watchdog parks here so its AT commands never race those operations.
 - **DISABLED** — `watchcat.enabled=0`, or the daemon shut itself off after tripping the Tier-4 reboot cap.
 
 <a id="carrier-intercept-short-circuit-now-inert"></a>
 > ℹ️ NOTE — there is no carrier-`limited` branch. The old short-circuit read `connectivity` / `limited_reason`, keys the [ICMP producer](connection-quality.md#why-the-tri-state-is-gone) never writes; it and the private `read_ping()` were deleted on 2026-10-11. [The producer key contract](connection-quality.md#the-producer-key-contract) is the authority on what the cache holds.
+
+<a id="radio-off-on-purpose"></a>
+### Radio off on purpose
+
+A marker file alone never parks the watchdog for long, because it can outlive its reason. `_wd_radio_off_wanted` also reads `AT+CFUN?`, at most once a minute, plus one fresh read right before a tier runs, and only while a marker exists.
+
+| Marker | Locked when |
+|--------|-------------|
+| `/tmp/qmanager_stealth.json`, mode `rf_off` | until `AT+CFUN?` has read 1 twice, a minute apart (so a restore keeps its settle time). An unreadable answer keeps the lock |
+| same, mode `deregister` | always (`CFUN` is 1 in this mode, so it proves nothing) |
+| `/tmp/qmanager_radio_off` (Cellular Settings, duress) | the last readable `AT+CFUN?` was 0 or 4 |
+| none | never: a radio stuck at `CFUN=0` is still recovered |
+
+**Stopped mid-step:** `_wd_radio_undo` is set while the watchdog itself holds the radio off (`CFUN=0`) or deregistered (`COPS=2`). The EXIT trap then sends `CFUN=1` / `COPS=0`, unless one of the markers says the user wants the radio off. Without it, a service stop between the two commands left the modem offline with no watchdog.
+
+**A lock during a cooldown** resets the ladder to its first tier. The exception is a Tier 3 swap that is not confirmed yet: after the lock it gets a new 90 s settle, then is confirmed or reverted as usual. If the slot was changed by hand meanwhile, the failover is dropped.
 
 ### The escalation engine
 
@@ -423,6 +439,8 @@ Returns the saved config plus a snapshot of daemon/failover/swap state, and `rec
    { "success": true }
    ```
 
+   Two failures are reported **after** the write: `service_enable_failed` and `service_disable_failed` (the boot symlink could not be changed). The page treats both as saved: it refetches, drops the card's draft and shows one `toast.warning` naming the boot problem. On `service_disable_failed` the daemon is stopped but `enabled` stays `1`, so the switch returns to on.
+
 > ℹ️ NOTE — why two passes: `qm_config_set` writes each key immediately with no commit-staging (no transaction). Validating everything up front is the only way to guarantee a bad request can't leave the config half-applied. Tier enable booleans are the one exception — anything other than literal `true`/`false` is silently ignored (legacy parity), not rejected.
 
 > ℹ️ NOTE — `migrate_fail_threshold()` also runs on **GET**, so a device that reads its settings before ever saving still gets `max_failures` transparently renamed to `fail_threshold`.
@@ -531,7 +549,7 @@ Detection pairs with the **Ladder**, not with Activity. The Ladder's height is f
 - **The CGI save is one atomic POST of every key**, so a card's save (`submitScope` in `use-watchdog-form.ts`) sends **its own draft over the other card's saved values**. On success only that card's edits are cleared; the other card's unsaved edits survive and stay dirty.
 - **One save at a time.** `busy` disables both Saves while either one is in flight.
 - **The tier-4 confirm `AlertDialog` opens only from the Ladder foot**, when the save newly grants reboot authority (`grantsRebootAuthority`: draft master and tier 4 both on, and they were not both on when saved). It keys on the master too, because a stock device ships tier 4 armed under a master that is off.
-- Status: clean, dirty (`watchdog.save.dirty`), or blocked (`watchdog.save.blockedIn`, naming the card's offending fields joined with `Intl.ListFormat`). Clicking a blocked Save focuses and reveals the first offending control. Discard (ghost) is always rendered, disabled when clean or saving. Each save fires one `toast.success` / `toast.error`, with the failure reason from the call's returned result.
+- Status: clean, dirty (`watchdog.save.dirty`), or blocked (`watchdog.save.blockedIn`, naming the card's offending fields joined with `Intl.ListFormat`). Clicking a blocked Save focuses and reveals the first offending control. Discard (ghost) is always rendered, disabled when clean or saving. Each save fires one `toast.success` / `toast.warning` (saved, but the boot link failed) / `toast.error`, with the failure reason from the call's returned result.
   > ⚠️ `SaveButton` swallows the click while `blockedReason` is set, so the jump to the blocked field runs from an `onClickCapture` on a `contents` wrapper span. An `onClick` on `SaveButton` never fires in that state.
   > ⚠️ Do not restore a page-level `save-bar.tsx` (deleted 2026-10-06) or a single apply spanning both cards (retired 2026-10-11). The Card-Foot Apply Rule in `../../../../docs/product/DESIGN.md` forbids the first; the second made one card's Save commit fields on the other.
 

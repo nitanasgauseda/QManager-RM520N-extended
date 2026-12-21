@@ -151,7 +151,20 @@ write_status() { printf '%s' "$1" > "$STATUS_FILE"; }
 # runs — it flushes dirty UBIFS pages so the PID-file cleanup and any writes
 # above survive an unclean power cycle, which is independent of mount mode.
 # Ensure the PID file is cleaned up no matter how we exit (success, error, kill).
-trap 'rm -f "$INSTALL_PID"; sync' EXIT
+# A replace that did not finish leaves the previous binaries in $OLD_DIR; ts_rollback puts them back.
+OLD_DIR="$TAILSCALE_DIR/.old"
+REPLACE=0
+WAS_ACTIVE=0
+ts_rollback() {
+    [ -d "$OLD_DIR" ] || return 0
+    if [ -f "$OLD_DIR/tailscaled" ]; then
+        echo "Putting the previous Tailscale back..."
+        mv -f "$OLD_DIR/tailscale" "$OLD_DIR/tailscaled" "$TAILSCALE_DIR/"
+        [ "$WAS_ACTIVE" = 1 ] && systemctl restart tailscaled
+    fi
+    rm -rf "$OLD_DIR"
+}
+trap 'ts_rollback; rm -f "$INSTALL_PID"; sync' EXIT
 
 # Claim the PID file as the inner script — this is the process the CGI's
 # pid_alive check tracks for the full install lifetime.
@@ -176,14 +189,16 @@ ts_coherent() {
 VARIANT=$(cat "$TAILSCALE_DIR/.variant" 2>/dev/null)
 COMPACT_BASE="https://github.com/nitanasgauseda/QManager-RM520N-extended/releases/download/tailscale-compact"
 
-# A compact build cannot self-update: it is reinstalled from the fork's latest compact build instead.
-if ts_coherent && [ "$VARIANT" = compact ]; then
-    echo "Compact build — reinstalling the latest compact build..."
-    systemctl stop tailscaled 2>/dev/null || true
-    rm -f "$TAILSCALE_DIR/tailscale" "$TAILSCALE_DIR/tailscaled"
-fi
+systemctl is-active --quiet tailscaled && WAS_ACTIVE=1
+# Left by a run that lost power mid-replace.
+ts_rollback
 
-if ts_coherent; then
+# A compact build cannot self-update: it is replaced by the fork's latest compact build instead.
+# The installed copy keeps running until the new one is downloaded and verified.
+if ts_coherent && [ "$VARIANT" = compact ]; then
+    echo "Compact build — replacing with the latest compact build..."
+    REPLACE=1
+elif ts_coherent; then
     echo "Tailscale already installed — running update..."
     write_status '{"success":true,"status":"running","op":"update"'"$RUN_FIELD"',"message":"Updating Tailscale..."}'
 
@@ -209,13 +224,14 @@ if ts_coherent; then
 fi
 
 # -----------------------------------------------------------------------------
-# Fresh install
+# Fresh install, or replace of a compact build (REPLACE=1)
 # -----------------------------------------------------------------------------
 write_status '{"success":true,"status":"running"'"$FX"',"message":"Checking the latest Tailscale version..."}'
 
 # Status for a failed lookup/download; curl exit 60 means the TLS clock check failed.
 fail_net() {
-    _detail="pkgs.tailscale.com unreachable — check internet connection"
+    _host=pkgs.tailscale.com; [ "$VARIANT" = compact ] && _host=github.com
+    _detail="$_host unreachable — check internet connection"
     [ "$3" = "60" ] && _detail="TLS check failed — check the device clock and SIM"
     write_status '{"success":false,"status":"error"'"$FX"',"error":"'"$1"'","message":"'"$2"'","detail":"'"$_detail"'"}'
     echo "=== ERROR: $2 (curl rc $3) ==="
@@ -267,13 +283,17 @@ cd /usrdata || { write_status '{"success":false,"status":"error"'"$FX"',"message
 free_now() { df -k /usrdata 2>/dev/null | awk 'END { print $4 }'; }
 echo "Free space at start: $(free_now) KB"
 
-# Only an incoherent install reaches here (a coherent one takes the update
-# branch), so its binaries are already unusable. Free them and all residue
-# first; tailscaled.state is kept so a repair does not log the node out.
+# Without REPLACE only an incoherent install reaches here, so its binaries are already
+# unusable. Free them and all residue first; tailscaled.state is kept so a repair does not
+# log the node out. A replace keeps the working copy: the space check below then asks
+# whether the new one fits beside it.
 echo "Cleaning leftovers..."
-systemctl stop tailscaled 2>/dev/null || true
-rm -f "$TAILSCALE_DIR/tailscale" "$TAILSCALE_DIR/tailscaled"
-rm -rf "$TAILSCALE_SYSD_DIR" /usrdata/tailscale_*_"$TAILSCALE_ARCH"* /usrdata/tailscale-compact
+if [ "$REPLACE" = 0 ]; then
+    systemctl stop tailscaled 2>/dev/null || true
+    rm -f "$TAILSCALE_DIR/tailscale" "$TAILSCALE_DIR/tailscaled"
+    rm -rf "$TAILSCALE_SYSD_DIR"
+fi
+rm -rf /usrdata/tailscale_*_"$TAILSCALE_ARCH"* /usrdata/tailscale-compact
 sync
 free_kb=$(free_now)
 echo "Free space after cleanup: ${free_kb} KB"
@@ -335,6 +355,43 @@ if [ ! -f tailscale ] || [ ! -f tailscaled ]; then
     cd /usrdata || true
     rm -rf "$TAILSCALE_EXTRACT_DIR"
     exit 1
+fi
+
+if [ "$REPLACE" = 1 ]; then
+    # Every exit from here to the final rm runs ts_rollback through the EXIT trap.
+    replace_failed() {
+        cd /usrdata && rm -rf "$TAILSCALE_EXTRACT_DIR"
+        write_status '{"success":false,"status":"error"'"$FX"',"error":"update_failed","message":"Tailscale update failed","detail":"'"$1"'; the previous version was kept"}'
+        echo "=== ERROR: $1 ==="
+        exit 1
+    }
+    chmod +x tailscale tailscaled
+    ./tailscale version || replace_failed "the new build does not run"
+    # Hard links, so the installed path never goes missing; tailscaled last marks the set complete.
+    rm -rf "$OLD_DIR"
+    mkdir "$OLD_DIR" && for b in tailscale tailscaled; do
+        if [ -L "$TAILSCALE_DIR/$b" ]; then
+            cp -P "$TAILSCALE_DIR/$b" "$OLD_DIR/$b"
+        else
+            ln "$TAILSCALE_DIR/$b" "$OLD_DIR/$b"
+        fi || replace_failed "could not keep the previous version"
+    done || replace_failed "could not keep the previous version"
+    mv -f tailscaled tailscale "$TAILSCALE_DIR/" || replace_failed "could not write the new version"
+    # A service the user stopped stays stopped.
+    if [ "$WAS_ACTIVE" = 1 ]; then
+        write_status '{"success":true,"status":"running"'"$FX"',"message":"Starting Tailscale daemon..."}'
+        systemctl restart tailscaled && sleep 3 && systemctl is-active --quiet tailscaled \
+            || replace_failed "the new version did not start"
+    fi
+    rm -rf "$OLD_DIR"
+    cd /usrdata && rm -rf "$TAILSCALE_EXTRACT_DIR"
+    mkdir -p /usrdata/root/bin
+    ln -sf "$TAILSCALE_DIR/tailscale" /usrdata/root/bin/tailscale
+    ln -sf "$TAILSCALE_DIR/tailscale" /usr/bin/tailscale
+    systemctl reload-or-restart qmanager-firewall 2>/dev/null || true
+    write_status '{"success":true,"status":"complete"'"$FX"',"message":"Tailscale updated"}'
+    echo "=== update complete ==="
+    exit 0
 fi
 
 mv tailscale tailscaled "$TAILSCALE_DIR/"
@@ -513,7 +570,7 @@ do_uninstall() {
     # Remove binaries, state, staging directory and tarball residue; retry once.
     # Glob is unquoted on purpose and cannot match $TAILSCALE_DIR itself.
     for _try in 1 2; do
-        rm -rf "$TAILSCALE_DIR" /usrdata/tailscale_*_"$TAILSCALE_ARCH"*
+        rm -rf "$TAILSCALE_DIR" /usrdata/tailscale_*_"$TAILSCALE_ARCH"* /usrdata/tailscale-compact
         rm -f /usrdata/root/bin/tailscale /usr/bin/tailscale
         rm -f "$WANTS_DIR/tailscaled.service" "$SYSTEMD_DIR/tailscaled.service"
         [ -e "$TAILSCALE_DIR" ] || [ -L /usr/bin/tailscale ] || [ -L /usrdata/root/bin/tailscale ] \

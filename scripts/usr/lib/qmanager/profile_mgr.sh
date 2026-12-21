@@ -85,6 +85,12 @@ _validate_pdp_type() {
     esac
 }
 
+# The APN is sent inside a quoted AT string: no quote and no control character. Everything
+# else is allowed, as on the APN page (conn_validate_apn_setting).
+profile_apn_safe() {
+    [ "$(printf '%s' "$1" | tr -d '\000-\037\177"')" = "$1" ]
+}
+
 # Validate CID: 1-15
 _validate_cid() {
     case "$1" in
@@ -272,6 +278,10 @@ profile_save() {
 
     if [ -n "$apn_pdp_type" ] && ! _validate_pdp_type "$apn_pdp_type"; then
         errors="${errors}Invalid PDP type (must be IP, IPV6, or IPV4V6). "
+    fi
+
+    if ! profile_apn_safe "$apn_name"; then
+        errors="${errors}APN must not contain quotes or control characters. "
     fi
 
     if [ -n "$imei" ] && ! _validate_imei "$imei"; then
@@ -736,7 +746,7 @@ profile_check_lock() {
         # acquire after every boot reaches this branch with an empty
         # _profile_lock_pid and would unlink the seed unconditionally.
         # See docs/reference/tmp-file-ownership.md.
-        : > "$PROFILE_APPLY_PID_FILE" 2>/dev/null || true
+        ( : > "$PROFILE_APPLY_PID_FILE" ) 2>/dev/null || true
     fi
     _profile_lock_pid=""
     return 0

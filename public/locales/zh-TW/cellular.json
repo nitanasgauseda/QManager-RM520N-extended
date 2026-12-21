@@ -2071,6 +2071,7 @@
     },
     "toast": {
       "activate_success": "已切換至「{{name}}」場景。",
+      "activate_partial": "已切換至「{{name}}」場景，但數據機拒絕了部分頻段鎖定。",
       "activate_error": "啟用「{{name}}」場景失敗。",
       "create_success": "場景建立成功。",
       "create_success_from_profile": "場景已建立。返回您的設定檔並選取它。",

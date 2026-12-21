@@ -88,6 +88,8 @@ _sa_read_config() {
 # Requires modem reachable AND registered on LTE or NR. Returns 0 if yes.
 _sa_is_registered() {
     [ "$modem_reachable" = "true" ] || return 1
+    # Camped on a cell in limited service is not registered.
+    [ "${service_status:-}" = "limited" ] && return 1
     if [ "$lte_state" = "connected" ] || [ "$nr_state" = "connected" ]; then
         return 0
     fi

@@ -36,7 +36,7 @@ POST `save {enabled, ports, autoban, ban_after}` validates, writes the config (t
 - **Limits:** 4 concurrent connections (mkdir slots; extra ones are closed silently), 20 s per connection (in-shell watchdog; the blocked `dd` runs in the background so the TERM interrupts it). An idle connect with no data is counted as a hit but not logged.
 - **Ban:** counted per connection in the EXIT trap; the TCP handshake is required, so a source cannot be spoofed into a ban. `hp_ban_safe` never bans loopback, link-local, multicast, the modem's own addresses or the default gateway. Bans survive a reboot (the list is re-applied by `rules`).
 - **Alerts:** one `honeypot` alert per new banned source, summarised at most once an hour (up to 5 addresses); one event per ban (type `honeypot`).
-- **IPv6** is used only when ip6tables nat works and the listener is present in `/proc/net/tcp6`.
+- **IPv6** is used only when ip6tables nat works and the listener is present in `/proc/net/tcp6`. The last build's result is kept in `/tmp/qmanager_honeypot_v6` (`yes` / `no`); with `no`, `rules-check` does not ask for the IPv6 hooks, or the firewall would be rebuilt every 2 minutes on a kernel without ip6tables nat.
 - **Stealth mode:** stealth drops echo requests, unreachables and outgoing RSTs only; honeypot connections end with FIN, so both work together.
 - **IP passthrough:** the public address belongs to the router, so the honeypot sees nothing.
 - **Security Check** (`fw_eval.awk`) sees listeners on the 22xxx ports. The conntrack-DNAT ACCEPT makes the evaluator report "uncertain" for them. `security.sh` should ignore the local ports listed in `/tmp/qmanager_honeypot.json` `.active[].local`.
@@ -45,4 +45,4 @@ POST `save {enabled, ports, autoban, ban_after}` validates, writes the config (t
 
 ## Needs from the installer
 
-Ship `honeypot.sh`, `honeypot_handler.sh` (no exec bit needed) and `qmanager_honeypot` (exec); the sudoers line above; uninstall removes `/etc/qmanager/honeypot.json`, `honeypot_on`, `/usrdata/qmanager/honeypot*`, `/tmp/qmanager_honeypot*`, `/run/qmanager_honeypot*.lock` and runs `qmanager_honeypot stop` first (chains `QMANAGER_HP`, `QMANAGER_HP_IN`, `QMANAGER_HP_BAN`, IPv4 and IPv6).
+Ship `honeypot.sh`, `honeypot_handler.sh` (no exec bit needed) and `qmanager_honeypot` (exec); the sudoers line above; uninstall removes `/etc/qmanager/honeypot.json`, `honeypot_on`, `/usrdata/qmanager/honeypot*`, `/tmp/qmanager_honeypot*`, `/run/qmanager_honeypot*.lock` and runs `qmanager_honeypot stop` first (chains `QMANAGER_HP`, `QMANAGER_HP_IN`, `QMANAGER_HP_BAN`, IPv4 and IPv6). Settings and history go only with `--purge`; rules and `/tmp`, `/run` files go on every uninstall.

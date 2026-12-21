@@ -1,6 +1,7 @@
 #!/bin/bash
 # uninstall_rm520n.sh: removes QManager from the RM520N-GL modem.
-# Keeps /etc/qmanager/ (config, passwords, profiles) unless --purge.
+# Keeps /etc/qmanager/ (config, passwords, profiles), /etc/qmanager-secrets and the history under
+# /usrdata/qmanager unless --purge.
 # Entware (/opt/) is never removed, whatever the flags.
 #
 # Usage: bash uninstall_rm520n.sh [--purge] [--force] [--no-reboot] [--help]
@@ -253,8 +254,13 @@ rm -rf /usrdata/qmanager/dnsguard
 # Remote access: acme.sh home, certificate job unit and runtime files (certs/ goes with the web server below).
 rm -rf /usrdata/qmanager/acme
 rm -f /run/systemd/system/qmanager-cert.service /tmp/qmanager_ddns.json /tmp/qmanager_cert.json /tmp/qmanager_diag.lock
-# Tethering mask rules and state.
-rm -f /etc/qmanager/tether_mask /etc/qmanager/tether_mask.tmp 2>/dev/null || true
+# From here to the timers: rules and runtime state go on every uninstall. The settings of these
+# features (/etc/qmanager, /etc/qmanager-secrets) and their history (/usrdata/qmanager) stay unless
+# --purge; Step 12 removes them.
+# TTL/HL rules and their ICMPv6 exemptions (0 0 = drain only); needs the libraries, still there at this step.
+( . "$LIB_DIR/platform.sh" && . "$LIB_DIR/ttl_state.sh" && ttl_state_apply 0 0 ) >/dev/null 2>&1 || true
+# Tethering mask rules.
+rm -f /etc/qmanager/tether_mask.tmp 2>/dev/null || true
 for _ipt in iptables ip6tables; do
     command -v "$_ipt" >/dev/null 2>&1 || continue
     while "$_ipt" -w 5 -t mangle -D POSTROUTING -o rmnet+ -p tcp --tcp-flags SYN SYN -j TCPOPTSTRIP --strip-options timestamp 2>/dev/null; do :; done
@@ -263,8 +269,8 @@ for _ipt in iptables ip6tables; do
     done
 done
 # Honeypot (rules first) and hidden SMS detector.
-[ -x /usr/bin/qmanager_honeypot ] && /usr/bin/qmanager_honeypot stop >/dev/null 2>&1
-rm -f /etc/qmanager/honeypot.json /etc/qmanager/honeypot_on /etc/qmanager/stealth_sms.json /usrdata/qmanager/honeypot.log /usrdata/qmanager/honeypot_stats.json /usrdata/qmanager/honeypot_bans.json /usrdata/qmanager/stealth_sms.log /usrdata/qmanager/stealth_sms_seen /tmp/qmanager_honeypot* /tmp/qmanager_stealth_sms* /run/qmanager_honeypot*.lock
+[ -x /usr/bin/qmanager_honeypot ] && /usr/bin/qmanager_honeypot stop >/dev/null 2>&1 || true
+rm -f /etc/qmanager/honeypot_on /tmp/qmanager_honeypot* /tmp/qmanager_stealth_sms* /run/qmanager_honeypot*.lock
 # TR-069 block: delete every jump rule that targets the chain (whatever ports it was saved
 # with), then the chain itself, for IPv4 and IPv6.
 for _fam in iptables ip6tables; do
@@ -279,25 +285,27 @@ done || true
 # Files of the withdrawn overheating detector (eu.6) may still be on an upgraded device.
 rm -f /etc/qmanager/thermal.json /tmp/qmanager_thermal.json /tmp/qmanager_thermal_reload
 rm -f /usrdata/qmanager/thermal.csv /usrdata/qmanager/thermal_events.log /usrdata/qmanager/thermal_baseline.json
-rm -f /etc/qmanager/tr069_block /etc/qmanager/stealth_state.json /tmp/qmanager_stealth.json
+# Stealth (radio off) state and the shared radio-off marker.
+rm -f /etc/qmanager/stealth_state.json /tmp/qmanager_stealth.json /tmp/qmanager_radio_off
+# Open-outage marker (watch.sh); its /tmp copy goes with the other runtime files.
+rm -f /etc/qmanager/outage_open /tmp/qmanager_outage_open
 # The withdrawn partition backup (eu.6): runtime files go; an archive under /usrdata/qmanager/efs_backup
 # is left in place on purpose, since it may be the only copy the owner has.
 rm -f /tmp/qmanager_efs_backup*
 rm -rf /usrdata/qmanager/efs_backup/.work /usrdata/qmanager/efs_backup/state.json
 rmdir /usrdata/qmanager/efs_backup 2>/dev/null || true
 # IP rotation and decoy traffic.
-rm -f /etc/qmanager/ip_rotate.json /etc/qmanager/ip_rotate_state.json /etc/qmanager/ip_rotate_last.json /etc/qmanager/chaff.json /usrdata/qmanager/ip_rotate_history.ndjson /usrdata/qmanager/chaff_usage.json /tmp/qmanager_ip_rotate* /tmp/qmanager_chaff*
+rm -f /tmp/qmanager_ip_rotate* /tmp/qmanager_chaff*
 # Duress password.
-rm -f /etc/qmanager/duress.json /etc/qmanager-secrets/duress_fired /etc/qmanager-secrets/duress_hash /run/qmanager_duress.go /run/qmanager_duress.lock
+rm -f /run/qmanager_duress.go /run/qmanager_duress.lock
 # File integrity monitor.
-rm -rf /etc/qmanager/integrity.json /usrdata/qmanager/integrity /tmp/qmanager_integrity*
-# Weekly security audit state and history.
-rm -f /etc/qmanager/secaudit.json /etc/qmanager/secaudit_state.json /usrdata/qmanager/secaudit_history.ndjson /usrdata/qmanager/secaudit_alert.txt /tmp/qmanager_secaudit*
-# GPS state, baseline, events and tracks.
-rm -rf /etc/qmanager/gnss.json /usrdata/qmanager/gnss_baseline.json /usrdata/qmanager/gnss_events.log /usrdata/qmanager/gnss_home_auto /usrdata/qmanager/gnss_track /tmp/qmanager_gnss*
-# Band finder, Home Assistant / Prometheus and weather state.
-rm -f /etc/qmanager/band_finder*.json /etc/qmanager/homeauto.json /tmp/qmanager_band_finder* /tmp/qmanager_homeauto*
-rm -f /etc/qmanager-secrets/mqtt_password /etc/qmanager-secrets/metrics_token /usrdata/qmanager/sighist/weather.csv
+rm -rf /tmp/qmanager_integrity*
+# Weekly security audit.
+rm -f /usrdata/qmanager/secaudit_alert.txt /tmp/qmanager_secaudit*
+# GPS.
+rm -rf /tmp/qmanager_gnss*
+# Band finder, Home Assistant / Prometheus.
+rm -f /tmp/qmanager_band_finder* /tmp/qmanager_homeauto*
 
 # Scenario schedule timer teardown — this .timer is armed live at runtime
 # by qmanager_scenario_schedule_arm (see the profile Connection Scenario
@@ -721,6 +729,14 @@ if [ "$PURGE" = "1" ]; then
     info "Purged sites monitor history"
     rm -rf "$QMANAGER_ROOT/sighist"
     info "Purged long-term signal history"
+    # Honeypot, hidden SMS, IP rotation, decoy traffic, file integrity, security audit and GPS history.
+    rm -f "$QMANAGER_ROOT/honeypot.log" "$QMANAGER_ROOT/honeypot_stats.json" "$QMANAGER_ROOT/honeypot_bans.json" \
+          "$QMANAGER_ROOT/stealth_sms.log" "$QMANAGER_ROOT/stealth_sms_seen" \
+          "$QMANAGER_ROOT/ip_rotate_history.ndjson" "$QMANAGER_ROOT/chaff_usage.json" \
+          "$QMANAGER_ROOT/secaudit_history.ndjson" "$QMANAGER_ROOT/gnss_baseline.json" \
+          "$QMANAGER_ROOT/gnss_events.log" "$QMANAGER_ROOT/gnss_home_auto"
+    rm -rf "$QMANAGER_ROOT/integrity" "$QMANAGER_ROOT/gnss_track"
+    info "Purged security and GPS history"
 
     # Data usage counters from the poller, also directly under $QMANAGER_ROOT.
     rm -f "$QMANAGER_ROOT/data_used.json" "$QMANAGER_ROOT/data_used.json.tmp"

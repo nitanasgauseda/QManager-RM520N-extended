@@ -81,6 +81,8 @@
   "invalid_scs": "Nilai subcarrier spacing tidak valid",
   "invalid_sim_slot": "Nomor slot SIM tidak valid",
   "invalid_sim_detect": "Nilai deteksi hot-swap SIM tidak valid",
+  "invalid_speed": "Batas kecepatan Ethernet tidak valid",
+  "unsupported_speed": "Port Ethernet ini tidak mendukung 2,5 Gbps",
   "invalid_start_time": "Waktu mulai tidak valid (gunakan format HH:MM)",
   "invalid_target_mac": "Format alamat MAC target tidak valid",
   "invalid_temp_unit": "Satuan suhu tidak valid — harus C atau F",
@@ -271,5 +273,6 @@
   "ota_no_staged": "Tidak ada pembaruan yang diunduh. Unduh lagi.",
   "ota_staged_changed": "Pembaruan yang diunduh berubah setelah diperiksa. Unduh lagi.",
   "ota_check_failed": "Tidak dapat menghubungi server rilis. Periksa koneksi internet.",
-  "ota_rate_limited": "Server rilis membatasi permintaan. Coba lagi nanti."
+  "ota_rate_limited": "Server rilis membatasi permintaan. Coba lagi nanti.",
+  "invalid_mode": "Mode jaringan tidak dikenal"
 }

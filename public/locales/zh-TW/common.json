@@ -1372,6 +1372,8 @@
       "blockedIn": "儲存前請檢查 {{fields}}",
       "toastOk": "看門狗設定已儲存",
       "toastFail": "無法儲存看門狗設定",
+      "bootEnableFailed": "無法將看門狗設為隨數據機啟動，因此它可能未在執行。",
+      "bootDisableFailed": "看門狗已停止，但無法關閉開機啟動，重新開機後會再次執行。",
       "confirmReboot": {
         "title": "允許看門狗重啟數據機？",
         "body": "儲存後，當所有更溫和的步驟都失敗時，看門狗可以自行重啟數據機。此頁面會消失約一分鐘，等待數據機恢復。",
@@ -2213,7 +2215,7 @@
       "title": "備份",
       "description": "下載一個包含您設定的小檔案。",
       "included_title": "包含內容",
-      "included": "設定檔、情境、APN、頻段與基地台鎖定、提醒、看門狗、Cell Guard、基地台地圖、數據方案、網路與 TTL 設定。",
+      "included": "設定檔、情境、頻段故障回復、警示、Watchdog、Cell Guard、基地台地圖、流量方案、TTL、DNS 隱私、安全功能、GPS、Home Assistant 與動態 DNS。APN、IP Passthrough 與基地台鎖定包含在檔案中，但不會還原：請在各自頁面重新設定。",
       "excluded": "密碼與機器人權杖絕不會寫入檔案。還原後請重新輸入。",
       "download": "下載備份"
     },
@@ -2232,12 +2234,18 @@
       "pick_hint": "選擇以「下載備份」建立的檔案。",
       "cancel": "取消",
       "restore": "還原",
-      "choose": "選擇檔案"
+      "choose": "選擇檔案",
+      "imei_note": "SIM 設定檔中儲存的 IMEI 屬於另一台數據機，因此已留空。",
+      "skipped": "未還原：{{files}}",
+      "not_applied": "無法依備份切換：{{services}}。請開啟相應頁面並重新儲存。"
     },
     "secret": {
       "telegram_bot_token": "Telegram 機器人權杖",
       "email_app_password": "電子郵件應用程式密碼",
-      "discord_bot_token": "Discord 機器人權杖"
+      "discord_bot_token": "Discord 機器人權杖",
+      "mqtt_password": "MQTT 密碼",
+      "metrics_token": "指標權杖",
+      "ddns_token": "動態 DNS 權杖"
     },
     "confirm": {
       "title": "還原這些設定？",

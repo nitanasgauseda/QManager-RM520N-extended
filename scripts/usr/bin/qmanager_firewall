@@ -18,6 +18,8 @@
 #   QMANAGER_LAN6*      no IPv6 for the LAN (lan_ipv6_off)
 #   QMANAGER_HP*        honeypot redirect, guard and ban chains, built by qmanager_honeypot (honeypot_on)
 # `ensure` re-applies everything when a hook is missing or one should be gone (watch.sh, every 120 s).
+# It also puts back the TTL/HL, tether mask and TR-069 rules when they no longer match their state
+# files: qmanager-ttl.service applies those only at boot, and QCMAP flushes ip6tables mangle.
 #
 # Usage: qmanager_firewall {start|stop|restart|reload|watch|ensure}
 #
@@ -79,6 +81,12 @@ LAN6_FWD="QMANAGER_LAN6"
 LAN6_OUT="QMANAGER_LAN6_OUT"
 HP_FLAG="${QM_HP_FLAG:-/etc/qmanager/honeypot_on}"
 HP_BIN="${QM_HP_BIN:-/usr/bin/qmanager_honeypot}"
+
+TTL_FILE=/etc/qmanager/ttl_state
+TM_FILE=/etc/qmanager/tether_mask
+TR_FILE=/etc/qmanager/tr069_block
+RA_FAIL=/run/qmanager_reassert_failed
+RA_UPTIME="${QM_UPTIME:-/proc/uptime}"
 
 use_input() {
     HOOK="INPUT"; HOOK_ARGS=""; CHAIN="QMANAGER_FW"; STAGE="QMANAGER_FW_NEW"
@@ -353,6 +361,53 @@ do_ensure() {
     return 0
 }
 
+# _reassert <name> <state file> <healthy fn> <apply command...> — nothing at all while the feature is off.
+# A mismatch is confirmed 3 s later, so a save in progress (rules first, file second) is not fought.
+# Logged once per repair. One that fails is logged once and tried again every 30 min.
+_reassert() {
+    ra_name="$1"; ra_ok="$3"
+    [ -f "$2" ] || return 0
+    shift 3
+    if ! "$ra_ok"; then
+        ra_last=""
+        read -r ra_last 2>/dev/null < "$RA_FAIL.$ra_name"
+        [ -n "$ra_last" ] && [ $((ra_up - ra_last)) -lt 1800 ] && return 0
+        sleep 3
+    fi
+    if "$ra_ok"; then
+        rm -f "$RA_FAIL.$ra_name"
+        return 0
+    fi
+    if "$@" >/dev/null 2>&1 && "$ra_ok"; then
+        rm -f "$RA_FAIL.$ra_name"
+        log "$ra_name rules were missing, applied again"
+    else
+        [ -e "$RA_FAIL.$ra_name" ] || log "$ra_name rules are missing and could not be applied"
+        printf '%s\n' "$ra_up" > "$RA_FAIL.$ra_name"
+    fi
+    return 0
+}
+
+_ttl_reapply() {
+    set -- $(ttl_state_read_persisted)
+    ttl_state_apply "$1" "$2"
+}
+
+# Not in the first two minutes: qmanager-ttl.service applies the same rules at boot.
+ensure_persisted() {
+    [ -f "$TTL_FILE" ] || [ -f "$TM_FILE" ] || [ -f "$TR_FILE" ] || return 0
+    read -r ra_up _ < "$RA_UPTIME" 2>/dev/null || return 0
+    ra_up="${ra_up%%.*}"
+    [ "$ra_up" -ge 120 ] 2>/dev/null || return 0
+    for ra_lib in platform ttl_state tether_mask tr069_block; do
+        [ -f "/usr/lib/qmanager/$ra_lib.sh" ] || return 0
+        . "/usr/lib/qmanager/$ra_lib.sh"
+    done
+    _reassert "TTL-HL" "$TTL_FILE" ttl_state_healthy _ttl_reapply
+    _reassert "tether-mask" "$TM_FILE" tether_mask_healthy tether_mask_apply_persisted
+    _reassert "TR-069" "$TR_FILE" tr069_block_healthy tr069_block_apply_persisted
+}
+
 do_start() {
     rc=0
     cleanup_legacy_input_rules
@@ -457,7 +512,12 @@ case "${1:-}" in
     stop)         locked do_stop ;;
     restart)      locked do_stop; locked do_start ;;
     watch)        do_watch ;;
-    ensure)       locked do_ensure ;;
+    ensure)
+        locked do_ensure
+        rc=$?
+        ensure_persisted
+        exit "$rc"
+        ;;
     *)
         echo "Usage: qmanager_firewall {start|stop|restart|reload|watch|ensure}" >&2
         exit 1

@@ -7,7 +7,7 @@
 | Card | **System Settings → Security**, "SIM card" (`components/system-settings/security/sim-card.tsx`, `hooks/use-sim-card.ts`) |
 | CGI | `cellular/sim_card.sh` — GET facts; POST `enable` / `disable` / `change` / `unlock` / `forget` |
 | Saved PIN | `/etc/qmanager-secrets/sim_pin` (root 0600) through `qmanager_secret_set set|clear sim_pin`; `status` reports `sim_pin` and `sim_pin_failed` |
-| Auto-unlock | `sim_pin_autounlock` in `qmanager_poller`, called from Tier 2 when `AT+CPIN?` says `SIM PIN` |
+| Auto-unlock | `sim_pin_autounlock` in `qmanager_poller`, called from Tier 2 when `AT+CPIN?` says `SIM PIN` (a locked SIM fails the Tier 2 compound, so `poll_tier2_split` asks `AT+CPIN?` on its own) |
 
 ## Reads (GET)
 

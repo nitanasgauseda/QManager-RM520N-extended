@@ -28,6 +28,7 @@
 #   tether_mask_passthrough     — print "true" or "false" (IPPT active)
 #   tether_mask_apply           — drain, then insert; refuses unsupported options
 #   tether_mask_apply_persisted — boot replay from the file
+#   tether_mask_healthy         — 0 when off, or when both families match the file
 # =============================================================================
 
 [ -n "$_TETHER_MASK_LOADED" ] && return 0
@@ -341,6 +342,33 @@ tether_mask_apply() {
         fi
     done
     return 0
+}
+
+# =============================================================================
+# tether_mask_healthy — do the live rules match the state file in both families?
+# =============================================================================
+# QCMAP runs `ip6tables -t mangle -F` on a re-dial. Off = healthy, no iptables call. The IPv6
+# support probe runs only after a mismatch, so an IPv6 target the modem lacks is not a fault.
+_tm_family_ok() {  # <fam> <ts> <mss>
+    local scan
+    scan=$(_tm_scan "$1" 2>/dev/null) || return 0
+    printf '%s\n' "$scan" | awk -v ts="$2" -v mss="$3" '
+        $1 == "tcp_ts" { a = ($2 > 0) }
+        $1 == "mss" { b = ($2 > 0) ? $5 : 0 }
+        END { exit !(a == ts && b == mss) }'
+}
+
+tether_mask_healthy() {
+    local ts mss
+    [ -f "$TM_STATE_FILE" ] || return 0
+    set -- $(tether_mask_read_persisted)
+    ts="$1"; mss="$2"
+    [ "$ts" -eq 0 ] && [ "$mss" -eq 0 ] && return 0
+    _tm_family_ok v4 "$ts" "$mss" || return 1
+    _tm_family_ok v6 "$ts" "$mss" && return 0
+    [ "$ts" -eq 1 ] && { _tm_target_ok v6 TCPOPTSTRIP || ts=0; }
+    [ "$mss" -gt 0 ] && { _tm_target_ok v6 TCPMSS || mss=0; }
+    _tm_family_ok v6 "$ts" "$mss"
 }
 
 # =============================================================================

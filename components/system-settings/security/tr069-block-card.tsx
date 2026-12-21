@@ -98,6 +98,8 @@ export function Tr069BlockCard() {
     }
   };
 
+  // The CGI reads an empty list as "keep the stored ports", so it must not be sent.
+  const noPorts = draftEnabled && draftPorts.length === 0;
   const supportsPorts = useMemo(() => draftPorts.length < TR069_MAX_PORTS, [draftPorts.length]);
 
   if (api.isLoading && !d) {
@@ -287,6 +289,7 @@ export function Tr069BlockCard() {
               isSaving={api.isSaving}
               saved={saved}
               disabled={!dirty || api.isSaving}
+              blockedReason={dirty && noPorts ? t(`${K}.ports_empty`) : null}
               onClick={() => void onSave()}
             />
           </>

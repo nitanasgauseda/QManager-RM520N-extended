@@ -15,6 +15,8 @@ import { DEFAULT_MANIFEST_URL } from "@/lib/i18n/language-pack-manifest";
 import { syncInstalledPacks } from "@/lib/i18n/installed-store";
 
 const STATUS_POLL_INTERVAL_MS = 1500;
+/** Failed status reads in a row before the install is reported as failed (~15 s). */
+const STATUS_POLL_MAX_MISSES = 10;
 
 // Non-terminal install states keep the poller alive; anything else stops it.
 const ACTIVE_STATES = new Set<LanguagePackInstallState["state"]>([
@@ -107,10 +109,12 @@ export function useLanguagePacks(
 
   const startPolling = useCallback(() => {
     if (pollRef.current) clearInterval(pollRef.current);
+    let misses = 0;
     pollRef.current = setInterval(async () => {
       try {
         const status = await getLanguagePackInstallStatus();
         if (!mountedRef.current) return;
+        misses = 0;
         setInstall(status);
         if (isTerminal(status.state)) {
           stopPolling();
@@ -119,6 +123,9 @@ export function useLanguagePacks(
         }
       } catch (err) {
         if (!mountedRef.current) return;
+        // The worker runs on the modem, so a lost reply says nothing about it.
+        misses += 1;
+        if (misses < STATUS_POLL_MAX_MISSES) return;
         setInstall({
           state: "failed",
           progress: 100,

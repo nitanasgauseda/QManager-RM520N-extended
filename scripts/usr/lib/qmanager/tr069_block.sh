@@ -34,6 +34,7 @@
 #   tr069_block_client_running        — "true"/"false" (on-device CWMP client)
 #   tr069_block_apply <block> <ports> — drain, then insert
 #   tr069_block_apply_persisted       — boot replay from the file
+#   tr069_block_healthy               — 0 when off, or when both families match the file (root only)
 # =============================================================================
 
 [ -n "$_TR069_BLOCK_LOADED" ] && return 0
@@ -237,15 +238,19 @@ tr069_block_client_running() {
 # =============================================================================
 # Jumps must go before the chain (a referenced chain cannot be deleted). The
 # live ports are re-read each pass, so a port-list change still drains cleanly.
+# They come from INPUT or, when only OUTPUT rules are left (INPUT was flushed), from OUTPUT.
+_tr_rule_ports() {
+    { _tr_ipt "$1" -w 5 -t filter -vxnL INPUT; _tr_ipt "$1" -w 5 -t filter -vxnL OUTPUT; } 2>/dev/null \
+        | awk -v c="$TR_CHAIN" '$3 == c && index($0, "rmnet+") { for (i = 1; i < NF; i++) if ($i == "dports") { print $(i + 1); exit } }'
+}
+
 _tr_drain() {
-    local fam="$1" i scan chain ports dir io proto
+    local fam="$1" i ports dir io proto
 
     i=0
     while [ "$i" -lt 64 ]; do
-        scan=$(_tr_scan "$fam" 2>/dev/null) || break
-        set -- $scan
-        chain="$3"; ports="$5"
-        [ "$ports" = "-" ] && break
+        ports=$(_tr_rule_ports "$fam")
+        [ -n "$ports" ] || break
         for dir in INPUT OUTPUT; do
             if [ "$dir" = "INPUT" ]; then io="-i"; else io="-o"; fi
             for proto in tcp udp; do
@@ -316,6 +321,29 @@ tr069_block_apply() {
         _tr_drain v4; _tr_drain v6
         return 1
     fi
+    return 0
+}
+
+# =============================================================================
+# tr069_block_healthy — do the live rules match the state file? (root: reads -S)
+# =============================================================================
+# Exactly the four jumps and the DROP, per readable family. Off = healthy, no iptables call.
+tr069_block_healthy() {
+    local fam rules want
+    [ -f "$TR_STATE_FILE" ] || return 0
+    set -- $(tr069_block_read_persisted)
+    [ "$1" = 1 ] || return 0
+    want="$2"
+    for fam in v4 v6; do
+        rules=$(_tr_ipt "$fam" -w 5 -t filter -S 2>/dev/null) || continue
+        printf '%s\n' "$rules" | awk -v c="$TR_CHAIN" -v p="$want" '
+            $1 == "-A" && $2 == c && $NF == "DROP" { d++ }
+            $1 == "-A" && $NF == c && index($0, " --dports " p " ") {
+                if ($2 == "INPUT" && index($0, "-i rmnet+")) i++
+                if ($2 == "OUTPUT" && index($0, "-o rmnet+")) o++
+            }
+            END { exit !(d == 1 && i == 2 && o == 2) }' || return 1
+    done
     return 0
 }
 

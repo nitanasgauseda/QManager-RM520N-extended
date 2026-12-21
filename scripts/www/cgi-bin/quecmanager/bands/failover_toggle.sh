@@ -44,7 +44,10 @@ if [ -z "$ENABLED_VAL" ]; then
 fi
 
 # --- Persist setting ---------------------------------------------------------
-bands_set_failover "$ENABLED_VAL"
+if ! bands_set_failover "$ENABLED_VAL"; then
+    cgi_error "write_failed" "Could not save the band failover setting"
+    exit 0
+fi
 
 if [ "$ENABLED_VAL" = "true" ]; then
     jq -n '{"success":true,"enabled":true}'

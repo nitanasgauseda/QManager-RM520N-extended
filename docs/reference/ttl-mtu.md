@@ -177,3 +177,7 @@ A custom SIM profile can carry `settings.ttl` / `settings.hl`. When the active p
 - [`dpi.md`](./dpi.md) — the sibling `/local-network/` family, second reference
 - [`custom-dns.md`](./custom-dns.md), [`ip-passthrough.md`](./ip-passthrough.md) — the other two surfaces re-authored in the same pass
 - [`sim-profiles.md`](./sim-profiles.md) — the profile writer behind the override banner
+
+## TTL/HL re-assert
+
+`qmanager_firewall ensure` (poller, every 2 minutes) compares the live rules with the state file in both families and applies it again only on a mismatch, confirmed 3 s later. QCMAP runs `ip6tables -t mangle -F` on a re-dial, which used to drop the IPv6 rules until the next reboot. Without a state file it does nothing, it stays out of the first two minutes of a boot (`qmanager-ttl.service` works then), and a repair that fails is logged once and retried every 30 minutes.

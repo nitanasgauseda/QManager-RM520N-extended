@@ -11,6 +11,7 @@ _WATCH_LOADED=1
 : "${WT_PUBIP:=/tmp/qmanager_pubip.json}"
 : "${WT_OUTAGES:=/etc/qmanager/outages.log}"
 : "${WT_OPEN:=/tmp/qmanager_outage_open}"
+: "${WT_OPEN_KEEP:=/etc/qmanager/outage_open}"   # copy of WT_OPEN that survives a reboot mid-outage
 : "${WT_MONTH:=/etc/qmanager/watch_month.json}"
 : "${WT_HIST_DIR:=/usrdata/qmanager/sighist}"
 : "${WT_RELOAD_FLAG:=/tmp/qmanager_watch_reload}"
@@ -41,7 +42,7 @@ _wt_rt_on=true; _wt_rt_addr=""; _wt_rt_next=0; _wt_rt_seen=-1; _wt_rt_fails=0
 _wt_rt_state=unknown; _wt_rt_since=0; _wt_rt_target=""; _wt_up_now=0
 _wt_rt_hold=0; _wt_lan_sig=""; _wt_lan_next=0
 : "${WT_T2_FLAG:=/tmp/qmanager_tier2_refresh}"
-_wt_iccid=""; _wt_sim_in=""; _wt_sim_boot_done=0
+_wt_iccid=""; _wt_sim_in=""; _wt_sim_out=0; _wt_sim_asked=0; _wt_sim_boot_done=0
 # qm_replace <dest> — stdin replaces <dest> atomically. The temp name comes from mktemp, so a
 # symlink planted at a guessable "<dest>.tmp" is never followed (root writes these files, some in
 # www-data's /etc/qmanager). Empty input leaves <dest> alone; 0644 so the CGIs can still read it.
@@ -116,14 +117,24 @@ _wt_check_sim() {
         _wt_alert sim_change "The SIM card changed: ICCID ...$tail_old is now ...$tail_new (slot ${t2_sim_slot:-1})."
     fi
     [ -n "$cur" ] && _wt_iccid="$cur"
-    # A SIM pulled out while the modem runs.
+    # A SIM pulled out while the modem runs (parse_sim_inserted gives 1, 0 or ""). A slot swap can read
+    # 0 for a few seconds, so the poller re-reads after 30 s and only a 0 still there 15 s after that counts.
+    # With the radio off (CFUN 0/4) the modem may report no card, so that reading says nothing.
+    [ "${t1_cfun:-1}" = "1" ] || { _wt_sim_out=0; return 0; }
     case "${t2_sim_inserted:-}" in
-        true|false)
-            if [ "$_wt_sim_in" = "true" ] && [ "$t2_sim_inserted" = "false" ]; then
+        1) _wt_sim_in=1; _wt_sim_out=0 ;;
+        0)
+            [ "$_wt_sim_in" = "1" ] || return 0
+            if [ "$_wt_sim_out" = "0" ]; then
+                _wt_sim_out="$1"; _wt_sim_asked=0
+            elif [ "$_wt_sim_asked" = "1" ] && [ $(($1 - _wt_sim_asked_at)) -ge 15 ]; then
+                _wt_sim_in=0; _wt_sim_out=0
                 _wt_event "sim_change" "SIM card removed" "warning"
                 _wt_alert sim_change "The SIM card was removed from the modem."
+            elif [ $(($1 - _wt_sim_out)) -ge 30 ] && [ "$_wt_sim_asked" = "0" ]; then
+                _wt_sim_asked=1; _wt_sim_asked_at="$1"
+                [ -L "$WT_T2_FLAG" ] || : > "$WT_T2_FLAG" 2>/dev/null
             fi
-            _wt_sim_in="$t2_sim_inserted"
             ;;
     esac
 }
@@ -275,7 +286,7 @@ _wt_outage_cause() {
     case "${p#-}" in ''|*[!0-9]*) p="" ;; esac
     case "${q#-}" in ''|*[!0-9]*) q="" ;; esac
     if [ "${modem_reachable:-true}" != "true" ]; then echo modem
-    elif [ "${t2_sim_inserted:-}" = "false" ]; then echo sim
+    elif [ "${t2_sim_inserted:-}" = "0" ]; then echo sim
     elif [ "${service_status:-}" = "searching" ]; then echo no_network
     elif [ "${service_status:-}" = "limited" ]; then echo not_registered
     elif [ -n "$p" ] && [ "$p" -le -115 ]; then echo weak_signal
@@ -288,15 +299,28 @@ _wt_check_outage() {
     local now st enb net cause
     case "${conn_internet_available:-}" in true|false) ;; *) return 0 ;; esac
     if [ -z "$_wt_net" ]; then
-        # First reading: an outage open before a poller restart carries on.
+        # The ping daemon starts out "reachable" before its first answer: that must not end an open outage.
+        [ "$conn_internet_available" = "false" ] || [ "${CQ_STREAK_SUCCESS:-0}" -ge 1 ] || return 0
+        # First reading: an outage open before a poller restart or a reboot carries on.
+        if [ ! -s "$WT_OPEN" ] && [ -s "$WT_OPEN_KEEP" ] && [ ! -L "$WT_OPEN_KEEP" ]; then
+            head -n 1 "$WT_OPEN_KEEP" | qm_replace "$WT_OPEN"
+        fi
         _wt_net="$conn_internet_available"
         [ "$_wt_net" = "true" ] && [ -s "$WT_OPEN" ] && _wt_net=false
+        # Down from the first verdict on (no internet since boot) and nothing carried over: it starts now.
+        [ "$_wt_net" = "false" ] && [ ! -s "$WT_OPEN" ] && _wt_net=true
     fi
     [ "$conn_internet_available" = "$_wt_net" ] && return 0
-    _wt_clock_ok || { _wt_net="$conn_internet_available"; return 0; }
+    if ! _wt_clock_ok; then
+        # An outage carried over a reboot is closed once the clock is set, not dropped.
+        [ "$conn_internet_available" = "true" ] && [ -s "$WT_OPEN" ] && return 0
+        _wt_net="$conn_internet_available"
+        return 0
+    fi
     now=$(date +%s)
     if [ "$conn_internet_available" = "false" ]; then
         printf '%s %s %s %s\n' "$now" "${lte_enodeb_id:--}" "${network_type:--}" "$(_wt_outage_cause)" | qm_replace "$WT_OPEN"
+        qm_replace "$WT_OPEN_KEEP" < "$WT_OPEN" 2>/dev/null
     elif [ -s "$WT_OPEN" ]; then
         read -r st enb net cause < "$WT_OPEN"
         case "$st" in ''|*[!0-9]*) ;; *)
@@ -306,7 +330,7 @@ _wt_check_outage() {
             fi
             ;;
         esac
-        rm -f "$WT_OPEN"
+        rm -f "$WT_OPEN" "$WT_OPEN_KEEP"
     fi
     _wt_net="$conn_internet_available"
 }
@@ -633,7 +657,7 @@ watch_check() {
     command -v jq >/dev/null 2>&1 || return 0
     before="$_wt_roam_state"
     _wt_check_outage
-    _wt_check_sim
+    _wt_check_sim "$up"
     [ "${modem_reachable:-true}" = "true" ] && _wt_check_roaming "$up"
     _wt_check_ip "$up"
     _wt_check_remote "$up"

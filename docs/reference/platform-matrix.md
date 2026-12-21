@@ -1135,6 +1135,9 @@ A new unit, `/lib/systemd/system/qmanager-wait-usrdata.service`, ordered
 `Before=opt.mount`, polling the exact predicate `mount(8)` itself needs.
 **`opt.mount`'s own fragment is not touched at all.**
 
+The installer generates this unit, so it has no file in the source tree:
+`cleanup_legacy_scripts` must skip it by name, or the same run deletes it again.
+
 ```ini
 [Unit]
 Description=Wait for /usrdata before opt.mount

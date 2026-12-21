@@ -52,6 +52,8 @@ function savedWait(state: AlertsState): string {
 // never sent to the client — so a rotation (set → set) does NOT move the
 // signature. Clearing the secret inputs after a successful save is therefore
 // the settings card's job, not this sync's.
+// Runtime facts (mailer or curl installed, bot connected) stay out: they change
+// while the user types and would wipe the draft.
 function settingsSignature(state: AlertsState): string {
   const { sms, email, discord, telegram } = state.channels;
   const routing = ALERT_EVENT_ORDER.flatMap((ev) =>
@@ -67,15 +69,12 @@ function settingsSignature(state: AlertsState): string {
     email.sender_email,
     email.recipient_email,
     email.app_password_set,
-    email.msmtp_installed,
     discord.enabled,
     discord.owner_discord_id,
     discord.token_set,
-    discord.connected,
     telegram.enabled,
     telegram.chat_id,
     telegram.token_set,
-    telegram.curl_installed,
     telegram.commands === true,
     telegram.redact === true,
     routing,

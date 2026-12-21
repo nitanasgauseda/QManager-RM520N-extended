@@ -34,4 +34,4 @@ GET: `{success, config, usage: {month, bytes, requests}, last_fire: {t, url, byt
 
 - poller: `. /usr/lib/qmanager/chaff.sh` (with a no-op `chaff_tick` fallback) and one `chaff_tick` call per cycle.
 - sudoers: none.
-- uninstall: remove `/etc/qmanager/chaff.json`, `/usrdata/qmanager/chaff_usage.json`, and `/tmp/qmanager_chaff*`.
+- uninstall: remove `/etc/qmanager/chaff.json`, `/usrdata/qmanager/chaff_usage.json`, and `/tmp/qmanager_chaff*`. Settings and history go only with `--purge`; rules and `/tmp`, `/run` files go on every uninstall.

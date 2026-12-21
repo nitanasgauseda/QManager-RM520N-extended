@@ -25,6 +25,12 @@ export interface BackupRestore extends BackupInspect {
   restored: number;
   needs_reboot: boolean;
   secrets_missing: string[];
+  /** Files left out on purpose or because their content was not valid. */
+  skipped?: string[];
+  /** Profiles whose IMEI belonged to another modem and was emptied. */
+  imei_cleared?: number;
+  /** Services or timers that could not be enabled to match the restored settings. */
+  not_applied?: string[];
 }
 
 export type BackupOutcome<T> = { ok: true; data: T } | { ok: false; code: string };

@@ -495,10 +495,11 @@ parse_sim_status() {
     local raw="$1"
 
     case "$raw" in
+        # First: "NOT READY" also contains "READY".
+        *"NOT INSERTED"*|*"NOT READY"*) t2_sim_status="not_inserted" ;;
         *"READY"*)         t2_sim_status="ready" ;;
         *"SIM PIN"*)       t2_sim_status="pin_required" ;;
         *"SIM PUK"*)       t2_sim_status="puk_required" ;;
-        *"NOT INSERTED"*|*"NOT READY"*) t2_sim_status="not_inserted" ;;
         *ERROR*)           t2_sim_status="error" ;;
         *)                 t2_sim_status="unknown" ;;
     esac

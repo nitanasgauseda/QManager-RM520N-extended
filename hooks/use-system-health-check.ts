@@ -113,6 +113,8 @@ export function useSystemHealthCheck(): UseSystemHealthCheckReturn {
     } catch (e) {
       if (aborted.current) return;
       setError(describe(e));
+      // A fresh object re-arms the poll effect, so one failed read does not end polling.
+      setJob((prev) => (prev ? { ...prev } : prev));
     } finally {
       // Latches false on the first settle. A later poll must never flip it back,
       // or a refresh would redraw the whole surface as skeletons.

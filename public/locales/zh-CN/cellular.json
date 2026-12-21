@@ -2071,6 +2071,7 @@
     },
     "toast": {
       "activate_success": "已切换到「{{name}}」场景。",
+      "activate_partial": "已切换到「{{name}}」场景，但调制解调器拒绝了部分频段锁定。",
       "activate_error": "激活「{{name}}」场景失败。",
       "create_success": "场景创建成功。",
       "create_success_from_profile": "场景已创建。返回您的配置文件并选择它。",

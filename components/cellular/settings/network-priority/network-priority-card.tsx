@@ -39,6 +39,7 @@ import { Skeleton } from "@/components/ui/skeleton";
 import { STATUS_POLL_SLOW_MS, useModemStatus } from "@/hooks/use-modem-status";
 import type { ApplyPhase } from "@/hooks/use-cellular-settings";
 import { authFetch } from "@/lib/auth-fetch";
+import { resolveErrorMessage } from "@/lib/i18n/resolve-error";
 import { SORTABLE_TRANSITION, staggerRowItem, staggerRows } from "@/lib/motion";
 import { cn } from "@/lib/utils";
 import type { NetworkType } from "@/types/modem-status";
@@ -383,7 +384,7 @@ const NetworkPriorityCard = () => {
 
       if (!data.success) {
         toast.error(t(`${K}.toast.save_error`), {
-          description: typeof data.detail === "string" ? data.detail : undefined,
+          description: resolveErrorMessage(t, data.error, data.detail, "") || undefined,
         });
         return;
       }

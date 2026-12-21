@@ -108,6 +108,11 @@ RELOAD_FLAG="/tmp/qmanager_watchcat_reload"
 REVERT_FLAG="/tmp/qmanager_watchcat_revert_sim"
 DISABLED_FLAG="/tmp/qmanager_watchcat_disabled"
 SIM_FAILOVER_FILE="/etc/qmanager/qmanager_sim_failover"
+STEALTH_FILE="/tmp/qmanager_stealth.json"
+# The user turned the radio off on purpose (Cellular Settings, duress); removed on CFUN=1.
+RADIO_OFF_FLAG="/tmp/qmanager_radio_off"
+# Makes the poller re-read carrier, slot, IMSI and ICCID after a SIM swap.
+POLLER_T2_FLAG="/tmp/qmanager_tier2_refresh"
 # Raised by the root broker around long commands; trusted via qm_long_flag_up.
 LONG_RUNNING_FLAG="/run/qmanager_at/long_running"
 PROFILE_APPLY_PID="/tmp/qmanager_profile_apply.pid"
@@ -158,6 +163,12 @@ original_sim_iccid=""
 reboots_this_hour=0
 _rb_next=0                # uptime second at/after which wd_ledger_tick recounts
 cooldown_stale_retries=0
+swap_unconfirmed="false"  # a lock interrupted the Tier 3 settle; finish it on unlock
+_wd_radio_undo=""         # cfun | cops while this daemon holds the radio off / deregistered
+_wd_cfun=""               # last AT+CFUN? answer, "" when unreadable
+_wd_cfun_known=""         # last readable answer
+_wd_cfun_on_n=0           # confirmed "1" answers in a row
+_wd_cfun_next=0           # uptime second of the next read
 
 # =============================================================================
 # CONFIGURATION
@@ -292,6 +303,62 @@ write_state() {
 # HELPERS
 # =============================================================================
 
+# AT+CFUN? at most once a minute, and only while a radio-off marker exists.
+_wd_cfun_read() {
+    local up
+    up=$(_wd_uptime)
+    [ "$up" -ge "$_wd_cfun_next" ] || return 0
+    _wd_cfun_next=$((up + 60))
+    _wd_cfun=$(QCMD_WAIT_MS=5000 qcmd 'AT+CFUN?' 2>/dev/null | grep '+CFUN:' | sed 's/.*: *//' | tr -d '\r ')
+    case "$_wd_cfun" in
+        1) _wd_cfun_known=1; _wd_cfun_on_n=$((_wd_cfun_on_n + 1)) ;;
+        [0-9]|[0-9][0-9]) _wd_cfun_known="$_wd_cfun"; _wd_cfun_on_n=0 ;;
+        *) _wd_cfun=""; _wd_cfun_on_n=0 ;;
+    esac
+}
+
+# rc 0 while the radio is off on purpose. A marker alone is not enough: it can outlive its reason.
+# Stealth: an unreadable CFUN keeps the hold; two confirmed "1" a minute apart end it (rf_off only), so
+# a restore in progress keeps its settle time. Radio-off marker: holds only on a known CFUN 0 or 4.
+_wd_radio_off_wanted() {
+    local st=0
+    [ -s "$STEALTH_FILE" ] && grep -q '"active":true' "$STEALTH_FILE" && st=1
+    if [ "$st" = 0 ] && [ ! -f "$RADIO_OFF_FLAG" ]; then
+        _wd_cfun_next=0; _wd_cfun=""; _wd_cfun_known=""; _wd_cfun_on_n=0
+        return 1
+    fi
+    if [ "$st" = 1 ] && ! grep -q '"mode":"rf_off"' "$STEALTH_FILE"; then
+        return 0
+    fi
+    _wd_cfun_read
+    [ "$st" = 1 ] && [ "$_wd_cfun_on_n" -lt 2 ] && return 0
+    if [ -f "$RADIO_OFF_FLAG" ]; then
+        case "$_wd_cfun_known" in 0|4) return 0 ;; esac
+    fi
+    return 1
+}
+
+# On exit, put back only what this daemon itself took down, and never over a deliberate radio-off.
+_wd_radio_restore() {
+    local what="$_wd_radio_undo" cmd
+    _wd_radio_undo=""
+    case "$what" in
+        cfun) cmd='AT+CFUN=1' ;;
+        cops) cmd='AT+COPS=0' ;;
+        *) return 0 ;;
+    esac
+    [ -f "$RADIO_OFF_FLAG" ] && return 0
+    [ -s "$STEALTH_FILE" ] && grep -q '"active":true' "$STEALTH_FILE" && return 0
+    qlog_warn "Stopped in the middle of a recovery step, sending $cmd"
+    QCMD_WAIT_MS=3000 qcmd "$cmd" >/dev/null 2>&1 || QCMD_WAIT_MS=3000 qcmd "$cmd" >/dev/null 2>&1
+}
+
+# Ask the poller to re-read the SIM identity (never through a planted symlink).
+_wd_poller_refresh() {
+    [ -L "$POLLER_T2_FLAG" ] || ( : > "$POLLER_T2_FLAG" ) 2>/dev/null || touch "$POLLER_T2_FLAG" 2>/dev/null
+    return 0
+}
+
 # Check if maintenance mode is active (any lock condition)
 check_locked() {
     # Explicit maintenance lock
@@ -309,8 +376,8 @@ check_locked() {
     # New-public-IP rotation drops the data context on purpose.
     pid_is "$(cat /tmp/qmanager_ip_rotate.pid 2>/dev/null)" qmanager_ip_rotate && return 0
 
-    # Stealth RF-off cuts cellular on purpose (pid-less: check the active file).
-    [ -s /tmp/qmanager_stealth.json ] && grep -q '"active":true' /tmp/qmanager_stealth.json && return 0
+    # Stealth or a deliberate radio-off cuts cellular on purpose (pid-less: marker files + AT+CFUN?).
+    _wd_radio_off_wanted && return 0
 
     # Profile apply in progress
     if [ -f "$PROFILE_APPLY_PID" ]; then
@@ -440,9 +507,10 @@ execute_tier1() {
     # The PID lets profile_apply judge the flag's owner. touch is the fallback when a
     # www-data copy exists: fs.protected_regular refuses root's O_CREAT write to it.
     printf '%s\n' "$$" > "$RECOVERY_FLAG" 2>/dev/null || touch "$RECOVERY_FLAG"
+    _wd_radio_undo="cops"
     qcmd 'AT+COPS=2' 2>/dev/null
     sleep 2
-    qcmd 'AT+COPS=0' 2>/dev/null
+    qcmd 'AT+COPS=0' 2>/dev/null && _wd_radio_undo=""
     return 0
 }
 
@@ -475,6 +543,7 @@ execute_tier2() {
         qlog_warn "TIER 2 SKIPPED: tower lock active"
         return 1
     fi
+    _wd_cfun_next=0   # a radio turned off meanwhile must be seen now
     if check_locked; then
         qlog_warn "TIER 2: maintenance lock active, radio not toggled"
         return 0
@@ -485,15 +554,17 @@ execute_tier2() {
     fi
 
     local result
+    _wd_radio_undo="cfun"
     result=$(qcmd 'AT+CFUN=0' 2>/dev/null)
     if [ $? -ne 0 ]; then
+        _wd_radio_undo=""
         qlog_error "TIER 2: AT+CFUN=0 failed"
         return 0  # action attempted, enter cooldown
     fi
 
     sleep 3
 
-    qcmd 'AT+CFUN=1' >/dev/null 2>&1
+    qcmd 'AT+CFUN=1' >/dev/null 2>&1 && _wd_radio_undo=""
     wait_for_modem
     return 0
 }
@@ -545,8 +616,10 @@ execute_tier3() {
 
     # Golden Rule SIM swap sequence: CFUN=0 → 2s → QUIMSLOT → 2s → CFUN=1
     local result
+    _wd_radio_undo="cfun"
     result=$(qcmd 'AT+CFUN=0' 2>/dev/null)
     if [ $? -ne 0 ]; then
+        _wd_radio_undo=""
         qlog_error "TIER 3: AT+CFUN=0 failed, aborting SIM failover"
         svc_start qmanager_tower_failover
         return 0  # action attempted
@@ -556,7 +629,7 @@ execute_tier3() {
 
     qcmd "AT+QUIMSLOT=$CFG_BACKUP_SIM_SLOT" >/dev/null 2>&1
     sleep 2
-    qcmd 'AT+CFUN=1' >/dev/null 2>&1
+    qcmd 'AT+CFUN=1' >/dev/null 2>&1 && _wd_radio_undo=""
 
     # Wait for modem to come back
     if ! wait_for_modem; then
@@ -607,6 +680,7 @@ execute_tier3() {
     iccid_suffix=$(printf '%s' "$new_iccid" | tail -c 4)
 
     current_sim_slot="$CFG_BACKUP_SIM_SLOT"
+    _wd_poller_refresh
     qlog_info "TIER 3: Switched to slot $CFG_BACKUP_SIM_SLOT (ICCID: ...$iccid_suffix)"
 
     # Don't write SIM failover state yet — wait for cooldown to verify connectivity
@@ -620,11 +694,12 @@ sim_failover_fallback() {
     append_event "sim_failover" "Backup SIM failed, reverting to slot $original_sim_slot" "warning"
 
     # Golden Rule sequence back to original
+    _wd_radio_undo="cfun"
     qcmd 'AT+CFUN=0' >/dev/null 2>&1
     sleep 2
     qcmd "AT+QUIMSLOT=$original_sim_slot" >/dev/null 2>&1
     sleep 2
-    qcmd 'AT+CFUN=1' >/dev/null 2>&1
+    qcmd 'AT+CFUN=1' >/dev/null 2>&1 && _wd_radio_undo=""
 
     if ! wait_for_modem; then
         qlog_error "SIM failover fallback: modem unresponsive after revert to slot $original_sim_slot"
@@ -655,6 +730,7 @@ sim_failover_fallback() {
     _revert_iccid=$(qcmd 'AT+QCCID' 2>/dev/null | grep '+QCCID:' | sed 's/+QCCID: //g' | tr -d '\r ')
     sim_db_seed_if_absent >/dev/null 2>&1
     sim_db_add "$_revert_iccid"
+    _wd_poller_refresh
     [ -n "$_revert_iccid" ] && auto_apply_profile "$_revert_iccid" "watchdog_revert"
 
     current_sim_slot="$original_sim_slot"
@@ -750,6 +826,16 @@ find_next_tier() {
 
 do_recovery() {
     local action_result=0
+
+    # A radio turned off on purpose, or a maintenance lock raised since the top of this pass, wins over any
+    # tier. Not check_locked: the profile apply our own SIM fallback starts must not cancel the next tier.
+    _wd_cfun_next=0
+    if [ -f "$LOCK_FILE" ] || _wd_radio_off_wanted; then
+        qlog_info "RECOVERY: maintenance lock active, Tier $current_tier not run"
+        [ "$(cat "$RECOVERY_FLAG" 2>/dev/null)" = "$$" ] && rm -f "$RECOVERY_FLAG"
+        state="monitor"; current_tier=0; failure_counter=0
+        return
+    fi
 
     qlog_info "RECOVERY: Executing Tier $current_tier"
     # PID write + touch fallback — see execute_tier1.
@@ -908,6 +994,7 @@ finish_cooldown() {
             # detector treats this SIM as expected, not a physical swap.
             sim_db_seed_if_absent >/dev/null 2>&1
             sim_db_add "$curr_iccid"
+            _wd_poller_refresh
 
             # Auto-apply matching profile for the new SIM
             if [ -n "$curr_iccid" ]; then
@@ -987,7 +1074,7 @@ main() {
     echo $$ > "$PID_FILE"
 
     # Cleanup runs on EXIT; INT/TERM must exit or ash keeps running after the trap.
-    trap 'rm -f "$PID_FILE" "$STATE_TMP" "$RECOVERY_FLAG"; write_state' EXIT
+    trap '_wd_radio_restore; rm -f "$PID_FILE" "$STATE_TMP" "$RECOVERY_FLAG"; write_state' EXIT
     trap 'exit 0' INT TERM
 
     # Read configuration
@@ -1071,6 +1158,13 @@ main() {
             fi
             if [ "$state" != "locked" ]; then
                 qlog_info "Entering LOCKED state (maintenance)"
+                # A swap that has not proved itself yet must still be confirmed or reverted after the lock.
+                if [ "$state" = "cooldown" ] && [ "$current_tier" -eq 3 ] && \
+                    [ "$original_sim_slot" != "null" ] && [ "$current_sim_slot" != "$original_sim_slot" ]; then
+                    swap_unconfirmed="true"
+                else
+                    current_tier=0
+                fi
                 state="locked"
                 # A lock can cut a cooldown short, skipping finish_cooldown's reset.
                 # Drop the recovery flag only if it is ours; profile_apply may own it.
@@ -1091,6 +1185,22 @@ main() {
             failure_counter=0
             cooldown_stale_retries=0
             wd_quality_mark
+            if [ "$swap_unconfirmed" = "true" ]; then
+                swap_unconfirmed="false"
+                local _lk_slot
+                _lk_slot=$(qcmd 'AT+QUIMSLOT?' 2>/dev/null | grep '+QUIMSLOT:' | sed 's/.*: *//' | tr -d '\r ')
+                if [ -n "$_lk_slot" ] && [ "$_lk_slot" != "$current_sim_slot" ]; then
+                    qlog_warn "SIM slot changed to $_lk_slot during the lock, dropping the failover to slot $current_sim_slot"
+                    current_sim_slot="$_lk_slot"
+                    original_sim_slot="null"; original_sim_iccid=""; current_tier=0
+                else
+                    # The lock may have disturbed the link: give the new SIM its full settle time again.
+                    qlog_info "Resuming the settle of slot $current_sim_slot"
+                    printf '%s\n' "$$" > "$RECOVERY_FLAG" 2>/dev/null || touch "$RECOVERY_FLAG"
+                    cooldown_remaining="$SIM_SETTLE_SECS"
+                    state="cooldown"
+                fi
+            fi
         fi
 
         # --- COOLDOWN state ---

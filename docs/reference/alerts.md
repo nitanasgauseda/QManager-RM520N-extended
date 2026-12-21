@@ -275,8 +275,10 @@ The poller calls `detect_data_connection_events` immediately before `check_alert
    - `down` and not already down → start tracking: record `_ae_down_start = now_up`, reset the SMS `connection_lost` latch, remember the pre-outage WAN addresses (`_ae_outage_begin`), re-resolve the wait.
    - `up` and currently down → recovery: run `_ae_handle_restore` (which also records the cleared outage, `_ae_outage_record`), clear the timer.
    - Not down and `ev_link_state` is `up` → refresh the last-seen WAN addresses (`_ae_wan_seen_refresh`, throttled to one read per 30 s).
-6. **While down:** send `connection_lost` once the outage reaches the wait (once per outage, latched by `_ae_lost_sent_sms`).
-7. **Late reboot delivery:** if a reboot was detected at startup but the device came back already connected (never observed "down" by this engine — e.g. a clean user reboot with a fast reconnect), deliver the reboot alert once, here.
+6. **While down:** send `connection_lost` once the outage reaches the wait (once per outage, latched by `_ae_lost_sent_sms`). While the modem is not registered nothing is sent and nothing is latched, so the SMS goes out as soon as it registers.
+7. **Late reboot delivery:** if a reboot was detected at startup but the device came back already connected (never observed "down" by this engine — e.g. a clean user reboot with a fast reconnect), deliver the reboot alert here. It waits for a real ping answer (`CQ_STREAK_SUCCESS` ≥ 1), because `qmanager_ping` reports `reachable=true` before its first probe.
+
+**SMS and registration.** `_ae_sms_ready` reads the poller's radio state, which is up to one poll interval (60 s in Deep) old. "Not registered" therefore means *try again next cycle*. A `connection_restored` SMS is held for up to 600 s (`_AE_RESTORED_SMS_HOLD`) or until the next outage, then gets one last try, which logs it. `LIMSRV` (limited service) does not count as registered.
 
 ### Threshold semantics
 
@@ -430,7 +432,7 @@ Reboot alerts are delivered **post-recovery** (once the device is back online), 
 
 1. Reads the cause from the newest ledger entry.
 2. **Coalesces:** counts `reboot` entries in `crash.log` from the trailing hour (same awk technique as the watchdog's own token bucket). If more than 3 (`_AE_REBOOT_COALESCE_THRESHOLD`), the message becomes *"Device rebooted N times in the last hour"* instead of one message per reboot — a flapping device doesn't spam N notifications.
-3. Fires `reboot` to every effective-send channel (`sms`, `email`, `discord`).
+3. Fires `reboot` to every effective-send channel (`sms`, `email`, `discord`, `telegram`). A channel that fails is retried after 60 s, 3 tries in all; one that succeeded is not repeated. SMS waits for registration and gets one real attempt, since a second could deliver twice.
 
 > ℹ️ NOTE: There is **no** alerting on watchdog *tier transitions*. Only a completed reboot (boot-id change) produces a `reboot` alert. The tiers 1–3 recovery actions are invisible to the alert engine.
 
@@ -670,6 +672,8 @@ An unknown or missing slug gets the generic fallback. A new `cgi_error` slug on 
 ### Form re-seeding, and why the secret inputs are cleared on save
 
 `useAlertsForm` mirrors server truth into local `useState` and re-seeds itself **in place** when that truth changes, via a render-phase sync on a value fingerprint (`settingsSignature` in `use-alerts-form.ts`, which calls the hook's own `discard()`). The page used to force the same re-seed by putting a React `key` on `AlertsBody` — that remounted the whole body on every save, which also destroyed the "Saved!" flash, the active settings tab, the show-password / show-token toggles, keyboard focus, and the log card's fetch state. The key is gone; nothing on this page remounts on save. Full reasoning: [dashboard-state-motion.md](dashboard-state-motion.md) > Part 3.
+
+The fingerprint holds saved settings only. Runtime facts (`msmtp_installed`, `curl_installed`, `discord.connected`) stay out of it: they change while the user types, and installing the mailer used to wipe the address and password just entered.
 
 > ⚠️ WARNING: **`alerts-settings-card.tsx` must clear `app_password` and `bot_token` after a successful save** (`handleSave` calls `form.setAppPassword("")` and `form.setBotToken("")` before `markSaved`), and this is required, not cosmetic. Because `GET` never returns secrets — only `app_password_set` / `token_set` booleans — a **rotation** (an already-set secret replaced with a new one) moves those booleans `true → true` and is therefore invisible to `settingsSignature`. Without the explicit clear, the typed secret stays in the input, `isDirty` (true whenever either secret field is non-blank) never settles, and the Save button stays enabled forever after a successful save. This bug shipped in production: the *first* password a user ever set worked only by accident, because `app_password_set` flipped `false → true` and the old key remounted the field away.
 

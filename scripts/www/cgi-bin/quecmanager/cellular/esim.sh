@@ -67,6 +67,14 @@ if [ "$REQUEST_METHOD" = "GET" ]; then
     fi
     state='null'; [ -s "$STATE" ] && state=$(cat "$STATE")
     job='null'; [ -s "$JOB" ] && job=$(cat "$JOB")
+    # A download silent for 6 minutes (see job_running) still says running:true; report it as
+    # timed out so the page stops polling. Judged on the text already read, so a job that
+    # ends or starts meanwhile is never mislabelled.
+    fixed=$(printf '%s' "$job" | jq -c --argjson now "$(date +%s)" '
+        if type == "object" and .running == true
+            and $now - ((.updated // .started // 0) | tonumber? // 0) >= 360
+        then .running = false | .result = {success: false, error: "timeout"} else . end' 2>/dev/null)
+    [ -n "$fixed" ] && job=$fixed
     jq -n --argjson av "$available" --argjson st "$state" --argjson job "$job" \
         '{success: true, available: $av, state: $st, job: $job}' 2>/dev/null \
         || cgi_error "read_failed" "Could not read the eSIM state"

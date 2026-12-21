@@ -123,6 +123,8 @@ Partial success is a first-class outcome, not an error case — see [Partial app
 
 The page is a **decision surface**, not a form. Every one of the six rows changes radio behaviour, and four of them can drop the connection the browser is using. So the UI is built as grouped rows (the Pixel Settings pattern): each row carries a label, a one-sentence **consequence** line, and its control — and no row is allowed to ship without the consequence sentence. That sentence is what turns "Radio Power: [Normal]" into a decision the user can make without guessing.
 
+A slot switch that verifies but leaves `AT+CFUN=1` unconfirmed is retried once more; if the radio is still off, the reply is `partial_failure` with `cfun` in `failed_fields`.
+
 Nothing on this page reboots the modem. The most disruptive operation, a SIM slot change, is a **radio cycle** (`AT+CFUN=0` → `AT+QUIMSLOT` → `AT+CFUN=1`), which drops the cellular link but leaves the LAN/HTTP path alive — which is why it is safe to run inline inside the CGI request rather than deferred behind a banner the way a real reboot must be.
 
 ---
@@ -462,6 +464,8 @@ AT+QTEMP;+COPS?;+QUIMSLOT?;+CNUM;+QSIMSTAT?;+CPIN?
 ```
 
 **`+QSIMSTAT?` must sit before `+CPIN?`.** `+CPIN?` can return `ERROR` when no SIM is present, and the modem may abort the rest of the compound at that point — which is why `+CPIN?` is last. `+QSIMSTAT?` cannot go last for the same reason, so it takes the slot immediately before it.
+
+**The compound can still fail as a whole.** `qcmd` drops the entire reply when any member answers `ERROR`, whatever the order. When that happens and the modem is reachable, `poll_tier2_split` reads the members in separate calls. A failed `AT+CPIN?` then sets `status: "error"`: at once with no card present, on the second failure in a row with one (a SIM just switched on can be busy).
 
 `parse_sim_inserted()` in `parse_at.sh` reads `+QSIMSTAT: <enable>,<inserted_status>` and populates `t2_sim_inserted` (`1` inserted, `0` not, `""` unknown).
 

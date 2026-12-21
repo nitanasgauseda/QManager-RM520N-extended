@@ -59,11 +59,12 @@ wd_recheck_due() {
 wd_recheck_swap() {
     # wait_for_modem can outlast the normal stale window: publish a long one first.
     write_state 600
+    _wd_radio_undo="cfun"   # the watchcat's exit trap turns the radio back on if it is stopped here
     qcmd 'AT+CFUN=0' >/dev/null 2>&1
     sleep 2
     qcmd "AT+QUIMSLOT=$1" >/dev/null 2>&1
     sleep 2
-    qcmd 'AT+CFUN=1' >/dev/null 2>&1
+    qcmd 'AT+CFUN=1' >/dev/null 2>&1 && _wd_radio_undo=""
     wait_for_modem || return 1
     verify_quimslot "$1" >/dev/null 2>&1
 }
@@ -93,6 +94,7 @@ wd_recheck_start() {
 
     current_sim_slot="$original_sim_slot"
     _iccid=$(wd_recheck_iccid)
+    _wd_poller_refresh
     [ -n "$_iccid" ] || _iccid="$original_sim_iccid"
     # Before the verdict: the primary may need its own APN to come up at all.
     [ -n "$_iccid" ] && auto_apply_profile "$_iccid" "watchdog_failback"
@@ -168,6 +170,7 @@ wd_recheck_failback() {
     _iccid=$(wd_recheck_iccid)
     sim_db_seed_if_absent >/dev/null 2>&1
     [ -n "$_iccid" ] && sim_db_add "$_iccid"
+    _wd_poller_refresh
     svc_start qmanager_tower_failover
     current_sim_slot="$original_sim_slot"
     sim_failover_active="false"
@@ -184,6 +187,7 @@ wd_recheck_return() {
     local _iccid _ts
     current_sim_slot="$recheck_return_slot"
     _iccid=$(wd_recheck_iccid)
+    _wd_poller_refresh
     _ts=$(date +%s)
     jq -n -c --argjson orig "$original_sim_slot" --argjson curr "$current_sim_slot" \
         --argjson ts "$_ts" --arg reason "connectivity_failure" \

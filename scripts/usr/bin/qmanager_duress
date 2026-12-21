@@ -35,6 +35,7 @@ umask 077
 : "${DU_GO:=/run/qmanager_duress.go}"
 : "${DU_LOCK:=/run/qmanager_duress.lock}"
 : "${DU_TS_WAIT:=20}"
+: "${DU_RADIO_OFF:=/tmp/qmanager_radio_off}"
 
 fail() { printf '{"success":false,"error":"%s"}\n' "$1"; exit "${2:-1}"; }
 
@@ -165,8 +166,13 @@ cmd_verify() {
     rm -f "$DU_GUESS"
     self=$(_du_self)
     [ -n "$self" ] || fail no_match
-    : > "$DU_GO" || fail no_match
-    if command -v setsid >/dev/null 2>&1; then
+    ( : > "$DU_GO" ) 2>/dev/null || fail no_match
+    # A transient unit: cert-revert restarts lighttpd, which kills everything left in its cgroup.
+    if command -v systemd-run >/dev/null 2>&1 \
+        && _du_t 10 systemd-run --unit="qm-task-$$" --description="QManager task" --no-block --collect --quiet \
+            "$self" trigger </dev/null >/dev/null 2>&1; then
+        :
+    elif command -v setsid >/dev/null 2>&1; then
         setsid "$self" trigger </dev/null >/dev/null 2>&1 &
     else
         "$self" trigger </dev/null >/dev/null 2>&1 &
@@ -258,7 +264,13 @@ _du_telegram() {
     return $rc
 }
 
-_du_airplane() { _du_t 20 qcmd 'AT+CFUN=4' >/dev/null 2>&1; }
+# The marker is the one any deliberate radio-off leaves (cellular/settings.sh): the watchdog then lets it be.
+_du_airplane() {
+    _du_t 20 qcmd 'AT+CFUN=4' >/dev/null 2>&1 || return 1
+    rm -f "$DU_RADIO_OFF"
+    ( set -C; : > "$DU_RADIO_OFF" ) 2>/dev/null && chmod 644 "$DU_RADIO_OFF"
+    return 0
+}
 
 _du_res=""
 # _du_step <action> <function> — runs when the action is on; one failure never stops the next step.
@@ -283,11 +295,12 @@ cmd_trigger() {
     flock -n 9 2>/dev/null || exit 0
     _du_cfgj=$(_du_cfg)
     _du_step secrets _du_secrets
-    _du_step remote_access _du_remote
     _du_step tailscale _du_tailscale
     _du_step ssh_keys _du_ssh_keys
     _du_step telegram _du_telegram
     _du_step airplane _du_airplane
+    # Last: it restarts lighttpd 2 s later, which ends this process when no transient unit was available.
+    _du_step remote_access _du_remote
     date +%s | _du_put "$DU_FIRED" 600
     [ -f "$DU_CONFIG" ] && _du_edit "$DU_CONFIG" '.enabled = false'
     sync

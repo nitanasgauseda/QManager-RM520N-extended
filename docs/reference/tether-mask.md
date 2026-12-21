@@ -73,3 +73,7 @@ The counters count SYNs, and the modem's own connections also leave through `rmn
 
 - IP ID, TTL-per-device and DPI-level masking: not expressible in iptables.
 - Uninstall: remove `/etc/qmanager/tether_mask` and drain the rules (a reboot also clears them).
+
+## Re-assert
+
+`qmanager_firewall ensure` (poller, every 2 minutes) compares the live rules with the state file in both families and applies it again only on a mismatch, confirmed 3 s later. QCMAP runs `ip6tables -t mangle -F` on a re-dial, which used to drop the IPv6 rules until the next reboot. Without a state file it does nothing, it stays out of the first two minutes of a boot (`qmanager-ttl.service` works then), and a repair that fails is logged once and retried every 30 minutes.

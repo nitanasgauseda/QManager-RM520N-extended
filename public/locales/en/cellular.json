@@ -2071,6 +2071,7 @@
     },
     "toast": {
       "activate_success": "Switched to {{name}} scenario.",
+      "activate_partial": "Switched to {{name}} scenario, but the modem refused some band locks.",
       "activate_error": "Failed to activate {{name}} scenario.",
       "create_success": "Scenario created successfully.",
       "create_success_from_profile": "Scenario created. Return to your profile and select it.",

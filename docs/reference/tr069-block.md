@@ -21,6 +21,8 @@ OUTPUT (`-o rmnet+`), for tcp and udp, send the configured ports to it. IPv4 and
   rebuilds the argv from the validated list, never from caller text.
 - Apply always drains both families first, so re-running leaves no duplicate rule
   (idempotent — safe for boot replay).
+- The CGI reads an empty list as "keep the stored ports", so the card blocks Save while the
+  block is on and no port is listed; otherwise ports the user removed would come back.
 - GET surfaces the live packet counters per direction, so the UI can say whether any
   attempt was actually blocked. `client_running` reports an on-device CWMP/TR-069 process
   but the feature never stops or kills it.
@@ -29,3 +31,5 @@ OUTPUT (`-o rmnet+`), for tcp and udp, send the configured ports to it. IPv4 and
 
 - **Interface matching is position-independent.** `ip6tables` here leaves the `opt` column blank, which shifts the columns of `-vxnL`; the scan therefore finds the `rmnet+ *` (INPUT) or `* rmnet+` (OUTPUT) pair by value, never by column number. Otherwise IPv6 jump rules pile up on every save.
 - **Uninstall** deletes every jump rule that targets the chain (from `iptables -S`, whatever ports it was saved with) before removing the chain.
+- **Re-assert:** `qmanager_firewall ensure` (every 2 minutes) runs `tr069_block_healthy` and applies the state file again when the four jumps or the DROP are missing. Off = no call. A firewall reload never touched this chain.
+- **Drain** reads the ports from INPUT or, when INPUT was flushed, from OUTPUT; otherwise the OUTPUT jumps would stay behind.

@@ -310,7 +310,17 @@ export function useWatchdogForm({
     // The RESULT carries the backend's reason; hook `error` state would be stale here.
     const result = await saveSettings(toPayload(sent));
     setSavingScope(null);
-    if (result.ok) {
+    if (result.ok && result.bootFailure) {
+      // Saved, so the draft goes; the refetch already shows what the device kept.
+      setEdits((prev) => omit(prev, SCOPE_KEYS[scope]));
+      toast.warning(t("watchdog.save.toastOk"), {
+        description: t(
+          result.bootFailure === "enable"
+            ? "watchdog.save.bootEnableFailed"
+            : "watchdog.save.bootDisableFailed",
+        ),
+      });
+    } else if (result.ok) {
       setEdits((prev) => omit(prev, SCOPE_KEYS[scope]));
       (scope === "ladder" ? ladderFlash : detectionFlash).markSaved();
       toast.success(t("watchdog.save.toastOk"));

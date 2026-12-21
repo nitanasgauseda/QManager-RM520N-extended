@@ -274,6 +274,8 @@ export interface StoredScenario {
 export interface ScenarioActivateResponse {
   success: boolean;
   id?: string;
+  /** `partial_band_lock`: the scenario is active, but a band lock was refused. */
+  warning?: string;
   error?: string;
   detail?: string;
 }

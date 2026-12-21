@@ -90,6 +90,13 @@ ts_cmd() {
 # never waits on the network.
 LATEST_CACHE="/tmp/qmanager_tailscale_latest"
 LATEST_URL="https://pkgs.tailscale.com/stable/?mode=json"
+# The compact build updates only to the newest compact release, so that is what it is compared with.
+COMPACT_VERSION_URL="https://github.com/nitanasgauseda/QManager-RM520N-extended/releases/download/tailscale-compact/version.txt"
+TS_COMPACT=0
+if [ "$(cat /usrdata/tailscale/.variant 2>/dev/null)" = compact ]; then
+    TS_COMPACT=1
+    LATEST_CACHE="/tmp/qmanager_tailscale_latest_compact"
+fi
 
 ts_latest_read() {
     [ -f "$LATEST_CACHE" ] && awk 'NR==1 {print $2}' "$LATEST_CACHE" 2>/dev/null
@@ -105,8 +112,13 @@ ts_latest_due() {
 }
 
 ts_latest_refresh() {
-    _body=$(curl -fsS -m 10 "$LATEST_URL" 2>/dev/null) || return 1
-    _ver=$(printf '%s' "$_body" | jq -r '.TarballsVersion // .Version // empty' 2>/dev/null)
+    if [ "$TS_COMPACT" = 1 ]; then
+        _body=$(curl -fsSL -m 15 "$COMPACT_VERSION_URL" 2>/dev/null) || return 1
+        _ver=$(printf '%s' "$_body" | tr -d ' \r\n')
+    else
+        _body=$(curl -fsS -m 10 "$LATEST_URL" 2>/dev/null) || return 1
+        _ver=$(printf '%s' "$_body" | jq -r '.TarballsVersion // .Version // empty' 2>/dev/null)
+    fi
     case "$_ver" in ''|*[!0-9.]*) return 1 ;; esac
     printf '%s %s\n' "$(date +%s)" "$_ver" > "$LATEST_CACHE"
 }

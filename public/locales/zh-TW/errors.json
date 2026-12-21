@@ -81,6 +81,8 @@
   "invalid_scs": "無效的子載波間距值",
   "invalid_sim_slot": "無效的 SIM 卡槽號",
   "invalid_sim_detect": "無效的 SIM 熱插拔偵測值",
+  "invalid_speed": "無效的乙太網路速率限制",
+  "unsupported_speed": "此乙太網路連接埠不支援 2.5 Gbps",
   "invalid_start_time": "無效的開始時間（使用 HH:MM 格式）",
   "invalid_target_mac": "無效的目標 MAC 地址格式",
   "invalid_temp_unit": "無效的溫度單位 — 必須是 C 或 F",
@@ -271,5 +273,6 @@
   "ota_no_staged": "找不到已下載的更新。請重新下載。",
   "ota_staged_changed": "已下載的更新在檢查後發生變更。請重新下載。",
   "ota_check_failed": "無法連線至發佈伺服器。請檢查網路連線。",
-  "ota_rate_limited": "發佈伺服器正在限制要求。請稍後再試。"
+  "ota_rate_limited": "發佈伺服器正在限制要求。請稍後再試。",
+  "invalid_mode": "未知的網路模式"
 }

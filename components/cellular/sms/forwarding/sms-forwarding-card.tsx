@@ -29,7 +29,6 @@ import { SegmentedField } from "@/components/ui/segmented-field";
 import { HintIcon } from "@/components/ui/hint-icon";
 import { staggerRowItem, staggerRows } from "@/lib/motion";
 import type { UseSmsForwardingReturn } from "@/hooks/use-sms-forwarding";
-import type { SmsForwardingData } from "@/types/sms-forwarding";
 import { CARD_FOOT_GUTTER, CARD_SHELL, FORM_SKELETON } from "./shapes";
 
 // =============================================================================
@@ -52,13 +51,18 @@ const SmsForwardingCard = ({ fwd }: { fwd: UseSmsForwardingReturn }) => {
 
   const { saved, markSaved } = useSaveFlash();
   const formId = useId();
-  const [prevData, setPrevData] = useState<SmsForwardingData | null>(null);
+  const [seededKey, setSeededKey] = useState<string | null>(null);
   const [isEnabled, setIsEnabled] = useState(false);
   const [targetPhone, setTargetPhone] = useState("");
 
   // Sync server → local during render (no setState-in-effect; React-Compiler safe).
-  if (data && data !== prevData) {
-    setPrevData(data);
+  // Keyed on the saved VALUES: every poll returns a new object, and re-seeding on
+  // identity would wipe what the user is typing.
+  const savedKey = data
+    ? `${data.settings.enabled}|${data.settings.target_phone}`
+    : null;
+  if (data && savedKey !== seededKey) {
+    setSeededKey(savedKey);
     setIsEnabled(data.settings.enabled);
     setTargetPhone(data.settings.target_phone);
   }

@@ -27,7 +27,7 @@ The poller sources `usr/lib/qmanager/insights.sh` and calls `insights_check` eve
 
 ## Data plan
 
-- Usage = `du_accumulated_rx + du_accumulated_tx` minus `cycle_base`. A cycle starts at local midnight on the billing day (`date -d`); a new cycle re-bases and logs "New billing cycle started".
+- Usage = `du_accumulated_rx + du_accumulated_tx` minus `cycle_base`. A cycle starts at local midnight on the billing day (`date -d`); a new cycle re-bases and logs "New billing cycle started". Nothing is evaluated before the clock is set, and a start that moves by 26 h or less (a timezone change) is the same cycle; both used to reset the month's usage to 0.
 - "Used so far" (`used_gb` in the POST, stored as `used_mb` + `set_at`) re-anchors the base once; a changed `set_at` is the trigger.
 - A Data Used reset (counter goes down) keeps the cycle's usage continuous in a running poller.
 - One alert at `warn_pct` and one at 100 % per cycle (`warned` remembers which).

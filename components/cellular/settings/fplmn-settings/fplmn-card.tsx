@@ -29,6 +29,7 @@ import {
 import { MaterialSymbol } from "@/components/ui/material-symbol";
 import type { MaterialSymbolName } from "@/components/ui/material-symbol";
 import { authFetch } from "@/lib/auth-fetch";
+import { resolveErrorMessage } from "@/lib/i18n/resolve-error";
 import { staggerRowItem } from "@/lib/motion";
 
 import {
@@ -108,6 +109,7 @@ interface FplmnResponse {
   has_entries?: boolean;
   /** 24 hex chars. Fetched by the backend, not yet surfaced — see the header. */
   raw_data?: string;
+  error?: string;
   detail?: string;
 }
 
@@ -174,7 +176,14 @@ export function FPLMNCard() {
           typeof data.has_entries === "boolean" ? data.has_entries : null,
         );
       } else {
-        setFetchError(data.detail || tRef.current(`${K}.errors.read_failed`));
+        setFetchError(
+          resolveErrorMessage(
+            tRef.current,
+            data.error,
+            data.detail,
+            tRef.current(`${K}.errors.read_failed`),
+          ),
+        );
       }
     } catch {
       if (mountedRef.current) {
@@ -210,7 +219,8 @@ export function FPLMNCard() {
         toast.success(t(`${K}.toast.cleared`));
         await fetchStatus(true);
       } else {
-        toast.error(data.detail || t(`${K}.toast.clear_failed`));
+        // Not the code: `crsm_failed` reads as a failed SIM READ, which this is not.
+        toast.error(t(`${K}.toast.clear_failed`));
       }
     } catch {
       if (mountedRef.current) {

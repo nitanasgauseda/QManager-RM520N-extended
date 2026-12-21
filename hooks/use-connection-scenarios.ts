@@ -55,6 +55,10 @@ const CGI_BASE = "/cgi-bin/quecmanager/scenarios";
 
 /** Mutation outcomes; `error` is already translated and safe to toast. */
 export type ScenarioActionResult = { ok: true } | { ok: false; error: string };
+/** `partial`: the scenario is active, but not every band lock was accepted. */
+export type ScenarioActivateResult =
+  | { ok: true; partial: boolean }
+  | { ok: false; error: string };
 export type ScenarioSaveResult =
   | { ok: true; id: string | null }
   | { ok: false; error: string };
@@ -75,7 +79,7 @@ export interface UseConnectionScenariosReturn {
    * For custom scenarios, pass the config so mode + bands are sent to backend.
    * Returns the outcome; a failure carries a translated reason.
    */
-  activateScenario: (id: string, config?: ScenarioConfig) => Promise<ScenarioActionResult>;
+  activateScenario: (id: string, config?: ScenarioConfig) => Promise<ScenarioActivateResult>;
   /**
    * Save a custom scenario definition to the backend.
    * Pass an id to update, omit id for create.
@@ -172,7 +176,7 @@ function useConnectionScenariosInternal({
   // Activate a scenario
   // ---------------------------------------------------------------------------
   const activateScenario = useCallback(
-    async (id: string, config?: ScenarioConfig): Promise<ScenarioActionResult> => {
+    async (id: string, config?: ScenarioConfig): Promise<ScenarioActivateResult> => {
       setIsActivating(true);
 
       try {
@@ -204,7 +208,7 @@ function useConnectionScenariosInternal({
 
         // Optimistic update — backend confirmed success
         if (mountedRef.current) setActiveScenarioId(id);
-        return { ok: true };
+        return { ok: true, partial: data.warning === "partial_band_lock" };
       } catch {
         return { ok: false, error: tr("activate_failed") };
       } finally {

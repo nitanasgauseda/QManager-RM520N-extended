@@ -228,6 +228,15 @@ scenario_apply() {
                 qlog_error "scenario_apply: custom scenario requires mode arg: $id"
                 return 1
             fi
+            # Stored files can be hand-edited or restored: nothing but a known mode and
+            # band numbers may reach the AT port.
+            case "$mode" in
+                AUTO|LTE|NR5G|LTE:NR5G) ;;
+                *) qlog_error "scenario_apply: invalid mode in $id"; return 1 ;;
+            esac
+            case "$lte_bands$nsa_nr_bands$sa_nr_bands" in
+                *[!0-9:]*) qlog_error "scenario_apply: invalid band list in $id"; return 1 ;;
+            esac
             ;;
         *)
             qlog_error "scenario_apply: unknown scenario id: $id"

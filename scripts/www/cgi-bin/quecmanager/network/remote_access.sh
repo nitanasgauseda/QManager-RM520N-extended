@@ -49,7 +49,7 @@ save_ddns)
         dynu) case "$domain" in *[!A-Za-z0-9.-]*) cgi_error "invalid_domain" "Invalid name"; exit 0 ;; esac
               [ "$enabled" = true ] && [ -z "$domain" ] && { cgi_error "invalid_domain" "Invalid name"; exit 0; } ;;
         custom) case "$domain" in https://*) ;; '') [ "$enabled" = true ] && { cgi_error "invalid_domain" "Invalid URL"; exit 0; } ;; *) cgi_error "invalid_domain" "Invalid URL"; exit 0 ;; esac
-                [ "${#domain}" -le 512 ] && [ -z "$(printf '%s' "$domain" | tr -d 'A-Za-z0-9._~:/?#@!$&()*+,;=%{}-')" ] \
+                [ "${#domain}" -le 512 ] && [ "$(printf '%s' "$domain" | tr -d 'A-Za-z0-9._~:/?#@!$&()*+,;=%{}-' | wc -c)" -eq 0 ] \
                     || { cgi_error "invalid_domain" "Invalid URL"; exit 0; } ;;
         *) cgi_error "invalid_provider" "Invalid provider"; exit 0 ;;
     esac

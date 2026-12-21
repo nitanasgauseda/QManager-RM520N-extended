@@ -4,6 +4,8 @@
 #   on [rf_off|deregister]  record the live state, then cut the cellular radio
 #   off                     restore the radio and wait for data to return
 #   status                  print the live active state
+#   clear                   the radio was turned on elsewhere (AT+CFUN=1 confirmed by the caller):
+#                           drop the rf_off state and the radio-off marker; sends no AT command
 #
 # This is an OPERATIONAL action, like a reboot — explicit, never a silent
 # persisted toggle. It cuts cellular data for everyone but NOT the local link
@@ -31,6 +33,7 @@ if [ -f /usr/lib/qmanager/events.sh ]; then . /usr/lib/qmanager/events.sh; else 
 : "${ST_STATE_DIR:=/etc/qmanager}"
 : "${ST_BF_PID:=/tmp/qmanager_band_finder.pid}"
 : "${ST_IR_PID:=/tmp/qmanager_ip_rotate.pid}"
+: "${ST_RADIO_OFF:=/tmp/qmanager_radio_off}"
 : "${ST_PING_HOST:=1.1.1.1}"
 : "${ST_RESTORE_WAIT:=60}"
 
@@ -141,6 +144,7 @@ case "$1" in
             qlog_warn "Stealth off: AT+CFUN=1 did not confirm OK"
             fail cfun_restore_failed
         fi
+        rm -f "$ST_RADIO_OFF"
         if [ "$saved" = "deregister" ]; then
             # Put back the network selection that was active before: a manual operator choice
             # (COPS mode 1 or 4) returns as it was, anything else as automatic. If the modem
@@ -167,6 +171,17 @@ case "$1" in
         append_event stealth "Stealth off: radio restored (data_back=$back, ${waited}s)" info
         qlog_info "Stealth off (data_back=$back waited=${waited}s)"
         jq -n -c --argjson b "$back" --argjson w "$waited" '{success: true, active: false, data_back: $b, waited_s: $w}'
+        ;;
+
+    clear)
+        rm -f "$ST_RADIO_OFF"
+        # CFUN=1 does not undo a deregister (AT+COPS=2), so only rf_off ends here.
+        if _st_is_active && grep -q '"mode":"rf_off"' "$ST_ACTIVE"; then
+            rm -f "$ST_ACTIVE" "$ST_STATE"
+            append_event stealth "Stealth off: the radio was turned on in Cellular Settings" info
+            qlog_info "Stealth cleared (radio turned on elsewhere)"
+        fi
+        echo '{"success":true}'
         ;;
 
     status)

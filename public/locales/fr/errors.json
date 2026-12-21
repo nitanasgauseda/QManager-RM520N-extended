@@ -81,6 +81,8 @@
   "invalid_scs": "Valeur d'espacement des sous-porteuses invalide",
   "invalid_sim_slot": "Numéro d'emplacement SIM invalide",
   "invalid_sim_detect": "Valeur de détection de changement de SIM à chaud invalide",
+  "invalid_speed": "Limite de vitesse Ethernet invalide",
+  "unsupported_speed": "Ce port Ethernet ne prend pas en charge 2,5 Gbit/s",
   "invalid_start_time": "Heure de début invalide (utilisez le format HH:MM)",
   "invalid_target_mac": "Format d'adresse MAC cible invalide",
   "invalid_temp_unit": "Unité de température invalide — doit être C ou F",
@@ -271,5 +273,6 @@
   "ota_no_staged": "Aucune mise à jour téléchargée n'a été trouvée. Téléchargez-la à nouveau.",
   "ota_staged_changed": "La mise à jour téléchargée a changé après sa vérification. Téléchargez-la à nouveau.",
   "ota_check_failed": "Impossible de joindre le serveur de versions. Vérifiez la connexion Internet.",
-  "ota_rate_limited": "Le serveur de versions limite les requêtes. Réessayez plus tard."
+  "ota_rate_limited": "Le serveur de versions limite les requêtes. Réessayez plus tard.",
+  "invalid_mode": "Mode réseau inconnu"
 }

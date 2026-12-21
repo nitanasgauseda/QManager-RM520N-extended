@@ -284,6 +284,17 @@ if [ "$REQUEST_METHOD" = "POST" ]; then
         return $_aw_rc
     }
 
+    # /tmp/qmanager_radio_off marks a radio-off the user asked for; the watchdog leaves it alone.
+    RADIO_OFF="/tmp/qmanager_radio_off"
+    radio_is_off() { [ -e "$RADIO_OFF" ] || ( : > "$RADIO_OFF" ); } 2>/dev/null   # subshell: a failed `: >` exits ash
+    # Root may own the marker (sticky /tmp) and always owns the stealth state: the helper drops both.
+    radio_is_on() {
+        [ -e "$RADIO_OFF" ] || [ -e /tmp/qmanager_stealth.json ] || return 0
+        rm -f "$RADIO_OFF" 2>/dev/null
+        $_SUDO ${_SUDO:+-n} /usr/bin/qmanager_stealth clear </dev/null >/dev/null 2>&1 \
+            || qlog_warn "Could not clear the radio-off state"
+    }
+
     # --- Extract fields (use "unset" sentinel for missing keys) ---
     SIM_SLOT=$(printf '%s' "$POST_DATA" | jq -r 'if has("sim_slot") then (.sim_slot | tostring) else "unset" end')
     CFUN=$(printf '%s' "$POST_DATA" | jq -r 'if has("cfun") then (.cfun | tostring) else "unset" end')
@@ -482,6 +493,7 @@ if [ "$REQUEST_METHOD" = "POST" ]; then
             if [ -z "$sim_switch_verified" ]; then
                 # One full-discipline retry of the write, then re-verify.
                 qlog_warn "SIM procedure: QUIMSLOT read-back != $SIM_SLOT after 10 tries; retrying write once"
+                sim_cfun_restored=""
                 qcmd 'AT+CFUN=0' >/dev/null 2>&1
                 sleep 2
                 qcmd "AT+QUIMSLOT=$SIM_SLOT" >/dev/null 2>&1
@@ -493,6 +505,20 @@ if [ "$REQUEST_METHOD" = "POST" ]; then
                 fi
                 sim_switch_verified=$(verify_quimslot "$SIM_SLOT")
             fi
+
+            # The radio must be back on before the switch counts as done (step 6 decides when the
+            # request carries its own cfun).
+            if [ -z "$sim_cfun_restored" ] && [ "$CFUN" = "unset" ]; then
+                sleep 2
+                if at_write 'AT+CFUN=1'; then
+                    qlog_info "SIM procedure: CFUN=1 restored on retry"
+                    sim_cfun_restored="1"
+                else
+                    qlog_error "SIM procedure: radio still off, CFUN=1 not confirmed (rc=$_aw_rc)"
+                    errors="${errors}cfun,"
+                fi
+            fi
+            [ -n "$sim_cfun_restored" ] && radio_is_on
 
             if [ -n "$sim_switch_verified" ]; then
                 qlog_info "SIM procedure: QUIMSLOT=$SIM_SLOT verified active"
@@ -531,6 +557,7 @@ if [ "$REQUEST_METHOD" = "POST" ]; then
             sleep "$CMD_GAP"
             if at_write "AT+CFUN=$CFUN"; then
                 qlog_info "Set CFUN=$CFUN"
+                if [ "$CFUN" = "1" ]; then radio_is_on; else radio_is_off; fi
                 applied="${applied}cfun,"
             else
                 qlog_error "Failed to set CFUN=$CFUN (rc=$_aw_rc)"

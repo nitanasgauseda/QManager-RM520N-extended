@@ -81,6 +81,8 @@
   "invalid_scs": "Valor de espaciado de subportadora no válido",
   "invalid_sim_slot": "Número de ranura SIM no válido",
   "invalid_sim_detect": "Valor de detección de cambio en caliente de SIM no válido",
+  "invalid_speed": "Límite de velocidad Ethernet no válido",
+  "unsupported_speed": "Este puerto Ethernet no admite 2,5 Gbps",
   "invalid_start_time": "Hora de inicio no válida (usa el formato HH:MM)",
   "invalid_target_mac": "Formato de dirección MAC de destino no válido",
   "invalid_temp_unit": "Unidad de temperatura no válida: debe ser C o F",
@@ -271,5 +273,6 @@
   "ota_no_staged": "No se encontró ninguna actualización descargada. Descárgala de nuevo.",
   "ota_staged_changed": "La actualización descargada cambió tras comprobarse. Descárgala de nuevo.",
   "ota_check_failed": "No se pudo contactar con el servidor de versiones. Revisa la conexión a internet.",
-  "ota_rate_limited": "El servidor de versiones está limitando las solicitudes. Inténtalo de nuevo más tarde."
+  "ota_rate_limited": "El servidor de versiones está limitando las solicitudes. Inténtalo de nuevo más tarde.",
+  "invalid_mode": "Modo de red desconocido"
 }

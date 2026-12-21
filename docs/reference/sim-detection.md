@@ -452,6 +452,11 @@ This is the **only** site that creates a fresh, undismissed record.
 sim_registry_refresh_active "$boot_iccid" "$t2_carrier" "$boot_phone_number"
 ```
 
+Skipped unless the SIM is `ready` and `boot_iccid` is known to belong to it:
+after a slot change (a new `+QUIMSLOT?` value, or `/tmp/qmanager_tier2_refresh`,
+which the watchdog also touches after a swap) `read_sim_identity` must succeed
+first. Otherwise the new SIM's carrier lands on the old SIM's record.
+
 Change-gated inside the library, so a steady state does not write on every
 Tier 2 cycle. It also acts as the **backfill path**: if no record exists yet
 (a SIM already in `known_iccids` from before the registry existed and never

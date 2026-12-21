@@ -17,6 +17,7 @@ _INTEGRITY_LOADED=1
 : "${IT_PID:=/tmp/qmanager_integrity.pid}"
 : "${IT_PROGRESS:=/tmp/qmanager_integrity.json}"
 : "${IT_VERSION_FILE:=/etc/qmanager/VERSION}"
+: "${IT_PENDING:=$IT_VERSION_FILE.pending}"
 : "${IT_BIN:=/usr/bin/qmanager_integrity}"
 : "${IT_UPTIME:=/proc/uptime}"
 : "${IT_CAP:=200}"
@@ -140,12 +141,14 @@ integrity_config() {
     printf '%s\n' "$c"
 }
 
-# Installed QManager version, read the way update.sh does.
+# Installed QManager as "version@mtime of the VERSION file": every install writes that file, so a
+# reinstall of the same version counts as an update too.
 integrity_version() {
-    local v=""
+    local v="" m
     [ -f "$IT_VERSION_FILE" ] && v=$(tr -d '[:space:]' < "$IT_VERSION_FILE" 2>/dev/null)
     [ -n "$v" ] || v="0.0.0"
-    printf '%s' "$v"
+    m=$(stat -c %Y "$IT_VERSION_FILE" 2>/dev/null)
+    printf '%s@%s' "$v" "${m:-0}"
 }
 
 # "at files version" from a baseline-format file header (default: the baseline); fails when it is not one.
@@ -219,6 +222,25 @@ integrity_rebase_group() {
         grp($1) == "qmanager" { print }' "$1" "$2" | LC_ALL=C sort > "$3"
 }
 
+# integrity_alertable <diff> <current scan> <qmanager: true|false> — the diff lines worth an alert. With false
+# (an install is under way) the qmanager group is left out. What QManager itself changes at run time is never
+# alertable: its own boot links, the schedule timers, and the web console unit copied from /usr/lib/qmanager.
+integrity_alertable() {
+    awk -F'\t' -v cur="$2" -v qm="$3" '
+        BEGIN {
+            while ((getline line < cur) > 0)
+                if (index(line, "/usr/lib/qmanager/qmanager-console.service|") == 1) { split(line, c, "|"); csha = c[2] }
+        }
+        $4 == "qmanager" {
+            if (qm != "true") next
+            split($6, r, "|"); n = split($2, a, "/"); b = a[n]
+            if ($2 ~ /^\/lib\/systemd\/system\/[^\/]*\.wants\/qmanager/ && r[2] == "link:/lib/systemd/system/" b) next
+            if ($2 ~ /^\/lib\/systemd\/system\/qmanager-[a-z-]*\.timer$/) next
+            if ($2 == "/lib/systemd/system/qmanager-console.service" && ($3 == "R" || (csha != "" && r[2] == csha))) next
+        }
+        { print }' "$1"
+}
+
 # integrity_result <diff> <checked_at> <duration> <files> <baseline_at> <qm_updated> — the result JSON on stdout.
 integrity_result() {
     jq -n -c -R --argjson cap "$IT_CAP" --argjson ck "$2" --argjson du "$3" --argjson fl "$4" \
@@ -236,7 +258,8 @@ integrity_result() {
 }
 
 # integrity_alert_text <diff> — one line about the changes (accounts, startup, qmanager first); empty when none.
-# QManager files changed by an update were re-baselined before the diff, so any left here are unexpected.
+# QManager files changed by an update were re-baselined before the diff, and integrity_alertable dropped
+# what QManager changes itself, so any left here are unexpected.
 integrity_alert_text() {
     jq -n -r -R '
         [inputs | split("\t")] as $d

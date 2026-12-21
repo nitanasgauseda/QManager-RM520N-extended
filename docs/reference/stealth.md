@@ -28,3 +28,9 @@ action, not a persisted toggle. Off by default.
 ## Restore details
 
 `on` saves `cops_mode` and the sanitised `cops_args` (`<mode>,<fmt>,"<oper>"[,<act>]`) beside `cfun`. `off` sends `AT+CFUN=1` first and, if the modem does not confirm, **stays active** and returns `cfun_restore_failed` so it can be retried. For `deregister` it then puts the network selection back: a manual choice (COPS mode 1 or 4) returns as saved, anything else as `AT+COPS=0`. The saved-state file is deleted once restored. Uninstall runs `qmanager_stealth off` before the services stop, so a removed QManager never leaves the radio off.
+
+## Radio turned on elsewhere
+
+`cellular/settings.sh` calls `qmanager_stealth clear` after a confirmed `AT+CFUN=1` (radio set to Normal, or a SIM slot switch). It ends an `rf_off` stealth and removes `/tmp/qmanager_radio_off`; it sends no AT command. A `deregister` stealth stays active, because `CFUN=1` does not undo `AT+COPS=2`.
+
+`/tmp/qmanager_radio_off` (empty, made by www-data or root) means the user turned the radio off on purpose with `AT+CFUN=0` or `4`. The watchdog holds back only while the marker exists **and** the modem reports 0 or 4. www-data cannot delete a root-owned file in sticky `/tmp`, so removal goes through `clear`; `off` removes it too.

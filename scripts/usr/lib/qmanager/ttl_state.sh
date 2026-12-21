@@ -26,6 +26,7 @@
 #   ttl_state_write_persisted   — atomic write (or remove if both 0)
 #   ttl_state_apply             — clear old rules, insert new ones
 #   ttl_state_clear             — apply 0 0 + remove file
+#   ttl_state_healthy           — 0 when off, or when the live rules match the file
 # =============================================================================
 
 [ -n "$_TTL_STATE_LOADED" ] && return 0
@@ -233,6 +234,27 @@ ttl_state_apply() {
         done
     fi
 
+    return 0
+}
+
+# =============================================================================
+# ttl_state_healthy — do the live TTL and HL match the state file?
+# =============================================================================
+# QCMAP runs `ip6tables -t mangle -F` on a re-dial. Off = healthy, no iptables call. A family
+# that cannot be read is skipped.
+ttl_state_healthy() {
+    local ttl hl live
+    [ -f "$TTL_STATE_FILE" ] || return 0
+    set -- $(ttl_state_read_persisted)
+    ttl="$1"; hl="$2"
+    [ "$ttl" -eq 0 ] && [ "$hl" -eq 0 ] && return 0
+    live=$(ttl_state_read_live)
+    if [ "${live% *}" != "$ttl" ]; then
+        run_iptables -w 5 -t mangle -vnL POSTROUTING >/dev/null 2>&1 && return 1
+    fi
+    if [ "${live#* }" != "$hl" ]; then
+        run_ip6tables -w 5 -t mangle -vnL POSTROUTING >/dev/null 2>&1 && return 1
+    fi
     return 0
 }
 

@@ -17,6 +17,7 @@ _HP_LOADED=1
 : "${HP_PID:=/tmp/qmanager_honeypot.pid}"
 : "${HP_STATE:=/tmp/qmanager_honeypot.json}"
 : "${HP_PORTS:=/tmp/qmanager_honeypot_ports}"
+: "${HP_V6:=/tmp/qmanager_honeypot_v6}"
 : "${HP_HITS:=/tmp/qmanager_honeypot_hits}"
 : "${HP_ALERTS:=/tmp/qmanager_honeypot_alerts}"
 : "${HP_FAIL:=/tmp/qmanager_honeypot_fail}"
@@ -89,7 +90,7 @@ hp_config() {
                 then ([.ports[] | select(type == "number" and . == floor and . >= 1 and . <= 9999)] | unique | .[0:8])
                 else [22, 23, 2323, 8080] end),
         autoban: (.autoban != false),
-        ban_after: (if (.ban_after | type) == "number" and . >= 1 and . <= 100 and . == floor then .ban_after else 3 end)
+        ban_after: (.ban_after | if type == "number" and . >= 1 and . <= 100 and . == floor then . else 3 end)
     }' "$HP_CONFIG" 2>/dev/null)
     [ -n "$c" ] || c='{"enabled":false,"ports":[22,23,2323,8080],"autoban":true,"ban_after":3}'
     printf '%s\n' "$c"
@@ -229,6 +230,7 @@ _hp_rules_on_tool() {
 hp_rules_off() {
     _hp_rules_off_tool iptables
     command -v ip6tables >/dev/null 2>&1 && _hp_rules_off_tool ip6tables
+    rm -f "$HP_V6"
     return 0
 }
 
@@ -244,8 +246,16 @@ hp_rules_on() {
             _hp_rules_off_tool ip6tables
         fi
     fi
+    # hp_rules_check reads this: without ip6tables nat the IPv6 set can never be built.
+    printf '%s\n' "$v6" | _hp_write "$HP_V6"
     printf '%s' "$v6"
     return 0
+}
+
+# True when an IPv6 set should be live: a listener takes IPv6 and the last build did not find it impossible.
+_hp_v6_wanted() {
+    [ "$(cat "$HP_V6" 2>/dev/null)" = no ] && return 1
+    awk '$4 == 6 { f = 1 } END { exit !f }' "$HP_PORTS"
 }
 
 # hp_rules_check — 0 when the hooks match what should be there (flag and listeners), 1 otherwise.
@@ -254,8 +264,8 @@ hp_rules_check() {
     [ -f "$HP_FLAG" ] && [ -s "$HP_PORTS" ] && want=1
     for t in iptables ip6tables; do
         command -v "$t" >/dev/null 2>&1 || continue
-        if [ "$t" = ip6tables ] && { [ "$want" = 0 ] || ! awk '$4 == 6 { f = 1 } END { exit !f }' "$HP_PORTS"; }; then
-            # No IPv6 listener: the hooks must not exist.
+        if [ "$t" = ip6tables ] && { [ "$want" = 0 ] || ! _hp_v6_wanted; }; then
+            # No IPv6 listener or no ip6tables nat: the hooks must not exist.
             "$t" -w 5 -t nat -C PREROUTING -i "$HP_WAN" -j QMANAGER_HP 2>/dev/null && return 1
             continue
         fi

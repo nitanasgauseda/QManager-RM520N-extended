@@ -127,6 +127,29 @@ if [ "$REQUEST_METHOD" = "GET" ]; then
         pending_version=$(tr -d '[:space:]' < "$VERSION_PENDING" 2>/dev/null)
     fi
 
+    # Running or staged download. Read before the GitHub check, so a failed check does not hide a running install.
+    download_state="null"
+    staged_tarball="/tmp/qmanager_stage/qmanager.tar.gz"
+    staged_version_file="/tmp/qmanager_stage/version"
+
+    if [ -f "$PID_FILE" ]; then
+        pid=$(cat "$PID_FILE" 2>/dev/null)
+        if pid_alive "$pid" && [ -f "$STATUS_FILE" ]; then
+            download_state=$(cat "$STATUS_FILE" 2>/dev/null)
+        fi
+    elif [ -f "$staged_tarball" ] && [ -f "$staged_version_file" ]; then
+        staged_ver=$(cat "$staged_version_file" 2>/dev/null)
+        staged_size=$(du -k "$staged_tarball" 2>/dev/null | awk '{printf "%.1f MB", $1/1024}')
+        download_state=$(jq -n \
+            --arg status "ready" \
+            --arg version "$staged_ver" \
+            --arg message "Download verified ($staged_size)" \
+            --arg size "$staged_size" \
+            '{status: $status, version: $version, message: $message, size: $size}')
+    fi
+
+    printf '%s' "$download_state" | jq -e . >/dev/null 2>&1 || download_state="null"
+
     if ! http_api_fetch "$api_url" "$tmp_body" "$tmp_headers"; then
         rm -f "$tmp_body" "$tmp_headers"
         jq -n \
@@ -134,14 +157,14 @@ if [ "$REQUEST_METHOD" = "GET" ]; then
             --argjson prerelease "$include_prerelease" \
             --arg auto_en "$auto_enabled" \
             --arg auto_time "$auto_time" \
-            --argjson pif "$([ -n "$pending_version" ] && echo true || echo false)" \
+            --argjson ds "$download_state" --argjson pif "$([ -n "$pending_version" ] && echo true || echo false)" \
             --arg pv "$pending_version" \
             '{
                 success: true, current_version: $cv,
                 latest_version: null, update_available: false,
                 changelog: null, current_changelog: null,
                 download_url: null, download_size: null,
-                available_versions: [], download_state: null,
+                available_versions: [], download_state: $ds,
                 include_prerelease: ($prerelease == 1),
                 auto_update_enabled: ($auto_en == "1"),
                 auto_update_time: $auto_time,
@@ -172,14 +195,14 @@ if [ "$REQUEST_METHOD" = "GET" ]; then
             --arg err "$wait_msg" \
             --arg auto_en "$auto_enabled" \
             --arg auto_time "$auto_time" \
-            --argjson pif "$([ -n "$pending_version" ] && echo true || echo false)" \
+            --argjson ds "$download_state" --argjson pif "$([ -n "$pending_version" ] && echo true || echo false)" \
             --arg pv "$pending_version" \
             '{
                 success: true, current_version: $cv,
                 latest_version: null, update_available: false,
                 changelog: null, current_changelog: null,
                 download_url: null, download_size: null,
-                available_versions: [], download_state: null,
+                available_versions: [], download_state: $ds,
                 include_prerelease: ($prerelease == 1),
                 auto_update_enabled: ($auto_en == "1"),
                 auto_update_time: $auto_time,
@@ -211,27 +234,6 @@ if [ "$REQUEST_METHOD" = "GET" ]; then
         current_changelog=$(echo "$api_response" | jq -r \
             --arg cv "$current_version" \
             '[ .[] | select(.tag_name == $cv) ] | .[0].body // empty')
-    fi
-
-    # Detect staged download state
-    download_state="null"
-    staged_tarball="/tmp/qmanager_stage/qmanager.tar.gz"
-    staged_version_file="/tmp/qmanager_stage/version"
-
-    if [ -f "$PID_FILE" ]; then
-        pid=$(cat "$PID_FILE" 2>/dev/null)
-        if pid_alive "$pid" && [ -f "$STATUS_FILE" ]; then
-            download_state=$(cat "$STATUS_FILE" 2>/dev/null)
-        fi
-    elif [ -f "$staged_tarball" ] && [ -f "$staged_version_file" ]; then
-        staged_ver=$(cat "$staged_version_file" 2>/dev/null)
-        staged_size=$(du -k "$staged_tarball" 2>/dev/null | awk '{printf "%.1f MB", $1/1024}')
-        download_state=$(jq -n \
-            --arg status "ready" \
-            --arg version "$staged_ver" \
-            --arg message "Download verified ($staged_size)" \
-            --arg size "$staged_size" \
-            '{status: $status, version: $version, message: $message, size: $size}')
     fi
 
     # Build available_versions list from API response

@@ -43,4 +43,4 @@ POST `run` / `stop` return the helper's JSON (`already_running`, `not_running`, 
 ## Needs from the installer (not in this change)
 
 - sudoers: `www-data ALL=(root) NOPASSWD: /usr/bin/qmanager_band_finder`
-- uninstall: remove `/etc/qmanager/band_finder*.json` and `/tmp/qmanager_band_finder*`.
+- uninstall: remove `/etc/qmanager/band_finder*.json` and `/tmp/qmanager_band_finder*`. Settings and history go only with `--purge`; rules and `/tmp`, `/run` files go on every uninstall.

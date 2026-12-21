@@ -992,15 +992,15 @@ update_system_health() {
 # Holds steady (no reset) when ping data is unavailable ("null") — avoids
 # resetting the timer just because the ping daemon hasn't started yet.
 update_conn_uptime() {
+    # Uptime, not $SECONDS: that follows the wall clock, which jumps from 1970 after boot.
+    [ "${_MONO_TOP:-0}" -gt 0 ] || return 0
     if [ "$conn_internet_available" = "true" ]; then
         # Internet is reachable — start or continue counting
         if [ "$conn_start_time" -eq 0 ] 2>/dev/null; then
-            conn_start_time=$SECONDS
+            conn_start_time=$_MONO_TOP
             qlog_debug "Connection uptime timer started"
         fi
-        local now
-        now=$SECONDS
-        conn_uptime_seconds=$((now - conn_start_time))
+        conn_uptime_seconds=$((_MONO_TOP - conn_start_time))
     elif [ "$conn_internet_available" = "false" ]; then
         # Internet confirmed down — reset timer
         if [ "$conn_start_time" -gt 0 ] 2>/dev/null; then
@@ -1191,6 +1191,14 @@ collect_boot_data() {
     # Order is deterministic: first 15-digit line = IMEI, second = IMSI.
     # =========================================================================
     result=$(qcmd 'AT+CVERSION;+CGMM;+CGSN;+CIMI;+QCCID;+CNUM;+QGETCAPABILITY' 2>/dev/null)
+    # qcmd drops the whole reply on one ERROR, and a missing or PIN-locked SIM answers one. Read the
+    # modem's own fields without the SIM; Tier 2 picks the SIM identity up once the card answers.
+    if [ -z "$result" ]; then
+        result=$(qcmd 'AT+CVERSION;+CGMM;+CGSN;+QGETCAPABILITY' 2>/dev/null)
+        [ -n "$result" ] && result="$result
+$(QCMD_QUIET=1 QCMD_WAIT_MS=5000 qcmd 'AT+CIMI' 2>/dev/null)
+$(QCMD_QUIET=1 QCMD_WAIT_MS=5000 qcmd 'AT+QCCID' 2>/dev/null)"
+    fi
 
     if [ -n "$result" ]; then
         # CVERSION: prefixed lines — parsers already grep by prefix
@@ -1468,15 +1476,22 @@ retry_boot_qmap() {
 # =============================================================================
 read_sim_identity() {
     local result new_imsi new_iccid
-    result=$(qcmd 'AT+CIMI;+QCCID' 2>/dev/null)
+    result=$(QCMD_QUIET=1 qcmd 'AT+CIMI;+QCCID' 2>/dev/null)
     [ -z "$result" ] && return 0
 
     new_imsi=$(printf '%s\n' "$result" | tr -d '\r' | grep -x '[0-9]\{15\}' | head -1)
     new_iccid=$(printf '%s\n' "$result" | grep '+QCCID:' | sed 's/+QCCID: //g' | tr -d '\r ')
 
     [ -n "$new_imsi" ] && boot_imsi="$new_imsi"
-    [ -n "$new_iccid" ] && boot_iccid="$new_iccid"
+    if [ -n "$new_iccid" ]; then
+        boot_iccid="$new_iccid"
+        _sim_id_pending=0
+    fi
+    return 0
 }
+# 1 while boot_iccid may not belong to the SIM in the active slot (slot change, or no SIM answered yet).
+_sim_id_pending=0
+_sim_id_slot=""
 
 # =============================================================================
 # TIER 1: HOT DATA (every cycle)
@@ -1620,6 +1635,39 @@ sim_pin_autounlock() {
     pin=""
 }
 
+# The Tier 2 status compound failed: one member (CNUM or CPIN? with a missing or PIN-locked SIM) makes
+# qcmd drop every answer. Read the members apart; sets _t2_split. rc 1 = the modem itself is not answering.
+_t2_split=""
+_cpin_fail=0
+poll_tier2_split() {
+    local r ins cpin
+    # Radio off: the SIM may be powered down too, so its answers prove nothing. Keep the last known state.
+    if [ "$t1_cfun" = "0" ]; then
+        _t2_split=$(QCMD_WAIT_MS=5000 qcmd 'AT+QTEMP;+QUIMSLOT?' 2>/dev/null)
+        [ -n "$_t2_split" ]; return
+    fi
+    _t2_split=$(QCMD_WAIT_MS=5000 qcmd 'AT+QTEMP;+QUIMSLOT?;+QSIMSTAT?' 2>/dev/null)
+    [ -n "$_t2_split" ] || return 1
+    ins=$(printf '%s\n' "$_t2_split" | grep '+QSIMSTAT:' | head -1 | tr -d ' \r')
+    for r in 'AT+COPS?' 'AT+CNUM'; do
+        _t2_split="$_t2_split
+$(QCMD_QUIET=1 QCMD_WAIT_MS=5000 qcmd "$r" 2>/dev/null)"
+    done
+    cpin=$(QCMD_QUIET=1 QCMD_WAIT_MS=5000 qcmd 'AT+CPIN?' 2>/dev/null)
+    if [ -n "$cpin" ]; then
+        _cpin_fail=0
+        _t2_split="$_t2_split
+$cpin"
+        return 0
+    fi
+    # A SIM just switched on can answer "busy": with a card present, only a second failure counts.
+    _cpin_fail=$((_cpin_fail + 1))
+    case "$ins" in *,1) [ "$_cpin_fail" -ge 2 ] || return 0 ;; esac
+    t2_sim_status="error"
+    errors="sim_not_inserted"
+    return 0
+}
+
 poll_tier2() {
     local result
     retry_boot_qmap
@@ -1629,7 +1677,12 @@ poll_tier2() {
     # ensures earlier responses (QTEMP, COPS, QUIMSLOT, CNUM, QSIMSTAT) are
     # preserved even if the modem aborts on CPIN ERROR. QSIMSTAT? must sit
     # BEFORE CPIN? for the same reason it can't go last itself.
-    result=$(qcmd 'AT+QTEMP;+COPS?;+QUIMSLOT?;+CNUM;+QSIMSTAT?;+CPIN?' 2>/dev/null)
+    result=$(QCMD_QUIET=1 qcmd 'AT+QTEMP;+COPS?;+QUIMSLOT?;+CNUM;+QSIMSTAT?;+CPIN?' 2>/dev/null)
+    if [ -n "$result" ]; then
+        _cpin_fail=0
+    elif [ "$modem_reachable" = "true" ]; then
+        poll_tier2_split && result="$_t2_split"
+    fi
 
     if [ -n "$result" ]; then
         parse_temperature "$result"
@@ -1655,17 +1708,24 @@ poll_tier2() {
         if [ -n "$cpin_line" ]; then
             parse_sim_status "$cpin_line"
             [ "$t2_sim_status" = "pin_required" ] && sim_pin_autounlock
-        elif printf '%s\n' "$result" | grep -q 'CME ERROR'; then
-            t2_sim_status="error"
-            errors="sim_not_inserted"
-            # A locked SIM can error +CNUM and abort the compound before +CPIN? answers.
-            sim_pin_autounlock check
         fi
+
+        # After a slot change (or while no ICCID is known) the reply above belongs to another SIM than
+        # boot_iccid: read the identity first, and write no registry record until it is known.
+        if [ "$t2_sim_slot" != "$_sim_id_slot" ]; then
+            [ -n "$_sim_id_slot" ] && _sim_id_pending=1
+            _sim_id_slot="$t2_sim_slot"
+        fi
+        [ -n "$boot_iccid" ] || _sim_id_pending=1
+        [ "$_sim_id_pending" = 1 ] && read_sim_identity
 
         # Registry refresh (c): scoped carrier/phone_number update on the
         # ACTIVE record only — never touches dismissed/first_seen. No-ops
         # internally (no write) when neither value changed since last cycle.
-        sim_registry_refresh_active "$boot_iccid" "$t2_carrier" "$boot_phone_number"
+        # Only with a ready SIM: a pulled or locked one reads as an empty carrier and would erase the record.
+        # With the radio off the carrier reads empty as well.
+        [ "$_sim_id_pending" = 1 ] || [ "$t2_sim_status" != "ready" ] || [ "${t1_cfun:-1}" != "1" ] || \
+            sim_registry_refresh_active "$boot_iccid" "$t2_carrier" "$boot_phone_number"
     fi
     sleep "$SIP_DELAY"
 
@@ -1735,6 +1795,7 @@ poll_tier2() {
 
 determine_service_status() {
     # Reset every cycle so a stale value cannot survive ambiguous inputs.
+    local parsed="$service_status"
     service_status="unknown"
 
     if [ "$modem_reachable" != "true" ]; then
@@ -1743,6 +1804,12 @@ determine_service_status() {
 
     if [ "$t2_sim_status" = "not_inserted" ] || [ "$t2_sim_status" = "error" ]; then
         service_status="sim_error"
+        return
+    fi
+
+    # LIMSRV: camped on a cell but not registered, however good its signal is.
+    if [ "$parsed" = "limited" ]; then
+        service_status="limited"
         return
     fi
 
@@ -2832,10 +2899,6 @@ poll_cycle() {
         # Tier 2 (warm data + SIM state + CFUN)
         if [ "$_t2" = "1" ]; then
             _T2_LAST_MONO="$_MONO_TOP"
-            poll_tier2
-            read_sim_state
-            [ "$force_tier2" = "true" ] && read_sim_identity
-
             # CFUN — standalone query (compound commands timeout in CFUN=0).
             # Cadence is Tier 2 because airplane-mode toggles are user-driven and rare.
             local cfun_result
@@ -2845,6 +2908,10 @@ poll_cycle() {
                 cfun_val=$(printf '%s\n' "$cfun_result" | grep '+CFUN:' | head -1 | tr -d '\r' | awk -F': ' '{print $2}' | tr -d ' ')
                 [ -n "$cfun_val" ] && t1_cfun="$cfun_val"
             fi
+            # Before poll_tier2: its registry write must not put the new SIM's carrier on the old ICCID.
+            [ "$force_tier2" = "true" ] && { _sim_id_pending=1; read_sim_identity; }
+            poll_tier2
+            read_sim_state
             sleep "$SIP_DELAY"
         fi
 

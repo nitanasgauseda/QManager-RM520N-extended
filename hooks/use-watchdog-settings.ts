@@ -67,7 +67,15 @@ export interface WatchdogSaveResult {
   message: string | null;
   /** The rejected field's backend name, when the failure names one. */
   field: string | null;
+  /** The settings WERE saved, but the service's start at boot could not be changed. */
+  bootFailure?: "enable" | "disable";
 }
+
+/** CGI codes sent after the settings were written, when only the boot link failed. */
+const BOOT_FAILURES: Record<string, WatchdogSaveResult["bootFailure"]> = {
+  service_enable_failed: "enable",
+  service_disable_failed: "disable",
+};
 
 export interface UseWatchdogSettingsReturn {
   settings: WatchdogSettings | null;
@@ -198,15 +206,23 @@ export function useWatchdogSettings(): UseWatchdogSettingsReturn {
         const json = await resp.json();
         if (!mountedRef.current) return { ok: false, message: null, field: null };
 
+        const bootFailure = BOOT_FAILURES[json.error];
+        if (!json.success && bootFailure) {
+          await fetchSettings(true);
+          return { ok: true, message: null, field: null, bootFailure };
+        }
+
         if (!json.success) {
           // `error` is a machine token ("invalid_field"); `reason` is the
           // sentence the two-pass validator wrote. Prefer the sentence.
           const message =
             typeof json.reason === "string" && json.reason
               ? json.reason
-              : typeof json.error === "string" && json.error
-                ? json.error
-                : null;
+              : typeof json.detail === "string" && json.detail
+                ? json.detail
+                : typeof json.error === "string" && json.error
+                  ? json.error
+                  : null;
           setError(message ?? "Failed to save watchdog settings");
           return {
             ok: false,

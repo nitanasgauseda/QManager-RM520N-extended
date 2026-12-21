@@ -83,7 +83,7 @@ of GitHub's opinion and a run is a fact about this device right now.
 | 1 | `isLoading` | Nothing has landed; every other field is a default, not a reading |
 | 2 | `error && !updateInfo` | `unreachable` — the whole page has no data. With data in hand a failure is non-fatal and falls through to `check_failed` |
 | 3 | `updateStatus.status === "rebooting"` | Terminal. The device is going away and nothing supersedes that |
-| 4 | `isUpdating && installing` | Both halves required: `updateStatus` can carry a stale `installing` from a previous poll after `isUpdating` has already been cleared by a failure |
+| 4 | `isUpdating && installing` | Both halves required: `updateStatus` can carry a stale `installing` from a previous poll after `isUpdating` has already been cleared by a failure. A page opened mid-install sets both from the GET's `download_state` (`installing` / `rebooting`) and starts the install poller |
 | 5 | `downloadState.status === "verifying"` | Checked **before** `downloading` — the chained poller collapses `verifying` into `downloading` in `updateStatus`, so the download state is the only place the distinction survives |
 | 6 | `(isUpdating \|\| isDownloading) && updateStatus === "downloading"` | The `updateStatus`-derived half is gated on an in-flight flag, symmetrically with guard 4 |
 | 7 | `isDownloading \|\| downloadState === "downloading"` | The states that carry their own liveness need no flag |
@@ -163,6 +163,12 @@ the union exists to stop, and it will look like it works — both branches rende
 plausible — until a device fails a checksum and is told its internet is down.
 
 ---
+
+## The watchdog during an update
+
+`qmanager_update` stops `qmanager_watchcat` for `install`, `install_staged` and `rollback`, never for
+`download`. Every exit that does not reboot starts it again if it was running (`on_exit`); the success
+paths clear that trap first, so it never starts right before the reboot.
 
 ## The four-step ladder is always rendered
 

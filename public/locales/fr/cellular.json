@@ -2071,6 +2071,7 @@
     },
     "toast": {
       "activate_success": "Passage au scénario {{name}}.",
+      "activate_partial": "Passage au scénario {{name}}, mais le modem a refusé certains verrouillages de bande.",
       "activate_error": "Échec de l'activation du scénario {{name}}.",
       "create_success": "Scénario créé avec succès.",
       "create_success_from_profile": "Scénario créé. Retournez à votre profil et sélectionnez-le.",

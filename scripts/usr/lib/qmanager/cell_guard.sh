@@ -49,6 +49,7 @@ _cg_jam="true"
 _cg_jam_next=0
 _cg_cfg_loaded=0
 _cg_last_sig=""
+_cg_clock_ok=0
 _cg_last_rat=""
 _cg_last_alert_up=-100000
 _cg_suppressed=0
@@ -188,6 +189,12 @@ _cg_check_cell() {
 
     sig="$radio|$cid|$tac|$pci|$arfcn"
     [ "$sig" = "$_cg_last_sig" ] && return 0
+    # Every boot starts in 1970, which _cg_learning reads as "learning": with a baseline in place the cell
+    # waits for the clock (_cg_last_sig stays unset) instead of being saved as known without a word.
+    if [ "$_cg_clock_ok" != 1 ] && [ -s "$CG_KNOWN" ]; then
+        [ "$(date +%s)" -ge "$CG_SANE_EPOCH" ] 2>/dev/null || return 0
+        _cg_clock_ok=1
+    fi
     _cg_last_sig="$sig"
 
     mcc=$(printf '%s' "${boot_imsi:-}" | cut -c1-3)
@@ -639,6 +646,8 @@ _cg_check_nitz() {
 cell_guard_check() {
     if [ "$_cg_cfg_loaded" != "1" ] || [ -f "$CG_RELOAD_FLAG" ]; then
         rm -f "$CG_RELOAD_FLAG" 2>/dev/null
+        # Look at the serving cell again: after reset_baseline it must be the first one learned.
+        _cg_last_sig=""
         cg_load_config || return 0
     fi
     [ "$_cg_enabled" = "true" ] || return 0

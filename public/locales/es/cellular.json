@@ -2071,6 +2071,7 @@
     },
     "toast": {
       "activate_success": "Se cambió al escenario {{name}}.",
+      "activate_partial": "Se cambió al escenario {{name}}, pero el módem rechazó algunos bloqueos de banda.",
       "activate_error": "No se pudo activar el escenario {{name}}.",
       "create_success": "Escenario creado correctamente.",
       "create_success_from_profile": "Escenario creado. Vuelve a tu perfil y selecciónalo.",

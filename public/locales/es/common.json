@@ -1372,6 +1372,8 @@
       "blockedIn": "Revisa {{fields}} antes de guardar",
       "toastOk": "Configuración del watchdog guardada",
       "toastFail": "No se pudo guardar la configuración del watchdog",
+      "bootEnableFailed": "No se pudo configurar el watchdog para que arranque con el módem, así que puede que no esté en marcha.",
+      "bootDisableFailed": "El watchdog está detenido, pero no se pudo desactivar en el arranque y volverá a iniciarse tras un reinicio.",
       "confirmReboot": {
         "title": "¿Permitir que el watchdog reinicie el módem?",
         "body": "Al guardar, el watchdog podrá reiniciar el módem por su cuenta cuando todos los pasos más suaves hayan fallado. Esta página dejará de estar disponible durante aproximadamente un minuto mientras el módem vuelve.",
@@ -2213,7 +2215,7 @@
       "title": "Copia de seguridad",
       "description": "Descarga un archivo pequeño con tu configuración.",
       "included_title": "Incluido",
-      "included": "Perfiles, escenarios, APN, bloqueos de banda y de torre, alertas, Watchdog, Cell Guard, mapa de torres, plan de datos y ajustes de red y TTL.",
+      "included": "Perfiles, escenarios, reversión de bandas, alertas, Watchdog, Cell Guard, mapa de torres, plan de datos, TTL, privacidad DNS, funciones de seguridad, GPS, Home Assistant y DNS dinámico. El APN, IP Passthrough y los bloqueos de torre están en el archivo, pero no se restauran: configúralos de nuevo en sus páginas.",
       "excluded": "Las contraseñas y los tokens de bots nunca se incluyen en el archivo. Introdúcelos de nuevo tras una restauración.",
       "download": "Descargar copia de seguridad"
     },
@@ -2232,12 +2234,18 @@
       "pick_hint": "Elige un archivo de copia de seguridad creado con Descargar copia de seguridad.",
       "cancel": "Cancelar",
       "restore": "Restaurar",
-      "choose": "Elegir archivo"
+      "choose": "Elegir archivo",
+      "imei_note": "El IMEI guardado en un perfil de SIM era de otro módem, así que se dejó vacío.",
+      "skipped": "No restaurado: {{files}}",
+      "not_applied": "No se pudo ajustar según la copia: {{services}}. Abre sus páginas y guarda de nuevo."
     },
     "secret": {
       "telegram_bot_token": "Token del bot de Telegram",
       "email_app_password": "Contraseña de aplicación del correo",
-      "discord_bot_token": "Token del bot de Discord"
+      "discord_bot_token": "Token del bot de Discord",
+      "mqtt_password": "Contraseña MQTT",
+      "metrics_token": "Token de métricas",
+      "ddns_token": "Token de DNS dinámico"
     },
     "confirm": {
       "title": "¿Restaurar estos ajustes?",

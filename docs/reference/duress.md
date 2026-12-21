@@ -20,7 +20,7 @@ An optional second login password. Typing it at the login page signs in exactly 
 
 `qm_duress_match` runs only when `qm_verify_password` has just failed, and only when `duress.json` says `enabled`. It pipes the typed password to `sudo -n qmanager_duress verify`. A match is treated as a successful login: the rate-limit counter is cleared, a normal session and the same two cookies are issued, the reply is the same `{"success":true}`, and the audit log gets the ordinary `login ok` line. The one difference is outside the reply: the `login` alert is not queued, and nothing mentions duress in the audit log, `qlog` or the event log. Any other result, including a missing helper or a failing `sudo`, leaves the normal failure path untouched, so a wrong password fails exactly as before (same reply, same `attempts_remaining`, same lockout ladder).
 
-`verify` re-checks the config, compares with the stored hash using the main password's own timing-safe compare, and on a match creates `/run/qmanager_duress.go` and starts `trigger` with `setsid`, then returns. `www-data` cannot fire the wipe on its own: through `sudo`, `trigger` refuses unless that marker exists, `/run` is root-only, and `verify` creates the marker only for a correct duress password. Run directly as root (SSH) `trigger` needs no marker, but it still refuses while duress is off.
+`verify` re-checks the config, compares with the stored hash using the main password's own timing-safe compare, and on a match creates `/run/qmanager_duress.go` and starts `trigger` in a transient systemd unit (`systemd-run`, as the updater does; `setsid` when that fails), then returns. The unit matters: `cert-revert` restarts lighttpd, which kills everything left in lighttpd's cgroup, and `setsid` does not leave a cgroup. `www-data` cannot fire the wipe on its own: through `sudo`, `trigger` refuses unless that marker exists, `/run` is root-only, and `verify` creates the marker only for a correct duress password. Run directly as root (SSH) `trigger` needs no marker, but it still refuses while duress is off.
 
 `set-hash` refuses fewer than 8 characters, control characters, and the main password (`same_as_main`, checked against `auth.json`), and refuses before first-time setup. The check happens only at set time: changing the main password later to the duress password makes the duress password log in as the main one, and nothing fires.
 
@@ -35,9 +35,9 @@ Each step runs only when its action is on, is independent of the others, and a f
 | `tailscale` | when `/usrdata/tailscale/tailscale` is executable: `tailscale logout` (killed after 20 s) then `systemctl stop tailscaled`; the boot symlink and state files stay |
 | `ssh_keys` | `/root/.ssh/authorized_keys` and `/home/*/.ssh/authorized_keys` truncated to 0 bytes; a symlink at the file's own path is removed, never followed |
 | `telegram` | `telegram_alerts.json` `enabled=false`, `chat_id=""`, `commands=false`, `token_set=false`, `bot_token` removed (`redact` and `threshold_minutes` kept); the token through the key-store helper |
-| `airplane` | `qcmd 'AT+CFUN=4'` (radio off; not saved across a modem restart) |
+| `airplane` | `qcmd 'AT+CFUN=4'` (radio off; not saved across a modem restart), then the generic `/tmp/qmanager_radio_off` marker that Cellular Settings also leaves, so the watchdog does not turn the radio back on |
 
-After the steps: `duress_fired` is written and `duress.json` gets `enabled=false`. The hash stays, so duress can be switched on again from the page without choosing a new password; `clear` removes the hash and the fired marker.
+After the steps: `duress_fired` is written and `duress.json` gets `enabled=false`. `remote_access` runs last, because it restarts lighttpd. The hash was moved to `duress_hash.used` when the password matched, so duress needs a new password before it can be switched on again; `clear` removes both hash files and the fired marker.
 
 Not touched: the SSH root password, the other secrets' config files except their markers, `alert_routing.json`, the Telegram bot unit and `/tmp/qmanager_telegram_log.json`, existing web sessions, the Discord / email / SMS alert channels beyond their stored secrets.
 
@@ -56,7 +56,7 @@ Not touched: the SSH root password, the other secrets' config files except their
 ## Needs from the installer (not in this change)
 
 - sudoers: `www-data ALL=(root) NOPASSWD: /usr/bin/qmanager_duress`, preferably with `Defaults!/usr/bin/qmanager_duress !syslog`.
-- uninstall: remove `/etc/qmanager/duress.json`, `/etc/qmanager-secrets/duress_fired`, `/etc/qmanager-secrets/duress_hash`, `/run/qmanager_duress.go` and `/run/qmanager_duress.lock`.
+- uninstall: remove `/etc/qmanager/duress.json`, `/etc/qmanager-secrets/duress_fired`, `/etc/qmanager-secrets/duress_hash`, `/run/qmanager_duress.go` and `/run/qmanager_duress.lock`. Settings and history go only with `--purge`; rules and `/tmp`, `/run` files go on every uninstall.
 
 - Root's `authorized_keys` is truncated at both `/root/.ssh` and `/usrdata/root/.ssh` (root's home moves to `/usrdata/root` on this platform).
 

@@ -31,7 +31,7 @@ export interface AvailableVersion {
 }
 
 export interface DownloadState {
-  status: "downloading" | "verifying" | "ready" | "error";
+  status: "downloading" | "verifying" | "ready" | "installing" | "rebooting" | "error";
   version: string;
   message?: string;
   size?: string;
@@ -202,59 +202,6 @@ export function useSoftwareUpdate(): UseSoftwareUpdateReturn {
     }, POLL_INTERVAL);
   }, [fail]);
 
-  // ---------------------------------------------------------------------------
-  // Fetch update info from CGI
-  // ---------------------------------------------------------------------------
-  const fetchUpdateInfo = useCallback(async (silent = false) => {
-    if (!silent) setIsLoading(true);
-    clearFailure();
-
-    try {
-      const resp = await authFetch(CGI_ENDPOINT);
-      if (!resp.ok) throw new Error();
-
-      const json = await resp.json();
-      if (!mountedRef.current) return;
-
-      if (!json.success) {
-        fail("check", json.detail, json.error);
-        return;
-      }
-
-      const info = json as UpdateInfo;
-      setUpdateInfo({
-        ...info,
-        check_error: info.check_error
-          ? resolveErrorMessage(tRef.current, info.check_error_code, info.check_error, "")
-          : null,
-      });
-
-      // Sync download state from backend
-      if (info.download_state) {
-        setDownloadState(info.download_state);
-        if (info.download_state.status === "downloading" || info.download_state.status === "verifying") {
-          setIsDownloading(true);
-          startDownloadPolling();
-        }
-      }
-
-      // Update last checked timestamp
-      const now = new Date().toISOString();
-      localStorage.setItem(LAST_CHECKED_KEY, now);
-      setLastChecked(now);
-    } catch {
-      if (!mountedRef.current) return;
-      fail("check", null);
-    } finally {
-      if (mountedRef.current && !silent) setIsLoading(false);
-    }
-  }, [startDownloadPolling, fail, clearFailure]);
-
-  // Fetch on mount
-  useEffect(() => {
-    fetchUpdateInfo();
-  }, [fetchUpdateInfo]);
-
   // Install-stall tracking: any status change re-arms the 120 s timer while
   // "installing"; the timer firing means the installer went quiet.
   const trackStall = useCallback(
@@ -326,6 +273,71 @@ export function useSoftwareUpdate(): UseSoftwareUpdateReturn {
       }
     }, POLL_INTERVAL);
   }, [fail, trackStall, settleStall]);
+
+  // ---------------------------------------------------------------------------
+  // Fetch update info from CGI
+  // ---------------------------------------------------------------------------
+  const fetchUpdateInfo = useCallback(async (silent = false) => {
+    if (!silent) setIsLoading(true);
+    clearFailure();
+
+    try {
+      const resp = await authFetch(CGI_ENDPOINT);
+      if (!resp.ok) throw new Error();
+
+      const json = await resp.json();
+      if (!mountedRef.current) return;
+
+      if (!json.success) {
+        fail("check", json.detail, json.error);
+        return;
+      }
+
+      const info = json as UpdateInfo;
+      setUpdateInfo({
+        ...info,
+        check_error: info.check_error
+          ? resolveErrorMessage(tRef.current, info.check_error_code, info.check_error, "")
+          : null,
+      });
+
+      // Sync download state from backend
+      const worker = info.download_state;
+      if (worker && (worker.status === "installing" || worker.status === "rebooting")) {
+        // An install is already running (page reloaded, or another tab started it).
+        setIsUpdating(true);
+        if (!pollRef.current) {
+          setUpdateStatus({
+            status: worker.status,
+            message: worker.message,
+            version: worker.version,
+          });
+          startPolling();
+        }
+      } else if (worker) {
+        setDownloadState(worker);
+        if (worker.status === "downloading" || worker.status === "verifying") {
+          setIsDownloading(true);
+          startDownloadPolling();
+        }
+      }
+
+      // Update last checked timestamp
+      const now = new Date().toISOString();
+      localStorage.setItem(LAST_CHECKED_KEY, now);
+      setLastChecked(now);
+    } catch {
+      if (!mountedRef.current) return;
+      fail("check", null);
+    } finally {
+      if (mountedRef.current && !silent) setIsLoading(false);
+    }
+  }, [startDownloadPolling, startPolling, fail, clearFailure]);
+
+  // Fetch on mount
+  useEffect(() => {
+    fetchUpdateInfo();
+  }, [fetchUpdateInfo]);
 
   // ---------------------------------------------------------------------------
   // Actions

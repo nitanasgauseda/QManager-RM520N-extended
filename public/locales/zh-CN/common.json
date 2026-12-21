@@ -1372,6 +1372,8 @@
       "blockedIn": "保存前请检查 {{fields}}",
       "toastOk": "看门狗设置已保存",
       "toastFail": "无法保存看门狗设置",
+      "bootEnableFailed": "无法将看门狗设为随调制解调器启动，因此它可能未在运行。",
+      "bootDisableFailed": "看门狗已停止，但无法关闭开机启动，重启后会再次运行。",
       "confirmReboot": {
         "title": "允许看门狗重启调制解调器？",
         "body": "保存后，当所有更温和的步骤都失败时，看门狗可以自行重启调制解调器。此页面会消失约一分钟，等待调制解调器恢复。",
@@ -2213,7 +2215,7 @@
       "title": "备份",
       "description": "下载一个包含您设置的小文件。",
       "included_title": "包含内容",
-      "included": "配置文件、场景、APN、频段与基站锁定、提醒、看门狗、Cell Guard、基站地图、流量套餐、网络与 TTL 设置。",
+      "included": "配置文件、场景、频段故障回退、警报、Watchdog、Cell Guard、基站地图、流量套餐、TTL、DNS 隐私、安全功能、GPS、Home Assistant 和动态 DNS。APN、IP Passthrough 和基站锁定包含在文件中，但不会恢复：请在各自页面重新设置。",
       "excluded": "密码和机器人令牌绝不会写入文件。恢复后请重新输入。",
       "download": "下载备份"
     },
@@ -2232,12 +2234,18 @@
       "pick_hint": "选择用“下载备份”创建的文件。",
       "cancel": "取消",
       "restore": "恢复",
-      "choose": "选择文件"
+      "choose": "选择文件",
+      "imei_note": "SIM 配置文件中保存的 IMEI 属于另一台调制解调器，因此已留空。",
+      "skipped": "未恢复：{{files}}",
+      "not_applied": "无法按备份切换：{{services}}。请打开相应页面并重新保存。"
     },
     "secret": {
       "telegram_bot_token": "Telegram 机器人令牌",
       "email_app_password": "邮箱应用密码",
-      "discord_bot_token": "Discord 机器人令牌"
+      "discord_bot_token": "Discord 机器人令牌",
+      "mqtt_password": "MQTT 密码",
+      "metrics_token": "指标令牌",
+      "ddns_token": "动态 DNS 令牌"
     },
     "confirm": {
       "title": "恢复这些设置？",

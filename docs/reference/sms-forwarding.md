@@ -197,6 +197,8 @@ The layout was ported from QManager on the RM551E in commit `e9e6d264` (2026-11)
 
 A failed first read (`!isLoading && !data`) replaces **both** cards with one destructive `ConditionScreen` (`ariaRole="alert"`) carrying a Retry. Each card returns `null` in that state, so the failure is never drawn twice and an unread config is never shown as an unchecked toggle.
 
+**The form re-seeds on values, not on the object.** `sms-forwarding-card.tsx` keys its render-phase sync on `enabled` and `target_phone`; every poll returns a new object, so an identity check would wipe a half-typed number every 20 s.
+
 **No `aria-live` on the page root.** The poll rebuilds the data object every 20 s, so a root live region would announce in a loop. The health block carries its own `role="status"`, the failure banner `role="alert"`, and the skeletons `sr-only` loading text.
 
 Both cards use `CARD_SHELL`: `rounded-card` (two equal peers, so neither anchors) with `@container/card` declared on the shell.
