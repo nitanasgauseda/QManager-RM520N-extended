@@ -1304,7 +1304,8 @@ Read video optimizer settings and service status.
   "binary_installed": true,
   "kernel_module_loaded": true,
   "force_tcp": false,
-  "force_tcp_active": false
+  "force_tcp_active": false,
+  "preset": "standard"
 }
 ```
 
@@ -1418,6 +1419,21 @@ Saving Full Bypass settings restarts the `qmanager-dpi` service to apply changes
 ```
 
 - `enabled` (boolean, required): Install/remove the FORWARD rule rejecting QUIC (UDP 443) on the LAN bridge, so QUIC-first apps fall back to HTTPS over TCP. Applies immediately; fully independent of the engine — no binary check, no mode mutex, no service restart. Config key: `quic.force_tcp`.
+
+**Save the bypass preset (both modes):**
+```json
+{"action": "save_preset", "preset": "record"}
+```
+
+- `preset` (string, required): `standard`, `split`, `record`, `record_disorder` or `oob`; anything else returns `invalid_bypass_preset`. A running engine restarts. Options per preset: `docs/reference/dpi.md` > Presets.
+
+**Site test:**
+```json
+{"action": "test_start", "host": "example.com"}
+{"action": "test_stop"}
+```
+
+`test_start` errors: `invalid_site_name`, `site_test_running`, `binary_not_installed`, `site_test_start_failed`. Poll `GET ?action=test_status`: `state` is `idle`, `running`, `done`, `stopped` or `error` (with `error`); the rest is `host`, `stage`, `preset` (being tried), `dns`, `dns_privacy`, `connect`, `direct`, `presets` (`[{"id", "result"}]`), `verdict` (`open`, `dns`, `address`, `bypass`, `no_bypass`, `no_site`) and `recommended`. Meanings: `docs/reference/dpi.md` > Site tester.
 
 **Start verification:**
 ```json

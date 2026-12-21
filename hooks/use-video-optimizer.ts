@@ -3,7 +3,7 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import { authFetch } from "@/lib/auth-fetch";
 import type { MutationResult } from "@/types/mutation-result";
-import type { InstallPhase, VideoOptimizerStatus } from "@/types/traffic-engine";
+import type { BypassPreset, InstallPhase, VideoOptimizerStatus } from "@/types/traffic-engine";
 
 // =============================================================================
 // useVideoOptimizer — Traffic Engine Video Optimizer status & control hook
@@ -30,6 +30,8 @@ export interface UseVideoOptimizerReturn {
   installMessage: string | null;
   error: string | null;
   saveEnabled: (enabled: boolean) => Promise<MutationResult>;
+  /** Stores the bypass preset both modes use; a running engine restarts onto it. */
+  savePreset: (preset: BypassPreset) => Promise<MutationResult>;
   installBinary: () => Promise<MutationResult>;
   uninstallBinary: () => Promise<MutationResult>;
   dismissBinaryOpError: () => void;
@@ -101,6 +103,7 @@ export function useVideoOptimizer(): UseVideoOptimizerReturn {
         kernel_module_loaded: json.kernel_module_loaded,
         force_tcp: json.force_tcp,
         force_tcp_active: json.force_tcp_active,
+        preset: json.preset ?? "standard",
       });
     } catch (err) {
       if (!mountedRef.current) return;
@@ -119,17 +122,17 @@ export function useVideoOptimizer(): UseVideoOptimizerReturn {
   }, [fetchStatus]);
 
   // ---------------------------------------------------------------------------
-  // Save enable/disable
+  // Saves: enable/disable and the bypass preset share one POST path
   // ---------------------------------------------------------------------------
-  const saveEnabled = useCallback(
-    async (enabled: boolean): Promise<MutationResult> => {
+  const post = useCallback(
+    async (body: Record<string, unknown>): Promise<MutationResult> => {
       setError(null);
       setIsSaving(true);
       try {
         const resp = await authFetch(CGI_ENDPOINT, {
           method: "POST",
           headers: { "Content-Type": "application/json" },
-          body: JSON.stringify({ action: "save", enabled }),
+          body: JSON.stringify(body),
         });
         if (!resp.ok) throw new Error(`HTTP ${resp.status}: ${resp.statusText}`);
         const json = await resp.json();
@@ -153,6 +156,12 @@ export function useVideoOptimizer(): UseVideoOptimizerReturn {
       }
     },
     [fetchStatus],
+  );
+
+  const saveEnabled = useCallback((enabled: boolean) => post({ action: "save", enabled }), [post]);
+  const savePreset = useCallback(
+    (preset: BypassPreset) => post({ action: "save_preset", preset }),
+    [post],
   );
 
   // ---------------------------------------------------------------------------
@@ -328,6 +337,7 @@ export function useVideoOptimizer(): UseVideoOptimizerReturn {
     installMessage,
     error,
     saveEnabled,
+    savePreset,
     installBinary,
     uninstallBinary,
     dismissBinaryOpError,

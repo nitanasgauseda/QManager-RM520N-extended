@@ -19,6 +19,7 @@ import { useVideoOptimizer } from "@/hooks/use-video-optimizer";
 import { staggerContainer, staggerItem } from "@/lib/motion";
 import { cn } from "@/lib/utils";
 import type { MutationResult } from "@/types/mutation-result";
+import type { BypassPreset } from "@/types/traffic-engine";
 
 import {
   EngineCard,
@@ -30,6 +31,7 @@ import { EngineOnboarding } from "./engine-onboarding";
 import { ForceTcpCard } from "./force-tcp-card";
 import { FullBypassCard, VideoOptimizerCard, modeCardId } from "./mode-card";
 import { CHART_SAMPLES } from "./packet-chart";
+import { PresetCard } from "./preset-card";
 import {
   CARD_ACTION,
   CARD_BODY,
@@ -54,6 +56,7 @@ import {
   SKELETON,
   STACK,
 } from "./shapes";
+import { SiteTestCard } from "./site-test-card";
 import { VerifyCard, VerifyCardSkeleton } from "./verify-card";
 
 /** Sent with every Full Bypass write; inert on tpws, kept for RM551E contract parity. */
@@ -280,6 +283,25 @@ export default function TrafficEngine() {
     [shownMode, pending, configMode, run, vo, fb],
   );
 
+  /** The preset card and the site test save here; one toast either way. */
+  const savePreset = useCallback(
+    async (preset: BypassPreset): Promise<boolean> => {
+      const result = await vo.savePreset(preset);
+      if (result.ok) {
+        toast.success(
+          t("traffic_engine.toast_preset_saved", { preset: t(`traffic_engine.preset_${preset}`) }),
+        );
+      } else {
+        toast.error(t("traffic_engine.toast_preset_error"), {
+          description: failureReason(t, result),
+        });
+      }
+      refreshEngine(true);
+      return result.ok;
+    },
+    [vo, t, refreshEngine],
+  );
+
   const install = useCallback(async () => {
     const result = await vo.installBinary();
     if (result.ok) toast.success(t("traffic_engine.toast_install_success"));
@@ -463,6 +485,23 @@ export default function TrafficEngine() {
             otherOwns={configMode === "video"}
             busy={busy}
             highlighted={highlight === "full_bypass"}
+          />
+        </div>
+        <div className={PAIR}>
+          <SiteTestCard
+            preset={source?.preset ?? "standard"}
+            mode={configMode}
+            domains={hostlist.domains}
+            disabled={busy || vo.isUninstalling}
+            isSaving={engineSaving}
+            onUsePreset={savePreset}
+          />
+          <PresetCard
+            saved={source?.preset ?? "standard"}
+            engineOn={configMode !== null}
+            disabled={busy || vo.isUninstalling}
+            isSaving={engineSaving}
+            onSave={savePreset}
           />
         </div>
         <div className={PAIR}>

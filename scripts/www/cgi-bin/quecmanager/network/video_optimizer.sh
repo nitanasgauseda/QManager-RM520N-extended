@@ -15,6 +15,12 @@
 #       → poll /tmp/qmanager_dpi_verify.json (running|complete|idle|error)
 #   GET ...?action=install_status
 #       → poll /tmp/qmanager_dpi_install.json (idle|running|complete|error)
+#   GET ...?action=test_status
+#       → site tester progress and result (state idle|running|done|stopped|error)
+#   POST {"action":"save_preset","preset":id}
+#       → bypass preset for both modes (closed list in dpi_state.sh)
+#   POST {"action":"test_start","host":name} / {"action":"test_stop"}
+#       → site tester, runs as www-data (qmanager_dpi_test)
 #   POST {"action":"save","enabled":bool}
 #       → Video Optimizer enable/disable (mutex: disables full bypass)
 #   POST {"action":"save_full_bypass","enabled":bool,"sni_domain":str}
@@ -104,7 +110,8 @@ emit_status() {
         --argjson kmod "$(dpi_rule_present && echo true || echo false)" \
         --argjson ftcp "$([ "$(qm_config_get quic force_tcp 0)" = "1" ] && echo true || echo false)" \
         --argjson ftcpact "$(dpi_force_tcp_rule_present && echo true || echo false)" \
-        '{success:true,enabled:$enabled,status:$status,uptime:$uptime,packets_processed:$pkts,domains_loaded:$domains,binary_installed:$bin,kernel_module_loaded:$kmod,force_tcp:$ftcp,force_tcp_active:$ftcpact}')
+        --arg preset "$(dpi_preset)" \
+        '{success:true,enabled:$enabled,status:$status,uptime:$uptime,packets_processed:$pkts,domains_loaded:$domains,binary_installed:$bin,kernel_module_loaded:$kmod,force_tcp:$ftcp,force_tcp_active:$ftcpact,preset:$preset}')
     if [ "$1" = "full_bypass" ]; then
         printf '%s' "$json" | jq --arg sni_domain "$sni" '. + {sni_domain: $sni_domain}'
     else
@@ -124,6 +131,20 @@ if [ "$REQUEST_METHOD" = "GET" ]; then
             else
                 echo '{"success":true,"status":"idle"}'
             fi
+            exit 0
+            ;;
+        test_status)
+            _test_read() { jq -c 'select(type == "object") | {success: true} + .' /tmp/qmanager_dpi_test.json 2>/dev/null; }
+            OUT=$(_test_read)
+            if [ -n "$OUT" ] && [ "$(printf '%s' "$OUT" | jq -r .state)" = "running" ] \
+                && ! /usr/bin/qmanager_dpi_test alive; then
+                # Finished between the two reads, or died without a verdict.
+                OUT=$(_test_read)
+                [ "$(printf '%s' "$OUT" | jq -r .state)" = "running" ] \
+                    && OUT=$(printf '%s' "$OUT" | jq -c '. + {state: "error", error: "interrupted", preset: null}')
+            fi
+            [ -n "$OUT" ] || OUT='{"success":true,"state":"idle"}'
+            printf '%s\n' "$OUT"
             exit 0
             ;;
         install_status)
@@ -288,6 +309,35 @@ if [ "$REQUEST_METHOD" = "POST" ]; then
                 exit 0
             }
             dpi_save_force_tcp "$EN_INT"
+            cgi_success
+            exit 0
+            ;;
+        save_preset)
+            PRESET=$(printf '%s' "$POST_DATA" | jq -r '.preset | strings' 2>/dev/null)
+            dpi_save_preset "$PRESET"
+            case $? in
+                0) cgi_success ;;
+                1) cgi_error "invalid_bypass_preset" "unknown preset" ;;
+                3) cgi_error "engine_start_failed" "settings saved but the engine did not start" ;;
+                *) cgi_error "write_failed" "could not save the preset" ;;
+            esac
+            exit 0
+            ;;
+        test_start)
+            # The tester validates the name itself; it runs unprivileged, so no sudo here.
+            HOST=$(printf '%s' "$POST_DATA" | jq -r '.host | strings' 2>/dev/null)
+            /usr/bin/qmanager_dpi_test start "$HOST" >/dev/null 2>&1
+            case $? in
+                0) cgi_success ;;
+                2) cgi_error "invalid_site_name" "enter a public site name" ;;
+                3) cgi_error "site_test_running" "a test is already running" ;;
+                4) cgi_error "binary_not_installed" "tpws is not installed — run install first" ;;
+                *) cgi_error "site_test_start_failed" "the test did not start" ;;
+            esac
+            exit 0
+            ;;
+        test_stop)
+            /usr/bin/qmanager_dpi_test stop >/dev/null 2>&1
             cgi_success
             exit 0
             ;;

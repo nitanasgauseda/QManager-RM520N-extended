@@ -22,6 +22,10 @@ export type DpiEngineStatus = "running" | "stopped" | "restarting" | "error";
  */
 export type DpiMode = "video_optimizer" | "full_bypass" | "none";
 
+/** Bypass presets, in the backend's order (`DPI_PRESETS` in dpi_state.sh). */
+export const BYPASS_PRESETS = ["standard", "split", "record", "record_disorder", "oob"] as const;
+export type BypassPreset = (typeof BYPASS_PRESETS)[number];
+
 /** GET /network/video_optimizer.sh (and ?section=full_bypass) response. */
 export interface VideoOptimizerStatus {
   success: boolean;
@@ -42,6 +46,8 @@ export interface VideoOptimizerStatus {
   force_tcp: boolean;
   /** QUIC Force-TCP rule currently applied on bridge0 FORWARD. */
   force_tcp_active: boolean;
+  /** The saved bypass preset; both modes use it. */
+  preset: BypassPreset;
 }
 
 /**
@@ -89,6 +95,35 @@ export interface VerifyResult {
   improvement?: string;
   message?: string;
   detail?: string;
+}
+
+/** One request in the site test. `skipped`: out of time. `failed`: its proxy did not start. */
+export type SiteProbeResult =
+  | "ok"
+  | "stall"
+  | "reset"
+  | "timeout"
+  | "cert"
+  | "connect"
+  | "skipped"
+  | "failed";
+
+/** GET ?action=test_status response (docs/reference/dpi.md > Site tester). */
+export interface SiteTestStatus {
+  success: boolean;
+  state: "idle" | "running" | "done" | "stopped" | "error";
+  host?: string;
+  stage?: "dns" | "connect" | "direct" | "presets";
+  /** The preset being tried. */
+  preset?: BypassPreset | null;
+  dns?: "ok" | "lying" | "differs" | "unknown" | null;
+  dns_privacy?: boolean;
+  connect?: "ok" | "fail" | null;
+  direct?: SiteProbeResult | null;
+  presets?: { id: BypassPreset; result: SiteProbeResult }[];
+  verdict?: "open" | "dns" | "address" | "bypass" | "no_bypass" | "no_site" | null;
+  recommended?: BypassPreset | null;
+  error?: string | null;
 }
 
 /** GET ?action=hostlist response. */

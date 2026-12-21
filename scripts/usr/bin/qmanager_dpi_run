@@ -49,11 +49,11 @@ qm_config_init 2>/dev/null
 
 cmd="${1:-run}"
 
-# Restart the engine when the running argv is for the OTHER mode. The hostlist
-# flag is the only bit that differs between the two, so comparing just that is
-# drift-proof — a full argv compare would restart on any harmless reordering.
+# Restart the engine when the running argv is for the OTHER mode or preset. Only
+# the hostlist flag and the preset's options are compared: a full argv compare
+# would restart on any harmless reordering.
 _dpi_reconcile_argv() {
-    local pid have want_hostlist have_hostlist
+    local pid have want_hostlist have_hostlist recipe same_recipe
     pid=$(pgrep -f "^$DPI_BINARY " | head -n1)
     [ -n "$pid" ] || return 0
     have=$(tr '\0' ' ' < "/proc/$pid/cmdline" 2>/dev/null)
@@ -62,8 +62,12 @@ _dpi_reconcile_argv() {
     [ "$(dpi_active_mode)" = "video_optimizer" ] && want_hostlist=1
     have_hostlist=0
     case "$have" in *"--hostlist=$DPI_HOSTLIST"*) have_hostlist=1 ;; esac
-    if [ "$want_hostlist" != "$have_hostlist" ]; then
-        qlog_warn "ensure: running argv is the wrong mode — restarting engine"
+    # Anchored on what follows the recipe, so a preset that begins like another never matches it.
+    recipe=$(dpi_preset_args "$(dpi_preset)")
+    same_recipe=0
+    case "$have" in *" $recipe --hostlist="*|*" $recipe ") same_recipe=1 ;; esac
+    if [ "$want_hostlist" != "$have_hostlist" ] || [ "$same_recipe" = 0 ]; then
+        qlog_warn "ensure: running argv is for another mode or preset — restarting engine"
         svc_restart qmanager-dpi
     fi
 }

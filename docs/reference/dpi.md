@@ -7,10 +7,12 @@ The Traffic Engine re-ports the RM551-era "Video Optimizer / Traffic Masquerade"
 | Item | Value |
 | --- | --- |
 | Route | `/local-network/traffic-engine` (`?mode=video` or `?mode=full_bypass` scrolls to and highlights that mode card) |
-| CGI | `scripts/www/cgi-bin/quecmanager/network/video_optimizer.sh` (GET `?section=full_bypass`, `?section=hostlist`, `?action=verify_status`, `?action=install_status`; POST `save`, `save_full_bypass`, `save_force_tcp`, `save_hostlist`, `restore_hostlist`, `verify`, `install`, `uninstall`) |
+| CGI | `scripts/www/cgi-bin/quecmanager/network/video_optimizer.sh` (GET `?section=full_bypass`, `?section=hostlist`, `?action=verify_status`, `?action=install_status`, `?action=test_status`; POST `save`, `save_preset`, `test_start`, `test_stop`, `save_full_bypass`, `save_force_tcp`, `save_hostlist`, `restore_hostlist`, `verify`, `install`, `uninstall`) |
 | Engine | `/usrdata/qmanager/bin/tpws`, `qmanager-dpi.service`, `qmanager-dpi-ensure.timer` |
+| Presets | `DPI_PRESETS` / `dpi_preset_args()` in `dpi_state.sh`, saved in `video_optimizer.strategy` ([Presets](#presets)) |
+| Site tester | `/usr/bin/qmanager_dpi_test`, unprivileged ([Site tester](#site-tester)) |
 | Hostlist | `/etc/qmanager/video_domains.txt` (factory copy seeded by `qmanager_setup`) |
-| Frontend | `components/local-network/traffic-engine/**`, hooks `use-video-optimizer`, `use-full-bypass`, `use-force-tcp`, `use-cdn-hostlist` |
+| Frontend | `components/local-network/traffic-engine/**`, hooks `use-video-optimizer`, `use-full-bypass`, `use-force-tcp`, `use-cdn-hostlist`, `use-site-test` |
 | i18n | `local-network:traffic_engine.*` |
 
 > ℹ️ **"Traffic Masquerade" is the retired name for Full Bypass (renamed 2026-09-01).** Read [The rename](#the-rename-traffic-masquerade--full-bypass) before touching anything that still spells it the old way — one CGI alias and one uninstall drain still do, deliberately.
@@ -40,7 +42,7 @@ ISPs that throttle by site name inspect the **SNI** (the plaintext site name at 
 
 | Mode | Config keys | Effect |
 |------|-------------|--------|
-| Video Optimizer | `video_optimizer.enabled`, `video_optimizer.strategy` | Desync only connections whose SNI matches the hostlist (`/etc/qmanager/video_domains.txt`, subdomains match automatically). `strategy` is reserved (`full`/`targeted`); current tpws builds have exactly one recipe, so it is stored but does not change the recipe. |
+| Video Optimizer | `video_optimizer.enabled`, `video_optimizer.strategy` | Desync only connections whose SNI matches the hostlist (`/etc/qmanager/video_domains.txt`, subdomains match automatically). `strategy` holds the bypass preset for **both** modes ([Presets](#presets)). |
 | Full Bypass | `full_bypass.enabled`, `full_bypass.sni_domain` | The **same** recipe applied to every 80/443 connection (no hostlist). |
 
 The two modes are **mutually exclusive** (CGI-enforced; enabling one disables the other), and they differ in **scope, not technique** — which is the whole content of the distinction, and the reason for the name. `sni_domain` is accepted and stored for API-contract compatibility with the RM551, but is **inert**: tpws has no fake-ClientHello mode (that is nfqws-only), so there is nothing to put a spoofed name into. The UI sends the fixed value `speedtest.net` (`FULL_BYPASS_SNI` in `traffic-engine.tsx`) with every Full Bypass write and never shows the field.
@@ -87,15 +89,62 @@ Historical prose in `dpi_state.sh`'s header still says "Traffic Masquerade", bec
 
 The 2026-11-01 rebuild moved every Traffic Engine string from `common` into the `local-network` namespace, and the old `trafficEngine.targets.*` subtree is gone. When a Full Bypass string is re-translated, check each locale's copy for that locale's own word for the retired mode by hand: a key swap without a real re-translation is the failure mode to look for.
 
+## Presets
+
+A preset is an id from a closed list. The options exist only in `dpi_preset_args()`; root builds its argv from that `case`, so a value in the www-data-writable config can choose a preset but never add an option.
+
+| Id | UI name | tpws options | For |
+| --- | --- | --- | --- |
+| `standard` | Standard | `--filter-l7=tls,http --split-pos=1,midsld,sniext+1 --disorder=tls` | Default; the recipe below, unchanged |
+| `split` | Simple split | `--filter-l7=tls,http --split-pos=1,midsld` | Paths where out-of-order segments hurt |
+| `record` | Two records | `--filter-l7=tls,http --tlsrec=midsld` | Filters that reassemble TCP but not TLS records. Plain HTTP is not altered |
+| `record_disorder` | Two records, out of order | `--filter-l7=tls,http --tlsrec=midsld --split-pos=1,midsld --disorder=tls` | Both at once |
+| `oob` | Urgent byte | `--filter-l7=tls,http --split-pos=1,midsld --oob=tls` | Filters that keep the urgent byte in the stream. Killed connections on RM520N-GL + T-Mobile (see below), so it is never a default |
+
+- **Storage:** `video_optimizer.strategy`, reused because it was reserved for this. `full`, `targeted`, an absent key and anything unknown read as `standard` (`dpi_preset()`), so an upgrade changes no argv and needs no migration. The CGI never writes an unknown id (`invalid_bypass_preset`). The key lives in the `video_optimizer` section although both modes use it, so the UI uninstall of the engine resets it.
+- **Save:** `dpi_save_preset` writes the key, then restarts the engine only when a mode is on. `--ensure` (`_dpi_reconcile_argv`) also compares the running argv with the saved preset and restarts on a mismatch.
+- **Config Backup** carries it as `video_optimizer.preset`; an unknown id is dropped and the device keeps its own.
+- **Adding one:** check the options with `tpws --dry-run` on the pinned linux-arm build, add the `case` line and the id to `DPI_PRESETS`, then `BYPASS_PRESETS` in `types/traffic-engine.ts` and `preset_<id>` / `preset_<id>_desc` in all 8 locales.
+- **No firewall change:** all presets use the same port and rule, so `qmanager_fw_apply` is not involved.
+
+Measured off-device on 2026-12-21 (v72.13 linux-arm under qemu, and x86_64): every preset completes TLS 1.2 and 1.3 against `openssl s_server` with an intact 270 KB body. A filter that resets on the name in one packet is passed by all five; one that reassembles the TCP stream but reads a single TLS record is passed only by `record` and `record_disorder`. **Not measured on a modem or a real carrier.** `--tlsrec` here splits at `midsld`; the variant that broke transfers on-device was `sniext+1`.
+
+> ℹ️ The installer follows the *latest* zapret release and checks the embedded pin only when that release is v72.13. A later release that drops one of these options would make tpws exit; the presets are checked against v72.13 only.
+
+## Site tester
+
+`qmanager_dpi_test` answers two questions for one site: how is it blocked on this line, and which preset opens it. It runs **as `www-data`**, started by the CGI without sudo: tpws needs no privilege in SOCKS mode on a high port. It never touches iptables, `qmanager-dpi` or port 989.
+
+| Step | How | Outcome |
+| --- | --- | --- |
+| DNS | A records over HTTPS (JSON API of `1.1.1.1`, then `8.8.8.8`; stock curl 7.61 has no `--doh-url`) versus `nslookup` at the first nameserver in `/run/resolv.conf` or `/etc/resolv.conf` that is not the modem | `ok`, `lying`, `unknown` |
+| Connection | TCP to the true address (two addresses at most) | none → verdict `address` |
+| Direct | HTTPS request, certificate verified | `ok` → verdict `open`, or `dns` when the resolver lied |
+| Presets | the same request with `--socks5` through a temporary tpws, one per preset, ports 19891-19895 | first `ok` (or the saved preset, when it works) → `bypass`; none → `no_bypass` |
+
+- **A lying resolver** is: no answer while it does answer for `cloudflare.com`; only private or reserved addresses; or a different address that fails certificate verification while the true one passes. Different addresses alone are normal for a CDN, so that address is tested too, and if it serves a valid certificate the site is `open`.
+- **`ok` means** a verified certificate and an HTTP status. `stall` is an answer that then dies below 64 KB (throttling). Every failure is repeated once.
+- **SSRF limits.** Names only: lowercase labels, last one starting with a letter, no `.local`, `.lan`, `.arpa` and similar. Every address must be public IPv4 and not one of the modem's own; it is pinned with `--resolve`; redirects are not followed. The browser check (`siteName()`) is convenience, the script's is the guard.
+- **Nothing survives a run.** tpws stays in the run's process group. The EXIT trap ends it; a watcher in the group covers `kill -9` within a second and the 200 s hard limit; `start` and `stop` sweep leftovers. The installer calls `stop` before it kills `qmanager_*`, and the uninstaller before it removes files.
+- **Started as `./tpws`** on purpose: the engine's status and argv checks look for `^/usrdata/qmanager/bin/tpws `, and must not find this instance.
+- **One run at a time:** `flock` on `/tmp/qmanager_dpi_test.lock`. Long children close that descriptor, or an orphan would hold the lock. State is in `/tmp/qmanager_dpi_test.json`; `test_status` turns a `running` state without a process into `error: interrupted`.
+- **Duration:** a few seconds for an open site, about a minute when everything times out, no new preset after 150 s.
+
+**What a good result does not prove.** The request starts on the modem, so it does not cross `bridge0`, the DNAT rule or the running engine. The devices also need a mode turned on, the site in the hostname list (Video Optimizer) and new connections: a connection that was open before keeps its old path. IPv6 and QUIC are outside the engine. curl's ClientHello fits in one packet, while a current browser's may span two. The card says the first four.
+
+**IP Passthrough and the hardware path.** The router's connections arrive on `bridge0`, and the rule sends them to the private LAN address ([Architecture](#architecture)). A redirected connection ends on the modem itself, so it is not forwarded traffic that the IPA could offload; a connection offloaded before the engine started is not picked up. Neither has been measured with the engine on in IP Passthrough, so the card tells the user to watch "Connections handled": a count that stays at 0 means the traffic does not reach the engine.
+
 ## The recipe (why it is what it is)
+
+This is the `standard` preset.
 
 ```
 --filter-l7=tls,http --split-pos=1,midsld,sniext+1 --disorder=tls
 ```
 
-- Plus `--port=989 --bind-addr=<bridge0 IPv4>`, and `--hostlist=/etc/qmanager/video_domains.txt` in Video Optimizer mode only. Full Bypass is the same recipe with the hostlist flag absent — that one flag is also what `_dpi_reconcile_argv` compares to detect a running engine in the wrong mode.
+- Plus `--port=989 --bind-addr=<bridge0 IPv4>`, and `--hostlist=/etc/qmanager/video_domains.txt` in Video Optimizer mode only. Full Bypass is the same recipe with the hostlist flag absent — `_dpi_reconcile_argv` compares that flag and the preset options to detect a running engine in the wrong mode or preset.
 - This is the recipe Titan (an RM551E running the same official tpws v72.13 build 24/7, config at `/data/opt/lettucepi/zapret.sh`) runs, plus `--filter-l7=tls,http` (Titan also uses it; it scopes the engine to TLS/HTTP handshakes only).
-- **`--oob=tls` was dropped from the live recipe in `3b9cdf7`.** On this network it kills matched connections outright — the browser reports "could not reach our servers" on hostlist targets while unmatched domains keep working. `qmanager_dpi_verify`'s socks leg had always excluded it, so the live engine and the verify leg now run the **same** argv (Titan/RM551E reportedly tolerates `--oob`; the RM520N + T-Mobile path does not).
+- **`--oob=tls` was dropped from the live recipe in `3b9cdf7`** and is now only the opt-in `oob` preset. On this network it kills matched connections outright — the browser reports "could not reach our servers" on hostlist targets while unmatched domains keep working. `qmanager_dpi_verify`'s socks leg uses the saved preset, so the live engine and the verify leg run the **same** recipe (Titan/RM551E reportedly tolerates `--oob`; the RM520N + T-Mobile path does not).
 - **`--tlsrec=sniext+1` was dropped** after on-device A/B on this platform: it re-splits past SNI extraction and was observed to break established HTTPS transfers to a hostlist target (tele2 test server). Titan runs without it for the same reason.
 - **`--hostlist-auto-reload` is not used**: the flag does not exist in v72.13, but v72.13 re-stats and reloads the hostlist on every connection check by default (proven in `hostlist.c`, confirmed live: "Loaded 4 hosts" on reload). A CGI hostlist save applies immediately without restarting the engine.
 
@@ -202,11 +251,11 @@ Verify answers "does the bypass help", measured on the modem. "Is my line slowed
 
 > ⚠️ **The verify card measures the TECHNIQUE, not the engine — it cannot detect a dead engine.** Renamed from "Test bypass" on 2026-09-10 for exactly this reason. Every leg runs from the modem itself through a throwaway **socks-mode** tpws on `127.0.0.1:19890`: it never crosses `-i bridge0`, so it never touches the REDIRECT rule, the running `qmanager-dpi` unit, or its argv. `curl` reaches it with `--socks5-hostname`, which hands tpws the hostname explicitly — so **no real ClientHello SNI extraction is exercised either**. A passing result therefore says "the bypass technique helps on this connection"; it says nothing about whether the installed engine is listening, running the right mode's argv, or blackholing the LAN. A user trusting a passing test while their LAN was dead is what made the whole liveness hotpatch necessary. Engine health is read from the Engine card ([Status contract](#status-contract)), and every result carries a scope line (`local-network:traffic_engine.verify_scope`) saying so.
 
-`qmanager_dpi_verify` runs the fast.com comparison plus a reference phase: **(0)** a reference sample of the raw connection over speedtest.net (Ookla's JS server API — a `random2000x2000.jpg` burst from the top server), falling back to Cloudflare's documented speed endpoint (`__down?bytes=25000000`) when Ookla is unreachable; **(1)** direct curl download from a freshly fetched Netflix-CDN URL (fast.com's own API) → without-bypass rate; **(2)** the same URL through a throwaway socks-mode tpws instance → with-bypass rate. The reference is the "3rd opinion": it measures the class of traffic ISPs usually do **not** throttle (Ookla/Cloudflare), so a low fast.com beside a healthy reference means real CDN throttling, while a slow reference means the line itself is slow. The throttled verdicts consult it — a slow-but-real connection no longer reads as "throttled" — and if both reference sources are down the verdicts fall back to the old absolute-speed rule, so a broken reference can never falsify a result. **Deliberate deviation from RM551**: the 551 uses the Ookla CLI as its *whole* test, but ISPs throttle by host (streaming CDNs capped while Ookla's servers pass) — fast.com is the traffic class the engine fixes, and Ookla is the baseline, not the signal. The with-bypass socks leg (`DPI_SOCKS_ARGS`) and the live engine now run the **same** tampering recipe: `--oob=tls` was excluded here from the start because it breaks the socks path, and was dropped from the live engine in `3b9cdf7` for breaking real connections — so this is no longer a deviation to keep in mind. The real engine is never touched — no state, no rules, no restore trap beyond killing the socks instance. Result (without/with/reference + improvement factor, `reference.source` = `speedtest`|`cloudflare`) is written to `/tmp/qmanager_dpi_verify.json` and polled by the UI. The UI gate is only `binary_installed` — the engine does not need to be running.
+`qmanager_dpi_verify` runs the fast.com comparison plus a reference phase: **(0)** a reference sample of the raw connection over speedtest.net (Ookla's JS server API — a `random2000x2000.jpg` burst from the top server), falling back to Cloudflare's documented speed endpoint (`__down?bytes=25000000`) when Ookla is unreachable; **(1)** direct curl download from a freshly fetched Netflix-CDN URL (fast.com's own API) → without-bypass rate; **(2)** the same URL through a throwaway socks-mode tpws instance → with-bypass rate. The reference is the "3rd opinion": it measures the class of traffic ISPs usually do **not** throttle (Ookla/Cloudflare), so a low fast.com beside a healthy reference means real CDN throttling, while a slow reference means the line itself is slow. The throttled verdicts consult it — a slow-but-real connection no longer reads as "throttled" — and if both reference sources are down the verdicts fall back to the old absolute-speed rule, so a broken reference can never falsify a result. **Deliberate deviation from RM551**: the 551 uses the Ookla CLI as its *whole* test, but ISPs throttle by host (streaming CDNs capped while Ookla's servers pass) — fast.com is the traffic class the engine fixes, and Ookla is the baseline, not the signal. The with-bypass socks leg (`DPI_SOCKS_ARGS`) and the live engine run the **same** recipe, the saved preset. The real engine is never touched — no state, no rules, no restore trap beyond killing the socks instance. Result (without/with/reference + improvement factor, `reference.source` = `speedtest`|`cloudflare`) is written to `/tmp/qmanager_dpi_verify.json` and polled by the UI. The UI gate is only `binary_installed` — the engine does not need to be running.
 
 ## Status contract
 
-`GET /cgi-bin/quecmanager/network/video_optimizer.sh` (with `?section=full_bypass` for the Full Bypass view) returns: `enabled` (config intent), `status` (`running`/`stopped`, plus `restarting`/`error` when systemd permits the follow-up query), `uptime`, `packets_processed`, `domains_loaded`, `binary_installed`, `kernel_module_loaded` (rule present), `force_tcp`, `force_tcp_active`. Full contract in `docs/API-REFERENCE.md`.
+`GET /cgi-bin/quecmanager/network/video_optimizer.sh` (with `?section=full_bypass` for the Full Bypass view) returns: `enabled` (config intent), `status` (`running`/`stopped`, plus `restarting`/`error` when systemd permits the follow-up query), `uptime`, `packets_processed`, `domains_loaded`, `binary_installed`, `kernel_module_loaded` (rule present), `force_tcp`, `force_tcp_active`, `preset`. Full contract in `docs/API-REFERENCE.md`.
 
 `status` is **`running` only with a proven listener**: `dpi_service_status` anchors a `pgrep` on `$DPI_BINARY` and then calls `dpi_listener_present` — absent (1) reports `error`, unknown (2) keeps `running`. With no process at all it falls back to `systemctl show -p ActiveState` for the degraded labels (`activating` → `restarting`, `failed` → `error`, else `stopped`). See [The listener probe is tri-state](#the-listener-probe-is-tri-state) for the `8A` state and why the probe reads `/proc/net/tcp` rather than `netstat`. The `save`/`save_full_bypass` enable path can also return `engine_start_failed` when the restart is refused.
 
@@ -237,6 +286,7 @@ Retired in that rebuild, do not look for them: `live-strip.tsx`, `targets-card.t
 | Banners, only while they apply | `traffic-engine.tsx` | Stale poll (`stale`, Retry); failed uninstall (`stale`, Dismiss); redirect rule missing (`degraded`) |
 | Engine card (the `rounded-hero` anchor) | `engine-card.tsx` | **Live view:** Off / Video Optimizer / Full Bypass `SegmentedField` (a `Select` on a narrow card), Bypass Hotspot row, uptime, new connections, a Package drill row; connections chart on the right from `@[46rem]/card`. **Package view:** rule state, engine, source, Remove behind an `AlertDialog` |
 | Mode pair | `mode-card.tsx` | `VideoOptimizerCard`, `FullBypassCard`: handshake diagram (`handshake-strip.tsx`), two metric rows (`metric-row.tsx`), a `CardFoot` |
+| Preset pair | `site-test-card.tsx`, `preset-card.tsx` | [Site tester](#site-tester); preset choice as a draft with its own foot. "Use this preset" and Apply share `savePreset` in `traffic-engine.tsx`, one toast. Test results never toast |
 | Last pair | `verify-card.tsx`, `force-tcp-card.tsx` | Bypass benefit test; QUIC Force-TCP |
 
 Not installed: `EngineOnboarding` plus the Force-TCP card. Read failed with nothing cached: a destructive condition card plus Force-TCP. Loading: the page skeleton plus `VerifyCardSkeleton` and the real Force-TCP card. Pairs use `PAIR` in `shapes.ts` (`items-stretch` + `*:data-[slot=card]:h-full`, two columns from `@4xl/main`).
@@ -312,11 +362,12 @@ Same `verify` POST, `verify_status` poll and 12-minute window as before. Rows on
 - `scripts/usr/bin/qmanager_fw_apply` — iptables allow-list for `www-data` callers; holds its own copies of the engine rule specs (see [Architecture](#architecture))
 - `scripts/usr/bin/qmanager_dpi_install` — binary provisioning (pin + manifest verification)
 - `scripts/usr/bin/qmanager_dpi_verify` — speed comparison helper (fast.com + speedtest.net/Cloudflare reference)
-- `scripts/uninstall_rm520n.sh` — Step 1 calls `qmanager_dpi_run --clear` (see Teardown)
+- `scripts/usr/bin/qmanager_dpi_test` — site tester (`start <host>`, `stop`, `alive`), no sudo grant
+- `scripts/uninstall_rm520n.sh` — Step 1 calls `qmanager_dpi_test stop`, then `qmanager_dpi_run --clear` (see Teardown)
 - `scripts/www/cgi-bin/quecmanager/network/video_optimizer.sh` — CGI (status / save / save_full_bypass / save_force_tcp / verify / install / uninstall / save_hostlist / restore_hostlist)
 - `app/local-network/traffic-engine/page.tsx` — thin route; wraps the shell in `Suspense` for `?mode=`
-- `components/local-network/traffic-engine/` — shell `traffic-engine.tsx`; `engine-card.tsx`, `bypass-hotspot-row.tsx`, `packet-chart.tsx`, `engine-onboarding.tsx`, `result-alert.tsx`; `mode-card.tsx`, `handshake-strip.tsx`, `hostnames-view.tsx`, `video-services.ts`; `verify-card.tsx`, `force-tcp-card.tsx`; shared `card-view.tsx`, `metric-row.tsx`, `shapes.ts` (see [The UI](#the-ui-rebuilt-2026-11-01))
-- `hooks/use-video-optimizer.ts`, `hooks/use-full-bypass.ts`, `hooks/use-force-tcp.ts`, `hooks/use-cdn-hostlist.ts` — every write returns `MutationResult` (`{ ok, error }`), so the caller toasts the call's own failure reason
+- `components/local-network/traffic-engine/` — shell `traffic-engine.tsx`; `engine-card.tsx`, `bypass-hotspot-row.tsx`, `packet-chart.tsx`, `engine-onboarding.tsx`, `result-alert.tsx`; `mode-card.tsx`, `handshake-strip.tsx`, `hostnames-view.tsx`, `video-services.ts`; `site-test-card.tsx`, `preset-card.tsx`; `verify-card.tsx`, `force-tcp-card.tsx`; shared `card-view.tsx`, `metric-row.tsx`, `shapes.ts` (see [The UI](#the-ui-rebuilt-2026-11-01))
+- `hooks/use-video-optimizer.ts`, `hooks/use-full-bypass.ts`, `hooks/use-force-tcp.ts`, `hooks/use-cdn-hostlist.ts`, `hooks/use-site-test.ts` — every write returns `MutationResult` (`{ ok, error }`), so the caller toasts the call's own failure reason
 - `public/locales/<lang>/local-network.json` — `traffic_engine.*`
 
 `scripts/test/` was deleted 2026-09-03. It used to hold four harnesses covering this feature: `installer-teardown-lockstep.sh` (the uninstaller invokes every teardown-style verb), `dpi-rule-signature-port.sh` (`DPI_RULE_SIG` and the `_dpi_uninstall_run` teardown track `$DPI_PORT`), `dpi-uninstall-path-symmetry.sh` (the UI and full-device uninstall paths drain the same chains, and `--clear` drains all three rules the lib owns), and `traffic-engine-design-language.sh` (the 2026-08-31 surface, since replaced). None of them are runnable any more — the invariants they pinned are documented at their call sites above; prove a touch to this feature by running it on the device and loading the Traffic Engine page.

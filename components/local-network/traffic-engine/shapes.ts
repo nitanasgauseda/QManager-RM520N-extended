@@ -345,3 +345,32 @@ export const SKELETON = {
   FOOT_STATUS: "h-5 w-32 rounded-inline",
   FOOT_ACTION: "h-9 w-40 rounded-pill",
 } as const;
+
+// -----------------------------------------------------------------------------
+// Bypass preset and site test
+// -----------------------------------------------------------------------------
+
+/** One preset: a radio row, name over its one-line description. */
+export const PRESET = {
+  LIST: "flex flex-col gap-1.5",
+  ROW: "flex cursor-pointer items-start gap-3 rounded-tile bg-surface-container px-4 py-2.5 transition-[background-color,color] duration-[var(--duration-quick)] ease-out hover:bg-surface-container-high has-[:focus-visible]:ring-[3px] has-[:focus-visible]:ring-ring has-[:focus-visible]:ring-offset-2 has-[:focus-visible]:ring-offset-card has-[:disabled]:cursor-default has-[:disabled]:opacity-60",
+  ROW_ON: "bg-primary-container text-on-primary-container hover:bg-primary-container",
+  TEXT: "min-w-0 flex-1",
+  NAME: "block text-sm font-semibold",
+  DESC: "block text-[0.8125rem] leading-5",
+  DESC_REST: "text-on-surface-variant",
+  /** Reserved on every row, so picking one never reflows the text. */
+  CHECK: "mt-0.5 size-4 flex-none",
+} as const;
+
+export const SITE_TEST = {
+  FORM: "flex flex-wrap items-start gap-2",
+  INPUT_WRAP: "min-w-0 flex-[1_1_12rem]",
+  /** A result row: wraps its chip under the name instead of cutting either. */
+  ROW: "flex min-h-10 min-w-0 flex-wrap items-center justify-between gap-x-3 gap-y-1 rounded-[1.25rem] bg-surface-container px-4 py-2 text-[0.8125rem] leading-5 font-semibold",
+  KEY: "text-on-surface-variant min-w-0",
+  GROUP: "text-on-surface-variant px-1 pt-1 text-xs font-medium",
+  VERDICT_TITLE: "block text-sm font-semibold break-words",
+  VERDICT_BODY: "mt-0.5 block text-[0.8125rem] leading-5 font-normal",
+  ACTIONS: "flex flex-wrap items-center gap-2.5",
+} as const;

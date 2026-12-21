@@ -97,7 +97,7 @@ State file `/tmp/qmanager_config_restore.json`:
 | `lan` | `/etc/data/mobileap_cfg.xml` | Only `ipaddr` + `prefix`; `sudo qmanager_lan_apply` derives netmask and DHCP pool. Moves the UI's address after the reboot | when changed | off |
 | `custom_dns` | sentinel block of `/etc/data/dnsmasq.conf` | `qm_dns_apply_candidate`; DNS Mode that disallows it → `skipped:incompatible` | only if dnsmasq did not reload | on |
 | `ethernet` | `/etc/qmanager/ethernet_speed` | `qm_eth_save` (bounces the link ~8 s); unchanged → skipped | no | on |
-| `traffic_engine` | `qmanager.conf` `video_optimizer` / `full_bypass` / `quic`, `/etc/qmanager/video_domains.txt` | Host list **replaced** (≤ 300), then force-TCP, then engine mode last so the engine restarts onto the new list | no | on |
+| `traffic_engine` | `qmanager.conf` `video_optimizer` / `full_bypass` / `quic`, `/etc/qmanager/video_domains.txt` | Host list **replaced** (≤ 300), then force-TCP, then the bypass preset (`video_optimizer.preset`, unknown ids dropped), then engine mode last so the engine restarts onto all of it | no | on |
 | `watchdog` | `qmanager.conf .watchcat` | `mv_wd_commit`, the Watchdog page's save path | no | on |
 | `quality` | `/etc/qmanager/ping_profile.json`, `quality_thresholds.json` | Keyed merge; `ping_profile.interval_sec: null` clears the stored override | no | on |
 | `sites` | `/etc/qmanager/sites.json` | Site list **replaced** (≤ 32) | no | on |

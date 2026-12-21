@@ -201,15 +201,16 @@ apply_ethernet() {
 # --- traffic_engine ----------------------------------------------------------
 
 collect_traffic_engine() {
-    local vo fb sni ft hl
+    local vo fb sni ft hl preset
     vo=$(qm_config_get video_optimizer enabled 0)
     fb=$(qm_config_get full_bypass enabled 0)
     sni=$(qm_config_get full_bypass sni_domain 'speedtest.net')
     ft=$(qm_config_get quic force_tcp 0)
     hl=$(dpi_hostlist_json)
+    preset=$(dpi_preset)
     jq -n --argjson vo "$(_cbs_tf "$vo")" --argjson fb "$(_cbs_tf "$fb")" --arg sni "$sni" \
-        --argjson ft "$(_cbs_tf "$ft")" --argjson hl "$hl" \
-        '{video_optimizer: {enabled: $vo}, full_bypass: {enabled: $fb, sni_domain: $sni},
+        --argjson ft "$(_cbs_tf "$ft")" --argjson hl "$hl" --arg preset "$preset" \
+        '{video_optimizer: {enabled: $vo, preset: $preset}, full_bypass: {enabled: $fb, sni_domain: $sni},
           quic: {force_tcp: $ft}, hostlist: $hl}'
 }
 
@@ -217,9 +218,9 @@ collect_traffic_engine() {
 apply_traffic_engine() {
     local f="$1" rc="$CFG_RC_OK" msg=""
     local vo_c fb_c sni_c ft_c vo_x fb_x sni_x ft_x vo_t fb_t sni_use
-    local n_decl lines d kept=0 nloop=0 new cur sm_rc
+    local n_decl lines d kept=0 nloop=0 new cur sm_rc ps_x ps_new=0 sm_done=0
     cfg_count_unknown "$f" '.' "video_optimizer full_bypass quic hostlist"
-    cfg_count_unknown "$f" '.video_optimizer' "enabled"
+    cfg_count_unknown "$f" '.video_optimizer' "enabled preset"
     cfg_count_unknown "$f" '.full_bypass' "enabled sni_domain"
     cfg_count_unknown "$f" '.quic' "force_tcp"
 
@@ -269,6 +270,20 @@ EOF
         dpi_save_force_tcp "$ft_x"
     fi
 
+    # --- bypass preset: stored before the mode, so an engine start below already uses it ---
+    if cfg_has "$f" '.video_optimizer.preset'; then
+        ps_x=$(cfg_get "$f" '.video_optimizer.preset')
+        if ! dpi_preset_valid "$ps_x"; then
+            cfg_drop
+        elif [ "$ps_x" != "$(dpi_preset)" ]; then
+            if qm_config_set video_optimizer strategy "$ps_x"; then
+                ps_new=1
+            else
+                rc=$(_cbs_merge "$rc" "$CFG_RC_RETRY")
+            fi
+        fi
+    fi
+
     # --- engine mode (video optimizer / full bypass are mutually exclusive) ---
     vo_c=$(qm_config_get video_optimizer enabled 0); [ "$vo_c" = "1" ] || vo_c=0
     fb_c=$(qm_config_get full_bypass enabled 0); [ "$fb_c" = "1" ] || fb_c=0
@@ -300,11 +315,13 @@ EOF
         if [ "$vo_c" != "1" ] || [ "$fb_c" = "1" ]; then
             dpi_save_mode video_optimizer 1
             sm_rc=$?
+            sm_done=1
         fi
     elif [ "$fb_t" = "1" ]; then
         if [ "$fb_c" != "1" ] || [ "$vo_c" = "1" ]; then
             dpi_save_mode full_bypass 1 "$sni_use" restore
             sm_rc=$?
+            sm_done=1
         fi
     elif [ "$vo_c" = "1" ]; then
         dpi_save_mode video_optimizer 0
@@ -312,6 +329,10 @@ EOF
     elif [ "$fb_c" = "1" ]; then
         dpi_save_mode full_bypass 0 "$sni_use" restore
         sm_rc=$?
+    fi
+    # The mode stayed on but the preset changed: the running engine still has the old argv.
+    if [ "$ps_new" = "1" ] && [ "$sm_done" = "0" ] && dpi_is_enabled && dpi_binary_installed; then
+        dpi_engine_restart || sm_rc=3
     fi
     case "$sm_rc" in
         2)

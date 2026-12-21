@@ -28,7 +28,7 @@
 # a slow-but-real connection no longer reports a nonsensical throttle.
 #
 # The with-bypass leg is a THROWAWAY socks-mode tpws instance (same binary,
-# same tampering recipe minus --oob=tls, which breaks the socks path) — the
+# same tampering recipe as the saved preset) — the
 # real engine is never touched, so the runner needs no engine state, no rule
 # toggling, and no restore trap beyond killing the socks instance.
 #
@@ -74,10 +74,8 @@ DPI_VERIFY_SAMPLE_SECS="15"
 DPI_FAST_API="https://api.fast.com/netflix/speedtest/v2?https=true&token=YXNkZmFzZGxmbnNkYWZoYXNkZmhrYWxm"
 DPI_SOCKS_PORT="19890"
 DPI_SOCKS_PID="/tmp/qmanager_tpws_socks.pid"
-# Tampering recipe for the socks leg — the engine recipe minus --oob=tls:
-# out-of-band injection fails on the socks path (connection dies), while
-# split + disorder deliver the full bypass effect (measured on hardware).
-DPI_SOCKS_ARGS="--filter-l7=tls,http --split-pos=1,midsld,sniext+1 --disorder=tls"
+# Tampering recipe for the socks leg: the saved preset, so it measures what the engine runs.
+DPI_SOCKS_ARGS=$(dpi_preset_args "$(dpi_preset)")
 # Reference (3rd-opinion) sources — raw connection speed, NOT the streaming
 # CDN class fast.com measures. speedtest.net/Ookla first (the name users
 # know; its JS server API yields a burst download URL), Cloudflare's
