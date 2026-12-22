@@ -43,6 +43,7 @@ import {
   AlertDialogTitle,
 } from "@/components/ui/alert-dialog";
 import { SimCardCard } from "@/components/system-settings/security/sim-card";
+import { SimScanCard } from "@/components/system-settings/security/sim-scan-card";
 import { BlockedCard, ConnectionsCard } from "@/components/system-settings/security/net-snapshot";
 import { useWatch } from "@/hooks/use-watch";
 import { CardFoot } from "@/components/ui/card-foot";
@@ -889,6 +890,7 @@ export default function SecurityCheckComponent() {
               <OperatorCard a={audit} />
               <WeeklyAuditCard a={audit} />
               <SimCardCard />
+              <SimScanCard />
             </div>
           </div>
         </>

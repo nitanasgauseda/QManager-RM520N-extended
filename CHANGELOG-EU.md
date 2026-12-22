@@ -6,6 +6,7 @@ Install: copy `qmanager.tar.gz` to the modem, then `cd /tmp && tar xzf qmanager.
 
 ## ✨ New Features
 
+- **What the operator wrote on your SIM.** **System Settings → Security Check** shows the networks, APN limits, access class and codes stored on the SIM and warns when one changes.
 - **Is my line slowed?** **Monitoring → Diagnostics** measures from your phone whether video is slowed, whether there is a fixed speed cap and whether you are slower after the data limit.
 - **Bypass presets and a site test.** **Local Network → Traffic Engine** has five presets and shows how a site is blocked (DNS, address or site name) and which preset opens it.
 - **Network priority.** **Cellular → Link Check** shows the speed ceiling the operator gives you, the priority class where the modem reports it (the RM520N-EU tested does not), and records changes per SIM.

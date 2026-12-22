@@ -61,3 +61,16 @@ export const HP = {
 /** Recent hits drawn before the list scrolls; the CGI sends 50. */
 export const HP_RECENT = 50;
 export const HP_TOP = 5;
+
+/** SIM data: label over value on a narrow card, side by side when there is room; long values wrap. */
+export const SIM_SCAN = {
+  ROW: "flex flex-col gap-0.5 rounded-field bg-surface-container px-4 py-2.5 @md/card:flex-row @md/card:items-baseline @md/card:justify-between @md/card:gap-4",
+  VALUE: "min-w-0 text-[0.8125rem] font-semibold tabular-nums [overflow-wrap:anywhere] @md/card:text-right",
+  NET: "flex min-h-8 items-center justify-between gap-3 rounded-field bg-surface-container px-4 py-1.5",
+  NET_NAME: "min-w-0 truncate text-[0.8125rem] font-semibold",
+  NET_META: "text-on-surface-variant shrink-0 text-xs tabular-nums",
+  CHANGE: "flex flex-col gap-1.5 rounded-field bg-surface-container px-4 py-2.5",
+  CHANGE_TIME: "text-on-surface-variant text-xs font-semibold tabular-nums",
+  CHANGE_FILE: "text-[0.8125rem] font-semibold",
+  DETAIL: "text-on-surface-variant text-xs [overflow-wrap:anywhere]",
+} as const;

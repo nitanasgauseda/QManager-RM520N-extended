@@ -298,6 +298,8 @@ rmdir /usrdata/qmanager/efs_backup 2>/dev/null || true
 rm -f /etc/qmanager/safe_change.json* /etc/qmanager/safe_change_last.json* /etc/qmanager/safe_change.lock
 # QoS watch (qos.sh): temp files of an interrupted write; qos.json itself (history) goes with --purge.
 rm -f /etc/qmanager/qos.json.*
+# SIM data watch (sim_scan.sh): the same.
+rm -f /etc/qmanager/sim_scan.json.*
 # IP rotation and decoy traffic.
 rm -f /tmp/qmanager_ip_rotate* /tmp/qmanager_chaff*
 # Duress password.
