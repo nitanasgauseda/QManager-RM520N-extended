@@ -18,7 +18,7 @@ Install: copy `qmanager.tar.gz` to the modem, then `cd /tmp && tar xzf qmanager.
 - **Pages no longer crash** when the modem's status reply is incomplete (Dashboard, Band Locking, About Device).
 - **Holiday greeting removed** (came with upstream v0.1.20); first-install summary mentions creating a password again.
 - **Upstream v0.1.20 merged:** Watchdog reboot fix, radio-restart wait, uninstall fixes and the new control look (setup code not taken).
-- **Router gets internet back after a modem reboot** (IP Passthrough over Ethernet renews once after every boot).
+- **Router gets internet back after a modem reboot** (IP Passthrough over Ethernet renews after every boot, checks that the router took the address, and tries again if not).
 - **New public IP, decoy traffic, duress password, honeypot, hidden-SMS detector and operator location view** (all off by default).
 - **File integrity monitor, weekly security audit, HTTPS interception test, close-all-ports and tethering fingerprint masking** (all off by default).
 - **Home location source.** **Cellular → GPS → Location** shows whether the home came from GPS or was marked on Tower Map.

@@ -30,7 +30,8 @@ The poller sources `usr/lib/qmanager/watch.sh` and calls `watch_check` every cyc
 
 - `_wt_check_ippt` (watch.sh), only when the boot query found Ethernet IP Passthrough (`boot_ippt_mode = eth`) and `watch.json .ippt.renew` is not `false`.
 - Compares the poller's `t2_wan_ipv4` (Tier 2, `AT+QMAP="WWAN"`) with the last value; the first reading after a poller start is compared with `/etc/qmanager/ippt_last_ip` (written only on change), so a modem reboot that brings a new carrier IP is caught too.
-- On a change: 20 s later `eth0` is set down and up again (3 s, in the background) so the router renews its DHCP lease and takes the new address. At most once per 10 minutes; a change inside that window is postponed to the end of it, not dropped.
+- On a change: 20 s later `eth0` is set down and up again (3 s, in the background) so the router renews its DHCP lease and takes the new address. At least 60 s apart; a change inside that window is postponed, not dropped (it was 10 minutes, which could leave the router offline that long when the address changed twice after a boot).
+- **The result is verified** (`_wt_ippt_verify`): 60 s later `arping` asks on `bridge0` whether the router holds the carrier IP. Silence restarts the link again, at most twice (next checks after 120 s and 180 s), then a `router_down` warning event. Skipped without `arping` or with no Ethernet carrier. Each step is logged as `IP Passthrough:` in `/tmp/qmanager.log`. Tested off-device with stubs only.
 - Event `public_ip_changed` (info); alert through the `ip_change` routing (off by default).
 - No AT command, no fork in the steady state (string compare per cycle).
 

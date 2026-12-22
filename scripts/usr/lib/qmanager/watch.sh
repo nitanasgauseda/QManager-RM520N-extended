@@ -21,6 +21,7 @@ _WATCH_LOADED=1
 : "${WT_IPPT_LAST:=/etc/qmanager/ippt_last_ip}"
 : "${WT_IPROT_RENEWED:=/tmp/qmanager_ip_rotate_renewed}"
 : "${WT_ETH_IF:=eth0}"
+: "${WT_IPPT_PROBE:=/tmp/qmanager_ippt_probe}"
 WT_ROAM_CHAIN="QMANAGER_ROAM"
 WT_ROAM_EVERY=120
 WT_IP_EVERY=1800
@@ -38,6 +39,7 @@ _wt_roam_next=0; _wt_roam_state=unknown; _wt_roam_pending=""; _wt_roam_since=0
 _wt_ip_next=0; _wt_ip_wan=""; _wt_ip_public=""; _wt_ip_seen=0
 _wt_rm_next=0; _wt_rm_last=""; _wt_rm_force=0; _wt_rm_cert=0
 _wt_ippt_on=true; _wt_ippt_ip=""; _wt_ippt_due=0; _wt_ippt_last_renew=-100000
+_wt_iv_at=0; _wt_iv_read=0; _wt_iv_tries=0
 _wt_rt_on=true; _wt_rt_addr=""; _wt_rt_next=0; _wt_rt_seen=-1; _wt_rt_fails=0
 _wt_rt_state=unknown; _wt_rt_since=0; _wt_rt_target=""; _wt_up_now=0
 _wt_rt_hold=0; _wt_lan_sig=""; _wt_lan_next=0
@@ -500,7 +502,8 @@ _wt_check_snap() {
 
 # IP Passthrough hands the carrier IPv4 to the router behind the modem. When the carrier gives a new
 # one (re-dial, modem reboot) the router keeps the old lease and loses the internet until it renews,
-# so the Ethernet link is bounced once (20 s after the change, at most every 10 min) to make it ask.
+# so the Ethernet link is bounced (20 s after the change, at least 60 s apart) to make it ask. The
+# router is then asked by ARP whether it holds the address; silence bounces the link again, twice at most.
 # In IP Passthrough the LAN bridge carries an address next to the carrier IP, so a change there means
 # the carrier IP changed. One `ip` call every 20 s; a change asks the poller to re-read the WAN IP now.
 _wt_ippt_lan_watch() {
@@ -513,6 +516,50 @@ _wt_ippt_lan_watch() {
         [ -L "$WT_T2_FLAG" ] || : > "$WT_T2_FLAG" 2>/dev/null
     fi
     _wt_lan_sig="$sig"
+}
+
+_wt_log() { command -v log_info >/dev/null 2>&1 && log_info "IP Passthrough: $1"; return 0; }
+
+# Background: the link stays down ~3 s and the poller must not wait for it.
+_wt_ippt_bounce() {
+    ( ip link set "$WT_ETH_IF" down 2>/dev/null; sleep 3; ip link set "$WT_ETH_IF" up 2>/dev/null ) >/dev/null 2>&1 &
+}
+
+# Did the router take the address? <now> <carrier ip>. The ARP answer is read on a later cycle.
+_wt_ippt_verify() {
+    local a="" res="" car=""
+    if [ "$_wt_iv_read" -gt 0 ]; then
+        [ "$1" -ge "$_wt_iv_read" ] || return 0
+        _wt_iv_read=0
+        [ -L "$WT_IPPT_PROBE" ] || read -r a res < "$WT_IPPT_PROBE" 2>/dev/null
+        rm -f "$WT_IPPT_PROBE" 2>/dev/null
+        # No result, or one for an older address, is not a verdict.
+        [ "$a" = "$2" ] || return 0
+        if [ "$res" = ok ]; then _wt_log "the router holds $2"; return 0; fi
+        if [ "$_wt_iv_tries" -ge 2 ]; then
+            _wt_log "the router still does not answer on $2 after 3 link restarts"
+            _wt_event "router_down" "The router did not take the new carrier address $2 after 3 tries; restart it or its WAN port" "warning"
+            return 0
+        fi
+        _wt_iv_tries=$((_wt_iv_tries + 1))
+        _wt_log "no answer on $2, restarting the Ethernet link again ($_wt_iv_tries of 2)"
+        _wt_ippt_last_renew="$1"; _wt_rt_fails=0; _wt_rt_hold=$(($1 + 180))
+        _wt_ippt_bounce
+        _wt_iv_at=$(($1 + 60 * (_wt_iv_tries + 1)))
+        return 0
+    fi
+    [ "$_wt_iv_at" -gt 0 ] && [ "$1" -ge "$_wt_iv_at" ] || return 0
+    _wt_iv_at=0
+    # Only ARP proves it (a router firewall drops ping). A dead link renews by itself when it returns.
+    command -v arping >/dev/null 2>&1 || return 0
+    { read -r car < "/sys/class/net/$WT_ETH_IF/carrier"; } 2>/dev/null
+    [ "${car:-1}" = 1 ] || return 0
+    rm -f "$WT_IPPT_PROBE" 2>/dev/null
+    (
+        if arping -c 3 -w 4 -I "$WT_LAN_IF" "$2" >/dev/null 2>&1; then res=ok; else res=fail; fi
+        printf '%s %s\n' "$2" "$res" | qm_replace "$WT_IPPT_PROBE"
+    ) >/dev/null 2>&1 &
+    _wt_iv_read=$(($1 + 8))
 }
 
 _wt_check_ippt() {
@@ -539,10 +586,11 @@ _wt_check_ippt() {
         # The router needs time to take the new address: its probe failures start from zero.
         _wt_ippt_due=$(($1 + 20)); _wt_rt_fails=0; _wt_rt_hold=$(($1 + 180))
     fi
-    [ "$_wt_ippt_due" -gt 0 ] && [ "$1" -ge "$_wt_ippt_due" ] || return 0
-    # A second change within 10 minutes is not dropped: the renew waits until 10 minutes have passed.
-    if [ $(($1 - _wt_ippt_last_renew)) -lt 600 ]; then
-        _wt_ippt_due=$((_wt_ippt_last_renew + 600))
+    if [ "$_wt_ippt_due" = 0 ]; then _wt_ippt_verify "$1" "$ip"; return 0; fi
+    [ "$1" -ge "$_wt_ippt_due" ] || return 0
+    # A second change soon after the first (common while the modem settles after boot) waits a minute.
+    if [ $(($1 - _wt_ippt_last_renew)) -lt 60 ]; then
+        _wt_ippt_due=$((_wt_ippt_last_renew + 60))
         return 0
     fi
     _wt_ippt_due=0
@@ -555,8 +603,9 @@ _wt_check_ippt() {
         rm -f "$WT_IPROT_RENEWED" 2>/dev/null
         [ "$_rn" = "$ip" ] && _skip=1
     fi
-    # Background: the link stays down ~3 s and the poller must not wait for it.
-    [ "$_skip" = 1 ] || ( ip link set "$WT_ETH_IF" down 2>/dev/null; sleep 3; ip link set "$WT_ETH_IF" up 2>/dev/null ) >/dev/null 2>&1 &
+    _wt_iv_tries=0; _wt_iv_read=0; _wt_iv_at=$(($1 + 60))
+    _wt_log "carrier address $ip, restarting the Ethernet link (skipped: $_skip)"
+    [ "$_skip" = 1 ] || _wt_ippt_bounce
     _wt_event "public_ip_changed" "Carrier IP changed to $ip; the Ethernet link was restarted so the router in IP Passthrough takes the new address" "info"
     _wt_alert ip_change "The carrier IP changed to $ip. The router behind the modem was told to renew its address; if it has no internet, restart it."
 }
