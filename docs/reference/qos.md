@@ -72,5 +72,5 @@ Open questions: is each `QOSRDP` command supported, how many fields come back, a
 ## Real replies (RM520N-EU, `RM520NEUDAR03A09M4G_A0.300.A0.300`, 2026-12-22)
 
 - `AT+QNWCFG="lte_ambr"` → `+QNWCFG: "lte_ambr","omnitel",4104640,4104640` (4.1 Gbit/s each way, so no practical ceiling).
-- `AT+CGEQOSRDP=1` → bare `OK`, no QoS line. Not yet known whether CID 1 was the active context or the firmware never reports it.
+- `AT+CGEQOSRDP=1` and `AT+CGEQOSRDP` (all contexts) → bare `OK`, no QoS line, while `AT+QMAP="WWAN"` showed CID 1 active with IPv4 and IPv6. So this firmware accepts the command but does not report the class; the card shows "Not reported by the modem" and only the ceiling is watched.
 - `AT+C5GQOSRDP=1` → error. The access technology at that moment was not recorded.
