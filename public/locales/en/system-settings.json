@@ -1327,6 +1327,93 @@
       "needs_duckdns": "A certificate needs DuckDNS with a saved name and token.",
       "busy": "Another certificate request is running.",
       "network": "The modem could not be reached."
+    },
+    "cgnat": {
+      "title": "Through the carrier's NAT",
+      "description": "Many operators put you behind a shared address, so nobody can connect to you from the internet. This checks whether yours leaves a way in, and can keep one port open.",
+      "missing": "The program for this is missing. Install the update again.",
+      "test": "Test the NAT",
+      "test_again": "Test again",
+      "stop": "Stop",
+      "waiting": "Starting. The modem tries every minute.",
+      "test_failed": "The test did not finish. Check the internet connection and try again.",
+      "unknown": "Unknown",
+      "public_ip": "Public address",
+      "mapping": "Public port for {{proto}}",
+      "filtering": "Who may answer",
+      "lifetime": "Silence it survives",
+      "life_short": "Less than {{n}} s",
+      "life_long": "At least {{n}} s",
+      "life_about": "About {{n}} s",
+      "address": "Your address from outside",
+      "accepted": "Connections so far",
+      "keep_label": "Keep a port open",
+      "keep_consequence": "The modem holds one port of the shared address and shows the address to use. About 5 MB a day.",
+      "proto_label": "Protocol",
+      "port_label": "Port on the modem",
+      "port_hint": "Any free port from 1024 to 65535.",
+      "port_hint_router": "In IP Passthrough the traffic goes to your router. Forward this same port there to the device you want to reach.",
+      "target_ip": "Device address",
+      "target_port": "Device port",
+      "risk": "Anyone on the internet can try this port. Use it only for something with its own strong password or key.",
+      "save": "Save",
+      "toast_on": "The port is being opened",
+      "toast_off": "The port is closed",
+      "toast_save_failed": "Not saved",
+      "verdict": {
+        "public": "You already have a public address",
+        "maybe": "Worth trying",
+        "unlikely": "Probably not possible",
+        "no": "Not possible on this network"
+      },
+      "verdict_text": {
+        "public": "There is no shared address in the way. Open a port in the firewall instead.",
+        "maybe": "The NAT keeps one public port for every destination. Keep a port open below to see whether connections from outside get through.",
+        "unlikely": "The NAT keeps one public port, but lets in only addresses you contacted first. UDP programs that know both sides can still connect.",
+        "no": "The NAT gives every destination a different port, so nobody outside can know which one to use. Try another APN, IPv6 or a public address from your operator."
+      },
+      "mappings": {
+        "independent": "Same for everyone",
+        "dependent": "Different for each destination",
+        "unknown": "Unknown"
+      },
+      "filterings": {
+        "open": "Anyone",
+        "address": "Only addresses you contacted",
+        "port": "Only the exact address and port you contacted",
+        "unknown": "Could not be tested"
+      },
+      "step": {
+        "udp": "Asking servers over UDP…",
+        "tcp": "Asking servers over TCP…",
+        "filter": "Checking who may answer…",
+        "lifetime": "Waiting to see how long a silent connection lives. Up to 3 minutes…"
+      },
+      "hold": {
+        "starting": "Opening",
+        "open": "Open",
+        "unverified": "Held, not confirmed",
+        "closed": "Held, but closed from outside",
+        "retrying": "Reconnecting",
+        "impossible": "Not possible"
+      },
+      "hold_text": {
+        "starting": "Finding the public address of the port.",
+        "open": "A service on the internet connected to it. The address can change after a reconnect; you get a Network Event.",
+        "unverified": "The port is held, but the checking service did not answer. Try the address from another network.",
+        "unverified_udp": "The port is held. UDP cannot be checked from outside, so try the address from another network.",
+        "closed": "A service on the internet could not connect. The NAT or a firewall blocks it, or the device does not answer.",
+        "closed_router": "A service on the internet could not connect. Check the port forward on your router first; if it is right, the NAT blocks it.",
+        "retrying": "The connection that holds the port broke. The modem is opening it again.",
+        "impossible": "The NAT gives every destination a different port, so holding one does not help."
+      },
+      "errors": {
+        "failed": "The modem did not run the request.",
+        "port_used": "Something on the modem already uses this port. Choose another.",
+        "bad_target": "Enter the address of a device on your network and its port.",
+        "own_address": "That is the modem's own address. Its pages are not opened to the internet here.",
+        "busy": "Another change is in progress. Try again in a moment."
+      }
     }
   },
   "home_assistant": {

@@ -1327,6 +1327,93 @@
       "needs_duckdns": "Il certificato richiede DuckDNS con nome e token salvati.",
       "busy": "È in corso un'altra richiesta di certificato.",
       "network": "Impossibile raggiungere il modem."
+    },
+    "cgnat": {
+      "title": "Attraverso il NAT dell'operatore",
+      "description": "Molti operatori ti mettono dietro un indirizzo condiviso, quindi nessuno può connettersi a te da internet. Qui si verifica se il tuo lascia un passaggio e si può tenere aperta una porta.",
+      "missing": "Manca il programma necessario. Installa di nuovo l'aggiornamento.",
+      "test": "Prova il NAT",
+      "test_again": "Prova di nuovo",
+      "stop": "Ferma",
+      "waiting": "Avvio. Il modem riprova ogni minuto.",
+      "test_failed": "La prova non è terminata. Controlla la connessione a internet e riprova.",
+      "unknown": "Sconosciuto",
+      "public_ip": "Indirizzo pubblico",
+      "mapping": "Porta pubblica per {{proto}}",
+      "filtering": "Chi può rispondere",
+      "lifetime": "Silenzio sopportato",
+      "life_short": "Meno di {{n}} s",
+      "life_long": "Almeno {{n}} s",
+      "life_about": "Circa {{n}} s",
+      "address": "Il tuo indirizzo dall'esterno",
+      "accepted": "Connessioni finora",
+      "keep_label": "Tieni aperta una porta",
+      "keep_consequence": "Il modem trattiene una porta dell'indirizzo condiviso e mostra l'indirizzo da usare. Circa 5 MB al giorno.",
+      "proto_label": "Protocollo",
+      "port_label": "Porta sul modem",
+      "port_hint": "Qualsiasi porta libera da 1024 a 65535.",
+      "port_hint_router": "In IP Passthrough il traffico va al router. Inoltra lì questa stessa porta al dispositivo da raggiungere.",
+      "target_ip": "Indirizzo del dispositivo",
+      "target_port": "Porta del dispositivo",
+      "risk": "Chiunque su internet può provare questa porta. Usala solo per qualcosa con una propria password forte o una chiave.",
+      "save": "Salva",
+      "toast_on": "La porta si sta aprendo",
+      "toast_off": "La porta è chiusa",
+      "toast_save_failed": "Non salvato",
+      "verdict": {
+        "public": "Hai già un indirizzo pubblico",
+        "maybe": "Vale la pena provare",
+        "unlikely": "Probabilmente non è possibile",
+        "no": "Non è possibile su questa rete"
+      },
+      "verdict_text": {
+        "public": "Non c'è alcun indirizzo condiviso di mezzo. Apri invece una porta nel firewall.",
+        "maybe": "Il NAT mantiene una stessa porta pubblica per ogni destinazione. Tieni aperta una porta qui sotto per vedere se le connessioni esterne passano.",
+        "unlikely": "Il NAT mantiene una porta pubblica, ma fa entrare solo gli indirizzi contattati prima. I programmi UDP che conoscono entrambi i lati possono ancora connettersi.",
+        "no": "Il NAT dà una porta diversa a ogni destinazione, quindi nessuno fuori può sapere quale usare. Prova un altro APN, IPv6 o un indirizzo pubblico dell'operatore."
+      },
+      "mappings": {
+        "independent": "Uguale per tutti",
+        "dependent": "Diversa per ogni destinazione",
+        "unknown": "Sconosciuto"
+      },
+      "filterings": {
+        "open": "Chiunque",
+        "address": "Solo indirizzi che hai contattato",
+        "port": "Solo l'indirizzo e la porta esatti che hai contattato",
+        "unknown": "Non verificabile"
+      },
+      "step": {
+        "udp": "Interrogo i server via UDP…",
+        "tcp": "Interrogo i server via TCP…",
+        "filter": "Verifico chi può rispondere…",
+        "lifetime": "Attendo per vedere quanto vive una connessione silenziosa. Fino a 3 minuti…"
+      },
+      "hold": {
+        "starting": "Apertura",
+        "open": "Aperta",
+        "unverified": "Trattenuta, non confermata",
+        "closed": "Trattenuta, ma chiusa dall'esterno",
+        "retrying": "Riconnessione",
+        "impossible": "Non possibile"
+      },
+      "hold_text": {
+        "starting": "Cerco l'indirizzo pubblico della porta.",
+        "open": "Un servizio su internet si è connesso. L'indirizzo può cambiare dopo una riconnessione; riceverai un evento di rete.",
+        "unverified": "La porta è trattenuta, ma il servizio di verifica non ha risposto. Prova l'indirizzo da un'altra rete.",
+        "unverified_udp": "La porta è trattenuta. L'UDP non si può verificare dall'esterno: prova l'indirizzo da un'altra rete.",
+        "closed": "Un servizio su internet non è riuscito a connettersi. Blocca il NAT o un firewall, oppure il dispositivo non risponde.",
+        "closed_router": "Un servizio su internet non è riuscito a connettersi. Controlla prima l'inoltro della porta sul router; se è giusto, blocca il NAT.",
+        "retrying": "La connessione che trattiene la porta si è interrotta. Il modem la sta riaprendo.",
+        "impossible": "Il NAT dà una porta diversa a ogni destinazione, quindi trattenerne una non serve."
+      },
+      "errors": {
+        "failed": "Il modem non ha eseguito la richiesta.",
+        "port_used": "Questa porta è già usata sul modem. Scegline un'altra.",
+        "bad_target": "Inserisci l'indirizzo di un dispositivo della tua rete e la sua porta.",
+        "own_address": "È l'indirizzo del modem stesso. Le sue pagine non vengono aperte a internet qui.",
+        "busy": "È in corso un'altra modifica. Riprova tra un momento."
+      }
     }
   },
   "home_assistant": {

@@ -17,6 +17,7 @@ import { staggerContainer, staggerItem } from "@/lib/motion";
 import { cn } from "@/lib/utils";
 
 import ApnSettingsCard from "./apn-settings-card";
+import { ApnScoutCard } from "./apn-scout-card";
 import MBNCard from "./mbn-card";
 import { APN_PAIR, BANNER_ACTION, PAGE_ROOT } from "../shapes";
 
@@ -201,6 +202,13 @@ const APNSettingsComponent = () => {
           />
         </motion.div>
       </motion.div>
+
+      {/* Outside the override gate: a test never changes the saved APN. */}
+      <ApnScoutCard
+        presets={presetMatch?.presets ?? null}
+        imsi={status?.device?.imsi ?? null}
+        current={cids?.find((c) => c.cid === activeCid)?.apn ?? null}
+      />
     </div>
   );
 };

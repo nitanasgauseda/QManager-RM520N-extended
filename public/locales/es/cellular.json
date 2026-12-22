@@ -825,6 +825,42 @@
         "load_failed": "El módem no respondió con su configuración de APN. Inténtalo de nuevo en un momento.",
         "save_failed": "No se pudo guardar el APN.",
         "deactivate_failed": "No se pudo cambiar al APN predeterminado del operador."
+      },
+      "scout": {
+        "title": "Prueba de APN",
+        "description": "Prueba otros APN junto a tu conexión y muestra cuáles puede usar tu SIM y qué dirección dan. No se guarda nada.",
+        "choose": "APN que probar",
+        "own_placeholder": "Otro APN",
+        "add": "Añadir",
+        "start": "Probar ({{n}})",
+        "stop": "Detener",
+        "starting": "Iniciando…",
+        "trying": "Probando {{apn}} ({{n}} de {{total}})…",
+        "found": "Uno de estos da una dirección pública. Para usarlo, introdúcelo en la tarjeta de APN de arriba; pregunta antes a tu operador si tiene coste.",
+        "not_found": "Ninguno de estos da una dirección IPv4 pública.",
+        "refused": "Rechazado",
+        "reason": "Respuesta de la red: {{reason}}",
+        "kind": {
+          "public": "Dirección pública",
+          "cgnat": "Dirección compartida",
+          "private": "Dirección privada",
+          "ipv6_only": "Solo IPv6"
+        },
+        "ask_title": "¿Probar estos APN?",
+        "ask_text": "El módem se conecta a cada uno unos segundos y no envía tráfico: {{list}}. Tu conexión debería seguir activa; si cambia su dirección, la prueba se detiene. Un operador puede facturar otro APN de forma distinta, así que prueba solo los previstos para tu SIM.",
+        "ask_go": "Probar",
+        "errors": {
+          "failed": "La prueba no terminó.",
+          "busy": "Hay otro cambio de APN en curso. Inténtalo en un momento.",
+          "already_running": "Ya hay una prueba en marcha.",
+          "bad_list": "Elige de 1 a 8 APN válidos.",
+          "no_connection": "No hay una conexión activa con la que comparar.",
+          "main_changed": "Tu conexión cambió durante la prueba, así que se detuvo.",
+          "no_context": "El módem no tiene ninguna conexión libre.",
+          "interrupted": "La prueba se interrumpió. El módem ya lo ha limpiado.",
+          "not_removed": "No se pudo quitar la conexión de prueba. El módem lo intentará al abrir esta página.",
+          "modem": "El módem no respondió."
+        }
       }
     },
     "basic": {

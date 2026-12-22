@@ -270,6 +270,14 @@ for _ipt in iptables ip6tables; do
 done
 # Honeypot (rules first) and hidden SMS detector.
 [ -x /usr/bin/qmanager_honeypot ] && /usr/bin/qmanager_honeypot stop >/dev/null 2>&1 || true
+# Port held through the carrier NAT, and an APN test in progress (its context is removed too).
+[ -x /usr/bin/qmanager_cgnat ] && /usr/bin/qmanager_cgnat stop >/dev/null 2>&1 || true
+rm -rf /run/qmanager_cgnat
+rm -f /run/qmanager_cgnat.lock /etc/qmanager/cgnat_on /etc/qmanager/cgnat_last /usrdata/qmanager/bin/qmanager_cgnat_bin
+if [ -x /usr/bin/qmanager_apn_scout ]; then
+    /usr/bin/qmanager_apn_scout stop >/dev/null 2>&1 || true
+    /usr/bin/qmanager_apn_scout clean >/dev/null 2>&1 || true
+fi
 rm -f /etc/qmanager/honeypot_on /tmp/qmanager_honeypot* /tmp/qmanager_stealth_sms* /run/qmanager_honeypot*.lock
 # TR-069 block: delete every jump rule that targets the chain (whatever ports it was saved
 # with), then the chain itself, for IPv4 and IPv6.

@@ -1,0 +1,211 @@
+#!/bin/bash
+# =============================================================================
+# qmanager_apn_scout — tries other APNs next to the running connection (www-data)
+# =============================================================================
+#   start <apn>...  validate, spawn, return (rc 0 ok, 2 bad list, 3 running, 5 failed)
+#   stop            end a run and remove its context
+#   clean           remove a context left by a run that was cut off (reboot, kill -9)
+#   alive           rc 0 while a run is active
+#   run <apn>...    internal
+#
+# Each APN is defined on a context number nothing uses, activated, read and taken down again. The main
+# connection is never written; its address is read after each try and the run stops if it moved.
+# No traffic is sent through the tried APN. See docs/reference/apn-scout.md.
+# =============================================================================
+
+PATH=/opt/bin:/opt/sbin:/usr/bin:/usr/sbin:/bin:/sbin:$PATH
+export PATH
+umask 022
+
+LIB="${AS_LIB:-/usr/lib/qmanager}"
+[ -f "$LIB/qlog.sh" ] && . "$LIB/qlog.sh"
+command -v qlog_init >/dev/null 2>&1 || { qlog_init() { :; }; qlog_info() { :; }; qlog_warn() { :; }; qlog_debug() { :; }; qlog_error() { :; }; }
+qlog_init "apn_scout"
+. "$LIB/platform.sh"
+. "$LIB/cgi_at.sh"
+APN_APPLY_LOCK_WAIT=5
+. "$LIB/apn_apply.sh"
+
+S_STATUS="${AS_STATUS:-/tmp/qmanager_apn_scout.json}"
+S_PID="${AS_PID:-/tmp/qmanager_apn_scout.pid}"
+# "<cid> <apn>"; survives a reboot, because the context definition does too.
+S_MARK="${AS_MARK:-/etc/qmanager/apn_scout_cid}"
+S_NAP="${AS_NAP:-2}"
+S_MAX=8
+
+s_valid() {
+    case "$1" in ''|*[!A-Za-z0-9._-]*) return 1 ;; esac
+    [ "${#1}" -le 100 ] || return 1
+    # Voice, emergency and service APNs are not internet connections.
+    case "$(printf '%s' "$1" | tr 'A-Z' 'a-z')" in ims|sos|xcap|mms|mms.*|hos|bip) return 1 ;; esac
+}
+
+s_alive() { pid_is "$(cat "$S_PID" 2>/dev/null)" "qmanager_apn_scout run"; }
+
+s_state=running; s_error=""; s_current=""; s_rows=""; s_main_apn=""; s_main_ip=""; s_all=""
+s_put() {
+    local tmp
+    tmp=$(mktemp "$S_STATUS.XXXXXX" 2>/dev/null) || return 1
+    printf '%s' "$s_rows" | jq -R -s -c --arg st "$s_state" --arg err "$s_error" --arg cur "$s_current" --arg all "$s_all" \
+        --arg ma "$s_main_apn" --arg mi "$s_main_ip" '
+        def n: if . == "" then null else . end;
+        {state: $st, error: ($err | n), current: ($cur | n), apns: ($all | split(" ") | map(select(. != ""))),
+         main: {apn: ($ma | n), ipv4: ($mi | n)},
+         results: (split("\n") | map(select(. != "") | split("|") |
+            {apn: .[0], ok: (.[1] == "1"), ipv4: (.[2] | n), kind: (.[3] | n), ipv6: (.[4] | n),
+             mtu: (.[5] | if . == "" then null else tonumber end), reason: (.[6] | n)}))}' > "$tmp" \
+        && [ -s "$tmp" ] && chmod 644 "$tmp" && mv -f "$tmp" "$S_STATUS"
+}
+s_end() { s_state="$1"; s_error="${2:-}"; s_current=""; s_put; qlog_info "finished: $1 ${2:-}"; exit 0; }
+
+# public, cgnat or private
+s_kind() {
+    printf '%s\n' "$1" | awk -F. 'NF == 4 {
+        if ($1 == 100 && $2 >= 64 && $2 <= 127) print "cgnat"
+        else if ($1 == 10 || ($1 == 172 && $2 >= 16 && $2 <= 31) || ($1 == 192 && $2 == 168) || $1 == 0 || $1 == 127 || ($1 == 169 && $2 == 254) || $1 >= 224) print "private"
+        else print "public" }'
+}
+
+s_at() { qcmd "$1" 2>/dev/null; }
+
+# Address of the running connection; two tries, since one lost read is no lost connection.
+s_main_addr() {
+    local n=0 r
+    while [ "$n" -lt 2 ]; do
+        r=$(parse_cgcontrdp "$(s_at "AT+CGCONTRDP=$active_cid")" | head -n 1 | cut -f1)
+        [ -n "$r" ] && { printf '%s' "$r"; return 0; }
+        n=$((n + 1))
+        sleep "$S_NAP"
+    done
+    return 1
+}
+
+s_unmark() { rm -f "${S_MARK:?}"; }
+
+# s_drop <cid> — context down and undefined; the marker goes only when it really is gone.
+s_drop() {
+    local n=0
+    while [ "$n" -lt 3 ]; do
+        s_at "AT+CGACT=0,$1" >/dev/null
+        if s_at "AT+CGDCONT=$1" >/dev/null; then s_unmark; return 0; fi
+        n=$((n + 1))
+        sleep "$S_NAP"
+    done
+    qlog_warn "context $1 could not be removed; it is tried again next time"
+    return 1
+}
+
+# A leftover context, only while it is still the one a run made.
+s_clean() {
+    local c a cur
+    [ -f "$S_MARK" ] && [ ! -L "$S_MARK" ] || return 0
+    read -r c a < "$S_MARK"
+    case "$c" in ''|*[!0-9]*|1|2|3|4|5|6) s_unmark; return 0 ;; esac
+    s_valid "$a" || { s_unmark; return 0; }
+    cur=$(s_at 'AT+CGDCONT?') || return 1
+    if printf '%s\n' "$cur" | tr -d '\r' | awk -F'"' -v p="+CGDCONT: $c," -v a="$a" 'index($0, p) == 1 && $4 == a { f = 1 } END { exit !f }'; then
+        s_drop "$c"
+    else
+        s_unmark
+    fi
+}
+
+s_try() {  # <apn> — appends one row
+    local apn="$1" t r="" v4="" v6="" mtu="" why="" up=0 n
+    for t in IPV4V6 IP; do
+        printf '%s %s\n' "$s_cid" "$apn" > "$S_MARK" || s_end error not_saved
+        s_at "AT+CGDCONT=$s_cid,\"$t\",\"$apn\"" >/dev/null || { why="context refused"; break; }
+        if s_at "AT+CGACT=1,$s_cid" >/dev/null; then up=1; break; fi
+        why=$(s_at 'AT+CEER' | tr -d '\r' | sed -n 's/^+CEER: *//p' | head -n 1 | tr -cd 'A-Za-z0-9 ,.()_-' | cut -c1-80)
+        s_at "AT+CGACT=0,$s_cid" >/dev/null
+        sleep "$S_NAP"
+    done
+    if [ "$up" = 1 ]; then
+        why=""
+        for n in 1 2 3; do
+            r=$(s_at "AT+CGCONTRDP=$s_cid")
+            v4=$(parse_cgcontrdp "$r" | head -n 1 | cut -f1); v6=$(parse_cgcontrdp "$r" | head -n 1 | cut -f5)
+            [ -n "$v4$v6" ] && break
+            sleep "$S_NAP"
+        done
+        # Field 12 is the IPv4 MTU where the firmware reports it (TS 27.007 §10.1.23).
+        mtu=$(printf '%s\n' "$r" | tr -d '\r"' | awk -F, '/^\+CGCONTRDP:/ && NF >= 12 && $12 ~ /^[0-9]+$/ && $12 >= 576 && $12 <= 9000 { print $12; exit }')
+        [ -n "$v4$v6" ] || { up=0; why="no address"; }
+    fi
+    s_rows="$s_rows$apn|$up|$v4|$([ -n "$v4" ] && s_kind "$v4")|$v6|$mtu|$why
+"
+    s_drop "$s_cid" || s_end error not_removed
+}
+
+s_exit() {
+    if [ -n "$s_cid" ] && [ -f "$S_MARK" ]; then s_drop "$s_cid"; fi
+    if [ "$(cat "$S_PID" 2>/dev/null)" = "$$" ]; then rm -f "${S_PID:?}"; fi
+}
+
+s_run() {
+    local used c apn now
+    s_all="$*"
+    s_cid=""
+    printf '%s\n' "$$" > "$S_PID"
+    trap s_exit EXIT
+    trap 'exit 143' INT TERM HUP
+    s_put || exit 1
+    # Held for the whole run, so an APN save or a profile change answers "busy" instead of colliding.
+    apn_apply_lock || s_end error busy
+    s_clean || s_end error modem
+    detect_active_cid
+    [ "$active_cid_source" = "default" ] && s_end error no_connection
+    s_main_ip=$(s_main_addr) || s_end error no_connection
+    s_main_apn=$(parse_cgcontrdp_apn "$(s_at "AT+CGCONTRDP=$active_cid")" | tr -cd 'A-Za-z0-9._-')
+    used=$(s_at 'AT+CGDCONT?' | tr -d '\r' | sed -n 's/^+CGDCONT: *\([0-9]*\),.*/\1/p' | tr '\n' ' ')
+    [ -n "$used" ] || s_end error modem
+    # 1-6 belong to the APN page and the carrier; a free number above them.
+    for c in 8 9 10 7 11 12; do
+        case " $used $active_cid " in *" $c "*) continue ;; esac
+        s_cid="$c"
+        break
+    done
+    [ -n "$s_cid" ] || s_end error no_context
+    qlog_info "start: $# APNs on context $s_cid, main context $active_cid"
+    for apn in "$@"; do
+        s_current="$apn"
+        s_put
+        s_try "$apn"
+        s_put
+        sleep "$S_NAP"
+        now=$(s_main_addr)
+        [ "$now" = "$s_main_ip" ] || s_end error main_changed
+    done
+    s_end done
+}
+
+case "${1:-}" in
+    start)
+        shift
+        [ "$#" -ge 1 ] && [ "$#" -le "$S_MAX" ] || exit 2
+        for a in "$@"; do s_valid "$a" || exit 2; done
+        s_alive && exit 3
+        rm -f "${S_STATUS:?}" "${S_PID:?}"
+        if command -v setsid >/dev/null 2>&1; then ( setsid "$0" run "$@" </dev/null >/dev/null 2>&1 & )
+        else ( "$0" run "$@" </dev/null >/dev/null 2>&1 & ); fi
+        for a in 1 2 3 4 5; do [ -s "$S_STATUS" ] && exit 0; sleep 1; done
+        exit 5 ;;
+    run)
+        shift
+        [ "$#" -ge 1 ] && [ "$#" -le "$S_MAX" ] || exit 2
+        for a in "$@"; do s_valid "$a" || exit 2; done
+        s_run "$@" ;;
+    stop)
+        if s_alive; then
+            kill "$(cat "$S_PID")" 2>/dev/null
+            # The trap waits for the command in progress and then removes the context.
+            n=0
+            while [ "$n" -lt 60 ] && s_alive; do sleep 1; n=$((n + 1)); done
+            s_alive && exit 5
+        fi
+        rm -f "${S_STATUS:?}"
+        exit 0 ;;
+    clean) s_alive || s_clean ;;
+    alive) s_alive ;;
+    *) echo "usage: qmanager_apn_scout start <apn>... | stop | clean | alive" >&2; exit 64 ;;
+esac

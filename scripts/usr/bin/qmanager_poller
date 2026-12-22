@@ -606,6 +606,12 @@ if [ -f /usr/lib/qmanager/sim_scan.sh ]; then
 else
     sim_scan_tick() { :; }
 fi
+# Port held open through the carrier's NAT (optional, off by default).
+if [ -f /usr/lib/qmanager/cgnat.sh ]; then
+    . /usr/lib/qmanager/cgnat.sh
+else
+    cgnat_tick() { :; }
+fi
 
 # DNS Privacy watchdog: gives LAN clients the carrier DNS back if the forwarder dies (optional).
 if [ -f /usr/lib/qmanager/dns_privacy.sh ]; then
@@ -2975,6 +2981,7 @@ poll_cycle() {
     stealth_sms_tick
     qos_tick
     sim_scan_tick
+    cgnat_tick
     write_cache
 
     cycle_count=$((cycle_count + 1))

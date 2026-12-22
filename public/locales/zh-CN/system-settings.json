@@ -1327,6 +1327,93 @@
       "needs_duckdns": "证书需要已保存域名和令牌的 DuckDNS。",
       "busy": "另一个证书请求正在进行。",
       "network": "无法连接到调制解调器。"
+    },
+    "cgnat": {
+      "title": "穿过运营商的 NAT",
+      "description": "许多运营商让您使用共享地址，因此外部无法从互联网连接到您。这里可以检查您的 NAT 是否留有入口，并可保持一个端口开放。",
+      "missing": "缺少所需程序。请重新安装更新。",
+      "test": "测试 NAT",
+      "test_again": "再次测试",
+      "stop": "停止",
+      "waiting": "正在启动。调制解调器每分钟尝试一次。",
+      "test_failed": "测试未完成。请检查网络连接后重试。",
+      "unknown": "未知",
+      "public_ip": "公网地址",
+      "mapping": "{{proto}} 的公网端口",
+      "filtering": "谁可以应答",
+      "lifetime": "可承受的静默时间",
+      "life_short": "少于 {{n}} 秒",
+      "life_long": "至少 {{n}} 秒",
+      "life_about": "约 {{n}} 秒",
+      "address": "您的外部地址",
+      "accepted": "累计连接数",
+      "keep_label": "保持端口开放",
+      "keep_consequence": "调制解调器占住共享地址的一个端口，并显示应使用的地址。每天约 5 MB。",
+      "proto_label": "协议",
+      "port_label": "调制解调器上的端口",
+      "port_hint": "1024 到 65535 之间的任意空闲端口。",
+      "port_hint_router": "在 IP Passthrough 模式下，流量会到达您的路由器。请在路由器上把同一端口转发到要访问的设备。",
+      "target_ip": "设备地址",
+      "target_port": "设备端口",
+      "risk": "互联网上的任何人都可以尝试此端口。仅用于自身有强密码或密钥保护的服务。",
+      "save": "保存",
+      "toast_on": "正在打开端口",
+      "toast_off": "端口已关闭",
+      "toast_save_failed": "未保存",
+      "verdict": {
+        "public": "您已有公网地址",
+        "maybe": "值得一试",
+        "unlikely": "很可能不行",
+        "no": "此网络上不可行"
+      },
+      "verdict_text": {
+        "public": "没有共享地址阻挡。请直接在防火墙中开放端口。",
+        "maybe": "NAT 对所有目标使用同一个公网端口。请在下方保持端口开放，看看外部连接能否进入。",
+        "unlikely": "NAT 使用同一个公网端口，但只允许您先联系过的地址进入。知道双方地址的 UDP 程序仍可连接。",
+        "no": "NAT 为每个目标分配不同端口，外部无法得知该用哪个。请尝试其他 APN、IPv6 或向运营商申请公网地址。"
+      },
+      "mappings": {
+        "independent": "对所有目标相同",
+        "dependent": "每个目标不同",
+        "unknown": "未知"
+      },
+      "filterings": {
+        "open": "任何人",
+        "address": "仅限您联系过的地址",
+        "port": "仅限您联系过的确切地址和端口",
+        "unknown": "无法测试"
+      },
+      "step": {
+        "udp": "正在通过 UDP 询问服务器…",
+        "tcp": "正在通过 TCP 询问服务器…",
+        "filter": "正在检查谁可以应答…",
+        "lifetime": "正在等待，看静默连接能存活多久。最长 3 分钟…"
+      },
+      "hold": {
+        "starting": "正在打开",
+        "open": "已开放",
+        "unverified": "已占住，未确认",
+        "closed": "已占住，但外部不通",
+        "retrying": "正在重连",
+        "impossible": "不可行"
+      },
+      "hold_text": {
+        "starting": "正在查找端口的公网地址。",
+        "open": "互联网上的一个服务已成功连接。重连后地址可能改变；届时会有网络事件通知。",
+        "unverified": "端口已占住，但检查服务没有应答。请从其他网络尝试该地址。",
+        "unverified_udp": "端口已占住。UDP 无法从外部检查，请从其他网络尝试该地址。",
+        "closed": "互联网上的服务无法连接。可能是 NAT 或防火墙阻挡，或设备没有应答。",
+        "closed_router": "互联网上的服务无法连接。请先检查路由器上的端口转发；如果正确，则是 NAT 阻挡。",
+        "retrying": "占住端口的连接已断开。调制解调器正在重新打开。",
+        "impossible": "NAT 为每个目标分配不同端口，占住一个没有用。"
+      },
+      "errors": {
+        "failed": "调制解调器没有执行该请求。",
+        "port_used": "调制解调器上已有程序使用此端口。请选择其他端口。",
+        "bad_target": "请输入您网络中某台设备的地址及其端口。",
+        "own_address": "这是调制解调器自己的地址。此处不会将其页面开放到互联网。",
+        "busy": "另一项更改正在进行。请稍后重试。"
+      }
     }
   },
   "home_assistant": {

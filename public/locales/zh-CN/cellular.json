@@ -825,6 +825,42 @@
         "load_failed": "调制解调器未返回 APN 设置，请稍后重试。",
         "save_failed": "无法保存 APN。",
         "deactivate_failed": "无法切换到运营商默认 APN。"
+      },
+      "scout": {
+        "title": "APN 测试",
+        "description": "在当前连接之外尝试其他 APN，显示您的 SIM 卡可以使用哪些以及它们提供的地址。不会保存任何内容。",
+        "choose": "要尝试的 APN",
+        "own_placeholder": "其他 APN",
+        "add": "添加",
+        "start": "测试 {{n}} 个 APN",
+        "stop": "停止",
+        "starting": "正在启动…",
+        "trying": "正在尝试 {{apn}}（{{n}}/{{total}}）…",
+        "found": "其中一个提供公网地址。要使用它，请在上方的 APN 卡片中输入；请先向运营商确认是否额外收费。",
+        "not_found": "这些都不提供公网 IPv4 地址。",
+        "refused": "被拒绝",
+        "reason": "网络应答：{{reason}}",
+        "kind": {
+          "public": "公网地址",
+          "cgnat": "共享地址",
+          "private": "私有地址",
+          "ipv6_only": "仅 IPv6"
+        },
+        "ask_title": "测试这些 APN？",
+        "ask_text": "调制解调器会依次连接几秒钟，不发送流量：{{list}}。您的连接应保持不变；如果其地址改变，测试会停止。运营商可能对其他 APN 单独计费，因此请只测试适用于您 SIM 卡的 APN。",
+        "ask_go": "测试",
+        "errors": {
+          "failed": "测试未完成。",
+          "busy": "另一项 APN 更改正在进行。请稍后重试。",
+          "already_running": "测试已在进行。",
+          "bad_list": "请选择 1 到 8 个有效的 APN。",
+          "no_connection": "没有可供比较的有效连接。",
+          "main_changed": "测试期间您的连接发生了变化，因此已停止。",
+          "no_context": "调制解调器没有空闲的连接。",
+          "interrupted": "测试被中断。调制解调器已完成清理。",
+          "not_removed": "无法移除测试连接。打开此页面时调制解调器会再次尝试。",
+          "modem": "调制解调器没有应答。"
+        }
       }
     },
     "basic": {

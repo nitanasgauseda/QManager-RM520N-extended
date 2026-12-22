@@ -825,6 +825,42 @@
         "load_failed": "數據機未回傳 APN 設定，請稍後再試。",
         "save_failed": "無法儲存 APN。",
         "deactivate_failed": "無法切換到電信業者預設 APN。"
+      },
+      "scout": {
+        "title": "APN 測試",
+        "description": "在目前連線之外嘗試其他 APN，顯示您的 SIM 卡可以使用哪些以及它們提供的位址。不會儲存任何內容。",
+        "choose": "要嘗試的 APN",
+        "own_placeholder": "其他 APN",
+        "add": "新增",
+        "start": "測試 {{n}} 個 APN",
+        "stop": "停止",
+        "starting": "正在啟動…",
+        "trying": "正在嘗試 {{apn}}（{{n}}/{{total}}）…",
+        "found": "其中一個提供公用位址。要使用它，請在上方的 APN 卡片中輸入；請先向電信業者確認是否額外收費。",
+        "not_found": "這些都不提供公用 IPv4 位址。",
+        "refused": "被拒絕",
+        "reason": "網路回應：{{reason}}",
+        "kind": {
+          "public": "公用位址",
+          "cgnat": "共用位址",
+          "private": "私人位址",
+          "ipv6_only": "僅 IPv6"
+        },
+        "ask_title": "測試這些 APN？",
+        "ask_text": "數據機會依序連線幾秒鐘，不傳送流量：{{list}}。您的連線應保持不變；如果其位址改變，測試會停止。電信業者可能對其他 APN 另外計費，因此請只測試適用於您 SIM 卡的 APN。",
+        "ask_go": "測試",
+        "errors": {
+          "failed": "測試未完成。",
+          "busy": "另一項 APN 變更正在進行。請稍後重試。",
+          "already_running": "測試已在進行。",
+          "bad_list": "請選擇 1 到 8 個有效的 APN。",
+          "no_connection": "沒有可供比較的有效連線。",
+          "main_changed": "測試期間您的連線發生了變化，因此已停止。",
+          "no_context": "數據機沒有可用的連線。",
+          "interrupted": "測試被中斷。數據機已完成清理。",
+          "not_removed": "無法移除測試連線。開啟此頁面時數據機會再次嘗試。",
+          "modem": "數據機沒有回應。"
+        }
       }
     },
     "basic": {

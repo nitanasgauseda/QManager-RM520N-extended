@@ -825,6 +825,42 @@
         "load_failed": "Il modem non ha restituito le impostazioni APN. Riprova tra poco.",
         "save_failed": "Impossibile salvare l'APN.",
         "deactivate_failed": "Impossibile passare all'APN predefinito dell'operatore."
+      },
+      "scout": {
+        "title": "Prova APN",
+        "description": "Prova altri APN accanto alla tua connessione e mostra quali può usare la tua SIM e che indirizzo danno. Non salva nulla.",
+        "choose": "APN da provare",
+        "own_placeholder": "Altro APN",
+        "add": "Aggiungi",
+        "start": "Prova ({{n}})",
+        "stop": "Ferma",
+        "starting": "Avvio…",
+        "trying": "Provo {{apn}} ({{n}} di {{total}})…",
+        "found": "Uno di questi dà un indirizzo pubblico. Per usarlo, inseriscilo nella scheda APN qui sopra; chiedi prima all'operatore se costa di più.",
+        "not_found": "Nessuno di questi dà un indirizzo IPv4 pubblico.",
+        "refused": "Rifiutato",
+        "reason": "Risposta della rete: {{reason}}",
+        "kind": {
+          "public": "Indirizzo pubblico",
+          "cgnat": "Indirizzo condiviso",
+          "private": "Indirizzo privato",
+          "ipv6_only": "Solo IPv6"
+        },
+        "ask_title": "Provare questi APN?",
+        "ask_text": "Il modem si connette a ciascuno per pochi secondi senza inviare traffico: {{list}}. La tua connessione dovrebbe restare attiva; se il suo indirizzo cambia, la prova si ferma. Un operatore può tariffare diversamente un altro APN: prova solo quelli previsti per la tua SIM.",
+        "ask_go": "Prova",
+        "errors": {
+          "failed": "La prova non è terminata.",
+          "busy": "È in corso un'altra modifica APN. Riprova tra un momento.",
+          "already_running": "Una prova è già in corso.",
+          "bad_list": "Scegli da 1 a 8 APN validi.",
+          "no_connection": "Non c'è una connessione attiva con cui confrontare.",
+          "main_changed": "La tua connessione è cambiata durante la prova, che è stata fermata.",
+          "no_context": "Il modem non ha connessioni libere.",
+          "interrupted": "La prova è stata interrotta. Il modem ha già ripulito.",
+          "not_removed": "Non è stato possibile rimuovere la connessione di prova. Il modem riproverà all'apertura di questa pagina.",
+          "modem": "Il modem non ha risposto."
+        }
       }
     },
     "basic": {

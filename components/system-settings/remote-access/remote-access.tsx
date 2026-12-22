@@ -62,6 +62,7 @@ import {
   ROW,
   ROW_GROUP,
 } from "../shapes";
+import { CgnatCard } from "./cgnat-card";
 import { FACT, FACT_TEXT, FIELD_ERROR, RECEIPT, SKELETON } from "./shapes";
 
 const K = "remote_access";
@@ -680,6 +681,9 @@ export default function RemoteAccess() {
       </motion.div>
       <motion.div className={CARD_GRID} variants={staggerContainer}>
         {body}
+        <motion.div variants={staggerItem} className={CARD_CELL}>
+          <CgnatCard />
+        </motion.div>
       </motion.div>
     </motion.div>
   );

@@ -1327,6 +1327,93 @@
       "needs_duckdns": "Un certificado requiere DuckDNS con un nombre y un token guardados.",
       "busy": "Hay otra solicitud de certificado en curso.",
       "network": "No se pudo conectar con el módem."
+    },
+    "cgnat": {
+      "title": "A través del NAT del operador",
+      "description": "Muchos operadores te ponen detrás de una dirección compartida, así que nadie puede conectarse a ti desde internet. Aquí se comprueba si el tuyo deja una entrada y se puede mantener un puerto abierto.",
+      "missing": "Falta el programa necesario. Instala la actualización de nuevo.",
+      "test": "Probar el NAT",
+      "test_again": "Probar de nuevo",
+      "stop": "Detener",
+      "waiting": "Iniciando. El módem lo intenta cada minuto.",
+      "test_failed": "La prueba no terminó. Comprueba la conexión a internet e inténtalo de nuevo.",
+      "unknown": "Desconocido",
+      "public_ip": "Dirección pública",
+      "mapping": "Puerto público para {{proto}}",
+      "filtering": "Quién puede responder",
+      "lifetime": "Silencio que soporta",
+      "life_short": "Menos de {{n}} s",
+      "life_long": "Al menos {{n}} s",
+      "life_about": "Unos {{n}} s",
+      "address": "Tu dirección desde fuera",
+      "accepted": "Conexiones hasta ahora",
+      "keep_label": "Mantener un puerto abierto",
+      "keep_consequence": "El módem retiene un puerto de la dirección compartida y muestra la dirección que debes usar. Unos 5 MB al día.",
+      "proto_label": "Protocolo",
+      "port_label": "Puerto en el módem",
+      "port_hint": "Cualquier puerto libre de 1024 a 65535.",
+      "port_hint_router": "En IP Passthrough el tráfico va a tu router. Redirige allí este mismo puerto al dispositivo que quieras alcanzar.",
+      "target_ip": "Dirección del dispositivo",
+      "target_port": "Puerto del dispositivo",
+      "risk": "Cualquiera en internet puede probar este puerto. Úsalo solo para algo con su propia contraseña fuerte o clave.",
+      "save": "Guardar",
+      "toast_on": "Se está abriendo el puerto",
+      "toast_off": "El puerto está cerrado",
+      "toast_save_failed": "No se guardó",
+      "verdict": {
+        "public": "Ya tienes una dirección pública",
+        "maybe": "Vale la pena probar",
+        "unlikely": "Probablemente no sea posible",
+        "no": "No es posible en esta red"
+      },
+      "verdict_text": {
+        "public": "No hay ninguna dirección compartida de por medio. Abre un puerto en el cortafuegos.",
+        "maybe": "El NAT mantiene un mismo puerto público para todos los destinos. Mantén un puerto abierto abajo para ver si llegan conexiones desde fuera.",
+        "unlikely": "El NAT mantiene un puerto público, pero solo deja entrar a direcciones que contactaste antes. Los programas UDP que conocen ambos lados aún pueden conectarse.",
+        "no": "El NAT da un puerto distinto a cada destino, así que nadie fuera puede saber cuál usar. Prueba otro APN, IPv6 o una dirección pública de tu operador."
+      },
+      "mappings": {
+        "independent": "Igual para todos",
+        "dependent": "Distinto para cada destino",
+        "unknown": "Desconocido"
+      },
+      "filterings": {
+        "open": "Cualquiera",
+        "address": "Solo direcciones que contactaste",
+        "port": "Solo la dirección y el puerto exactos que contactaste",
+        "unknown": "No se pudo probar"
+      },
+      "step": {
+        "udp": "Preguntando a servidores por UDP…",
+        "tcp": "Preguntando a servidores por TCP…",
+        "filter": "Comprobando quién puede responder…",
+        "lifetime": "Esperando para ver cuánto vive una conexión en silencio. Hasta 3 minutos…"
+      },
+      "hold": {
+        "starting": "Abriendo",
+        "open": "Abierto",
+        "unverified": "Retenido, sin confirmar",
+        "closed": "Retenido, pero cerrado desde fuera",
+        "retrying": "Reconectando",
+        "impossible": "No es posible"
+      },
+      "hold_text": {
+        "starting": "Buscando la dirección pública del puerto.",
+        "open": "Un servicio de internet se conectó a él. La dirección puede cambiar tras una reconexión; recibirás un evento de red.",
+        "unverified": "El puerto está retenido, pero el servicio de comprobación no respondió. Prueba la dirección desde otra red.",
+        "unverified_udp": "El puerto está retenido. UDP no se puede comprobar desde fuera; prueba la dirección desde otra red.",
+        "closed": "Un servicio de internet no pudo conectarse. Lo bloquea el NAT o un cortafuegos, o el dispositivo no responde.",
+        "closed_router": "Un servicio de internet no pudo conectarse. Revisa primero la redirección del puerto en tu router; si es correcta, lo bloquea el NAT.",
+        "retrying": "Se cortó la conexión que retiene el puerto. El módem la está abriendo de nuevo.",
+        "impossible": "El NAT da un puerto distinto a cada destino, así que retener uno no ayuda."
+      },
+      "errors": {
+        "failed": "El módem no ejecutó la solicitud.",
+        "port_used": "Algo en el módem ya usa este puerto. Elige otro.",
+        "bad_target": "Introduce la dirección de un dispositivo de tu red y su puerto.",
+        "own_address": "Esa es la dirección del propio módem. Sus páginas no se abren a internet aquí.",
+        "busy": "Hay otro cambio en curso. Inténtalo en un momento."
+      }
     }
   },
   "home_assistant": {

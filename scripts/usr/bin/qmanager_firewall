@@ -17,6 +17,7 @@
 #   QMANAGER_STEALTH*   no ping answers, unreachables or probe RSTs on rmnet+ (wan_stealth)
 #   QMANAGER_LAN6*      no IPv6 for the LAN (lan_ipv6_off)
 #   QMANAGER_HP*        honeypot redirect, guard and ban chains, built by qmanager_honeypot (honeypot_on)
+#   QMANAGER_CGNAT      ACCEPT for the port qmanager_cgnat holds open
 # `ensure` re-applies everything when a hook is missing or one should be gone (watch.sh, every 120 s).
 # It also puts back the TTL/HL, tether mask and TR-069 rules when they no longer match their state
 # files: qmanager-ttl.service applies those only at boot, and QCMAP flushes ip6tables mangle.
@@ -81,6 +82,8 @@ LAN6_FWD="QMANAGER_LAN6"
 LAN6_OUT="QMANAGER_LAN6_OUT"
 HP_FLAG="${QM_HP_FLAG:-/etc/qmanager/honeypot_on}"
 HP_BIN="${QM_HP_BIN:-/usr/bin/qmanager_honeypot}"
+CG_BIN="${QM_CG_BIN:-/usr/bin/qmanager_cgnat}"
+CG_PORT_FILE="${QM_CG_PORT_FILE:-/run/qmanager_cgnat/port}"
 
 TTL_FILE=/etc/qmanager/ttl_state
 TM_FILE=/etc/qmanager/tether_mask
@@ -330,8 +333,12 @@ lan6_start() {
 hp_start() { [ -x "$HP_BIN" ] && "$HP_BIN" rules; return 0; }
 hp_stop() { [ -x "$HP_BIN" ] && "$HP_BIN" rules-off; return 0; }
 
-extras_start() { wan_start; stealth_start; lan6_start; hp_start; }
-extras_stop() { wan_stop; stealth_stop; lan6_stop; hp_stop; }
+# The port held open through the carrier's NAT: its ACCEPT goes in last, so it sits above the blocks.
+cg_start() { [ -s "$CG_PORT_FILE" ] && [ -x "$CG_BIN" ] && "$CG_BIN" rules; return 0; }
+cg_stop() { [ -s "$CG_PORT_FILE" ] && [ -x "$CG_BIN" ] && "$CG_BIN" rules-off; return 0; }
+
+extras_start() { wan_start; stealth_start; lan6_start; hp_start; cg_start; }
+extras_stop() { wan_stop; stealth_stop; lan6_stop; hp_stop; cg_stop; }
 
 _hooked() { "$1" $W -C "$2" -j "$3" 2>/dev/null; }
 
@@ -358,6 +365,7 @@ do_ensure() {
         fi
     fi
     if [ -f "$HP_FLAG" ] && [ -x "$HP_BIN" ] && ! "$HP_BIN" rules-check; then do_start; return; fi
+    if [ -s "$CG_PORT_FILE" ] && [ -x "$CG_BIN" ] && ! "$CG_BIN" rules-check; then cg_start; fi
     return 0
 }
 

@@ -6,6 +6,8 @@ Install: copy `qmanager.tar.gz` to the modem, then `cd /tmp && tar xzf qmanager.
 
 ## ✨ New Features
 
+- **Through the carrier's NAT (off by default).** **System Settings → Remote access** tests whether your operator's shared address leaves a way in and can hold one port open without a public IP or a VPN.
+- **APN test.** **Cellular → Settings → APN** tries other APNs beside your connection and shows which give a public address.
 - **What the operator wrote on your SIM.** **System Settings → Security Check** shows the networks, APN limits, access class and codes stored on the SIM and warns when one changes.
 - **Is my line slowed?** **Monitoring → Diagnostics** measures from your phone whether video is slowed, whether there is a fixed speed cap and whether you are slower after the data limit.
 - **Bypass presets and a site test.** **Local Network → Traffic Engine** has five presets and shows how a site is blocked (DNS, address or site name) and which preset opens it.

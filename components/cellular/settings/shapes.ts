@@ -762,3 +762,18 @@ export const APN_VERDICT = {
   /** The one sentence a mismatch earns, under the readout list. */
   NOTE: "flex items-start gap-2 px-1 text-warning-on-surface text-[0.78125rem] leading-relaxed text-pretty",
 } as const;
+
+/** APN test card: toggle chips, then one row per tried APN. */
+export const SCOUT = {
+  CHIPS: "flex flex-wrap gap-1.5",
+  CHIP: "h-9 max-w-full px-3.5 text-[0.8125rem] font-semibold",
+  CHIP_ON: "bg-primary text-primary-foreground hover:bg-primary/90 hover:text-primary-foreground",
+  CHIP_OFF: "bg-surface-container-high text-on-surface-variant hover:bg-surface-container-high",
+  LIST: "flex flex-col gap-[0.3125rem]",
+  ROW: "flex flex-col gap-1 rounded-field bg-surface-container px-4 py-2.5",
+  HEAD: "flex items-center justify-between gap-3",
+  APN: "min-w-0 text-[0.8125rem] font-semibold [overflow-wrap:anywhere]",
+  META: "text-on-surface-variant text-xs tabular-nums [overflow-wrap:anywhere]",
+  TEXT: "text-on-surface-variant text-[0.8125rem] leading-relaxed text-pretty",
+  ERROR: "text-destructive-on-surface text-[0.8125rem] font-medium text-pretty",
+} as const;

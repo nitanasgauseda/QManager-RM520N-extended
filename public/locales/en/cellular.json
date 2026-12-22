@@ -825,6 +825,42 @@
         "load_failed": "The modem didn't answer with its APN settings. Try again in a moment.",
         "save_failed": "Couldn't save the APN.",
         "deactivate_failed": "Couldn't switch to the carrier default APN."
+      },
+      "scout": {
+        "title": "APN test",
+        "description": "Tries other APNs beside your connection and shows which ones your SIM may use and what address they give. Nothing is saved.",
+        "choose": "APNs to try",
+        "own_placeholder": "Another APN",
+        "add": "Add",
+        "start": "Test ({{n}})",
+        "stop": "Stop",
+        "starting": "Starting…",
+        "trying": "Trying {{apn}} ({{n}} of {{total}})…",
+        "found": "One of these gives a public address. To use it, enter it in the APN card above; ask your operator first whether it costs extra.",
+        "not_found": "None of these gives a public IPv4 address.",
+        "refused": "Refused",
+        "reason": "Network answer: {{reason}}",
+        "kind": {
+          "public": "Public address",
+          "cgnat": "Shared address",
+          "private": "Private address",
+          "ipv6_only": "IPv6 only"
+        },
+        "ask_title": "Test these APNs?",
+        "ask_text": "The modem connects to each one for a few seconds and sends no traffic: {{list}}. Your connection should stay up; if its address changes, the test stops. An operator may bill another APN differently, so test only ones meant for your SIM.",
+        "ask_go": "Test",
+        "errors": {
+          "failed": "The test did not finish.",
+          "busy": "Another APN change is in progress. Try again in a moment.",
+          "already_running": "A test is already running.",
+          "bad_list": "Choose 1 to 8 valid APNs.",
+          "no_connection": "There is no working connection to compare with.",
+          "main_changed": "Your connection changed during the test, so it was stopped.",
+          "no_context": "The modem has no free connection slot.",
+          "interrupted": "The test was cut off. The modem has cleaned up after it.",
+          "not_removed": "The test connection could not be removed. The modem tries again when this page is opened.",
+          "modem": "The modem did not answer."
+        }
       }
     },
     "basic": {

@@ -229,6 +229,12 @@ cp "$DEPS_DIR/NOTICE" "$DEPS_DIR/lpac-stdio.patch" "$DEPS_DIR/lpac-AGPL-3.0.txt"
 chmod 755 "$STAGING_DIR/dependencies/qmanager_esim" "$STAGING_DIR/dependencies/qmanager_lpac"
 step "Staged eSIM bridge and lpac"
 
+step "Building carrier NAT program (using $GO_EXE)..."
+( cd "$ROOT_DIR" && GO_EXE="${DNSGUARD_GO_EXE:-$GO_EXE}" ./build-cgnat.sh ) || fail "build-cgnat.sh failed"
+cp "$ROOT_DIR/qmanager-build/bin/qmanager_cgnat_bin" "$STAGING_DIR/dependencies/qmanager_cgnat_bin"
+chmod 755 "$STAGING_DIR/dependencies/qmanager_cgnat_bin"
+step "Staged carrier NAT program"
+
 step "Creating qmanager.tar.gz..."
 tar czf "$ARCHIVE" -C "$BUILD_DIR" qmanager_install
 

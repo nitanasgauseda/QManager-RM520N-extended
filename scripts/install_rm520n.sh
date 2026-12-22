@@ -963,7 +963,8 @@ install_bundled_binaries() {
         fi
     fi
     # --- eSIM: qmanager_esim (bridge) + qmanager_lpac (lpac v2.3.0, AGPL, see dependencies/NOTICE)
-    for _eb in qmanager_esim qmanager_lpac; do
+    # and qmanager_cgnat_bin (carrier NAT test and port keeper).
+    for _eb in qmanager_esim qmanager_lpac qmanager_cgnat_bin; do
         [ -f "$SRC_DEPS/$_eb" ] || continue
         install -d -o root -g root -m 0755 /usrdata/qmanager/bin
         cmp -s "$SRC_DEPS/$_eb" "/usrdata/qmanager/bin/$_eb" 2>/dev/null && continue
@@ -1519,6 +1520,9 @@ stop_services() {
 
     # The Traffic Engine site tester ends its own temporary tpws, which the kills below would orphan.
     [ -x "$BIN_DIR/qmanager_dpi_test" ] && "$BIN_DIR/qmanager_dpi_test" stop >/dev/null 2>&1 || true
+
+    # The held port's keeper lives in /usrdata, out of reach of the kills below; the poller restarts it.
+    [ -x "$BIN_DIR/qmanager_cgnat" ] && "$BIN_DIR/qmanager_cgnat" halt >/dev/null 2>&1 || true
 
     # SIGTERM all qmanager_* processes (update and auto_update excluded —
     # qmanager_update is our own parent; qmanager_auto_update owns the outer loop)

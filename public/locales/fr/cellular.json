@@ -825,6 +825,42 @@
         "load_failed": "Le modem n'a pas renvoyé ses paramètres APN. Réessayez dans un instant.",
         "save_failed": "Impossible d'enregistrer l'APN.",
         "deactivate_failed": "Impossible de passer à l'APN par défaut de l'opérateur."
+      },
+      "scout": {
+        "title": "Test d'APN",
+        "description": "Essaie d'autres APN à côté de votre connexion et montre lesquels votre SIM peut utiliser et quelle adresse ils donnent. Rien n'est enregistré.",
+        "choose": "APN à essayer",
+        "own_placeholder": "Autre APN",
+        "add": "Ajouter",
+        "start": "Tester ({{n}})",
+        "stop": "Arrêter",
+        "starting": "Démarrage…",
+        "trying": "Essai de {{apn}} ({{n}} sur {{total}})…",
+        "found": "L'un d'eux donne une adresse publique. Pour l'utiliser, saisissez-le dans la carte APN ci-dessus ; demandez d'abord à votre opérateur s'il est payant.",
+        "not_found": "Aucun ne donne d'adresse IPv4 publique.",
+        "refused": "Refusé",
+        "reason": "Réponse du réseau : {{reason}}",
+        "kind": {
+          "public": "Adresse publique",
+          "cgnat": "Adresse partagée",
+          "private": "Adresse privée",
+          "ipv6_only": "IPv6 seulement"
+        },
+        "ask_title": "Tester ces APN ?",
+        "ask_text": "Le modem se connecte à chacun quelques secondes sans envoyer de trafic : {{list}}. Votre connexion devrait rester active ; si son adresse change, le test s'arrête. Un opérateur peut facturer un autre APN différemment : ne testez que ceux prévus pour votre SIM.",
+        "ask_go": "Tester",
+        "errors": {
+          "failed": "Le test ne s'est pas terminé.",
+          "busy": "Un autre changement d'APN est en cours. Réessayez dans un instant.",
+          "already_running": "Un test est déjà en cours.",
+          "bad_list": "Choisissez de 1 à 8 APN valides.",
+          "no_connection": "Aucune connexion active à comparer.",
+          "main_changed": "Votre connexion a changé pendant le test, qui a été arrêté.",
+          "no_context": "Le modem n'a plus de connexion libre.",
+          "interrupted": "Le test a été interrompu. Le modem a fait le nettoyage.",
+          "not_removed": "La connexion de test n'a pas pu être supprimée. Le modem réessaiera à l'ouverture de cette page.",
+          "modem": "Le modem n'a pas répondu."
+        }
       }
     },
     "basic": {

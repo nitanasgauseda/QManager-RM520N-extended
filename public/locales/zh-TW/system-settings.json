@@ -1327,6 +1327,93 @@
       "needs_duckdns": "憑證需要已儲存名稱和權杖的 DuckDNS。",
       "busy": "另一個憑證要求正在進行。",
       "network": "無法連線到數據機。"
+    },
+    "cgnat": {
+      "title": "穿過電信業者的 NAT",
+      "description": "許多電信業者讓您使用共用位址，因此外部無法從網際網路連線到您。這裡可以檢查您的 NAT 是否留有入口，並可保持一個連接埠開放。",
+      "missing": "缺少所需程式。請重新安裝更新。",
+      "test": "測試 NAT",
+      "test_again": "再次測試",
+      "stop": "停止",
+      "waiting": "正在啟動。數據機每分鐘嘗試一次。",
+      "test_failed": "測試未完成。請檢查網路連線後重試。",
+      "unknown": "未知",
+      "public_ip": "公用位址",
+      "mapping": "{{proto}} 的公用連接埠",
+      "filtering": "誰可以回應",
+      "lifetime": "可承受的靜默時間",
+      "life_short": "少於 {{n}} 秒",
+      "life_long": "至少 {{n}} 秒",
+      "life_about": "約 {{n}} 秒",
+      "address": "您的外部位址",
+      "accepted": "累計連線數",
+      "keep_label": "保持連接埠開放",
+      "keep_consequence": "數據機佔住共用位址的一個連接埠，並顯示應使用的位址。每天約 5 MB。",
+      "proto_label": "協定",
+      "port_label": "數據機上的連接埠",
+      "port_hint": "1024 到 65535 之間的任意可用連接埠。",
+      "port_hint_router": "在 IP Passthrough 模式下，流量會到達您的路由器。請在路由器上把同一連接埠轉送到要存取的裝置。",
+      "target_ip": "裝置位址",
+      "target_port": "裝置連接埠",
+      "risk": "網際網路上的任何人都可以嘗試此連接埠。僅用於自身有強密碼或金鑰保護的服務。",
+      "save": "儲存",
+      "toast_on": "正在開啟連接埠",
+      "toast_off": "連接埠已關閉",
+      "toast_save_failed": "未儲存",
+      "verdict": {
+        "public": "您已有公用位址",
+        "maybe": "值得一試",
+        "unlikely": "很可能不行",
+        "no": "此網路上不可行"
+      },
+      "verdict_text": {
+        "public": "沒有共用位址阻擋。請直接在防火牆中開放連接埠。",
+        "maybe": "NAT 對所有目標使用同一個公用連接埠。請在下方保持連接埠開放，看看外部連線能否進入。",
+        "unlikely": "NAT 使用同一個公用連接埠，但只允許您先聯絡過的位址進入。知道雙方位址的 UDP 程式仍可連線。",
+        "no": "NAT 為每個目標分配不同連接埠，外部無法得知該用哪個。請嘗試其他 APN、IPv6 或向電信業者申請公用位址。"
+      },
+      "mappings": {
+        "independent": "對所有目標相同",
+        "dependent": "每個目標不同",
+        "unknown": "未知"
+      },
+      "filterings": {
+        "open": "任何人",
+        "address": "僅限您聯絡過的位址",
+        "port": "僅限您聯絡過的確切位址和連接埠",
+        "unknown": "無法測試"
+      },
+      "step": {
+        "udp": "正在透過 UDP 詢問伺服器…",
+        "tcp": "正在透過 TCP 詢問伺服器…",
+        "filter": "正在檢查誰可以回應…",
+        "lifetime": "正在等待，看靜默連線能存活多久。最長 3 分鐘…"
+      },
+      "hold": {
+        "starting": "正在開啟",
+        "open": "已開放",
+        "unverified": "已佔住，未確認",
+        "closed": "已佔住，但外部不通",
+        "retrying": "正在重新連線",
+        "impossible": "不可行"
+      },
+      "hold_text": {
+        "starting": "正在尋找連接埠的公用位址。",
+        "open": "網際網路上的一個服務已成功連線。重新連線後位址可能改變；屆時會有網路事件通知。",
+        "unverified": "連接埠已佔住，但檢查服務沒有回應。請從其他網路嘗試該位址。",
+        "unverified_udp": "連接埠已佔住。UDP 無法從外部檢查，請從其他網路嘗試該位址。",
+        "closed": "網際網路上的服務無法連線。可能是 NAT 或防火牆阻擋，或裝置沒有回應。",
+        "closed_router": "網際網路上的服務無法連線。請先檢查路由器上的連接埠轉送；如果正確，則是 NAT 阻擋。",
+        "retrying": "佔住連接埠的連線已中斷。數據機正在重新開啟。",
+        "impossible": "NAT 為每個目標分配不同連接埠，佔住一個沒有用。"
+      },
+      "errors": {
+        "failed": "數據機沒有執行該要求。",
+        "port_used": "數據機上已有程式使用此連接埠。請選擇其他連接埠。",
+        "bad_target": "請輸入您網路中某台裝置的位址及其連接埠。",
+        "own_address": "這是數據機自己的位址。此處不會將其頁面開放到網際網路。",
+        "busy": "另一項變更正在進行。請稍後重試。"
+      }
     }
   },
   "home_assistant": {

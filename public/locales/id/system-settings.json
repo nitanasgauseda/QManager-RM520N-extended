@@ -1327,6 +1327,93 @@
       "needs_duckdns": "Sertifikat memerlukan DuckDNS dengan nama dan token tersimpan.",
       "busy": "Permintaan sertifikat lain sedang berjalan.",
       "network": "Modem tidak dapat dijangkau."
+    },
+    "cgnat": {
+      "title": "Menembus NAT operator",
+      "description": "Banyak operator menempatkan Anda di balik alamat bersama, sehingga tidak ada yang bisa terhubung ke Anda dari internet. Ini memeriksa apakah NAT Anda menyisakan jalan masuk, dan dapat menjaga satu port tetap terbuka.",
+      "missing": "Program untuk ini tidak ada. Pasang ulang pembaruan.",
+      "test": "Uji NAT",
+      "test_again": "Uji lagi",
+      "stop": "Berhenti",
+      "waiting": "Memulai. Modem mencoba setiap menit.",
+      "test_failed": "Pengujian tidak selesai. Periksa koneksi internet dan coba lagi.",
+      "unknown": "Tidak diketahui",
+      "public_ip": "Alamat publik",
+      "mapping": "Port publik untuk {{proto}}",
+      "filtering": "Siapa yang boleh menjawab",
+      "lifetime": "Diam yang dapat ditahan",
+      "life_short": "Kurang dari {{n}} dtk",
+      "life_long": "Setidaknya {{n}} dtk",
+      "life_about": "Sekitar {{n}} dtk",
+      "address": "Alamat Anda dari luar",
+      "accepted": "Koneksi sejauh ini",
+      "keep_label": "Jaga port tetap terbuka",
+      "keep_consequence": "Modem menahan satu port dari alamat bersama dan menampilkan alamat yang harus dipakai. Sekitar 5 MB per hari.",
+      "proto_label": "Protokol",
+      "port_label": "Port di modem",
+      "port_hint": "Port bebas mana pun dari 1024 sampai 65535.",
+      "port_hint_router": "Dalam IP Passthrough lalu lintas menuju router Anda. Teruskan port yang sama di sana ke perangkat yang ingin dijangkau.",
+      "target_ip": "Alamat perangkat",
+      "target_port": "Port perangkat",
+      "risk": "Siapa pun di internet dapat mencoba port ini. Gunakan hanya untuk layanan dengan kata sandi kuat atau kunci sendiri.",
+      "save": "Simpan",
+      "toast_on": "Port sedang dibuka",
+      "toast_off": "Port ditutup",
+      "toast_save_failed": "Tidak tersimpan",
+      "verdict": {
+        "public": "Anda sudah punya alamat publik",
+        "maybe": "Layak dicoba",
+        "unlikely": "Mungkin tidak bisa",
+        "no": "Tidak bisa di jaringan ini"
+      },
+      "verdict_text": {
+        "public": "Tidak ada alamat bersama yang menghalangi. Buka port di firewall saja.",
+        "maybe": "NAT memakai satu port publik untuk semua tujuan. Jaga port tetap terbuka di bawah untuk melihat apakah koneksi dari luar bisa masuk.",
+        "unlikely": "NAT memakai satu port publik, tetapi hanya mengizinkan alamat yang Anda hubungi lebih dulu. Program UDP yang mengenal kedua sisi masih bisa terhubung.",
+        "no": "NAT memberi port berbeda untuk setiap tujuan, jadi tidak ada orang luar yang tahu port mana. Coba APN lain, IPv6, atau alamat publik dari operator."
+      },
+      "mappings": {
+        "independent": "Sama untuk semua",
+        "dependent": "Berbeda untuk tiap tujuan",
+        "unknown": "Tidak diketahui"
+      },
+      "filterings": {
+        "open": "Siapa saja",
+        "address": "Hanya alamat yang Anda hubungi",
+        "port": "Hanya alamat dan port persis yang Anda hubungi",
+        "unknown": "Tidak dapat diuji"
+      },
+      "step": {
+        "udp": "Bertanya ke server lewat UDP…",
+        "tcp": "Bertanya ke server lewat TCP…",
+        "filter": "Memeriksa siapa yang boleh menjawab…",
+        "lifetime": "Menunggu berapa lama koneksi diam bertahan. Hingga 3 menit…"
+      },
+      "hold": {
+        "starting": "Membuka",
+        "open": "Terbuka",
+        "unverified": "Ditahan, belum dipastikan",
+        "closed": "Ditahan, tetapi tertutup dari luar",
+        "retrying": "Menyambung ulang",
+        "impossible": "Tidak bisa"
+      },
+      "hold_text": {
+        "starting": "Mencari alamat publik port.",
+        "open": "Sebuah layanan di internet berhasil terhubung. Alamat dapat berubah setelah tersambung ulang; Anda mendapat Peristiwa Jaringan.",
+        "unverified": "Port ditahan, tetapi layanan pemeriksa tidak menjawab. Coba alamat ini dari jaringan lain.",
+        "unverified_udp": "Port ditahan. UDP tidak dapat diperiksa dari luar, jadi coba alamat ini dari jaringan lain.",
+        "closed": "Layanan di internet tidak dapat terhubung. NAT atau firewall memblokir, atau perangkat tidak menjawab.",
+        "closed_router": "Layanan di internet tidak dapat terhubung. Periksa dulu penerusan port di router; jika benar, NAT memblokirnya.",
+        "retrying": "Koneksi yang menahan port terputus. Modem membukanya lagi.",
+        "impossible": "NAT memberi port berbeda untuk setiap tujuan, jadi menahan satu port tidak membantu."
+      },
+      "errors": {
+        "failed": "Modem tidak menjalankan permintaan.",
+        "port_used": "Port ini sudah dipakai di modem. Pilih yang lain.",
+        "bad_target": "Masukkan alamat perangkat di jaringan Anda dan portnya.",
+        "own_address": "Itu alamat modem sendiri. Halamannya tidak dibuka ke internet di sini.",
+        "busy": "Perubahan lain sedang berjalan. Coba lagi sebentar."
+      }
     }
   },
   "home_assistant": {

@@ -1327,6 +1327,93 @@
       "needs_duckdns": "Un certificat nécessite DuckDNS avec un nom et un jeton enregistrés.",
       "busy": "Une autre demande de certificat est en cours.",
       "network": "Le modem n'a pas pu être joint."
+    },
+    "cgnat": {
+      "title": "À travers le NAT de l'opérateur",
+      "description": "Beaucoup d'opérateurs vous placent derrière une adresse partagée : personne ne peut se connecter à vous depuis internet. Ici, on vérifie si le vôtre laisse un passage et on peut garder un port ouvert.",
+      "missing": "Le programme nécessaire est absent. Réinstallez la mise à jour.",
+      "test": "Tester le NAT",
+      "test_again": "Tester à nouveau",
+      "stop": "Arrêter",
+      "waiting": "Démarrage. Le modem essaie toutes les minutes.",
+      "test_failed": "Le test ne s'est pas terminé. Vérifiez la connexion internet et réessayez.",
+      "unknown": "Inconnu",
+      "public_ip": "Adresse publique",
+      "mapping": "Port public pour {{proto}}",
+      "filtering": "Qui peut répondre",
+      "lifetime": "Silence supporté",
+      "life_short": "Moins de {{n}} s",
+      "life_long": "Au moins {{n}} s",
+      "life_about": "Environ {{n}} s",
+      "address": "Votre adresse vue de l'extérieur",
+      "accepted": "Connexions jusqu'ici",
+      "keep_label": "Garder un port ouvert",
+      "keep_consequence": "Le modem retient un port de l'adresse partagée et affiche l'adresse à utiliser. Environ 5 Mo par jour.",
+      "proto_label": "Protocole",
+      "port_label": "Port sur le modem",
+      "port_hint": "N'importe quel port libre de 1024 à 65535.",
+      "port_hint_router": "En IP Passthrough, le trafic va à votre routeur. Redirigez-y ce même port vers l'appareil à joindre.",
+      "target_ip": "Adresse de l'appareil",
+      "target_port": "Port de l'appareil",
+      "risk": "N'importe qui sur internet peut essayer ce port. À réserver à un service protégé par un mot de passe fort ou une clé.",
+      "save": "Enregistrer",
+      "toast_on": "Le port est en cours d'ouverture",
+      "toast_off": "Le port est fermé",
+      "toast_save_failed": "Non enregistré",
+      "verdict": {
+        "public": "Vous avez déjà une adresse publique",
+        "maybe": "À essayer",
+        "unlikely": "Probablement impossible",
+        "no": "Impossible sur ce réseau"
+      },
+      "verdict_text": {
+        "public": "Aucune adresse partagée ne fait obstacle. Ouvrez plutôt un port dans le pare-feu.",
+        "maybe": "Le NAT garde un même port public pour toutes les destinations. Gardez un port ouvert ci-dessous pour voir si les connexions extérieures passent.",
+        "unlikely": "Le NAT garde un port public, mais ne laisse entrer que les adresses contactées d'abord. Les programmes UDP qui connaissent les deux côtés peuvent encore se connecter.",
+        "no": "Le NAT donne un port différent à chaque destination : personne à l'extérieur ne peut savoir lequel utiliser. Essayez un autre APN, l'IPv6 ou une adresse publique de votre opérateur."
+      },
+      "mappings": {
+        "independent": "Le même pour tous",
+        "dependent": "Différent pour chaque destination",
+        "unknown": "Inconnu"
+      },
+      "filterings": {
+        "open": "Tout le monde",
+        "address": "Seulement les adresses contactées",
+        "port": "Seulement l'adresse et le port exacts contactés",
+        "unknown": "Test impossible"
+      },
+      "step": {
+        "udp": "Interrogation des serveurs en UDP…",
+        "tcp": "Interrogation des serveurs en TCP…",
+        "filter": "Vérification de qui peut répondre…",
+        "lifetime": "Attente pour voir combien de temps vit une connexion silencieuse. Jusqu'à 3 minutes…"
+      },
+      "hold": {
+        "starting": "Ouverture",
+        "open": "Ouvert",
+        "unverified": "Retenu, non confirmé",
+        "closed": "Retenu, mais fermé de l'extérieur",
+        "retrying": "Reconnexion",
+        "impossible": "Impossible"
+      },
+      "hold_text": {
+        "starting": "Recherche de l'adresse publique du port.",
+        "open": "Un service sur internet s'y est connecté. L'adresse peut changer après une reconnexion ; un événement réseau vous prévient.",
+        "unverified": "Le port est retenu, mais le service de vérification n'a pas répondu. Essayez l'adresse depuis un autre réseau.",
+        "unverified_udp": "Le port est retenu. L'UDP ne peut pas être vérifié de l'extérieur : essayez l'adresse depuis un autre réseau.",
+        "closed": "Un service sur internet n'a pas pu se connecter. Le NAT ou un pare-feu bloque, ou l'appareil ne répond pas.",
+        "closed_router": "Un service sur internet n'a pas pu se connecter. Vérifiez d'abord la redirection sur votre routeur ; si elle est correcte, le NAT bloque.",
+        "retrying": "La connexion qui retient le port s'est coupée. Le modem la rouvre.",
+        "impossible": "Le NAT donne un port différent à chaque destination : en retenir un ne sert à rien."
+      },
+      "errors": {
+        "failed": "Le modem n'a pas exécuté la demande.",
+        "port_used": "Ce port est déjà utilisé sur le modem. Choisissez-en un autre.",
+        "bad_target": "Indiquez l'adresse d'un appareil de votre réseau et son port.",
+        "own_address": "C'est l'adresse du modem lui-même. Ses pages ne s'ouvrent pas à internet ici.",
+        "busy": "Une autre modification est en cours. Réessayez dans un instant."
+      }
     }
   },
   "home_assistant": {

@@ -825,6 +825,42 @@
         "load_failed": "Modem tidak mengembalikan pengaturan APN. Coba lagi sebentar lagi.",
         "save_failed": "Tidak dapat menyimpan APN.",
         "deactivate_failed": "Tidak dapat beralih ke APN bawaan operator."
+      },
+      "scout": {
+        "title": "Uji APN",
+        "description": "Mencoba APN lain di samping koneksi Anda dan menunjukkan mana yang boleh dipakai SIM Anda serta alamat yang diberikan. Tidak ada yang disimpan.",
+        "choose": "APN untuk dicoba",
+        "own_placeholder": "APN lain",
+        "add": "Tambah",
+        "start": "Uji ({{n}})",
+        "stop": "Berhenti",
+        "starting": "Memulai…",
+        "trying": "Mencoba {{apn}} ({{n}} dari {{total}})…",
+        "found": "Salah satunya memberi alamat publik. Untuk memakainya, masukkan di kartu APN di atas; tanyakan dulu ke operator apakah ada biaya tambahan.",
+        "not_found": "Tidak ada yang memberi alamat IPv4 publik.",
+        "refused": "Ditolak",
+        "reason": "Jawaban jaringan: {{reason}}",
+        "kind": {
+          "public": "Alamat publik",
+          "cgnat": "Alamat bersama",
+          "private": "Alamat pribadi",
+          "ipv6_only": "Hanya IPv6"
+        },
+        "ask_title": "Uji APN ini?",
+        "ask_text": "Modem terhubung ke masing-masing selama beberapa detik tanpa mengirim lalu lintas: {{list}}. Koneksi Anda seharusnya tetap aktif; jika alamatnya berubah, pengujian berhenti. Operator dapat menagih APN lain secara berbeda, jadi uji hanya yang ditujukan untuk SIM Anda.",
+        "ask_go": "Uji",
+        "errors": {
+          "failed": "Pengujian tidak selesai.",
+          "busy": "Perubahan APN lain sedang berjalan. Coba lagi sebentar.",
+          "already_running": "Pengujian sudah berjalan.",
+          "bad_list": "Pilih 1 sampai 8 APN yang valid.",
+          "no_connection": "Tidak ada koneksi aktif untuk dibandingkan.",
+          "main_changed": "Koneksi Anda berubah selama pengujian, jadi dihentikan.",
+          "no_context": "Modem tidak punya slot koneksi kosong.",
+          "interrupted": "Pengujian terputus. Modem sudah membersihkannya.",
+          "not_removed": "Koneksi uji tidak dapat dihapus. Modem mencoba lagi saat halaman ini dibuka.",
+          "modem": "Modem tidak menjawab."
+        }
       }
     },
     "basic": {
