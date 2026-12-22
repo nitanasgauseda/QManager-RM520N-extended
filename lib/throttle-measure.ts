@@ -64,7 +64,8 @@ export async function timedDownload(urls: string[], signal: AbortSignal): Promis
   const ms = (bytes >= RUN_MAX_BYTES ? last : Math.min(performance.now(), start + RUN_MS)) - m.at;
   const got = bytes - m.bytes;
   if (ms < 100 || got <= 0) return { mbps: null, bytes };
-  return { mbps: Math.round(((got * 8) / 1000 / ms) * 100) / 100, bytes };
+  // Never 0: the modem refuses it and the whole test would be lost on a nearly dead line.
+  return { mbps: Math.max(0.01, Math.round(((got * 8) / 1000 / ms) * 100) / 100), bytes };
 }
 
 export const neutralRun = (signal: AbortSignal) => timedDownload([NEUTRAL], signal);

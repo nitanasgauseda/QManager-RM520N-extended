@@ -79,6 +79,8 @@ qos_parse_ambr() {
 # Always a subshell: cgi_at.sh redefines parse_cgcontrdp, which the poller has under the same name.
 # One command per qcmd call, since an error in one member drops the whole compound.
 qos_read() (
+    # A silent modem must not hold the poller for the broker's full limit on every call.
+    export QCMD_WAIT_MS=5000
     core="$1"; busy=0; iccid=""; cid=""; apn=""; cls=""; gdl=""; gul=""; adl=""; aul=""; several=0; src=""
     [ -f "$QOS_LIB/cgi_at.sh" ] && [ -f "$QOS_LIB/sim_db.sh" ] || return 1
     . "$QOS_LIB/cgi_at.sh"

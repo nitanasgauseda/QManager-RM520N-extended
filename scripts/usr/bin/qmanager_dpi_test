@@ -441,7 +441,11 @@ case "${1:-}" in
         fi
         i=0
         while [ "$i" -lt 20 ]; do
-            [ -s "$T_STATUS" ] && exit 0
+            if [ -s "$T_STATUS" ]; then
+                # Two starts at once: only one run gets the lock, and it may be the other site's.
+                [ "$(jq -r '.host // ""' "$T_STATUS" 2>/dev/null)" = "$2" ] && exit 0
+                exit 3
+            fi
             t_nap
             i=$((i + 1))
         done
