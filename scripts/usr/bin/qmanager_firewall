@@ -82,8 +82,8 @@ LAN6_FWD="QMANAGER_LAN6"
 LAN6_OUT="QMANAGER_LAN6_OUT"
 HP_FLAG="${QM_HP_FLAG:-/etc/qmanager/honeypot_on}"
 HP_BIN="${QM_HP_BIN:-/usr/bin/qmanager_honeypot}"
-CG_BIN="${QM_CG_BIN:-/usr/bin/qmanager_cgnat}"
-CG_PORT_FILE="${QM_CG_PORT_FILE:-/run/qmanager_cgnat/port}"
+NATH_BIN="${QM_CG_BIN:-/usr/bin/qmanager_cgnat}"
+NATH_PORT_FILE="${QM_CG_PORT_FILE:-/run/qmanager_cgnat/port}"
 
 TTL_FILE=/etc/qmanager/ttl_state
 TM_FILE=/etc/qmanager/tether_mask
@@ -334,11 +334,11 @@ hp_start() { [ -x "$HP_BIN" ] && "$HP_BIN" rules; return 0; }
 hp_stop() { [ -x "$HP_BIN" ] && "$HP_BIN" rules-off; return 0; }
 
 # The port held open through the carrier's NAT: its ACCEPT goes in last, so it sits above the blocks.
-cg_start() { [ -s "$CG_PORT_FILE" ] && [ -x "$CG_BIN" ] && "$CG_BIN" rules; return 0; }
-cg_stop() { [ -s "$CG_PORT_FILE" ] && [ -x "$CG_BIN" ] && "$CG_BIN" rules-off; return 0; }
+nath_start() { [ -s "$NATH_PORT_FILE" ] && [ -x "$NATH_BIN" ] && "$NATH_BIN" rules; return 0; }
+nath_stop() { [ -s "$NATH_PORT_FILE" ] && [ -x "$NATH_BIN" ] && "$NATH_BIN" rules-off; return 0; }
 
-extras_start() { wan_start; stealth_start; lan6_start; hp_start; cg_start; }
-extras_stop() { wan_stop; stealth_stop; lan6_stop; hp_stop; cg_stop; }
+extras_start() { wan_start; stealth_start; lan6_start; hp_start; nath_start; }
+extras_stop() { wan_stop; stealth_stop; lan6_stop; hp_stop; nath_stop; }
 
 _hooked() { "$1" $W -C "$2" -j "$3" 2>/dev/null; }
 
@@ -365,7 +365,7 @@ do_ensure() {
         fi
     fi
     if [ -f "$HP_FLAG" ] && [ -x "$HP_BIN" ] && ! "$HP_BIN" rules-check; then do_start; return; fi
-    if [ -s "$CG_PORT_FILE" ] && [ -x "$CG_BIN" ] && ! "$CG_BIN" rules-check; then cg_start; fi
+    if [ -s "$NATH_PORT_FILE" ] && [ -x "$NATH_BIN" ] && ! "$NATH_BIN" rules-check; then nath_start; fi
     return 0
 }
 

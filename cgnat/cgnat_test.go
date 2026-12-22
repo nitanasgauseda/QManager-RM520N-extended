@@ -185,18 +185,21 @@ func TestHold(t *testing.T) {
 func TestHoldSymmetric(t *testing.T) {
 	keep := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, _ *http.Request) {}))
 	defer keep.Close()
+	var mu sync.Mutex
 	var last holdState
+	set := func(v any) { mu.Lock(); last = v.(holdState); mu.Unlock() }
+	get := func() holdState { mu.Lock(); defer mu.Unlock(); return last }
 	h := &holder{srv: servers{tcp: []string{fakeTCP(t, "127.0.0.2", plus(1)), fakeTCP(t, "127.0.0.3", plus(2))}}, proto: "tcp", port: freePort(t),
-		keepalive: []string{strings.TrimPrefix(keep.URL, "http://")}, tick: time.Millisecond, remap: time.Minute, save: func(v any) { last = v.(holdState) }}
-	if err := h.run(); err != errDependent || last.State != "impossible" {
-		t.Errorf("%v %+v", err, last)
+		keepalive: []string{strings.TrimPrefix(keep.URL, "http://")}, tick: time.Millisecond, remap: time.Minute, save: set}
+	if err := h.run(); err != errDependent || get().State != "impossible" {
+		t.Errorf("%v %+v", err, get())
 	}
 	h = &holder{srv: servers{udp: []string{fakeUDP(t, "127.0.0.2", false, plus(1)), fakeUDP(t, "127.0.0.3", false, plus(1))}}, proto: "udp", port: freePort(t),
-		tick: 50 * time.Millisecond, save: func(v any) { last = v.(holdState) }}
+		tick: 50 * time.Millisecond, save: set}
 	go func() { _ = h.run() }()
 	time.Sleep(300 * time.Millisecond)
-	if last.State != "unverified" || last.Public == "" {
-		t.Errorf("udp %+v", last)
+	if g := get(); g.State != "unverified" || g.Public == "" {
+		t.Errorf("udp %+v", g)
 	}
 }
 

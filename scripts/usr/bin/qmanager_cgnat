@@ -16,7 +16,7 @@ umask 022
 [ -f /usr/lib/qmanager/qlog.sh ] && . /usr/lib/qmanager/qlog.sh
 command -v qlog_init >/dev/null 2>&1 || { qlog_init() { :; }; qlog_info() { :; }; qlog_warn() { :; }; }
 qlog_init "cgnat"
-LIB="${CG_LIB:-/usr/lib/qmanager}"
+LIB="${NATH_LIB:-/usr/lib/qmanager}"
 . "$LIB/cgnat.sh"
 
 CHAIN=QMANAGER_CGNAT
@@ -26,13 +26,13 @@ ok() { printf '{"success":true}\n'; exit 0; }
 dirs() {
     local u g
     # /run belongs to root, so nothing can be planted in it; only state/ is writable for the program.
-    [ -L "$CG_RUN" ] && return 1
-    mkdir -p "$CG_RUN/state" || return 1
+    [ -L "$NATH_RUN" ] && return 1
+    mkdir -p "$NATH_RUN/state" || return 1
     u=$(id -u www-data 2>/dev/null); g=$(id -g www-data 2>/dev/null)
     [ -n "$u" ] && [ -n "$g" ] || return 1
     case "$u$g" in *[!0-9]*) return 1 ;; esac
     [ "$u" -gt 0 ] && [ "$g" -gt 0 ] || return 1
-    chown "$u:$g" "$CG_RUN/state" || return 1
+    chown "$u:$g" "$NATH_RUN/state" || return 1
     IDS="-uid $u -gid $g"
 }
 
@@ -41,21 +41,21 @@ spawn() {
     local what="$1" lead=""
     shift
     command -v setsid >/dev/null 2>&1 && lead=setsid
-    $lead "$CG_BIN" "$what" -state "$CG_RUN/state/$what.json" $IDS "$@" </dev/null >/dev/null 2>"$CG_RUN/$what.err" 9>&- &
-    printf '%s\n' "$!" > "$CG_RUN/$what.pid"
+    $lead "$NATH_BIN" "$what" -state "$NATH_RUN/state/$what.json" $IDS "$@" </dev/null >/dev/null 2>"$NATH_RUN/$what.err" 9>&- &
+    printf '%s\n' "$!" > "$NATH_RUN/$what.pid"
     sleep 1
-    cg_alive "$what"
+    nath_alive "$what"
 }
 
 kill_it() {
     local what="$1" p="" n=0
-    if cg_alive "$what"; then
-        read -r p < "$CG_RUN/$what.pid"
+    if nath_alive "$what"; then
+        read -r p < "$NATH_RUN/$what.pid"
         kill "$p" 2>/dev/null
-        while [ "$n" -lt 3 ] && cg_alive "$what"; do sleep 1; n=$((n + 1)); done
-        cg_alive "$what" && kill -9 "$p" 2>/dev/null
+        while [ "$n" -lt 3 ] && nath_alive "$what"; do sleep 1; n=$((n + 1)); done
+        nath_alive "$what" && kill -9 "$p" 2>/dev/null
     fi
-    rm -f "${CG_RUN:?}/${what:?}.pid"
+    rm -f "${NATH_RUN:?}/${what:?}.pid"
 }
 
 rules_off() {
@@ -68,7 +68,7 @@ rules_off() {
 # The port the program listens on, from a file only this helper writes. None = no rule wanted.
 rule_port() {
     local p=""
-    { read -r p < "$CG_RUN/port"; } 2>/dev/null
+    { read -r p < "$NATH_RUN/port"; } 2>/dev/null
     case "$p" in ''|*[!0-9]*) return 1 ;; esac
     printf '%s' "$p"
 }
@@ -86,7 +86,7 @@ rules_on() {
 
 stop_hold() {
     kill_it hold
-    rm -f "${CG_RUN:?}/port" "${CG_RUN:?}/mode" "${CG_RUN:?}/state/hold.json"
+    rm -f "${NATH_RUN:?}/port" "${NATH_RUN:?}/mode" "${NATH_RUN:?}/state/hold.json"
     rules_off
 }
 
@@ -104,36 +104,36 @@ port_free() {
 
 apply() {
     local c port proto tip tport mode
-    c=$(cg_config)
+    c=$(nath_config)
     stop_hold
     if [ "$(printf '%s' "$c" | jq -r .enabled)" != "true" ]; then
-        rm -f "${CG_FLAG:?}" "${CG_LAST:?}"
+        rm -f "${NATH_FLAG:?}" "${NATH_LAST:?}"
         ok
     fi
-    [ -x "$CG_BIN" ] || fail no_program
+    [ -x "$NATH_BIN" ] || fail no_program
     dirs || fail no_user
     port=$(printf '%s' "$c" | jq -r .port); proto=$(printf '%s' "$c" | jq -r .proto)
     tip=$(printf '%s' "$c" | jq -r .target_ip); tport=$(printf '%s' "$c" | jq -r '.target_port // ""')
     port_free "$port" || fail port_used
-    if cg_passthrough; then
+    if nath_passthrough; then
         mode=pass
         set -- -proto "$proto" -port "$port" -passthrough
     else
         mode=own
         [ "$proto" = tcp ] || fail udp_needs_passthrough
-        cg_private_ip "$tip" && [ -n "$tport" ] || fail bad_target
+        nath_private_ip "$tip" && [ -n "$tport" ] || fail bad_target
         ip -4 addr show 2>/dev/null | grep -qF " $tip/" && fail own_address
         set -- -proto tcp -port "$port" -target "$tip:$tport"
     fi
-    [ -L "$CG_FLAG" ] && fail not_saved
-    ( : > "$CG_FLAG" ) 2>/dev/null || fail not_saved
-    printf '%s\n' "$mode" > "$CG_RUN/mode"
+    [ -L "$NATH_FLAG" ] && fail not_saved
+    ( : > "$NATH_FLAG" ) 2>/dev/null || fail not_saved
+    printf '%s\n' "$mode" > "$NATH_RUN/mode"
     if ! spawn hold "$@"; then
-        qlog_warn "keeper did not start: $(head -c 200 "$CG_RUN/hold.err" 2>/dev/null)"
+        qlog_warn "keeper did not start: $(head -c 200 "$NATH_RUN/hold.err" 2>/dev/null)"
         fail not_started
     fi
     if [ "$mode" = own ]; then
-        printf '%s\n' "$port" > "$CG_RUN/port"
+        printf '%s\n' "$port" > "$NATH_RUN/port"
         rules_on || { stop_hold; fail rules_failed; }
     fi
     qlog_info "keeper started: $proto $port ($mode)"
@@ -150,17 +150,17 @@ locked() {
 case "${1:-}" in
     test)
         locked
-        [ -x "$CG_BIN" ] || fail no_program
+        [ -x "$NATH_BIN" ] || fail no_program
         dirs || fail no_user
-        cg_alive test && fail already_running
-        rm -f "${CG_RUN:?}/state/test.json"
-        if cg_passthrough; then spawn test -passthrough; else spawn test; fi || [ -s "$CG_RUN/state/test.json" ] || fail not_started
+        nath_alive test && fail already_running
+        rm -f "${NATH_RUN:?}/state/test.json"
+        if nath_passthrough; then spawn test -passthrough; else spawn test; fi || [ -s "$NATH_RUN/state/test.json" ] || fail not_started
         ok ;;
-    stop-test) locked; kill_it test; rm -f "${CG_RUN:?}/state/test.json"; ok ;;
+    stop-test) locked; kill_it test; rm -f "${NATH_RUN:?}/state/test.json"; ok ;;
     apply) locked; apply ;;
     # For an update: the poller starts the keeper again with the new program.
     halt) locked; stop_hold; kill_it test; ok ;;
-    stop) locked; stop_hold; kill_it test; rm -f "${CG_FLAG:?}"; ok ;;
+    stop) locked; stop_hold; kill_it test; rm -f "${NATH_FLAG:?}"; ok ;;
     rules) rules_on ;;
     rules-off) rules_off ;;
     rules-check)

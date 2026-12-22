@@ -13,14 +13,14 @@ cgi_handle_options
 if [ "$REQUEST_METHOD" = "POST" ]; then
     cgi_read_post
     [ "$(printf '%s' "$POST_DATA" | jq -r '.action // empty' 2>/dev/null)" = "scan" ] || { cgi_error "unknown_action" "Unknown action"; exit 0; }
-    if [ ! -L "$SS_REQ" ] && ( : > "$SS_REQ" ) 2>/dev/null; then cgi_success; else cgi_error "failed" "The request could not be stored"; fi
+    if [ ! -L "$SIMX_REQ" ] && ( : > "$SIMX_REQ" ) 2>/dev/null; then cgi_success; else cgi_error "failed" "The request could not be stored"; fi
     exit 0
 fi
 [ "$REQUEST_METHOD" = "GET" ] || { cgi_method_not_allowed; exit 0; }
 
 . /usr/lib/qmanager/sim_db.sh
 ic=$(iccid_canonicalize "$(jq -r '.device.iccid // ""' "${QM_STATUS_FILE:-/tmp/qmanager_status.json}" 2>/dev/null)")
-status=$(jq -c 'select(type == "object")' "$SS_STATUS" 2>/dev/null); [ -n "$status" ] || status=null
+status=$(jq -c 'select(type == "object")' "$SIMX_STATUS" 2>/dev/null); [ -n "$status" ] || status=null
 ops="${QM_OPERATOR_LIST:-/usrdata/qmanager/www/cgi-bin/quecmanager/operator-list.json}"
 [ -r "$ops" ] || ops=/dev/null
 out=$(sim_scan_state | jq -c --arg ic "$ic" --argjson st "$status" --slurpfile ops "$ops" '
