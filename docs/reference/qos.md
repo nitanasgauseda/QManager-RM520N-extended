@@ -68,3 +68,9 @@ qcmd 'AT+QNWCFG="nr5g_ambr"'
 ```
 
 Open questions: is each `QOSRDP` command supported, how many fields come back, are absent pairs blank or 0, and does the AMBR there match `lte_ambr`.
+
+## Real replies (RM520N-EU, `RM520NEUDAR03A09M4G_A0.300.A0.300`, 2026-12-22)
+
+- `AT+QNWCFG="lte_ambr"` → `+QNWCFG: "lte_ambr","omnitel",4104640,4104640` (4.1 Gbit/s each way, so no practical ceiling).
+- `AT+CGEQOSRDP=1` → bare `OK`, no QoS line. Not yet known whether CID 1 was the active context or the firmware never reports it.
+- `AT+C5GQOSRDP=1` → error. The access technology at that moment was not recorded.
