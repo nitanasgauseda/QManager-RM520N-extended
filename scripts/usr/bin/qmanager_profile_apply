@@ -1203,7 +1203,12 @@ if [ "$apply_status" = "complete" ] || [ "$apply_status" = "partial" ]; then
     # Scenario binding side-effect (NOT a tracked apply step): arm the profile's
     # scenario schedule timer (no-op if the schedule is disabled — the helper
     # handles that internally).
-    command -v scenario_install_schedule >/dev/null 2>&1 && scenario_install_schedule "$PROFILE_ID"
+    if command -v scenario_install_schedule >/dev/null 2>&1; then
+        if ! sched_out=$(scenario_install_schedule "$PROFILE_ID" 2>/dev/null); then
+            qlog_error "Scenario schedule timer was not armed: ${sched_out:-no answer}"
+            append_event "profile_applied" "Profile '$p_name': the scenario schedule could not be started" "warning"
+        fi
+    fi
 elif [ "$apply_status" = "failed" ]; then
     clear_active_profile
     command -v scenario_teardown_schedule >/dev/null 2>&1 && scenario_teardown_schedule

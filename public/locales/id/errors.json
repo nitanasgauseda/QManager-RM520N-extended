@@ -194,6 +194,7 @@
   "invalid_prefix": "Prefiks subnet di luar rentang",
   "lan_read_failed": "Tidak dapat membaca pengaturan LAN saat ini",
   "lan_save_failed": "Tidak dapat menyimpan pengaturan LAN",
+  "auto_update_arm_failed": "Tersimpan, tetapi timer pembaruan tidak dapat diubah. Coba lagi atau mulai ulang modem.",
   "write_failed": "Gagal menulis konfigurasi ke penyimpanan",
   "wrong_schema": "Versi skema cadangan tidak cocok dengan versi saat ini",
   "apply_failed": "Pengaturan tidak dapat diterapkan.",

@@ -194,6 +194,7 @@
   "invalid_prefix": "子网前缀超出范围",
   "lan_read_failed": "无法读取当前 LAN 设置",
   "lan_save_failed": "无法保存 LAN 设置",
+  "auto_update_arm_failed": "已保存，但无法更改更新定时器。请重试或重启调制解调器。",
   "write_failed": "将配置写入存储失败",
   "wrong_schema": "备份架构版本与当前版本不匹配",
   "apply_failed": "无法应用该设置。",

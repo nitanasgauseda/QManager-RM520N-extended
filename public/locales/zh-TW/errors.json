@@ -194,6 +194,7 @@
   "invalid_prefix": "子網字首超出範圍",
   "lan_read_failed": "無法讀取當前 LAN 設定",
   "lan_save_failed": "無法儲存 LAN 設定",
+  "auto_update_arm_failed": "已儲存，但無法變更更新計時器。請重試或重新啟動數據機。",
   "write_failed": "將設定寫入儲存失敗",
   "wrong_schema": "備份架構版本與當前版本不匹配",
   "apply_failed": "無法套用該設定。",

@@ -90,15 +90,18 @@ qm_update_save_prerelease() {
 }
 
 # qm_update_save_auto <true|false> <HH:MM> — config write, then arm/disarm the auto-update timer live.
-# A helper failure is logged and returned as rc 1; the config write is the source of truth.
+# rc 1: saved, but the timer helper failed (logged). rc 2: not saved, and the timer is untouched.
 qm_update_save_auto() {
-    local enabled="$1" auto_time="$2" arm_rc=0
+    local enabled="$1" auto_time="$2" arm_rc=0 enabled_num
     qm_config_init
     case "$enabled" in
-        true)  qm_config_set update auto_update_enabled 1 ;;
-        false) qm_config_set update auto_update_enabled 0 ;;
+        true)  enabled_num=1 ;;
+        false) enabled_num=0 ;;
+        *) return 2 ;;
     esac
-    qm_config_set update auto_update_time "$auto_time"
+    # Time first: a failure in between never switches the timer on with an old time.
+    qm_config_set update auto_update_time "$auto_time" || return 2
+    qm_config_set update auto_update_enabled "$enabled_num" || return 2
 
     if [ "$enabled" = "true" ]; then
         sudo -n /usr/bin/qmanager_auto_update_arm on >/dev/null 2>&1 \

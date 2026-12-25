@@ -1086,3 +1086,7 @@ expects. See [timezone.md](timezone.md#schedules-adopt-the-new-zone-on-daemon-re
 - **Days are the days a window starts.** A tower lock from 22:00 to 06:00 on Friday is cleared on Saturday (`_qm_window_end_days`, used by the arm helper and by the worker's guard). Equal start and end times are rejected.
 - **Failures are reported.** `_qm_timer_activate` and `_qm_timer_remove` check `systemctl` and the files: `start_failed`, `disarm_failed`. A teardown remounts the rootfs `rw` first; on a read-only rootfs the delete failed silently and the timer came back at boot. The tower pair is armed together or not at all.
 - **A failed config save arms nothing** and answers `write_failed`.
+- **An install or update rebuilds the scenario timer** of the active profile, like the reboot and tower timers. Without it an upgraded device keeps the change moments the old generator wrote. A tower schedule saved with equal times is disarmed with a warning.
+- **Auto-update:** `qm_update_save_auto` returns 2 when nothing was saved (`write_failed`) and 1 when only the timer failed (`auto_update_arm_failed`).
+- **BusyBox awk before 1.34 reads a number like `0700` as octal.** Split `HH:MM` on the colon; never compare it as one number.
+- **Tests:** `bash tests/regression.sh` checks the window days, the fire guard and the scenario resolution without running a worker.

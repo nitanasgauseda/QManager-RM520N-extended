@@ -342,11 +342,13 @@ if [ "$REQUEST_METHOD" = "POST" ]; then
         esac
         qm_valid_hhmm "$auto_time" || { cgi_error "invalid_value" "time must be HH:MM format"; exit 0; }
 
-        # Config write plus the live timer arm/disarm (lib: system_validate.sh). A helper
-        # hiccup logs but never fails the save; the config is what the auto-updater re-checks.
+        # Config write plus the live timer arm/disarm (lib: system_validate.sh).
         qm_update_save_auto "$enabled" "$auto_time"
-
-        cgi_success
+        case "$?" in
+            0) cgi_success ;;
+            2) cgi_error "write_failed" "The setting could not be saved" ;;
+            *) cgi_error "auto_update_arm_failed" "Saved, but the update timer could not be changed. Try again or restart the modem." ;;
+        esac
         exit 0
     fi
 

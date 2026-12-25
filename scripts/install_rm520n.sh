@@ -3391,8 +3391,7 @@ enable_services() {
         info "Traffic Engine ensure timer enabled"
     fi
 
-    # Scheduled Reboot / Tower Lock schedule timers (config-driven re-arm). Unlike
-    # qmanager-scenario-schedule (armed only when a profile activates it), these are config-driven
+    # Scheduled Reboot / Tower Lock schedule timers (config-driven re-arm). These are config-driven
     # like auto-update above, and re-armed HERE unconditionally so the generated .timer and its
     # timers.target.wants symlink survive an OTA. /etc/qmanager persists across OTA but /lib does not,
     # so any install run (fresh or OTA: both reach this function, since OTA never passes
@@ -3415,15 +3414,31 @@ enable_services() {
 
     if [ -x "$BIN_DIR/qmanager_tower_schedule_arm" ] && [ -f /etc/qmanager/tower_lock.json ]; then
         _tower_enabled=$(jq -r '.schedule.enabled // false' /etc/qmanager/tower_lock.json 2>/dev/null) || _tower_enabled=false
-        if [ "$_tower_enabled" = "true" ]; then
-            _tower_start=$(jq -r '.schedule.start_time // "08:00"' /etc/qmanager/tower_lock.json 2>/dev/null) || _tower_start="08:00"
-            _tower_end=$(jq -r '.schedule.end_time // "22:00"' /etc/qmanager/tower_lock.json 2>/dev/null) || _tower_end="22:00"
+        _tower_start=$(jq -r '.schedule.start_time // "08:00"' /etc/qmanager/tower_lock.json 2>/dev/null) || _tower_start="08:00"
+        _tower_end=$(jq -r '.schedule.end_time // "22:00"' /etc/qmanager/tower_lock.json 2>/dev/null) || _tower_end="22:00"
+        # Equal times were accepted before eu.12. They are no window, so the old timer pair goes.
+        if [ "$_tower_enabled" = "true" ] && [ "$_tower_start" = "$_tower_end" ]; then
+            "$BIN_DIR/qmanager_tower_schedule_arm" teardown >/dev/null 2>&1 || true
+            warn "Tower lock schedule not armed: start and end are both ${_tower_start}. Set different times."
+        elif [ "$_tower_enabled" = "true" ]; then
             _tower_days=$(jq -r '.schedule.days // [1,2,3,4,5] | join(",")' /etc/qmanager/tower_lock.json 2>/dev/null) || _tower_days="1,2,3,4,5"
             "$BIN_DIR/qmanager_tower_schedule_arm" install "$_tower_start" "$_tower_end" "$_tower_days" >/dev/null 2>&1 \
                 && info "Tower lock schedule timers re-armed (apply ${_tower_start}, clear ${_tower_end}, days=${_tower_days})" \
                 || warn "Tower lock schedule timer re-arm failed (non-fatal)"
         else
             "$BIN_DIR/qmanager_tower_schedule_arm" teardown >/dev/null 2>&1 || true
+        fi
+    fi
+
+    # Scenario schedule: the timer lists the moments the active profile's scenario changes, so an
+    # update must rebuild it with the installed generator. The helper validates the id and removes
+    # the timer when that profile has no schedule. No active profile: nothing to do.
+    if [ -x "$BIN_DIR/qmanager_scenario_schedule_arm" ] && [ -s /etc/qmanager/active_profile ]; then
+        _active_profile=$(tr -d ' \n\r' < /etc/qmanager/active_profile 2>/dev/null) || _active_profile=""
+        if [ -n "$_active_profile" ] && [ -f "/etc/qmanager/profiles/${_active_profile}.json" ]; then
+            "$BIN_DIR/qmanager_scenario_schedule_arm" install "$_active_profile" >/dev/null 2>&1 \
+                && info "Scenario schedule timer refreshed for the active profile" \
+                || warn "Scenario schedule timer refresh failed (non-fatal)"
         fi
     fi
 

@@ -194,6 +194,7 @@
   "invalid_prefix": "The subnet prefix is out of range",
   "lan_read_failed": "Couldn't read the current LAN settings",
   "lan_save_failed": "Couldn't save the LAN settings",
+  "auto_update_arm_failed": "Saved, but the update timer could not be changed. Try again or restart the modem.",
   "write_failed": "Failed to write configuration to storage",
   "wrong_schema": "Backup schema version does not match the current version",
   "apply_failed": "The setting couldn't be applied.",

@@ -348,13 +348,17 @@ _cfgbk_radio_tower_schedule() {
     days_csv=$(printf '%s' "$days_json" | jq -r 'join(",")')
 
     if [ "$en" = "true" ]; then
-        if ! rv_tower_days "$days_csv" || ! tower_has_lock_targets; then
+        # Equal times are no window: the arm helper refuses them.
+        if ! rv_tower_days "$days_csv" || ! tower_has_lock_targets || [ "$st" = "$et" ]; then
             cfg_drop
             en="false"
         fi
     fi
 
-    tower_config_update_schedule "$en" "$st" "$et" "$days_json"
+    if ! tower_config_update_schedule "$en" "$st" "$et" "$days_json"; then
+        CFG_MESSAGE="the tower schedule could not be saved"
+        return "$CFG_RC_RETRY"
+    fi
     tower_apply_schedule_timer "$en" "$st" "$et" "$days_csv"
     if [ "$TW_ARM_OK" != "true" ]; then
         CFG_MESSAGE="${TW_ARM_REASON:-schedule timers could not be armed}"

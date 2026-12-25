@@ -113,8 +113,8 @@ _qm_days_next() {
 
 # _qm_window_end_days <days_csv> <start HH:MM> <end HH:MM> — days on which windows starting on <days_csv> end.
 _qm_window_end_days() {
-    # Same-width HH:MM strings, compared as numbers without the colon (awk: no octal trap).
-    if printf '%s %s\n' "$2" "$3" | awk '{ gsub(/:/, ""); exit !($2 + 0 <= $1 + 0) }'; then
+    # Minutes per field: BusyBox awk before 1.34 reads a longer number like 0700 as octal.
+    if printf '%s:%s\n' "$2" "$3" | awk -F: '{ exit !($3 * 60 + $4 <= $1 * 60 + $2) }'; then
         _qm_days_next "$1"
     else
         printf '%s' "$1"

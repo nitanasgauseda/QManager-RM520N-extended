@@ -194,6 +194,7 @@
   "invalid_prefix": "Il prefisso di sottorete è fuori intervallo",
   "lan_read_failed": "Impossibile leggere le impostazioni LAN attuali",
   "lan_save_failed": "Impossibile salvare le impostazioni LAN",
+  "auto_update_arm_failed": "Salvato, ma non è stato possibile modificare il timer degli aggiornamenti. Riprova o riavvia il modem.",
   "write_failed": "Impossibile scrivere la configurazione nell'archivio",
   "wrong_schema": "La versione dello schema di backup non corrisponde alla versione corrente",
   "apply_failed": "Impossibile applicare l'impostazione.",
