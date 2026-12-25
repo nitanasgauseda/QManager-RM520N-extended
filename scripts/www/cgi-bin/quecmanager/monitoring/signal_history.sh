@@ -102,12 +102,14 @@ if [ "$wx_status" = ok ] && [ -s "$WX_CSV" ]; then
         }' | jq -c '.' 2>/dev/null)
     [ -n "$wx_impact" ] || wx_impact=null
 fi
-weather=$(jq -n -c --argjson e "$wx_enabled" --arg s "$wx_status" --argjson p "$wx_points" --argjson i "$wx_impact" \
-    '{enabled: $e, status: $s, points: $p, impact: $i}')
+# Lists go through stdin: one command-line argument is limited to 128 KB, less than a long history.
+weather=$(printf '%s\n%s\n' "$wx_points" "$wx_impact" | jq -s -c --argjson e "$wx_enabled" --arg s "$wx_status" \
+    '{enabled: $e, status: $s, points: .[0], impact: .[1]}')
+[ -n "$weather" ] || weather='{"enabled":false,"status":"off","points":[],"impact":null}'
 
 if [ "$#" -eq 0 ]; then
-    jq -n --arg r "$range" --argjson b "$bucket" --argjson d "$days_stored" --argjson wx "$weather" \
-        '{success: true, range: $r, bucket_s: $b, points: [], cells: [], minutes: 0, days_stored: $d, bytes_stored: 0, weather: $wx}'
+    printf '%s\n' "$weather" | jq --arg r "$range" --argjson b "$bucket" --argjson d "$days_stored" \
+        '{success: true, range: $r, bucket_s: $b, points: [], cells: [], minutes: 0, days_stored: $d, bytes_stored: 0, hours: [], weather: .}'
     exit 0
 fi
 
@@ -135,10 +137,13 @@ out=$(cat "$@" 2>/dev/null | awk -F, -v start="$start" -v bs="$bucket" -v tzs="$
         if (num($18)) { cpu[b] += $18; ncpu[b]++ }
         if (num($19)) { if (!(b in mem) || $19 + 0 < mem[b]) mem[b] = $19 + 0 }
 
-        if ($5 != "" || $3 != "") {
-            k = $2 "|" $3 "|" $4 "|" $5 "|" $9
+        # 5G SA has no LTE anchor: the cell is the NR one, and its RSRP is the NR one.
+        sa = ($3 == "" && $5 == "" && ($9 != "" || $10 != ""))
+        if (sa || $5 != "" || $3 != "") {
+            k = $2 "|" $3 "|" (sa ? $10 : $4) "|" $5 "|" $9
             cn[k]++
-            if (num($6)) { crs[k] += $6; ncrs[k]++ }
+            v = sa ? $11 : $6
+            if (num(v)) { crs[k] += v; ncrs[k]++ }
             if (num($7)) { crq[k] += $7; ncrq[k]++ }
             if (num($8)) { csi[k] += $8; ncsi[k]++ }
             if (num($12)) { cns[k] += $12; ncns[k]++ }
@@ -189,7 +194,6 @@ hours=$(printf '%s\n' "$out" | grep '^H ' | cut -d' ' -f2- | jq -s -c '.' 2>/dev
 [ -n "$cells" ] || cells='[]'
 case "$minutes" in ''|*[!0-9]*) minutes=0 ;; esac
 
-jq -n --arg r "$range" --argjson b "$bucket" --argjson p "$points" --argjson c "$cells" \
-    --argjson m "$minutes" --argjson d "$days_stored" --argjson bytes "$bytes_stored" --argjson hrs "$hours" \
-    --argjson wx "$weather" \
-    '{success: true, range: $r, bucket_s: $b, points: $p, cells: $c, minutes: $m, days_stored: $d, bytes_stored: $bytes, hours: $hrs, weather: $wx}'
+printf '%s\n' "$points" "$cells" "$hours" "$weather" | jq -s --arg r "$range" --argjson b "$bucket" \
+    --argjson m "$minutes" --argjson d "$days_stored" --argjson bytes "$bytes_stored" \
+    '{success: true, range: $r, bucket_s: $b, points: .[0], cells: .[1], minutes: $m, days_stored: $d, bytes_stored: $bytes, hours: .[2], weather: .[3]}'

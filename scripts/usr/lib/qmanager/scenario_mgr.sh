@@ -400,156 +400,67 @@ scenario_profile_schedule_enabled() {
 }
 
 # =============================================================================
-# Snap-to-Now Resolution (CANONICAL — a TS port must mirror this exactly)
+# Snap-to-Now Resolution (CANONICAL — lib/scenario-schedule.ts must mirror this exactly)
 # =============================================================================
-# Semantics: start inclusive, end exclusive. When end <= start the block
-# wraps past midnight. First matching block in array order wins ($hits[0]).
-# Falls back to .default when schedule disabled or no block covers now. All
-# minute arithmetic happens inside jq (tonumber on "08"/"09" is clean) —
-# never in shell $(()), which mishandles octal-leading-zero "08"/"09".
+# Start inclusive, end exclusive. A block with end < start runs over midnight and belongs to the day it
+# STARTS on: a Friday 22:00-06:00 block covers Saturday 00:00-06:00, not Friday 00:00-06:00. end == start
+# is empty. On overlap the first matching block in array order wins; no match means .default. All minute
+# arithmetic happens in jq: shell $(()) reads "08"/"09" as octal.
+_SCENARIO_JQ_DEFS='
+    def mins: try (split(":") | (.[0] | tonumber) * 60 + (.[1] | tonumber)) catch null;
+    def eff($dflt; $blocks; $dow; $m):
+        ( [ $blocks[]
+            | (.start | mins) as $s | (.end | mins) as $e
+            | select($s != null and $e != null and $s != $e)
+            | (.days // []) as $days
+            | select( if $e > $s then ($days | index($dow)) != null and $m >= $s and $m < $e
+                      else (($days | index($dow)) != null and $m >= $s)
+                           or (($days | index(($dow + 6) % 7)) != null and $m < $e) end )
+            | .scenario ] | (.[0] // $dflt) );
+'
 
 # scenario_block_for_now <profile_id>
 # Echoes the scenario id that should be active right now for this profile.
+# Test hook: SCENARIO_TEST_NOW="<dow> <HH> <MM>".
 scenario_block_for_now() {
-    local block
+    local block now
     block=$(scenario_profile_block "$1")
-
-    local now_dow
-    local now_h
-    local now_m
-    now_dow=$(date +%w)   # 0=Sun .. 6=Sat
-    now_h=$(date +%H)
-    now_m=$(date +%M)
-
-    printf '%s' "$block" | jq -r \
-        --argjson dow "$now_dow" \
-        --arg hh "$now_h" \
-        --arg mm "$now_m" '
-        (($hh | tonumber) * 60 + ($mm | tonumber)) as $m
-        | (.default) as $dflt
-        | ( .schedule
-            | if (.enabled | not) then $dflt
-              else
-                ( [ .blocks[]
-                    | (.start | split(":") | (.[0] | tonumber) * 60 + (.[1] | tonumber)) as $s
-                    | (.end   | split(":") | (.[0] | tonumber) * 60 + (.[1] | tonumber)) as $e
-                    | select(.days | index($dow) != null)
-                    | select( if $e > $s then ($m >= $s and $m < $e)
-                              else ($m >= $s or $m < $e) end )
-                    | .scenario
-                  ] ) as $hits
-                | ($hits[0] // $dflt)
-              end )
-        ' 2>/dev/null
+    now="${SCENARIO_TEST_NOW:-$(date '+%w %H %M')}"
+    printf '%s' "$block" | jq -r --arg now "$now" "$_SCENARIO_JQ_DEFS"'
+        ($now | split(" ") | map(tonumber)) as [$dow, $h, $m]
+        | if .schedule.enabled then eff(.default; .schedule.blocks; $dow; $h * 60 + $m) else .default end' 2>/dev/null
 }
 
 # =============================================================================
 # Systemd Timer Install / Teardown (OnCalendar — RM520N has no crond)
 # =============================================================================
 # A single root helper (SCENARIO_SCHEDULE_ARM) owns writing/enabling the
-# actual .timer unit — it is built by a separate installer-track change and
-# is NOT implemented here. This library only computes the OnCalendar lines
+# actual .timer unit. This library only computes the OnCalendar lines
 # and invokes the helper's CLI. The helper, when run, sources this file and
 # calls _scenario_generate_oncalendar_lines itself to get the lines to write.
 
 # _scenario_generate_oncalendar_lines <profile_id>
-# Emits one "OnCalendar=<Day,Day,...> HH:MM:00" line per de-duplicated
-# transition boundary in the profile's schedule. Day names map 0..6 (date
-# +%w convention) to Sun,Mon,Tue,Wed,Thu,Fri,Sat. All timeline math runs in
-# jq (the octal-leading-zero trap rules out shell arithmetic).
+# One "OnCalendar=<Day,...> HH:MM:00" line per time of day at which the scenario in force changes; nothing
+# when the schedule is off. An OnCalendar line only says WHEN: the worker asks scenario_block_for_now which
+# scenario applies.
 #
-# NOTE: an OnCalendar line only encodes WHEN to fire, never WHICH scenario —
-# systemd timers can't parameterize per-occurrence like a cron line can. The
-# unit this fires (owned by the arm helper) is expected to call
-# scenario_block_for_now/scenario_apply_resolved at fire time to resolve
-# "what should be active right now" rather than being told directly. The
-# dedupe/rank/group-by-[min,scen] timeline algorithm below is otherwise
-# UNCHANGED from the cron-line generator it was adapted from — only the
-# final render step (crontab line -> OnCalendar line) differs.
-#
-# Algorithm:
-#   1. For each weekday 0..6, gather block start->scenario and end->default
-#      transitions. Overnight (end<=start): the default-restore lands on the
-#      NEXT weekday.
-#   2. Within a weekday, sort by minute; at equal minutes a block-start (rank
-#      1) orders AFTER a default-restore (rank 0) so a start overrides a
-#      touching block end — no flap at shared boundaries.
-#   3. Walk per weekday tracking the running scenario (seed = the effective
-#      scenario at 23:59 of the previous weekday, so an overnight block
-#      bleeding into the next day still emits its restore transition); emit
-#      a transition only when the target differs from the running scenario.
-#   4. Group surviving (minute, scenario) across weekdays into one boundary
-#      time with a comma day-name-list.
-#   5. Render: "OnCalendar=<days> <HH>:<MM>:00"
+# Every block start and end is a candidate minute. A weekday is listed when eff() there differs from eff()
+# one minute earlier, so overlaps, touching blocks and windows over midnight need no cases of their own and
+# the timer can never disagree with the worker.
 _scenario_generate_oncalendar_lines() {
     local block
     block=$(scenario_profile_block "$1")
 
-    printf '%s' "$block" | jq -r '
-        (.default) as $dflt
-        | (.schedule.blocks) as $blocks
-        | (["Sun","Mon","Tue","Wed","Thu","Fri","Sat"]) as $dow_names
-        # eff($dow; $m): effective scenario at a weekday+minute using the same
-        # first-match snap logic as scenario_block_for_now. Used to seed each
-        # weekday with the scenario in effect at the end of the PREVIOUS day,
-        # so an overnight block bleeding into the next day still emits its
-        # restore transition (the per-day reduce would otherwise drop it).
-        | def eff($dow; $m):
-            ( [ $blocks[]
-                | (.start | split(":") | (.[0]|tonumber)*60 + (.[1]|tonumber)) as $s
-                | (.end   | split(":") | (.[0]|tonumber)*60 + (.[1]|tonumber)) as $e
-                | select(.days | index($dow) != null)
-                | select( if $e > $s then ($m >= $s and $m < $e)
-                          else ($m >= $s or $m < $e) end )
-                | .scenario ] | (.[0] // $dflt) );
-        # Build raw transitions tagged by weekday. rank: 0=restore, 1=start.
-        [ range(0;7) as $d
-            | ( $blocks[]
-                | (.start | split(":") | (.[0]|tonumber)*60 + (.[1]|tonumber)) as $s
-                | (.end   | split(":") | (.[0]|tonumber)*60 + (.[1]|tonumber)) as $e
-                | select(.days | index($d) != null)
-                | (
-                    # start transition on day $d
-                    {day:$d, min:$s, rank:1, scen:(.scenario)},
-                    # end (default-restore): same day if normal, next day if wrap
-                    (if $e > $s
-                       then {day:$d,            min:$e, rank:0, scen:$dflt}
-                       else {day:(($d+1)%7),    min:$e, rank:0, scen:$dflt}
-                     end)
-                  )
-              )
-          ]
-        # Group by weekday, then resolve to real change points.
-        | [ range(0;7) as $d
-            # First collapse all transitions at the SAME minute to the single
-            # highest-rank winner (a block-start, rank 1, overrides a touching
-            # block default-restore, rank 0, at a shared boundary). Sorting
-            # ascending and taking the last per minute yields that winner.
-            | ( [ .[] | select(.day == $d) ]
-                | sort_by([.min, .rank])
-                | group_by(.min)
-                | map(.[-1])
-                | sort_by(.min) ) as $day
-            # Seed the running scenario with the effective scenario at 23:59 of
-            # the previous weekday (handles overnight blocks crossing midnight).
-            | ( eff((($d + 6) % 7); 1439) ) as $seed
-            # Then emit a transition only when the effective scenario actually
-            # changes from the running value.
-            | ( reduce $day[] as $t
-                  ( {run:$seed, out:[]};
-                    if $t.scen == .run then .
-                    else { run:$t.scen, out:(.out + [{day:$d, min:$t.min, scen:$t.scen}]) }
-                    end )
-              ) .out[]
-          ]
-        # Group across weekdays by identical (min, scen) -> comma day-list.
-        | group_by([.min, .scen])[]
-        | (.[0].min) as $min
-        | ($min % 60) as $mm
-        | (($min - $mm) / 60) as $hh
-        | ([ .[].day ] | sort | map($dow_names[.]) | join(",")) as $days
-        | "OnCalendar=\($days) \(if $hh < 10 then "0" else "" end)\($hh):\(if $mm < 10 then "0" else "" end)\($mm):00"
-        ' 2>/dev/null
+    printf '%s' "$block" | jq -r "$_SCENARIO_JQ_DEFS"'
+        def two: if . < 10 then "0\(.)" else "\(.)" end;
+        .default as $dflt | .schedule.blocks as $blocks
+        | select(.schedule.enabled)
+        | ([$blocks[] | (.start, .end) | mins | select(. != null)] | unique)[] as $m
+        | [ range(0; 7) as $d
+            | (if $m > 0 then [$d, $m - 1] else [($d + 6) % 7, 1439] end) as $p
+            | select(eff($dflt; $blocks; $d; $m) != eff($dflt; $blocks; $p[0]; $p[1])) | $d ] as $days
+        | select(($days | length) > 0)
+        | "OnCalendar=\($days | map(["Sun","Mon","Tue","Wed","Thu","Fri","Sat"][.]) | join(",")) \(($m - $m % 60) / 60 | two):\($m % 60 | two):00"' 2>/dev/null
 }
 
 # scenario_install_schedule <profile_id>

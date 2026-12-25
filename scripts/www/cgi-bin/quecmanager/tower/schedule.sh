@@ -64,6 +64,11 @@ if [ "$ENABLED" = "true" ]; then
         exit 0
     fi
 
+    if [ "$START_TIME" = "$END_TIME" ]; then
+        cgi_error "invalid_end_time" "end_time must differ from start_time"
+        exit 0
+    fi
+
     # Validate days (at least one, each 0-6)
     if ! rv_tower_days "$DAYS_RAW"; then
         cgi_error "$RV_CODE" "$RV_DETAIL"
@@ -90,7 +95,11 @@ qlog_info "Schedule update: enabled=$ENABLED start=$START_TIME end=$END_TIME day
 [ -z "$END_TIME" ] && END_TIME="22:00"
 [ -z "$DAYS_JSON" ] || [ "$DAYS_JSON" = "null" ] && DAYS_JSON="[1,2,3,4,5]"
 
-tower_config_update_schedule "$ENABLED" "$START_TIME" "$END_TIME" "$DAYS_JSON"
+if ! tower_config_update_schedule "$ENABLED" "$START_TIME" "$END_TIME" "$DAYS_JSON"; then
+    qlog_error "Schedule could not be saved"
+    cgi_error "write_failed" "The schedule could not be saved"
+    exit 0
+fi
 
 # --- Arm/disarm the runtime systemd timer pair (root helper) -----------------
 # RM520N has no crond — the old /var/spool/cron/crontabs/root write (two
@@ -111,7 +120,7 @@ arm_reason="$TW_ARM_REASON"
 DAYS_RESP=$(printf '%s' "$DAYS_RAW" | jq -Rc 'split(",") | map(tonumber)' 2>/dev/null)
 [ -z "$DAYS_RESP" ] && DAYS_RESP="$DAYS_JSON"
 
-# The config write above always succeeds, so this stays success:true; an arm
+# The config is saved at this point, so this stays success:true; an arm
 # failure is surfaced as a warning (matches scenarios/activate.sh's
 # partial_band_lock convention) rather than changing the success shape.
 if [ "$arm_ok" != "true" ]; then

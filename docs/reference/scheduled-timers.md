@@ -1078,3 +1078,11 @@ expects. See [timezone.md](timezone.md#schedules-adopt-the-new-zone-on-daemon-re
 - [alerts.md](alerts.md#classification-crashlog-tags) — the `crash.log` line contract shared by the skip trace, the reboot-cause classifier and the watchdog's reboot budget; also where the `scheduled` reboot cause is defined.
 - [connection-watchdog.md](connection-watchdog.md) — `count_recent_reboots()`, the second `crash.log` reader, and the Tier-4 rung the skip lines briefly disabled.
 - [platform-matrix.md](platform-matrix.md) — `opt.mount`'s bimodal activation, `rc.unslung.service` ordering, and why `LoadState` is not a unit verifier.
+
+## Rules since eu.12
+
+- **The saved switch decides, not the timer.** Both workers read `enabled` first; a timer left behind by a failed teardown does nothing. An off or unreadable reboot schedule logs `skip|disabled` in `crash.log`, and a readable "off" also removes the timer.
+- **An empty or invalid day mask is refused**; it used to pass the guard as "any day".
+- **Days are the days a window starts.** A tower lock from 22:00 to 06:00 on Friday is cleared on Saturday (`_qm_window_end_days`, used by the arm helper and by the worker's guard). Equal start and end times are rejected.
+- **Failures are reported.** `_qm_timer_activate` and `_qm_timer_remove` check `systemctl` and the files: `start_failed`, `disarm_failed`. A teardown remounts the rootfs `rw` first; on a read-only rootfs the delete failed silently and the timer came back at boot. The tower pair is armed together or not at all.
+- **A failed config save arms nothing** and answers `write_failed`.

@@ -66,6 +66,17 @@ _qm_crash_log_append() {
 [ -f /usr/lib/qmanager/schedule_timer.sh ] && . /usr/lib/qmanager/schedule_timer.sh
 
 if command -v _qm_timer_fire_allowed >/dev/null 2>&1; then
+    # The saved switch decides, not the timer: a timer left behind by a failed teardown must never reboot.
+    sched_on=$(qm_config_get settings sched_reboot_enabled "" 2>/dev/null)
+    case "$sched_on" in
+        1|true) ;;
+        *)
+            qlog_warn "Scheduled reboot skipped: the schedule is off or unreadable"
+            _qm_crash_log_append "skip|disabled"
+            # Only a readable "off" removes the timer; an unreadable config may be a boot still in progress.
+            [ "$sched_on" = "0" ] && /usr/bin/qmanager_scheduled_reboot_arm teardown >/dev/null 2>&1
+            exit 0 ;;
+    esac
     sched_time=$(qm_config_get settings sched_reboot_time "" 2>/dev/null)
     sched_days=$(qm_config_get settings sched_reboot_days "" 2>/dev/null)
     # An empty/invalid schedule here means "unreadable" (e.g. /opt not yet
@@ -73,6 +84,12 @@ if command -v _qm_timer_fire_allowed >/dev/null 2>&1; then
     # ever sees it, since an empty sched otherwise passes the guard on purpose.
     if ! _qm_validate_hhmm "$sched_time"; then
         qlog_warn "Scheduled reboot skipped: schedule time unreadable/invalid (issue #9)"
+        _qm_crash_log_append "skip|no_schedule"
+        exit 0
+    fi
+    # An empty mask would pass the guard as "any day".
+    if ! _qm_validate_days "$sched_days"; then
+        qlog_warn "Scheduled reboot skipped: schedule days unreadable/invalid"
         _qm_crash_log_append "skip|no_schedule"
         exit 0
     fi

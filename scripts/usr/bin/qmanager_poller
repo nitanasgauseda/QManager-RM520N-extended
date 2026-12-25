@@ -245,6 +245,7 @@ boot_lan_gateway=""
 
 # Tier 2 data (updated periodically)
 t2_temperature=""
+t2_temp_seq=0
 t2_carrier=""
 t2_sim_status=""
 t2_sim_inserted=""
@@ -316,6 +317,9 @@ prev_cpu_total=0
 du_loaded=false
 du_accumulated_rx=0
 du_accumulated_tx=0
+# The same bytes, but never zeroed by the user's reset: the data plan and the monthly report count on these.
+du_lifetime_rx=0
+du_lifetime_tx=0
 du_selected_counter=""
 du_prev_ipa_rx=0
 du_prev_ipa_tx=0
@@ -1058,15 +1062,16 @@ _du_persisted_ts=0
 
 write_data_used_state() {
     local _v
-    for _v in "$DATA_USED_SCHEMA" "$du_accumulated_rx" "$du_accumulated_tx" "$du_prev_ipa_rx" \
+    for _v in "$DATA_USED_SCHEMA" "$du_accumulated_rx" "$du_accumulated_tx" "$du_lifetime_rx" "$du_lifetime_tx" "$du_prev_ipa_rx" \
               "$du_prev_ipa_tx" "$du_last_update_ts" "$du_last_reset_ts" "$du_modem_reset_count"; do
         case "$_v" in ''|*[!0-9]*) qlog_warn "data_used: non-numeric state '${_v}'; not persisted"; return 1 ;; esac
     done
     case "$du_selected_counter$orientation" in *[!A-Za-z0-9_]*) qlog_warn "data_used: bad counter/orientation; not persisted"; return 1 ;; esac
     [ -d /usrdata/qmanager ] || mkdir -p /usrdata/qmanager 2>/dev/null
-    printf '{"schema":%s,"accumulated_rx_bytes":%s,"accumulated_tx_bytes":%s,"selected_counter":"%s","orientation":"%s","prev_ipa_rx":%s,"prev_ipa_tx":%s,"last_update_ts":%s,"last_reset_ts":%s,"modem_reset_count":%s}\n' \
+    printf '{"schema":%s,"accumulated_rx_bytes":%s,"accumulated_tx_bytes":%s,"selected_counter":"%s","orientation":"%s","prev_ipa_rx":%s,"prev_ipa_tx":%s,"last_update_ts":%s,"last_reset_ts":%s,"modem_reset_count":%s,"lifetime_rx_bytes":%s,"lifetime_tx_bytes":%s}\n' \
         "$DATA_USED_SCHEMA" "$du_accumulated_rx" "$du_accumulated_tx" "$du_selected_counter" "$orientation" \
         "$du_prev_ipa_rx" "$du_prev_ipa_tx" "$du_last_update_ts" "$du_last_reset_ts" "$du_modem_reset_count" \
+        "$du_lifetime_rx" "$du_lifetime_tx" \
         > "$DATA_USED_TMP" && mv "$DATA_USED_TMP" "$DATA_USED_FILE" && _du_persisted_ts=$SECONDS
 }
 
@@ -1099,7 +1104,9 @@ update_data_used() {
                     (.prev_ipa_tx          // 0 | tostring) + " " +
                     (.last_update_ts       // 0 | tostring) + " " +
                     (.last_reset_ts        // 0 | tostring) + " " +
-                    (.modem_reset_count    // 0 | tostring)
+                    (.modem_reset_count    // 0 | tostring) + " " +
+                    (.lifetime_rx_bytes // .accumulated_rx_bytes // 0 | tostring) + " " +
+                    (.lifetime_tx_bytes // .accumulated_tx_bytes // 0 | tostring)
                 ' "$DATA_USED_FILE" 2>/dev/null)
                 if [ -n "$_jv" ]; then
                     du_accumulated_rx=$(   printf '%s' "$_jv" | awk '{print $1}')
@@ -1109,6 +1116,9 @@ update_data_used() {
                     du_last_update_ts=$(   printf '%s' "$_jv" | awk '{print $5}')
                     du_last_reset_ts=$(    printf '%s' "$_jv" | awk '{print $6}')
                     du_modem_reset_count=$(printf '%s' "$_jv" | awk '{print $7}')
+                    # Absent before eu.12: starts at the accumulated value, which the stored cycle bases refer to.
+                    du_lifetime_rx=$(      printf '%s' "$_jv" | awk '{print $8}')
+                    du_lifetime_tx=$(      printf '%s' "$_jv" | awk '{print $9}')
                 fi
             fi
         fi
@@ -1191,6 +1201,8 @@ update_data_used() {
     else
         du_accumulated_rx=$((du_accumulated_rx + delta_rx))
         du_accumulated_tx=$((du_accumulated_tx + delta_tx))
+        du_lifetime_rx=$((du_lifetime_rx + delta_rx))
+        du_lifetime_tx=$((du_lifetime_tx + delta_tx))
     fi
 
     # Step 6: persist for the next tick.

@@ -101,6 +101,55 @@ _qm_oncalendar_line() {
     printf 'OnCalendar=%s %s:%s:00\n' "$names" "$hh" "$mm"
 }
 
+# _qm_days_next <days_csv> — the same days moved one day on (6 -> 0): the days on which a window that
+# crosses midnight ends. Caller validates first.
+_qm_days_next() {
+    local d out=""
+    for d in $(printf '%s' "$1" | tr ',' ' '); do
+        out="${out:+$out,}$(((d + 1) % 7))"
+    done
+    printf '%s' "$out"
+}
+
+# _qm_window_end_days <days_csv> <start HH:MM> <end HH:MM> — days on which windows starting on <days_csv> end.
+_qm_window_end_days() {
+    # Same-width HH:MM strings, compared as numbers without the colon (awk: no octal trap).
+    if printf '%s %s\n' "$2" "$3" | awk '{ gsub(/:/, ""); exit !($2 + 0 <= $1 + 0) }'; then
+        _qm_days_next "$1"
+    else
+        printf '%s' "$1"
+    fi
+}
+
+# --- Unit activation (root arm helpers) ---------------------------------------
+
+# _qm_timer_activate <unit> — make systemd read the new file and run the timer now. "restart", because
+# "start" on a running timer does nothing. Non-zero when any step failed or the timer is not running.
+_qm_timer_activate() {
+    systemctl daemon-reload 2>/dev/null || return 1
+    systemctl restart "$1" 2>/dev/null || return 1
+    systemctl is-active --quiet "$1" 2>/dev/null
+}
+
+# _qm_timer_remove <unit>... — stop and delete timers. Non-zero when a file is left behind (it would come
+# back at the next boot) or a timer still runs. Needs UNIT_DIR and WANTS_DIR.
+_qm_timer_remove() {
+    local u rc=0
+    # rootfs boots read-only: without this every rm below fails and the timer survives.
+    mount -o remount,rw / 2>/dev/null || true
+    for u in "$@"; do
+        systemctl stop "$u" 2>/dev/null
+        rm -f "${WANTS_DIR:?}/${u:?}" "${UNIT_DIR:?}/${u:?}" 2>/dev/null
+    done
+    sync
+    systemctl daemon-reload 2>/dev/null || rc=1
+    for u in "$@"; do
+        if [ -e "$UNIT_DIR/$u" ] || [ -L "$WANTS_DIR/$u" ]; then rc=1; fi
+        systemctl is-active --quiet "$u" 2>/dev/null && rc=1
+    done
+    return "$rc"
+}
+
 # --- Fire guard (issue #9: 1970 clock-step spurious fire) --------------------
 # See docs/reference/scheduled-timers.md ("The 1970 boot window"). Test hooks:
 # QM_TIMER_GUARD_BYPASS, QM_TEST_YEAR, QM_TEST_UPTIME, QM_TEST_NOW_HHMM, QM_TEST_DOW.

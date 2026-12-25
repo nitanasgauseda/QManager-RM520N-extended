@@ -45,15 +45,20 @@ qm_sched_days_check() {
 # --- Scheduled reboot ---------------------------------------------------------
 
 # qm_sched_reboot_save <true|false> <HH:MM> <days csv> — config write, then arm/disarm the timer
-# through the root helper. Sets QM_ARM_JSON/OK/ARMED/REASON; rc 1 when the helper did not report success.
+# through the root helper. Sets QM_ARM_JSON/OK/ARMED/REASON; rc 1 when the helper did not report success,
+# 2 when the settings could not be saved (nothing is armed then).
 qm_sched_reboot_save() {
     local enabled="$1" sched_time="$2" days="$3"
-    case "$enabled" in
-        true)  qm_config_set settings sched_reboot_enabled 1 ;;
-        false) qm_config_set settings sched_reboot_enabled 0 ;;
-    esac
-    qm_config_set settings sched_reboot_time "$sched_time"
-    qm_config_set settings sched_reboot_days "$days"
+    local en_num=0
+    [ "$enabled" = "true" ] && en_num=1
+    QM_ARM_JSON=""; QM_ARM_OK="false"; QM_ARM_ARMED="false"; QM_ARM_REASON="save_failed"
+    # Time and days first: a half-written change must not leave the schedule on with the wrong time.
+    if ! { qm_config_set settings sched_reboot_time "$sched_time" \
+        && qm_config_set settings sched_reboot_days "$days" \
+        && qm_config_set settings sched_reboot_enabled "$en_num"; }; then
+        qlog_error "Scheduled reboot settings could not be saved"
+        return 2
+    fi
 
     # The helper re-validates time/days itself before they reach a generated .timer file.
     if [ "$enabled" = "true" ]; then

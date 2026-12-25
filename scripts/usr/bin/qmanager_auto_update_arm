@@ -51,10 +51,13 @@ if [ "$action" = "on" ]; then
     mkdir -p "$WANTS_DIR" 2>/dev/null || rc=1
     ln -sf "$UNIT_DIR/$UNIT" "$WANTS_DIR/$UNIT" 2>/dev/null || rc=1
     sync
-    systemctl daemon-reload 2>/dev/null || true
-    systemctl start "$UNIT" 2>/dev/null || true   # take effect this boot too
     if [ "$rc" -ne 0 ] || [ ! -L "$WANTS_DIR/$UNIT" ]; then
         printf '{"success":false,"error":"arm_failed","detail":"could not create timer symlink"}\n'
+        exit 1
+    fi
+    # Take effect in this boot too. The symlink stays: the next boot arms it.
+    if ! { systemctl daemon-reload && systemctl start "$UNIT" && systemctl is-active --quiet "$UNIT"; } 2>/dev/null; then
+        printf '{"success":false,"error":"start_failed","detail":"the timer is saved but did not start; restart the modem"}\n'
         exit 1
     fi
     printf '{"success":true,"armed":true}\n'
@@ -64,7 +67,7 @@ else
     sync
     systemctl stop "$UNIT" 2>/dev/null || true
     systemctl daemon-reload 2>/dev/null || true
-    if [ "$rc" -ne 0 ] || [ -L "$WANTS_DIR/$UNIT" ]; then
+    if [ "$rc" -ne 0 ] || [ -L "$WANTS_DIR/$UNIT" ] || systemctl is-active --quiet "$UNIT" 2>/dev/null; then
         printf '{"success":false,"error":"disarm_failed","detail":"could not remove timer symlink"}\n'
         exit 1
     fi

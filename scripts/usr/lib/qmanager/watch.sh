@@ -344,9 +344,15 @@ wt_month_report() {
     from=$(date -d "$month-01 00:00:00" +%s 2>/dev/null) || return 1
     to=$(date -d "$(awk -v m="$month" 'BEGIN { split(m, a, "-"); y = a[1] + 0; n = a[2] + 1; if (n > 12) { n = 1; y++ } printf "%04d-%02d-01 00:00:00", y, n }')" +%s 2>/dev/null) || return 1
     secs=$((to - from))
-    out=$(awk -v f="$from" -v t="$to" '
-        $1 >= f && $1 < t { n++; d = $2 - $1; tot += d; if (d > mx) mx = d }
-        END { printf "%d %d %d", n, tot, mx }' "$WT_OUTAGES" 2>/dev/null)
+    # Only the part inside the month counts, so an outage over midnight on the 1st is shared by both reports.
+    # One still open has no end yet: it runs until now.
+    out=$({ [ -s "$WT_OUTAGES" ] && cat "$WT_OUTAGES"
+            [ -s "$WT_OPEN" ] && awk -v now="$(date +%s)" 'NR == 1 { print $1, now }' "$WT_OPEN"; } 2>/dev/null \
+        | awk -v f="$from" -v t="$to" '
+        $1 !~ /^[0-9]+$/ || $2 !~ /^[0-9]+$/ { next }
+        { s = ($1 + 0 < f + 0) ? f + 0 : $1 + 0; e = ($2 + 0 > t + 0) ? t + 0 : $2 + 0 }
+        e > s { n++; d = e - s; tot += d; if (d > mx) mx = d }
+        END { printf "%d %d %d", n, tot, mx }')
     [ -n "$out" ] || out="0 0 0"
     d0=$((from / 86400)); d1=$(((to - 1) / 86400))
     sig=$(i=$d0; while [ "$i" -le "$d1" ]; do [ -f "$WT_HIST_DIR/d$i.csv" ] && cat "$WT_HIST_DIR/d$i.csv"; i=$((i + 1)); done 2>/dev/null \
@@ -377,14 +383,15 @@ _wt_check_month() {
     _wt_month_next=$((up + WT_MONTH_EVERY))
     _wt_clock_ok || return 0
     month=$(date +%Y-%m)
-    rx="${du_accumulated_rx:-0}"; tx="${du_accumulated_tx:-0}"
+    # Not touched by the Data Used reset, which would cut the month's traffic.
+    rx="${du_lifetime_rx:-${du_accumulated_rx:-0}}"; tx="${du_lifetime_tx:-${du_accumulated_tx:-0}}"
     if [ -s "$WT_MONTH" ]; then
         set -- $(jq -r '"\(.month // "") \(.rx // 0) \(.tx // 0)"' "$WT_MONTH" 2>/dev/null)
         prev="$1"; prx="${2:-0}"; ptx="${3:-0}"
     fi
     [ "$prev" = "$month" ] && return 0
     if [ -n "$prev" ]; then
-        # A Data Used reset during the month: count from zero rather than go negative.
+        # The counter file was lost during the month: count from zero rather than go negative.
         urx=$((rx - prx)); utx=$((tx - ptx))
         [ "$urx" -ge 0 ] || urx="$rx"; [ "$utx" -ge 0 ] || utx="$tx"
         text=$(wt_month_report "$prev" "$urx" "$utx")

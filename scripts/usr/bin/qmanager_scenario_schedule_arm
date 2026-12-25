@@ -50,6 +50,18 @@ case "$action" in
     *) printf '{"success":false,"error":"invalid_action","detail":"action must be install or teardown"}\n'; exit 1 ;;
 esac
 
+if [ ! -f /usr/lib/qmanager/schedule_timer.sh ]; then
+    printf '{"success":false,"error":"lib_missing","detail":"schedule_timer.sh not found"}\n'
+    exit 1
+fi
+. /usr/lib/qmanager/schedule_timer.sh
+
+teardown_unit() {
+    _qm_timer_remove "$UNIT" && return 0
+    printf '{"success":false,"error":"disarm_failed","detail":"the timer could not be removed"}\n'
+    exit 1
+}
+
 # Missing-unit no-op: a device that predates the .service this timer targets
 # (older OTA base) has nothing to schedule against. Report success so the
 # caller still lands cleanly instead of surfacing a hard error.
@@ -59,10 +71,7 @@ if [ ! -f "$UNIT_DIR/$SERVICE" ]; then
 fi
 
 if [ "$action" = "teardown" ]; then
-    systemctl stop "$UNIT" 2>/dev/null || true
-    rm -f "$WANTS_DIR/$UNIT" 2>/dev/null
-    rm -f "$UNIT_DIR/$UNIT" 2>/dev/null
-    systemctl daemon-reload 2>/dev/null || true
+    teardown_unit
     printf '{"success":true,"armed":false}\n'
     exit 0
 fi
@@ -105,10 +114,7 @@ lines=$(_scenario_generate_oncalendar_lines "$profile_id")
 # any existing timer and report a clean no-op rather than arming a .timer
 # with zero OnCalendar= lines (a systemd config error).
 if [ -z "$lines" ]; then
-    systemctl stop "$UNIT" 2>/dev/null || true
-    rm -f "$WANTS_DIR/$UNIT" 2>/dev/null
-    rm -f "$UNIT_DIR/$UNIT" 2>/dev/null
-    systemctl daemon-reload 2>/dev/null || true
+    teardown_unit
     printf '{"success":true,"armed":false,"reason":"no_schedule"}\n'
     exit 0
 fi
@@ -155,11 +161,13 @@ mv "$tmp_unit" "$UNIT_DIR/$UNIT" || rc=1
 mkdir -p "$WANTS_DIR" 2>/dev/null || rc=1
 ln -sf "$UNIT_DIR/$UNIT" "$WANTS_DIR/$UNIT" 2>/dev/null || rc=1
 sync
-systemctl daemon-reload 2>/dev/null || true
-systemctl start "$UNIT" 2>/dev/null || true   # arm the TIMER for this boot too, not the service
-
 if [ "$rc" -ne 0 ] || [ ! -L "$WANTS_DIR/$UNIT" ]; then
     printf '{"success":false,"error":"arm_failed","detail":"could not create timer symlink"}\n'
+    exit 1
+fi
+# Run the TIMER in this boot too, not the service. The files stay: the next boot arms them.
+if ! _qm_timer_activate "$UNIT"; then
+    printf '{"success":false,"error":"start_failed","detail":"the timer is saved but did not start; restart the modem"}\n'
     exit 1
 fi
 

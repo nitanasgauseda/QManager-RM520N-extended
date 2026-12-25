@@ -18,7 +18,10 @@ fi
 . "$_MVB_LIB/monitoring_validate.sh"
 
 # Routing events reduced to the known events and channels with boolean values.
-_MVB_ROUTING_SANITIZE='if type == "object" then with_entries(select(.key == "connection_lost" or .key == "connection_restored" or .key == "reboot") | .value |= (if type == "object" then with_entries(select((.key == "sms" or .key == "email" or .key == "discord") and (.value | type) == "boolean")) else {} end)) else {} end'
+# The events and channels are those of MV_ROUTING_DEFAULT ($def), so a new alert type is restored without
+# an edit here. Anything else in the backup is dropped.
+_MVB_ROUTING_SANITIZE='if type == "object" then with_entries(select(.key as $k | $def | has($k)) | .key as $k
+    | .value |= (if type == "object" then with_entries(select((.key as $c | $def[$k] | has($c)) and (.value | type) == "boolean")) else {} end)) else {} end'
 
 # _mvb_has_key <file> <jq-path> <key>: the object at the path carries the key (null counts as present).
 _mvb_has_key() {
@@ -491,7 +494,7 @@ apply_alerts() {
     routing_final=""
     if cfg_has "$f" '.routing.events'; then
         ev=$(jq -c '.routing.events' "$f" 2>/dev/null)
-        san=$(printf '%s' "$ev" | jq -c "$_MVB_ROUTING_SANITIZE" 2>/dev/null)
+        san=$(printf '%s' "$ev" | jq -c --argjson def "$MV_ROUTING_DEFAULT" "$_MVB_ROUTING_SANITIZE" 2>/dev/null)
         [ -n "$san" ] || san='{}'
         jq -n --argjson a "$ev" --argjson b "$san" '$a == $b' 2>/dev/null | grep -q true || cfg_drop
         ev=""

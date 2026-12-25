@@ -946,6 +946,18 @@ _spawn_band_failover_if_needed() {
 # Step 3: Scenario (radio mode + optional band locks)
 # =============================================================================
 apply_scenario() {
+    # Activated in the middle of a schedule: apply what the schedule says for now, not the default that would
+    # stay until the next change. Not before the clock is set (boot starts in 1970).
+    if command -v scenario_block_for_now >/dev/null 2>&1 \
+        && [ "$(scenario_profile_schedule_enabled "$PROFILE_ID")" = "true" ]; then
+        [ -f /usr/lib/qmanager/schedule_timer.sh ] && . /usr/lib/qmanager/schedule_timer.sh
+        if command -v _qm_clock_sane >/dev/null 2>&1 && _qm_clock_sane; then
+            local scheduled
+            scheduled=$(scenario_block_for_now "$PROFILE_ID")
+            [ -n "$scheduled" ] && p_scenario_id="$scheduled"
+        fi
+    fi
+
     mark_step_running "scenario" "Checking scenario binding..."
 
     # No scenario bound — skip cleanly

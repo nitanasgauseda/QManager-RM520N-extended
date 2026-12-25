@@ -233,6 +233,8 @@ parse_serving_cell() {
         # carrying a stray character never matches.
         function scs(v,   s) {
             s = v ""
+            # The last field of a line keeps its CR; some firmwares end the 5G SA line at the SCS.
+            gsub(/[ \t\r"]/, "", s)
             if (s == "0") return "15"
             if (s == "1") return "30"
             if (s == "2") return "60"
@@ -438,6 +440,7 @@ parse_serving_cell() {
 # Excludes two sentinel values from the average:
 #   -273  → unavailable sensor (e.g. modem-mmw0 when mmWave not present)
 #      0  → inactive sensor (e.g. SDR power amplifiers that aren't transmitting)
+# A sensor without a value ("") is skipped too; it used to count as 0.
 # Including zero-readings from idle PAs drags the average down below reality
 # (e.g. 418/16 = 26°C instead of the correct 418/10 = 42°C).
 # -----------------------------------------------------------------------------
@@ -446,10 +449,10 @@ parse_temperature() {
 
     local result
     result=$(printf '%s\n' "$raw" | grep '+QTEMP:' | \
-        sed -n 's/.*,"\(-\{0,1\}[0-9]*\)".*/\1/p' | \
-        grep -v '^\-273$' | \
-        grep -v '^0$' | \
-        awk '{ sum += $1; count++ } END { if (count > 0) printf "%.0f", sum/count; }')
+        sed -n 's/.*, *"\{0,1\}\(-\{0,1\}[0-9][0-9]*\)"\{0,1\}[[:space:]]*$/\1/p' | \
+        awk '$1 + 0 != 0 && $1 + 0 > -60 && $1 + 0 < 200 { sum += $1; count++ } END { if (count > 0) printf "%.0f", sum/count; }')
+    # Numbers the readings: insights.sh counts each one once.
+    t2_temp_seq=$((${t2_temp_seq:-0} + 1))
 
     if [ -n "$result" ]; then
         t2_temperature="$result"
@@ -521,13 +524,11 @@ parse_sim_inserted() {
         return
     fi
 
-    val=$(printf '%s' "$line" | sed 's/+QSIMSTAT: //g' | tr -d ' \r' | cut -d',' -f2)
+    # `-s`: without a comma `cut` would print the whole line, and the <enable> of a truncated
+    # "+QSIMSTAT: 1" would be read as "SIM inserted" (a "0" as "SIM removed").
+    val=$(printf '%s\n' "$line" | sed 's/.*+QSIMSTAT://' | tr -d ' \r' | cut -s -d',' -f2)
 
-    # `cut -d',' -f2` on a string with NO comma returns the WHOLE string, not
-    # an empty one. So a truncated or garbled `+QSIMSTAT:` line (the same class
-    # of short compound-AT line the NR5G AMBR guard above exists for) hands back
-    # arbitrary text like `OK`.
-    #
+    # Only 0 and 1 may pass, whatever a garbled line holds.
     # That value is passed to `jq --argjson` in the poller's write_cache(), and
     # --argjson on non-JSON text is a hard parse error that aborts the ENTIRE
     # single jq invocation building /tmp/qmanager_status.json — so one malformed

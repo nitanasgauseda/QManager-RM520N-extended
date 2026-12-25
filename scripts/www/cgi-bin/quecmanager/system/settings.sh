@@ -251,6 +251,10 @@ if [ "$REQUEST_METHOD" = "POST" ]; then
         # Config write, then arm/disarm the runtime systemd timer (root helper). RM520N has no
         # crond; the helper re-validates time/days itself. Lib: system_validate.sh.
         qm_sched_reboot_save "$ENABLED" "$SCHED_TIME" "$DAYS_RAW"
+        if [ "$?" -eq 2 ]; then
+            cgi_error "write_failed" "The schedule could not be saved"
+            exit 0
+        fi
         arm_ok="$QM_ARM_OK"
         armed="$QM_ARM_ARMED"
         arm_reason="$QM_ARM_REASON"
@@ -259,7 +263,7 @@ if [ "$REQUEST_METHOD" = "POST" ]; then
         DAYS_RESP=$(printf '%s' "$DAYS_RAW" | jq -Rc 'split(",") | map(tonumber)' 2>/dev/null)
         [ -z "$DAYS_RESP" ] && DAYS_RESP="[0,1,2,3,4,5,6]"
 
-        # The config write above always succeeds, so this stays success:true;
+        # The config is saved at this point, so this stays success:true;
         # an arm failure is surfaced as a warning (matches scenarios/activate.sh's
         # partial_band_lock convention) rather than changing the success shape.
         if [ "$arm_ok" != "true" ]; then

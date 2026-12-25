@@ -2729,3 +2729,9 @@ skeleton) is unaffected — its parent has a `current`, so it animates itself.
 - `../rm520n-gl-architecture.md` § Custom SIM Profiles — Auto-Apply on ICCID Match — RM520N-GL platform considerations (`fs.protected_regular`, `/proc/$pid` checks, defensive sourcing).
 - `../BACKEND.md` § `profile_mgr.sh`, § `scenario_mgr.sh`, § `qmanager_profile_apply` — library and daemon inventory.
 - `../API-REFERENCE.md` § Custom Profiles, § Connection Scenarios — request/response contracts.
+
+## Scenario schedule resolution (since eu.12)
+
+- A block over midnight belongs to the day it starts on; equal start and end is empty; the first matching block wins.
+- `_scenario_generate_oncalendar_lines` and `scenario_block_for_now` share one jq function (`_SCENARIO_JQ_DEFS`), so the timer and the worker cannot disagree. A disabled schedule gives no timer.
+- A profile activated inside a block applies that block's scenario at once, unless the clock is not set yet.

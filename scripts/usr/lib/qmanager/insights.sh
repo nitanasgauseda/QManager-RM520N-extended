@@ -41,8 +41,12 @@ _in_temp_alert=75
 
 # Minute accumulator (integers only).
 _in_next_min=0
-_in_n_l=0; _in_s_lrsrp=0; _in_s_lrsrq=0; _in_s_lsinr=0
-_in_n_n=0; _in_s_nrsrp=0; _in_s_nsinr=0
+# One count per value: a reading can carry RSRP without SINR or RSRQ.
+_in_acc_reset() {
+    _in_n_lrsrp=0; _in_s_lrsrp=0; _in_n_lrsrq=0; _in_s_lrsrq=0; _in_n_lsinr=0; _in_s_lsinr=0
+    _in_n_nrsrp=0; _in_s_nrsrp=0; _in_n_nsinr=0; _in_s_nsinr=0
+}
+_in_acc_reset
 _in_prev_rx=""; _in_prev_tx=""
 
 # Persistent state, mirrored in memory.
@@ -52,7 +56,7 @@ _in_warned=0
 _in_state_set_at=0
 _in_temp_high=0
 _in_temp_streak=0
-_in_last_temp=""
+_in_last_temp_seq=0
 
 _in_up() { awk '{ print int($1) }' /proc/uptime 2>/dev/null; }
 _in_int() { case "$1" in ''|-|*[!0-9-]*|-*-*|?*-*) return 1 ;; esac; return 0; }
@@ -137,7 +141,8 @@ _in_check_data_limit() {
     [ "$_in_dl_limit_gb" -gt 0 ] 2>/dev/null || return 0
     # The 1970 boot window would start a cycle of its own and drop this month's usage.
     [ "$(date +%s)" -ge "$IN_SANE_EPOCH" ] || return 0
-    total=$(( ${du_accumulated_rx:-0} + ${du_accumulated_tx:-0} ))
+    # The lifetime counter: the Data Used reset does not touch it, so it cannot cut this cycle's usage.
+    total=$(( ${du_lifetime_rx:-${du_accumulated_rx:-0}} + ${du_lifetime_tx:-${du_accumulated_tx:-0}} ))
     _in_cycle_bounds || return 0
 
     # A timezone change moves local midnight by up to 26 h: that is the same cycle, not a new one.
@@ -155,9 +160,9 @@ _in_check_data_limit() {
         _in_cycle_base=$(( total - _in_dl_used_mb * 1048576 ))
         _in_state_set_at="$_in_dl_set_at"; _in_warned=0; changed=1
     fi
-    # The usage counter was reset under us (Data Used reset): keep this cycle's usage continuous.
+    # The counter file was lost and counts from 0 again: keep what was used, and what came since.
     if [ -n "${_in_last_total:-}" ] && [ "$total" -lt "$_in_last_total" ]; then
-        _in_cycle_base=$(( total - ${_in_last_used:-0} )); changed=1
+        _in_cycle_base=$(( 0 - ${_in_last_used:-0} )); changed=1
     elif [ "$total" -lt "$_in_cycle_base" ] && [ "$_in_cycle_base" -gt 0 ]; then
         _in_cycle_base=0; changed=1
     fi
@@ -188,9 +193,11 @@ _in_check_data_limit() {
 _in_check_temp() {
     local t="${t2_temperature:-}"
     [ "$_in_temp_enabled" = "true" ] || return 0
-    _in_int "$t" || return 0
-    [ "$t" = "$_in_last_temp" ] && [ "$_in_temp_streak" -ge 2 ] && return 0
-    _in_last_temp="$t"
+    # This runs every cycle, the sensors are read every 15th: parse_temperature numbers its readings, and
+    # one reading counts once.
+    [ "${t2_temp_seq:-0}" != "$_in_last_temp_seq" ] || return 0
+    _in_last_temp_seq="${t2_temp_seq:-0}"
+    _in_int "$t" || { _in_temp_streak=0; return 0; }
     if [ "$t" -ge "$_in_temp_alert" ]; then
         _in_temp_streak=$((_in_temp_streak + 1))
         if [ "$_in_temp_streak" -ge 2 ] && [ "$_in_temp_high" != "1" ]; then
@@ -207,30 +214,38 @@ _in_check_temp() {
     fi
 }
 
-_in_accumulate() {
-    if _in_int "${lte_rsrp:-}" && _in_int "${lte_sinr:-}"; then
-        _in_n_l=$((_in_n_l + 1))
-        _in_s_lrsrp=$((_in_s_lrsrp + lte_rsrp)); _in_s_lsinr=$((_in_s_lsinr + lte_sinr))
-        _in_int "${lte_rsrq:-}" && _in_s_lrsrq=$((_in_s_lrsrq + lte_rsrq))
-    fi
-    if _in_int "${nr_rsrp:-}" && _in_int "${nr_sinr:-}"; then
-        _in_n_n=$((_in_n_n + 1))
-        _in_s_nrsrp=$((_in_s_nrsrp + nr_rsrp)); _in_s_nsinr=$((_in_s_nsinr + nr_sinr))
-    fi
+# _in_add <name> <value> <min> <max> — add a reading to its sum; a missing or impossible one is not counted.
+_in_add() {
+    _in_int "$2" && [ "$2" -ge "$3" ] && [ "$2" -le "$4" ] || return 0
+    eval "_in_s_$1=\$((_in_s_$1 + $2)); _in_n_$1=\$((_in_n_$1 + 1))"
 }
 
-_in_avg() { [ "$2" -gt 0 ] && printf '%s' $(( $1 / $2 )); }
+_in_accumulate() {
+    _in_add lrsrp "${lte_rsrp:-}" -160 -20
+    _in_add lrsrq "${lte_rsrq:-}" -50 20
+    _in_add lsinr "${lte_sinr:-}" -50 100
+    _in_add nrsrp "${nr_rsrp:-}" -160 -20
+    _in_add nsinr "${nr_sinr:-}" -50 100
+}
 
-# CPU busy % since the previous call, from the first line of /proc/stat; empty on the first call.
+# _in_avg <sum> <count> — nearest integer; plain division would cut -95.7 to -95.
+_in_avg() {
+    [ "$2" -gt 0 ] || return 0
+    if [ "$1" -lt 0 ]; then printf '%s' $(( ($1 - $2 / 2) / $2 )); else printf '%s' $(( ($1 + $2 / 2) / $2 )); fi
+}
+
+# CPU busy % since the previous call in _in_cpu, from the first line of /proc/stat; empty on the first call.
+# Not printed: called as $(...) it would lose the previous reading with the subshell.
+: "${IN_PROC_STAT:=/proc/stat}"
 _in_cpu_pct() {
-    local _c u n s i w q sq st busy total pct=""
-    read -r _c u n s i w q sq st _ < /proc/stat 2>/dev/null || return 0
+    local _c u n s i w q sq st busy total
+    _in_cpu=""
+    read -r _c u n s i w q sq st _ < "$IN_PROC_STAT" 2>/dev/null || return 0
     busy=$((u + n + s + q + sq + ${st:-0})); total=$((busy + i + w))
-    if [ -n "$_in_prev_total" ] && [ "$total" -gt "$_in_prev_total" ]; then
-        pct=$(( (busy - _in_prev_busy) * 100 / (total - _in_prev_total) ))
+    if [ -n "${_in_prev_total:-}" ] && [ "$total" -gt "$_in_prev_total" ] && [ "$busy" -ge "$_in_prev_busy" ]; then
+        _in_cpu=$(( (busy - _in_prev_busy) * 100 / (total - _in_prev_total) ))
     fi
     _in_prev_busy="$busy"; _in_prev_total="$total"
-    printf '%s' "$pct"
 }
 
 _in_mem_mb() { awk '/^MemAvailable:/ { printf "%d", $2 / 1024; exit }' /proc/meminfo 2>/dev/null; }
@@ -254,28 +269,26 @@ _in_share_mcs() {
 
 # One CSV line per minute: ts,net,lband,lpci,lenb,lrsrp,lrsrq,lsinr,nband,npci,nrsrp,nsinr,temp,rx,tx,lat,loss,cpu,mem,share,mcs
 _in_write_minute() {
-    local now rx tx drx="" dtx="" cpu sm=","
-    cpu=$(_in_cpu_pct)
+    local now rx tx drx="" dtx="" sm=","
+    _in_cpu_pct
     now=$(date +%s)
-    rx="${du_accumulated_rx:-0}"; tx="${du_accumulated_tx:-0}"
+    rx="${du_lifetime_rx:-${du_accumulated_rx:-0}}"; tx="${du_lifetime_tx:-${du_accumulated_tx:-0}}"
     if [ -n "$_in_prev_rx" ] && [ "$rx" -ge "$_in_prev_rx" ] && [ "$tx" -ge "$_in_prev_tx" ]; then
         drx=$((rx - _in_prev_rx)); dtx=$((tx - _in_prev_tx))
     fi
     _in_prev_rx="$rx"; _in_prev_tx="$tx"
     [ "$_in_hist_enabled" = "true" ] && [ -n "$drx" ] && [ "$drx" -ge 5000000 ] && sm=$(_in_share_mcs)
-    if [ "$_in_hist_enabled" = "true" ] && [ "$now" -ge "$IN_SANE_EPOCH" ] && { [ "$_in_n_l" -gt 0 ] || [ "$_in_n_n" -gt 0 ]; }; then
-        local lq=""
-        [ "$_in_n_l" -gt 0 ] && lq=$(( _in_s_lrsrq / _in_n_l ))
+    if [ "$_in_hist_enabled" = "true" ] && [ "$now" -ge "$IN_SANE_EPOCH" ] \
+        && [ $((_in_n_lrsrp + _in_n_lrsrq + _in_n_lsinr + _in_n_nrsrp + _in_n_nsinr)) -gt 0 ]; then
         printf '%s,%s,%s,%s,%s,%s,%s,%s,%s,%s,%s,%s,%s,%s,%s,%s,%s,%s,%s,%s\n' \
             "$now" "${network_type:-}" "${lte_band:-}" "${lte_pci:-}" "${lte_enodeb_id:-}" \
-            "$(_in_avg "$_in_s_lrsrp" "$_in_n_l")" "$lq" "$(_in_avg "$_in_s_lsinr" "$_in_n_l")" \
-            "${nr_band:-}" "${nr_pci:-}" "$(_in_avg "$_in_s_nrsrp" "$_in_n_n")" "$(_in_avg "$_in_s_nsinr" "$_in_n_n")" \
+            "$(_in_avg "$_in_s_lrsrp" "$_in_n_lrsrp")" "$(_in_avg "$_in_s_lrsrq" "$_in_n_lrsrq")" "$(_in_avg "$_in_s_lsinr" "$_in_n_lsinr")" \
+            "${nr_band:-}" "${nr_pci:-}" "$(_in_avg "$_in_s_nrsrp" "$_in_n_nrsrp")" "$(_in_avg "$_in_s_nsinr" "$_in_n_nsinr")" \
             "${t2_temperature:-}" "$drx" "$dtx" \
-            "$(_in_num_or_empty "${conn_avg_latency:-}")" "$(_in_num_or_empty "${conn_packet_loss:-}")" "$cpu" "$(_in_mem_mb)" "$sm" \
+            "$(_in_num_or_empty "${conn_avg_latency:-}")" "$(_in_num_or_empty "${conn_packet_loss:-}")" "$_in_cpu" "$(_in_mem_mb)" "$sm" \
             | tr -d ' ' >> "$IN_BUF" 2>/dev/null
     fi
-    _in_n_l=0; _in_s_lrsrp=0; _in_s_lrsrq=0; _in_s_lsinr=0
-    _in_n_n=0; _in_s_nrsrp=0; _in_s_nsinr=0
+    _in_acc_reset
 }
 
 # Move the RAM buffer to flash in one write, one file per UTC day; prune old days.

@@ -66,13 +66,16 @@ case "$action" in
     *) printf '{"success":false,"error":"invalid_action","detail":"action must be install or teardown"}\n'; exit 1 ;;
 esac
 
+if [ ! -f /usr/lib/qmanager/schedule_timer.sh ]; then
+    printf '{"success":false,"error":"lib_missing","detail":"schedule_timer.sh not found"}\n'
+    exit 1
+fi
+. /usr/lib/qmanager/schedule_timer.sh
+
 teardown_all() {
-    for u in "$UNIT_APPLY" "$UNIT_CLEAR"; do
-        systemctl stop "$u" 2>/dev/null || true
-        rm -f "$WANTS_DIR/$u" 2>/dev/null
-        rm -f "$UNIT_DIR/$u" 2>/dev/null
-    done
-    systemctl daemon-reload 2>/dev/null || true
+    _qm_timer_remove "$UNIT_APPLY" "$UNIT_CLEAR" && return 0
+    printf '{"success":false,"error":"disarm_failed","detail":"a timer could not be removed"}\n'
+    exit 1
 }
 
 # Missing-unit no-op: if EITHER half of the pair is absent (older OTA base
@@ -91,12 +94,6 @@ if [ "$action" = "teardown" ]; then
 fi
 
 # --- install --------------------------------------------------------------
-if [ ! -f /usr/lib/qmanager/schedule_timer.sh ]; then
-    printf '{"success":false,"error":"lib_missing","detail":"schedule_timer.sh not found"}\n'
-    exit 1
-fi
-. /usr/lib/qmanager/schedule_timer.sh
-
 if ! _qm_validate_hhmm "$start_time"; then
     printf '{"success":false,"error":"invalid_start_time","detail":"start_time must be HH:MM"}\n'
     exit 1
@@ -105,13 +102,19 @@ if ! _qm_validate_hhmm "$end_time"; then
     printf '{"success":false,"error":"invalid_end_time","detail":"end_time must be HH:MM"}\n'
     exit 1
 fi
+# Both timers would fire in the same second, in no fixed order.
+if [ "$start_time" = "$end_time" ]; then
+    printf '{"success":false,"error":"invalid_end_time","detail":"end_time must differ from start_time"}\n'
+    exit 1
+fi
 if ! _qm_validate_days "$days"; then
     printf '{"success":false,"error":"invalid_days","detail":"days must be a comma list of 0-6"}\n'
     exit 1
 fi
 
 apply_line=$(_qm_oncalendar_line "$days" "$start_time")
-clear_line=$(_qm_oncalendar_line "$days" "$end_time")
+# The days are the days the lock STARTS; a window over midnight is cleared on the following day.
+clear_line=$(_qm_oncalendar_line "$(_qm_window_end_days "$days" "$start_time" "$end_time")" "$end_time")
 
 # No resolvable day -> tear down any existing timers rather than arm a
 # .timer pair with a zero OnCalendar= line (a systemd config error).
@@ -157,14 +160,17 @@ write_timer "$UNIT_APPLY" "$SERVICE_APPLY" "QManager tower lock schedule (apply)
 write_timer "$UNIT_CLEAR" "$SERVICE_CLEAR" "QManager tower lock schedule (clear)" "$clear_line" || rc=1
 
 sync
-systemctl daemon-reload 2>/dev/null || true
-systemctl start "$UNIT_APPLY" 2>/dev/null || true   # arm the TIMERS for this boot too, not the services
-systemctl start "$UNIT_CLEAR" 2>/dev/null || true
-
 if [ "$rc" -ne 0 ] || [ ! -L "$WANTS_DIR/$UNIT_APPLY" ] || [ ! -L "$WANTS_DIR/$UNIT_CLEAR" ]; then
-    # Best-effort: don't leave a half-armed pair behind on failure.
-    teardown_all
+    # Don't leave a half-armed pair behind on failure.
+    _qm_timer_remove "$UNIT_APPLY" "$UNIT_CLEAR"
     printf '{"success":false,"error":"arm_failed","detail":"could not create timer symlink"}\n'
+    exit 1
+fi
+# Run the TIMERS in this boot too, not the services. A lock that is never cleared is worse than none,
+# so when either fails, neither stays.
+if ! _qm_timer_activate "$UNIT_CLEAR" || ! _qm_timer_activate "$UNIT_APPLY"; then
+    _qm_timer_remove "$UNIT_APPLY" "$UNIT_CLEAR"
+    printf '{"success":false,"error":"start_failed","detail":"the timers did not start"}\n'
     exit 1
 fi
 

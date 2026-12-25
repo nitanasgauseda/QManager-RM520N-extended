@@ -6,6 +6,7 @@ Install: copy `qmanager.tar.gz` to the modem, then `cd /tmp && tar xzf qmanager.
 
 ## ✨ New Features
 
+- **Corrected schedules and statistics.** Windows over midnight, a reboot schedule that is off, restored alerts, 5G SA history, averages, data plan after a reset, outages across months.
 - **Through the carrier's NAT (off by default).** **System Settings → Remote access** tests whether your operator's shared address leaves a way in and can hold one port open without a public IP or a VPN.
 - **APN test.** **Cellular → Settings → APN** tries other APNs beside your connection and shows which give a public address.
 - **What the operator wrote on your SIM.** **System Settings → Security Check** shows the networks, APN limits, access class and codes stored on the SIM and warns when one changes.

@@ -42,3 +42,7 @@ GET: `{success, config, status|null, events[], home{lat,lon}|null, track_days[],
 
 - sudoers: `www-data ALL=(root) NOPASSWD: /usr/bin/qmanager_gnss`
 - uninstall: remove `/etc/qmanager/gnss.json`, `/usrdata/qmanager/gnss_baseline.json`, `gnss_events.log`, `gnss_home_auto`, `gnss_track/`, and `/tmp/qmanager_gnss*`. Settings and history go only with `--purge`; rules and `/tmp`, `/run` files go on every uninstall.
+
+## Validation (since eu.12)
+
+`_gn_coord_ok` (±90, ±180 with decimals), `gnss_date_ok` (day exists, leap years) and `gnss_day_ok` (track file names) guard the receiver's answers, the stored home and the track requests.

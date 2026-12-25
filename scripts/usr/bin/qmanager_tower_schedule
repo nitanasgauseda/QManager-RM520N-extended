@@ -46,6 +46,11 @@ fi
 # docs/reference/scheduled-timers.md ("The 1970 boot window").
 [ -f /usr/lib/qmanager/schedule_timer.sh ] && . /usr/lib/qmanager/schedule_timer.sh
 if command -v _qm_timer_fire_allowed >/dev/null 2>&1; then
+    # The saved switch decides: a timer left behind by a failed teardown must not lock or unlock anything.
+    if [ "$(jq -r '.schedule.enabled == true' /etc/qmanager/tower_lock.json 2>/dev/null)" != "true" ]; then
+        qlog_warn "Tower schedule $MODE skipped: the schedule is off or unreadable"
+        exit 0
+    fi
     if [ "$MODE" = "apply" ]; then
         sched_time=$(jq -r '.schedule.start_time // empty' /etc/qmanager/tower_lock.json 2>/dev/null)
     else
@@ -55,6 +60,15 @@ if command -v _qm_timer_fire_allowed >/dev/null 2>&1; then
     if ! _qm_validate_hhmm "$sched_time"; then
         qlog_warn "Tower schedule $MODE skipped: schedule time unreadable/invalid (issue #9)"
         exit 0
+    fi
+    if ! _qm_validate_days "$sched_days"; then
+        qlog_warn "Tower schedule $MODE skipped: schedule days unreadable/invalid"
+        exit 0
+    fi
+    # The saved days are start days; a window over midnight ends on the day after.
+    if [ "$MODE" = "clear" ]; then
+        sched_start=$(jq -r '.schedule.start_time // empty' /etc/qmanager/tower_lock.json 2>/dev/null)
+        _qm_validate_hhmm "$sched_start" && sched_days=$(_qm_window_end_days "$sched_days" "$sched_start" "$sched_time")
     fi
     if ! _qm_timer_fire_allowed "$sched_time" "$sched_days"; then
         qlog_warn "Tower schedule $MODE skipped: fire outside schedule window (clock-step guard, issue #9)"

@@ -65,10 +65,35 @@ _gn_num() {
 
 _gn_isnum() {
     case "$1" in
-        ''|*[!0-9.-]*|?*-*|*.*.*) return 1 ;;
+        ''|*[!0-9.-]*|?*-*|*.*.*|*.) return 1 ;;
         *[0-9]*) return 0 ;;
     esac
     return 1
+}
+
+# _gn_coord_ok <lat> <lon> — decimal degrees within +-90 and +-180.
+_gn_coord_ok() {
+    _gn_isnum "$1" && _gn_isnum "$2" || return 1
+    awk -v a="$1" -v o="$2" 'BEGIN { exit !(a + 0 >= -90 && a + 0 <= 90 && o + 0 >= -180 && o + 0 <= 180) }'
+}
+
+# gnss_date_ok <year> <month> <day> — a day that exists; plain numbers without leading zeros.
+gnss_date_ok() {
+    local n=31
+    [ "$2" -ge 1 ] && [ "$2" -le 12 ] && [ "$3" -ge 1 ] || return 1
+    case "$2" in
+        4|6|9|11) n=30 ;;
+        2) n=28; [ $(($1 % 4)) -eq 0 ] && { [ $(($1 % 100)) -ne 0 ] || [ $(($1 % 400)) -eq 0 ]; } && n=29 ;;
+    esac
+    [ "$3" -le "$n" ]
+}
+
+# gnss_day_ok <YYYY-MM-DD> — safe as a file name, and a day that exists.
+gnss_day_ok() {
+    local y m d
+    case "$1" in [0-9][0-9][0-9][0-9]-[0-9][0-9]-[0-9][0-9]) ;; *) return 1 ;; esac
+    y="${1%%-*}"; d="${1##*-}"; m="${1#*-}"; m="${m%-*}"
+    gnss_date_ok "$(_gn_num "$y")" "$(_gn_num "$m")" "$(_gn_num "$d")"
 }
 
 _gn_ensure_dirs() {
@@ -113,12 +138,14 @@ gnss_config_write() {
 # "lat lon" of the tower-map home, empty without one.
 gnss_home() {
     [ -f "$GN_TOWER_CONF" ] || return 0
-    jq -r '.home // empty | select((.lat | type) == "number" and (.lon | type) == "number") | "\(.lat) \(.lon)"' "$GN_TOWER_CONF" 2>/dev/null
+    jq -r '.home // empty | select((.lat | type) == "number" and (.lon | type) == "number"
+        and .lat >= -90 and .lat <= 90 and .lon >= -180 and .lon <= 180) | "\(.lat) \(.lon)"' "$GN_TOWER_CONF" 2>/dev/null
 }
 
 # gnss_home_write <lat> <lon> — sets .home in the tower-map config and keeps its other keys.
 gnss_home_write() {
     local cur
+    _gn_coord_ok "$1" "$2" || return 1
     cur=$(cat "$GN_TOWER_CONF" 2>/dev/null)
     [ -n "$cur" ] || cur='{}'
     printf '%s' "$cur" | jq -c --argjson a "$1" --argjson o "$2" '.home = {lat: $a, lon: $o, source: "gps"}' 2>/dev/null | _gn_write "$GN_TOWER_CONF"
@@ -196,10 +223,8 @@ EOF
 $line
 EOF
     case "$fix" in 2) _gn_l_fix=2d ;; 3) _gn_l_fix=3d ;; *) return 1 ;; esac
-    _gn_isnum "$lat" && _gn_isnum "$lon" || return 1
+    _gn_coord_ok "$lat" "$lon" || return 1
     case "$lat$lon" in *[1-9]*) ;; *) return 1 ;; esac
-    r="${lat#-}"; r="${r%%.*}"; dd="${lon#-}"; dd="${dd%%.*}"
-    [ "${r:-0}" -le 90 ] && [ "${dd:-0}" -le 180 ] || return 1
     _gn_l_lat="$lat"; _gn_l_lon="$lon"
     _gn_isnum "$hdop" && _gn_l_hdop="$hdop" || _gn_l_hdop=""
     _gn_isnum "$alt" && _gn_l_alt="$alt" || _gn_l_alt=""
@@ -211,8 +236,8 @@ EOF
     ss="${r#????}"; mi="${r#??}"; mi="${mi%??}"; hh="${r%????}"
     yy="${dt#????}"; mo="${dt#??}"; mo="${mo%??}"; dd="${dt%????}"
     hh=$(_gn_num "$hh"); mi=$(_gn_num "$mi"); ss=$(_gn_num "$ss"); dd=$(_gn_num "$dd"); mo=$(_gn_num "$mo"); yy=$(_gn_num "$yy")
-    [ "$hh" -lt 24 ] && [ "$mi" -lt 60 ] && [ "$ss" -lt 60 ] && [ "$mo" -ge 1 ] && [ "$mo" -le 12 ] \
-        && [ "$dd" -ge 1 ] && [ "$dd" -le 31 ] && [ "$yy" -ge 24 ] && [ "$yy" -le 99 ] || return 0
+    [ "$hh" -lt 24 ] && [ "$mi" -lt 60 ] && [ "$ss" -lt 60 ] \
+        && [ "$yy" -ge 24 ] && [ "$yy" -le 99 ] && gnss_date_ok $((2000 + yy)) "$mo" "$dd" || return 0
     gnss_epoch $((2000 + yy)) "$mo" "$dd" "$hh" "$mi" "$ss"
     _gn_l_utc="$_gn_ep"
     _gn_l_dstr=$(printf '20%02d-%02d-%02d %02d:%02d:%02d' "$yy" "$mo" "$dd" "$hh" "$mi" "$ss")
@@ -518,7 +543,7 @@ _gn_track_trim() {
     for f in "$GN_TRACK_DIR"/*.csv; do
         [ -f "$f" ] || continue
         n="${f##*/}"; n="${n%.csv}"
-        case "$n" in [0-9][0-9][0-9][0-9]-[0-9][0-9]-[0-9][0-9]) ;; *) continue ;; esac
+        gnss_day_ok "$n" || continue
         set -- $(printf '%s' "$n" | tr '-' ' ')
         gnss_epoch "$1" "$(_gn_num "$2")" "$(_gn_num "$3")" 0 0 0
         fdays=$((_gn_ep / 86400))

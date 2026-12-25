@@ -53,7 +53,7 @@ case "$1" in
         jq -n -c --argjson a "$2" --argjson o "$3" --argjson n "$1" '{success: true, lat: $a, lon: $o, fixes: $n}'
         ;;
     clear-track)
-        case "$2" in [0-9][0-9][0-9][0-9]-[0-9][0-9]-[0-9][0-9]) ;; *) fail invalid_date ;; esac
+        gnss_day_ok "$2" || fail invalid_date
         f="$GN_TRACK_DIR/$2.csv"
         [ -f "$f" ] && [ ! -L "$f" ] || fail not_found
         rm -f "$f" || fail failed

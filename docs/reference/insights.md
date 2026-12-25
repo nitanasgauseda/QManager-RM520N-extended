@@ -40,3 +40,12 @@ The poller sources `usr/lib/qmanager/insights.sh` and calls `insights_check` eve
 
 See [settings-backup.md](settings-backup.md); `insights.json` is in the backup, the state file is not.
 - **Speed by hour:** the CGI also returns `hours[]` — per local hour (offset from `date +%z`, parsed without octal arithmetic), the count and average download of busy minutes (≥ 5 MB in the minute).
+
+## Counting rules (since eu.12)
+
+- **One count per value.** RSRP, RSRQ and SINR are averaged separately, rounded to the nearest integer; a missing or impossible value is not counted.
+- `_in_cpu_pct` stores its result in `_in_cpu`. Called as `$(...)` it lost the previous reading, so the CPU column stayed empty.
+- **Temperature:** `parse_temperature` numbers its readings (`t2_temp_seq`); one reading counts once towards an alert.
+- **Data plan and monthly report** use `du_lifetime_rx/tx` (`lifetime_*_bytes` in `data_used.json`), which the Data Used reset does not touch. A file from before eu.12 starts it at the accumulated value.
+- **Outages** are clipped to the month or period; an open one counts until now. Hours get only the time that fell in them.
+- `signal_history.sh` lists 5G SA cells by NR PCI and band, and passes lists through stdin, because one argument is limited to 128 KB.

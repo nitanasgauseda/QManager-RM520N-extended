@@ -147,8 +147,8 @@ tower_config_update() {
     local tmp="${TOWER_CONFIG_FILE}.tmp"
     if jq "$filter" "$TOWER_CONFIG_FILE" > "$tmp" 2>/dev/null; then
         # Validate the output
-        if jq empty "$tmp" 2>/dev/null; then
-            mv "$tmp" "$TOWER_CONFIG_FILE"
+        # -s: an empty file passes "jq empty" and would replace the config.
+        if [ -s "$tmp" ] && jq empty "$tmp" 2>/dev/null && mv "$tmp" "$TOWER_CONFIG_FILE"; then
             return 0
         fi
     fi

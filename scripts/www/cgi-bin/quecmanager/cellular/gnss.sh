@@ -12,12 +12,6 @@ HELPER="${GN_HELPER:-/usr/bin/qmanager_gnss}"
 
 helper() { $_SUDO ${_SUDO:+-n} "$@" </dev/null 2>/dev/null; }
 
-# YYYY-MM-DD only; the value ends up in a file name.
-valid_day() {
-    case "$1" in [0-9][0-9][0-9][0-9]-[0-9][0-9]-[0-9][0-9]) return 0 ;; esac
-    return 1
-}
-
 # Helper reply as the response when it carries a verdict, with the current config added.
 relay() {
     printf '%s' "$1" | jq -e '.success != null' >/dev/null 2>&1 \
@@ -29,7 +23,7 @@ if [ "$REQUEST_METHOD" = "GET" ]; then
     case "$QUERY_STRING" in
     track=*)
         day="${QUERY_STRING#track=}"; day="${day%%&*}"
-        valid_day "$day" || { cgi_error "invalid_date" "Invalid date"; exit 0; }
+        gnss_day_ok "$day" || { cgi_error "invalid_date" "Invalid date"; exit 0; }
         f="$GN_TRACK_DIR/$day.csv"
         if [ -f "$f" ] && [ ! -L "$f" ]; then
             awk -F, -v max=2000 'NF >= 8 { n++; l[n] = $0 }
@@ -64,7 +58,7 @@ if [ "$REQUEST_METHOD" = "GET" ]; then
     days=$(for f in "$GN_TRACK_DIR"/*.csv; do
         [ -f "$f" ] || continue
         n="${f##*/}"; n="${n%.csv}"
-        valid_day "$n" && printf '%s\n' "$n"
+        gnss_day_ok "$n" && printf '%s\n' "$n"
     done | sort -r)
     gc=""
     [ -s "$GN_CFGTXT" ] && gc=$(head -n 1 "$GN_CFGTXT" 2>/dev/null | tr -d '\r')
@@ -119,7 +113,7 @@ set_home)
     ;;
 clear_track)
     day=$(printf '%s' "$POST_DATA" | jq -r '.date | if type == "string" then . else "" end' 2>/dev/null)
-    valid_day "$day" || { cgi_error "invalid_date" "Invalid date"; exit 0; }
+    gnss_day_ok "$day" || { cgi_error "invalid_date" "Invalid date"; exit 0; }
     r=$(helper "$HELPER" clear-track "$day")
     relay "$r" "Could not clear the track"
     ;;
