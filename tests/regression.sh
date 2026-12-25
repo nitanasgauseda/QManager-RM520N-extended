@@ -1,5 +1,5 @@
 #!/bin/bash
-# Regression tests for the parts corrected in v0.1.20-eu.12. Off-device: loads the shipped libraries,
+# Regression tests for the parts corrected in v0.1.20-eu.12 and the operator report of eu.13. Off-device: loads the shipped libraries,
 # changes nothing outside a temporary folder and runs no worker, no systemctl and no AT command.
 #   bash tests/regression.sh        (needs jq and busybox)
 cd "$(dirname "$0")/.." || exit 1
@@ -73,6 +73,37 @@ var() { awk -v s="$2='" 'index($0, s) == 1 { p = 1 } p { print; n += gsub(/\047/
 al() { bash -c ". '$T/mv.sh'; printf '%s' \"\${1:-\$MV_ROUTING_DEFAULT}\" | jq -cS --argjson def \"\$MV_ROUTING_DEFAULT\" \"\$_MVB_ROUTING_SANITIZE\"" _ "$1"; }
 is "every alert is kept"      "$(al '')" "$(bash -c ". '$T/mv.sh'; printf '%s' \"\$MV_ROUTING_DEFAULT\" | jq -cS .")"
 is "unknown alerts dropped"   "$(al '{"evil":{"sms":true},"login":{"telegram":true,"fax":true,"sms":"x"}}')" '{"login":{"telegram":true}}'
+
+# --- Operator report ----------------------------------------------------------------
+fn insights.sh _in_share_mcs > "$T/share.sh"
+share() { bash -c "network_type=$1; qcmd() { printf '%b' \"\$R\"; }; . '$T/share.sh'; _in_share_mcs"; }
+two='+QNWCFG: "rb_ratio",1,0,300,82\r\n+QNWCFG: "rb_ratio",1,1,1348,50\r\n'
+is "5G carrier in use"            "$(R="$two+QNWCFG: \"rb_ratio\",1,8,634080,92\\r\\n+QNWCFG: \"nr5g_dlMCS\",1,20\\r\\n" share 5G-NSA)" "92,20,92,82"
+is "5G sign, only LTE in use"     "$(R="$two" share 5G-NSA)" "82,,0,82"
+is "no answer is not a zero"      "$(R='ERROR\r\n' share 5G-NSA)" ",,,"
+
+boot() { echo "$1-x" > "$T/id"; bash -c "NL_FILE='$T/log/netlog' NL_BOOT_ID='$T/id'; . '$L/netlog.sh'; netlog_tick; netlog_tick; netlog_ip $2"; }
+boot aa11 192.0.2.1; boot aa11 192.0.2.1; boot bb22 192.0.2.2
+is "restarts and IP told apart"   "$(cut -d'|' -f2- "$T/log/netlog" | tr '\n' ' ')" "boot|aa11|first ip|192.0.2.1|first qm|aa11 boot|bb22 ip|192.0.2.2 "
+
+cell() { busybox ash -c "NL_FILE='$T/cg/netlog' CG_KNOWN='$T/cg/known' CG_SINCE='$T/cg/since' CG_CONFIG=/nonexistent CG_TOWER_DIR=/nonexistent CG_TOWER_CONF=/nonexistent CG_STATUS='$T/cg/st'; append_event() { :; }; . '$L/netlog.sh'; . '$L/cell_guard.sh'; network_type=LTE lte_cell_id=58882561 lte_enodeb_id=230010 lte_tac=100 lte_pci=82 lte_earfcn=300 lte_bandwidth=$1 lte_ta=; _cg_check_cell; _cg_check_cell"; }
+mkdir -p "$T/cg"; echo 1700000001 > "$T/cg/since"; echo 'L|58882561|100|82|300|1765000000' > "$T/cg/known"
+cell 3; is "a list from before eu.13 is no change" "$(cat "$T/cg/netlog" 2>/dev/null)" ""
+cell ''; cell 5; cell 5
+is "one line per real change"     "$(cut -d'|' -f2- "$T/cg/netlog")" "cell|230010|58882561|bw|3|5"
+
+mkdir -p "$T/h"; now=$(date +%s)
+echo 'qlog_init() { :; }; cgi_headers() { :; }; cgi_handle_options() { :; }; cgi_error() { echo "$1"; }' > "$T/cgi.sh"
+sed "s|/usr/lib/qmanager/cgi_base.sh|$T/cgi.sh|" scripts/www/cgi-bin/quecmanager/monitoring/operator_report.sh > "$T/report.sh"
+# Four busy minutes on 5G (used, used, LTE only, unclear), one from before eu.13 without the columns.
+for x in "300 92 82" "240 5 80" "180 0 80" "120 0 0"; do set -- $x; echo "$((now - $1)),5G-NSA,B1,82,230010,-90,-11,12,n78,301,-88,17,50,9000000,1000,28.5,0,20,150,1,2,$2,$3"; done > "$T/buf"
+echo "$((now - 60)),5G-NSA,B3,51,230011,-90,-11,12,n78,301,-88,17,50,9000000,1000,28.5,0,20,150,1,2" >> "$T/buf"
+printf '%s 1 LTE\n%s %s 1 LTE\n' "$((now - 90000)) $((now - 86300))" "$((now - 60))" "$((now - 30))" > "$T/out.log"
+rep() { env REQUEST_METHOD=GET QUERY_STRING="range=$1" QM_SIGHIST_DIR="$T/h" QM_SIGHIST_BUF="$2" WT_OUTAGES="$T/out.log" WT_OPEN=/nonexistent QOS_STATE=/nonexistent QM_CRASHES=/nonexistent CG_KNOWN="$T/cg/known" QM_INSIGHTS_CONFIG=/nonexistent WT_CONFIG=/nonexistent CG_CONFIG=/nonexistent busybox ash "$T/report.sh"; }
+is "5G minutes are judged"        "$(rep 24h "$T/buf" | jq -c '[.stats | .minutes, .shown, .real, .lte_only, .unclear, .anchor_changes]')" "[5,5,2,1,1,1]"
+is "cell joined with its settings" "$(rep 24h "$T/buf" | jq -c '.cells[] | select(.radio == "L" and .pci == "82") | [.tac, .channel, .bw]')" "[100,300,5]"
+is "an empty modem still answers" "$(rep 7d /nonexistent | jq -c '[.success, .stats.minutes, .cells]')" "[true,0,[]]"
+is "a bad period is refused"      "$(rep 9h "$T/buf")" "invalid_range"
 
 printf '%d passed, %d failed\n' "$pass" "$fail"
 [ "$fail" -eq 0 ]

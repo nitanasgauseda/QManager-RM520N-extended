@@ -143,6 +143,7 @@ _cg_finding() {
     _cg_last_finding="$msg"
     append_event "suspicious_cell" "$msg" "$sev"
     [ "$sev" = "warning" ] || return 0
+    command -v netlog_add >/dev/null 2>&1 && netlog_add now guard "$msg"
     now=$(_cg_up)
     case "$now" in ''|*[!0-9]*) now=0 ;; esac
     if [ $((now - _cg_last_alert_up)) -lt "$CG_ALERT_GAP_SECS" ]; then
@@ -167,9 +168,16 @@ _cg_known_put() {
     { grep -v "^$1|" "$CG_KNOWN" 2>/dev/null; printf '%s\n' "$2"; } | tail -n "$CG_MAX_KNOWN" | qm_replace "$CG_KNOWN"
 }
 
+# _cg_cell_changed <eNB> <cell id> <what> <old> <new> — keep a settings change of a known cell for the operator report.
+_cg_cell_changed() {
+    [ -n "$4" ] && [ -n "$5" ] && [ "$4" != "$5" ] || return 0
+    command -v netlog_add >/dev/null 2>&1 && netlog_add now cell "$@"
+    return 0
+}
+
 # _cg_check_cell — compare the serving cell against what this location has seen before.
 _cg_check_cell() {
-    local radio id cid tac pci arfcn sig key prev mcc mnc label learning=0
+    local radio id cid tac pci arfcn sig key prev mcc mnc label learning=0 bw=""
     if [ "$network_type" = "5G-SA" ] && [ -n "$nr_cell_id" ]; then
         radio=N; cid="$nr_cell_id"; id="$nr_enodeb_id"; tac="$nr_tac"; pci="$nr_pci"; arfcn="$nr_arfcn"; label="gNB"
     elif [ -n "$lte_cell_id" ]; then
@@ -179,7 +187,9 @@ _cg_check_cell() {
     fi
     case "$cid$id" in *[!0-9]*|'') return 0 ;; esac
 
-    sig="$radio|$cid|$tac|$pci|$arfcn"
+    # The LTE bandwidth index (0-5) is part of a cell's settings; SA has none here.
+    [ "$radio" = L ] && case "${lte_bandwidth:-}" in [0-5]) bw="$lte_bandwidth" ;; esac
+    sig="$radio|$cid|$tac|$pci|$arfcn|$bw"
     [ "$sig" = "$_cg_last_sig" ] && return 0
     # Every boot starts in 1970, which _cg_learning reads as "learning": with a baseline in place the cell
     # waits for the clock (_cg_last_sig stays unset) instead of being saved as known without a word.
@@ -197,7 +207,7 @@ _cg_check_cell() {
     prev=$(_cg_known_get "$key")
 
     if [ -z "$prev" ]; then
-        _cg_known_put "$key" "$key|$tac|$pci|$arfcn|$(date +%s)"
+        _cg_known_put "$key" "$key|$tac|$pci|$arfcn|$(date +%s)|$bw"
         [ "$learning" = "1" ] && return 0
         case "$mcc" in [0-9][0-9][0-9]) ;; *) return 0 ;; esac
         _cg_in_db "$mcc" "$mnc" "$radio" "$id"
@@ -215,10 +225,17 @@ _cg_check_cell() {
     ptac=$(printf '%s' "$prev" | cut -d'|' -f3)
     ppci=$(printf '%s' "$prev" | cut -d'|' -f4)
     parfcn=$(printf '%s' "$prev" | cut -d'|' -f5)
-    local line
-    line="$key|$tac|$pci|$arfcn|$(printf '%s' "$prev" | cut -d'|' -f6)"
+    local line pbw
+    pbw=$(printf '%s' "$prev" | cut -d'|' -f7)
+    # A reading without a value keeps the known one: a gap is not a change.
+    tac="${tac:-$ptac}"; pci="${pci:-$ppci}"; arfcn="${arfcn:-$parfcn}"; bw="${bw:-$pbw}"
+    line="$key|$tac|$pci|$arfcn|$(printf '%s' "$prev" | cut -d'|' -f6)|$bw"
     # Hopping between two known cells must not rewrite the file on flash each time.
     [ "$line" = "$prev" ] || _cg_known_put "$key" "$line"
+    _cg_cell_changed "$id" "$cid" tac "$ptac" "$tac"
+    _cg_cell_changed "$id" "$cid" pci "$ppci" "$pci"
+    _cg_cell_changed "$id" "$cid" channel "$parfcn" "$arfcn"
+    _cg_cell_changed "$id" "$cid" bw "$pbw" "$bw"
     if [ -n "$ptac" ] && [ -n "$tac" ] && [ "$ptac" != "$tac" ]; then
         _cg_finding "$label $id now reports TAC $tac (it was $ptac)"
     elif [ -n "$ppci" ] && [ -n "$pci" ] && [ "$ppci" != "$pci" ]; then

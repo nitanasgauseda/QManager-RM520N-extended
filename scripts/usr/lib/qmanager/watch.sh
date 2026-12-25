@@ -251,6 +251,7 @@ _wt_check_ip() {
     prev="$_wt_ip_public"
     printf '{"checked_at":%s,"public_ipv4":"%s","wan_ipv4":"%s","cgnat":%s,"error":null}\n' "$ts" "$ip" "$wan" "$cgnat" | qm_replace "$WT_PUBIP"
     _wt_ip_public="$ip"
+    command -v netlog_ip >/dev/null 2>&1 && netlog_ip "$ip"
     if [ -n "$prev" ] && [ "$prev" != "$ip" ]; then
         _wt_event "public_ip_changed" "Public IP changed from $prev to $ip" "info"
         _wt_alert ip_change "Your public IP address changed from $prev to $ip."

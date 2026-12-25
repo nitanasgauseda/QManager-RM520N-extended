@@ -254,22 +254,27 @@ _in_num_or_empty() { case "$1" in ''|null|*[!0-9.]*) ;; *) printf '%s' "$1" ;; e
 
 # Cell resource share (%) and download MCS of the carrier that carries the data, read only in a busy
 # minute (one AT call). nr5g_* is only asked when NR is up: nr5g reads outside NR can crash the modem.
+# Then the highest share of any NR carrier and of any LTE carrier: 5G shown while only LTE carries the data
+# is what the operator report looks for. No NR line in a readable answer is 0; no answer stays empty.
 _in_share_mcs() {
     local out
     case "${network_type:-}" in
         5G-NSA|5G-SA) out=$(QCMD_QUIET=1 qcmd 'AT+QNWCFG="rb_ratio";+QNWCFG="nr5g_dlMCS"' 2>/dev/null | tr -d '\r') ;;
         LTE) out=$(QCMD_QUIET=1 qcmd 'AT+QNWCFG="rb_ratio"' 2>/dev/null | tr -d '\r') ;;
-        *) printf ','; return 0 ;;
+        *) printf ',,,'; return 0 ;;
     esac
     printf '%s\n' "$out" | awk -F, '
-        /"rb_ratio"/ { if ($3 + 0 >= 8) nr = $5 + 0; else if ($3 + 0 == 0) lte = $5 + 0 }
+        /^\+QNWCFG: "rb_ratio"/ && $5 ~ /^[0-9]+$/ {
+            v = $5 + 0; seen = 1
+            if ($3 + 0 >= 8) { nr = v; if (v > nm) nm = v } else { if ($3 + 0 == 0) lte = v; if (v > lm) lm = v }
+        }
         /"nr5g_dlMCS"/ { mcs = $3 + 0 }
-        END { s = (nr != "") ? nr : lte; printf "%s,%s", s, mcs }'
+        END { s = (nr != "") ? nr : lte; printf "%s,%s,%s,%s", s, mcs, (seen ? nm + 0 : ""), (seen ? lm + 0 : "") }'
 }
 
-# One CSV line per minute: ts,net,lband,lpci,lenb,lrsrp,lrsrq,lsinr,nband,npci,nrsrp,nsinr,temp,rx,tx,lat,loss,cpu,mem,share,mcs
+# One CSV line per minute: ts,net,lband,lpci,lenb,lrsrp,lrsrq,lsinr,nband,npci,nrsrp,nsinr,temp,rx,tx,lat,loss,cpu,mem,share,mcs,nrshare,lteshare
 _in_write_minute() {
-    local now rx tx drx="" dtx="" sm=","
+    local now rx tx drx="" dtx="" sm=",,,"
     _in_cpu_pct
     now=$(date +%s)
     rx="${du_lifetime_rx:-${du_accumulated_rx:-0}}"; tx="${du_lifetime_tx:-${du_accumulated_tx:-0}}"

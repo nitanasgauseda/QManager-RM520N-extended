@@ -3226,5 +3226,94 @@
       "off": "更改无需确认即可保留",
       "failed": "无法保存保护设置"
     }
+  },
+  "operator_report": {
+    "page": {
+      "title": "运营商报告",
+      "description": "在您没注意时网络做了什么：5G 是否真正使用、运营商改了什么、何时变慢。",
+      "load_failed": "无法加载报告"
+    },
+    "off": "已关闭",
+    "range": {
+      "24h": "24 小时",
+      "7d": "7 天",
+      "30d": "30 天"
+    },
+    "summary": {
+      "title": "概览",
+      "description": "根据调制解调器自身的测量统计。它们显示发生了什么，而不是原因。",
+      "shown": "显示 5G 的时间",
+      "used": "有负载时使用 5G",
+      "anchors": "LTE 小区切换",
+      "slow": "较慢时段",
+      "qos": "限速或优先级变化",
+      "cell": "小区设置变化",
+      "guard": "小区卫士警告",
+      "ip": "公网 IP 变化",
+      "outages": "断网",
+      "outages_value": "{{n}}（{{dur}}）",
+      "radio": "射频崩溃",
+      "boot": "调制解调器重启",
+      "since": "自 {{time}} 起记录变化。"
+    },
+    "check": {
+      "title": "5G 真的在用吗？",
+      "description": "在显示 5G 的繁忙分钟中，有多少分钟由 5G 载波传输数据。",
+      "verdict": {
+        "good": "5G 正在传输数据",
+        "partly": "5G 传输部分数据",
+        "lte": "显示 5G，实际主要是 LTE",
+        "few": "数据还不够"
+      },
+      "real": "使用 5G 载波",
+      "lte_only": "仅使用 LTE",
+      "share": "您在 5G 小区中的占比",
+      "note": "每个繁忙分钟（超过 5 MB）读取一次。轻负载可能有意留在 LTE 上，请观察一天或更久再判断。",
+      "since": "自 {{time}} 起测量。"
+    },
+    "hours": {
+      "title": "各小时延迟",
+      "description": "空闲分钟的平均延迟，因此您自己的下载不计入。",
+      "bar": "{{h}}:00：{{ms}} 毫秒",
+      "few": "至少需要 6 小时的历史记录。",
+      "slow": "{{hours}} 比平时的 {{ms}} 毫秒更慢，这是小区繁忙的典型表现。",
+      "even": "没有明显较慢的时段；平时延迟为 {{ms}} 毫秒。"
+    },
+    "events": {
+      "title": "发生了哪些变化",
+      "description": "最近 40 项变化，最新的在前。",
+      "none": "此期间没有变化。",
+      "boot": "调制解调器已重启",
+      "qm": "QManager 已重启，调制解调器保持运行",
+      "ip": "公网 IP 地址已变化",
+      "radio": "射频崩溃并自行重启",
+      "cell": {
+        "tac": "eNB {{enb}}：区域码从 {{from}} 变为 {{to}}",
+        "pci": "eNB {{enb}}：PCI 从 {{from}} 变为 {{to}}",
+        "channel": "eNB {{enb}}：信道从 {{from}} 变为 {{to}}",
+        "bw": "eNB {{enb}}：信道带宽从 {{from}} 变为 {{to}}"
+      },
+      "qos": {
+        "class": "优先级从 {{from}} 变为 {{to}}",
+        "dl": "下载上限从 {{from}} 变为 {{to}}",
+        "ul": "上传上限从 {{from}} 变为 {{to}}"
+      }
+    },
+    "cells": {
+      "title": "小区档案",
+      "description": "此期间调制解调器使用最多的小区，最多 12 个。",
+      "none": "此期间没有小区记录。",
+      "time": "在此小区的时间",
+      "signal": "平均信号",
+      "spread": "最弱和最强",
+      "spread_value": "{{from}} 和 {{to}} dBm",
+      "sinr": "信号质量 (SINR)",
+      "share": "有负载时您的占比",
+      "speed": "有负载时平均速度",
+      "bandwidth": "信道带宽",
+      "channel": "信道",
+      "tac": "区域码 (TAC)",
+      "first_seen": "首次发现"
+    }
   }
 }

@@ -3226,5 +3226,94 @@
       "off": "Le modifiche resteranno senza conferma",
       "failed": "Impossibile salvare l'impostazione di protezione"
     }
+  },
+  "operator_report": {
+    "page": {
+      "title": "Rapporto operatore",
+      "description": "Cosa ha fatto la rete mentre non guardavi: se il 5G è stato davvero usato, cosa ha cambiato l'operatore e quando ha rallentato.",
+      "load_failed": "Impossibile caricare il rapporto"
+    },
+    "off": "Disattivato",
+    "range": {
+      "24h": "24 ore",
+      "7d": "7 giorni",
+      "30d": "30 giorni"
+    },
+    "summary": {
+      "title": "Panoramica",
+      "description": "Conteggiato dalle misure del modem. Mostrano cosa è successo, non perché.",
+      "shown": "5G indicato",
+      "used": "5G usato sotto carico",
+      "anchors": "Cambi di cella LTE",
+      "slow": "Ore più lente",
+      "qos": "Cambi di limite o priorità",
+      "cell": "Impostazioni di cella cambiate",
+      "guard": "Avvisi di Cell Guard",
+      "ip": "Cambi di IP pubblico",
+      "outages": "Interruzioni",
+      "outages_value": "{{n}} ({{dur}})",
+      "radio": "Blocchi della radio",
+      "boot": "Riavvii del modem",
+      "since": "Le modifiche sono registrate dal {{time}}."
+    },
+    "check": {
+      "title": "Il 5G è davvero usato?",
+      "description": "Dei minuti sotto carico con il segno 5G, quanti avevano una portante 5G che trasmetteva dati.",
+      "verdict": {
+        "good": "Il 5G trasporta i dati",
+        "partly": "Il 5G ne trasporta una parte",
+        "lte": "Soprattutto LTE dietro il segno 5G",
+        "few": "Dati ancora insufficienti"
+      },
+      "real": "Portante 5G in uso",
+      "lte_only": "Solo LTE in uso",
+      "share": "La tua quota della cella 5G",
+      "note": "Una lettura per ogni minuto sotto carico (oltre 5 MB). Un carico leggero può restare su LTE di proposito: valuta su un giorno o più.",
+      "since": "Misurato dal {{time}}."
+    },
+    "hours": {
+      "title": "Ritardo per ora del giorno",
+      "description": "Ritardo medio nei minuti tranquilli, così i tuoi download non contano.",
+      "bar": "{{h}}:00: {{ms}} ms",
+      "few": "Servono almeno 6 ore di cronologia.",
+      "slow": "Più lento alle {{hours}} rispetto ai soliti {{ms}} ms. È tipico di una cella carica.",
+      "even": "Nessuna ora spicca; il ritardo abituale è {{ms}} ms."
+    },
+    "events": {
+      "title": "Cosa è cambiato",
+      "description": "Le 40 modifiche più recenti, dalla più nuova.",
+      "none": "Nulla è cambiato in questo periodo.",
+      "boot": "Il modem si è riavviato",
+      "qm": "QManager si è riavviato, il modem ha continuato a funzionare",
+      "ip": "L'indirizzo IP pubblico è cambiato",
+      "radio": "La radio si è bloccata e riavviata da sola",
+      "cell": {
+        "tac": "eNB {{enb}}: codice area da {{from}} a {{to}}",
+        "pci": "eNB {{enb}}: PCI da {{from}} a {{to}}",
+        "channel": "eNB {{enb}}: canale da {{from}} a {{to}}",
+        "bw": "eNB {{enb}}: larghezza di canale da {{from}} a {{to}}"
+      },
+      "qos": {
+        "class": "Classe di priorità da {{from}} a {{to}}",
+        "dl": "Limite in download da {{from}} a {{to}}",
+        "ul": "Limite in upload da {{from}} a {{to}}"
+      }
+    },
+    "cells": {
+      "title": "Profili delle celle",
+      "description": "Fino a 12 celle più usate dal modem in questo periodo.",
+      "none": "Nessuna cella registrata in questo periodo.",
+      "time": "Tempo su questa cella",
+      "signal": "Segnale medio",
+      "spread": "Più debole e più forte",
+      "spread_value": "{{from}} e {{to}} dBm",
+      "sinr": "Qualità del segnale (SINR)",
+      "share": "La tua quota sotto carico",
+      "speed": "Velocità media sotto carico",
+      "bandwidth": "Larghezza di canale",
+      "channel": "Canale",
+      "tac": "Codice area (TAC)",
+      "first_seen": "Vista la prima volta"
+    }
   }
 }

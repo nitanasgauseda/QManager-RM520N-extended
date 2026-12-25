@@ -511,6 +511,13 @@ fi
     alert_engine_init() { :; }
 }
 
+# Log of network changes that outlives a reboot (optional).
+if [ -f /usr/lib/qmanager/netlog.sh ]; then
+    . /usr/lib/qmanager/netlog.sh
+else
+    netlog_tick() { :; }
+fi
+
 # Fake base station heuristics (optional). Guarded with -f: a missing file must not abort the poller.
 cg_legacy_rat=""
 if [ -f /usr/lib/qmanager/cell_guard.sh ]; then
@@ -2977,6 +2984,7 @@ poll_cycle() {
     update_conn_uptime
     # EU edition checks; each throttles itself, so calling them every cycle costs builtins only.
     safe_change_tick
+    netlog_tick
     cell_guard_check
     insights_check
     dns_privacy_watch

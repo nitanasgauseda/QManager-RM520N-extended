@@ -9,7 +9,7 @@
 | Heuristics | `/usr/lib/qmanager/cell_guard.sh`, `cell_guard_check` called by `qmanager_poller` after `detect_events` |
 | CGI | `monitoring/cell_guard.sh` — GET, POST `save`, `reset_baseline` |
 | Config | `/etc/qmanager/cell_guard.json` — `enabled` (absent = true), `learn_hours` (0–168, default 24) |
-| Baseline | `/etc/qmanager/cell_guard_known` (`R|CID|TAC|PCI|ARFCN|first_seen`, cap 3000), `/etc/qmanager/cell_guard_since` |
+| Baseline | `/etc/qmanager/cell_guard_known` (`R|CID|TAC|PCI|ARFCN|first_seen|LTE bandwidth index`, cap 3000), `/etc/qmanager/cell_guard_since` |
 | Status | `/tmp/qmanager_cell_guard.json` |
 | Reload flag | `/tmp/qmanager_cell_guard_reload` |
 | 3G/2G marker | `cg_legacy_rat`, set in `poll_serving_cell` from the raw `AT+QENG="servingcell"` reply (`parse_serving_cell` does not model WCDMA/GSM) |

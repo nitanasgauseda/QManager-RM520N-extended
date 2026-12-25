@@ -194,6 +194,7 @@
   "invalid_prefix": "Le préfixe du sous-réseau est hors plage",
   "lan_read_failed": "Impossible de lire les paramètres LAN actuels",
   "lan_save_failed": "Impossible d'enregistrer les paramètres LAN",
+  "auto_update_arm_failed": "Enregistré, mais le minuteur de mise à jour n'a pas pu être modifié. Réessayez ou redémarrez le modem.",
   "write_failed": "Échec de l'écriture de la configuration dans le stockage",
   "wrong_schema": "La version du schéma de la sauvegarde ne correspond pas à la version actuelle",
   "apply_failed": "Le paramètre n'a pas pu être appliqué.",

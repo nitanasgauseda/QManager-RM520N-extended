@@ -70,6 +70,7 @@
     "activity_log": "Журнал активности",
     "resources": "Ресурсы",
     "outages": "Сбои",
+    "operator_report": "Отчёт об операторе",
     "esim": "eSIM",
     "network_diagnostics": "Диагностика",
     "remote_access": "Удалённый доступ",

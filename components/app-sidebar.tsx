@@ -138,6 +138,7 @@ const navMonitoring: NavItem[] = [
       { t_key: "network_events", url: "/monitoring/events" },
       { t_key: "signal_history", url: "/monitoring/signal-history" },
       { t_key: "outages", url: "/monitoring/outages" },
+      { t_key: "operator_report", url: "/monitoring/operator-report" },
       { t_key: "network_diagnostics", url: "/monitoring/diagnostics" },
     ],
   },

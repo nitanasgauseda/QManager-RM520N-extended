@@ -3226,5 +3226,94 @@
       "off": "變更無需確認即可保留",
       "failed": "無法儲存保護設定"
     }
+  },
+  "operator_report": {
+    "page": {
+      "title": "電信業者報告",
+      "description": "在您沒注意時網路做了什麼：5G 是否真正使用、業者改了什麼、何時變慢。",
+      "load_failed": "無法載入報告"
+    },
+    "off": "已關閉",
+    "range": {
+      "24h": "24 小時",
+      "7d": "7 天",
+      "30d": "30 天"
+    },
+    "summary": {
+      "title": "概覽",
+      "description": "根據數據機自身的測量統計。它們顯示發生了什麼，而不是原因。",
+      "shown": "顯示 5G 的時間",
+      "used": "有負載時使用 5G",
+      "anchors": "LTE 基地台切換",
+      "slow": "較慢時段",
+      "qos": "限速或優先順序變更",
+      "cell": "基地台設定變更",
+      "guard": "基地台守衛警告",
+      "ip": "公用 IP 變更",
+      "outages": "斷線",
+      "outages_value": "{{n}}（{{dur}}）",
+      "radio": "射頻當機",
+      "boot": "數據機重新啟動",
+      "since": "自 {{time}} 起記錄變更。"
+    },
+    "check": {
+      "title": "5G 真的在用嗎？",
+      "description": "在顯示 5G 的忙碌分鐘中，有多少分鐘由 5G 載波傳輸資料。",
+      "verdict": {
+        "good": "5G 正在傳輸資料",
+        "partly": "5G 傳輸部分資料",
+        "lte": "顯示 5G，實際主要是 LTE",
+        "few": "資料還不夠"
+      },
+      "real": "使用 5G 載波",
+      "lte_only": "僅使用 LTE",
+      "share": "您在 5G 基地台中的占比",
+      "note": "每個忙碌分鐘（超過 5 MB）讀取一次。輕負載可能刻意留在 LTE 上，請觀察一天或更久再判斷。",
+      "since": "自 {{time}} 起測量。"
+    },
+    "hours": {
+      "title": "各小時延遲",
+      "description": "閒置分鐘的平均延遲，因此您自己的下載不計入。",
+      "bar": "{{h}}:00：{{ms}} 毫秒",
+      "few": "至少需要 6 小時的歷史紀錄。",
+      "slow": "{{hours}} 比平時的 {{ms}} 毫秒更慢，這是基地台忙碌的典型表現。",
+      "even": "沒有明顯較慢的時段；平時延遲為 {{ms}} 毫秒。"
+    },
+    "events": {
+      "title": "發生了哪些變更",
+      "description": "最近 40 項變更，最新的在前。",
+      "none": "此期間沒有變更。",
+      "boot": "數據機已重新啟動",
+      "qm": "QManager 已重新啟動，數據機保持運作",
+      "ip": "公用 IP 位址已變更",
+      "radio": "射頻當機並自行重新啟動",
+      "cell": {
+        "tac": "eNB {{enb}}：區域碼從 {{from}} 變為 {{to}}",
+        "pci": "eNB {{enb}}：PCI 從 {{from}} 變為 {{to}}",
+        "channel": "eNB {{enb}}：頻道從 {{from}} 變為 {{to}}",
+        "bw": "eNB {{enb}}：頻道頻寬從 {{from}} 變為 {{to}}"
+      },
+      "qos": {
+        "class": "優先等級從 {{from}} 變為 {{to}}",
+        "dl": "下載上限從 {{from}} 變為 {{to}}",
+        "ul": "上傳上限從 {{from}} 變為 {{to}}"
+      }
+    },
+    "cells": {
+      "title": "基地台檔案",
+      "description": "此期間數據機使用最多的基地台，最多 12 個。",
+      "none": "此期間沒有基地台紀錄。",
+      "time": "在此基地台的時間",
+      "signal": "平均訊號",
+      "spread": "最弱和最強",
+      "spread_value": "{{from}} 和 {{to}} dBm",
+      "sinr": "訊號品質 (SINR)",
+      "share": "有負載時您的占比",
+      "speed": "有負載時平均速度",
+      "bandwidth": "頻道頻寬",
+      "channel": "頻道",
+      "tac": "區域碼 (TAC)",
+      "first_seen": "首次發現"
+    }
   }
 }

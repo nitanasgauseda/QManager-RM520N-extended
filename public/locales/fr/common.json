@@ -3226,5 +3226,94 @@
       "off": "Les changements resteront sans confirmation",
       "failed": "Impossible d'enregistrer le réglage de protection"
     }
+  },
+  "operator_report": {
+    "page": {
+      "title": "Rapport opérateur",
+      "description": "Ce que le réseau a fait en votre absence : si la 5G a vraiment servi, ce que l'opérateur a changé et quand il a ralenti.",
+      "load_failed": "Impossible de charger le rapport"
+    },
+    "off": "Désactivé",
+    "range": {
+      "24h": "24 heures",
+      "7d": "7 jours",
+      "30d": "30 jours"
+    },
+    "summary": {
+      "title": "Vue d'ensemble",
+      "description": "Compté à partir des mesures du modem. Elles montrent ce qui s'est passé, pas pourquoi.",
+      "shown": "5G affichée",
+      "used": "5G utilisée en charge",
+      "anchors": "Changements de cellule LTE",
+      "slow": "Heures plus lentes",
+      "qos": "Changements de plafond ou de priorité",
+      "cell": "Réglages de cellule modifiés",
+      "guard": "Alertes Cell Guard",
+      "ip": "Changements d'IP publique",
+      "outages": "Pannes",
+      "outages_value": "{{n}} ({{dur}})",
+      "radio": "Plantages de la radio",
+      "boot": "Redémarrages du modem",
+      "since": "Les changements sont enregistrés depuis le {{time}}."
+    },
+    "check": {
+      "title": "La 5G est-elle vraiment utilisée ?",
+      "description": "Parmi les minutes chargées avec un signe 5G, combien avaient une porteuse 5G transmettant des données.",
+      "verdict": {
+        "good": "La 5G porte les données",
+        "partly": "La 5G en porte une partie",
+        "lte": "Surtout LTE derrière le signe 5G",
+        "few": "Pas encore assez de données"
+      },
+      "real": "Porteuse 5G utilisée",
+      "lte_only": "LTE seul utilisé",
+      "share": "Votre part de la cellule 5G",
+      "note": "Une lecture par minute chargée (plus de 5 Mo). Une charge légère peut rester en LTE volontairement : jugez sur une journée ou plus.",
+      "since": "Mesuré depuis le {{time}}."
+    },
+    "hours": {
+      "title": "Délai par heure de la journée",
+      "description": "Délai moyen pendant les minutes calmes : vos téléchargements ne comptent pas.",
+      "bar": "{{h}}:00 : {{ms}} ms",
+      "few": "Il faut au moins 6 heures d'historique.",
+      "slow": "Plus lent à {{hours}} que les {{ms}} ms habituels. C'est typique d'une cellule chargée.",
+      "even": "Aucune heure ne se distingue ; le délai habituel est de {{ms}} ms."
+    },
+    "events": {
+      "title": "Ce qui a changé",
+      "description": "Les 40 changements les plus récents, du plus récent au plus ancien.",
+      "none": "Rien n'a changé pendant cette période.",
+      "boot": "Le modem a redémarré",
+      "qm": "QManager a redémarré, le modem a continué",
+      "ip": "L'adresse IP publique a changé",
+      "radio": "La radio a planté et redémarré seule",
+      "cell": {
+        "tac": "eNB {{enb}} : code de zone {{from}} vers {{to}}",
+        "pci": "eNB {{enb}} : PCI {{from}} vers {{to}}",
+        "channel": "eNB {{enb}} : canal {{from}} vers {{to}}",
+        "bw": "eNB {{enb}} : largeur de canal {{from}} vers {{to}}"
+      },
+      "qos": {
+        "class": "Classe de priorité {{from}} vers {{to}}",
+        "dl": "Plafond de réception {{from}} vers {{to}}",
+        "ul": "Plafond d'envoi {{from}} vers {{to}}"
+      }
+    },
+    "cells": {
+      "title": "Profils des cellules",
+      "description": "Jusqu'à 12 cellules les plus utilisées par le modem pendant cette période.",
+      "none": "Aucune cellule enregistrée pendant cette période.",
+      "time": "Temps sur cette cellule",
+      "signal": "Signal moyen",
+      "spread": "Le plus faible et le plus fort",
+      "spread_value": "{{from}} et {{to}} dBm",
+      "sinr": "Qualité du signal (SINR)",
+      "share": "Votre part en charge",
+      "speed": "Débit moyen en charge",
+      "bandwidth": "Largeur de canal",
+      "channel": "Canal",
+      "tac": "Code de zone (TAC)",
+      "first_seen": "Vue pour la première fois"
+    }
   }
 }

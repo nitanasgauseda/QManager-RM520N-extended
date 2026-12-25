@@ -6,6 +6,7 @@ Install: copy `qmanager.tar.gz` to the modem, then `cd /tmp && tar xzf qmanager.
 
 ## ✨ New Features
 
+- **Operator report.** **Monitoring → Connection Quality → Operator Report** shows whether 5G really carries your data or is only displayed, the hours the network slows down, a profile of every cell, and a log of cell, speed-ceiling and IP changes and radio or modem restarts that survives a reboot.
 - **Corrected schedules and statistics.** Windows over midnight, a reboot schedule that is off, restored alerts, 5G SA history, averages, data plan after a reset, outages across months.
 - **Through the carrier's NAT (off by default).** **System Settings → Remote access** tests whether your operator's shared address leaves a way in and can hold one port open without a public IP or a VPN.
 - **APN test.** **Cellular → Settings → APN** tries other APNs beside your connection and shows which give a public address.

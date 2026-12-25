@@ -3226,5 +3226,94 @@
       "off": "Changes will stay without confirmation",
       "failed": "Could not save the protection setting"
     }
+  },
+  "operator_report": {
+    "page": {
+      "title": "Operator Report",
+      "description": "What the network did while you were not looking: whether 5G was really used, what the operator changed and when it slowed down.",
+      "load_failed": "Could not load the report"
+    },
+    "off": "Off",
+    "range": {
+      "24h": "24 hours",
+      "7d": "7 days",
+      "30d": "30 days"
+    },
+    "summary": {
+      "title": "Overview",
+      "description": "Counted from the modem's own measurements. They show what happened, not why.",
+      "shown": "5G shown",
+      "used": "5G used under load",
+      "anchors": "LTE cell changes",
+      "slow": "Slower hours",
+      "qos": "Speed ceiling or priority changes",
+      "cell": "Cell settings changed",
+      "guard": "Cell Guard warnings",
+      "ip": "Public IP changes",
+      "outages": "Outages",
+      "outages_value": "{{n}} ({{dur}})",
+      "radio": "Radio crashes",
+      "boot": "Modem restarts",
+      "since": "Changes are recorded since {{time}}."
+    },
+    "check": {
+      "title": "Is 5G really used?",
+      "description": "Of the busy minutes with a 5G sign, how many had a 5G carrier moving data.",
+      "verdict": {
+        "good": "5G carries the data",
+        "partly": "5G carries part of it",
+        "lte": "Mostly LTE behind a 5G sign",
+        "few": "Not enough data yet"
+      },
+      "real": "5G carrier in use",
+      "lte_only": "Only LTE in use",
+      "share": "Your share of the 5G cell",
+      "note": "One reading per busy minute (more than 5 MB). A light load can stay on LTE on purpose, so judge it over a day or more.",
+      "since": "Measured since {{time}}."
+    },
+    "hours": {
+      "title": "Delay by hour of day",
+      "description": "Average delay in quiet minutes, so your own downloads do not count.",
+      "bar": "{{h}}:00: {{ms}} ms",
+      "few": "Needs at least 6 hours of history.",
+      "slow": "Slower at {{hours}} than the usual {{ms}} ms. This is typical of a busy cell.",
+      "even": "No hour stands out; the usual delay is {{ms}} ms."
+    },
+    "events": {
+      "title": "What changed",
+      "description": "The 40 most recent changes, newest first.",
+      "none": "Nothing changed in this period.",
+      "boot": "The modem restarted",
+      "qm": "QManager restarted, the modem kept running",
+      "ip": "The public IP address changed",
+      "radio": "The radio crashed and restarted on its own",
+      "cell": {
+        "tac": "eNB {{enb}}: area code {{from}} to {{to}}",
+        "pci": "eNB {{enb}}: PCI {{from}} to {{to}}",
+        "channel": "eNB {{enb}}: channel {{from}} to {{to}}",
+        "bw": "eNB {{enb}}: channel width {{from}} to {{to}}"
+      },
+      "qos": {
+        "class": "Priority class {{from}} to {{to}}",
+        "dl": "Download ceiling {{from}} to {{to}}",
+        "ul": "Upload ceiling {{from}} to {{to}}"
+      }
+    },
+    "cells": {
+      "title": "Cell profiles",
+      "description": "Up to 12 cells the modem used most in this period.",
+      "none": "No cells recorded in this period.",
+      "time": "Time on this cell",
+      "signal": "Average signal",
+      "spread": "Weakest and strongest",
+      "spread_value": "{{from}} and {{to}} dBm",
+      "sinr": "Signal quality (SINR)",
+      "share": "Your share under load",
+      "speed": "Average speed under load",
+      "bandwidth": "Channel width",
+      "channel": "Channel",
+      "tac": "Area code (TAC)",
+      "first_seen": "First seen"
+    }
   }
 }

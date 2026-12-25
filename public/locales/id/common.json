@@ -3226,5 +3226,94 @@
       "off": "Perubahan akan tetap berlaku tanpa konfirmasi",
       "failed": "Tidak dapat menyimpan pengaturan perlindungan"
     }
+  },
+  "operator_report": {
+    "page": {
+      "title": "Laporan Operator",
+      "description": "Apa yang dilakukan jaringan saat Anda tidak melihat: apakah 5G benar-benar dipakai, apa yang diubah operator, dan kapan melambat.",
+      "load_failed": "Laporan tidak dapat dimuat"
+    },
+    "off": "Mati",
+    "range": {
+      "24h": "24 jam",
+      "7d": "7 hari",
+      "30d": "30 hari"
+    },
+    "summary": {
+      "title": "Ringkasan",
+      "description": "Dihitung dari pengukuran modem sendiri. Ini menunjukkan apa yang terjadi, bukan alasannya.",
+      "shown": "5G ditampilkan",
+      "used": "5G dipakai saat sibuk",
+      "anchors": "Pergantian sel LTE",
+      "slow": "Jam lebih lambat",
+      "qos": "Perubahan batas kecepatan atau prioritas",
+      "cell": "Pengaturan sel berubah",
+      "guard": "Peringatan Cell Guard",
+      "ip": "Perubahan IP publik",
+      "outages": "Gangguan",
+      "outages_value": "{{n}} ({{dur}})",
+      "radio": "Radio mogok",
+      "boot": "Modem dimulai ulang",
+      "since": "Perubahan dicatat sejak {{time}}."
+    },
+    "check": {
+      "title": "Apakah 5G benar-benar dipakai?",
+      "description": "Dari menit sibuk dengan tanda 5G, berapa yang memiliki carrier 5G yang mengirim data.",
+      "verdict": {
+        "good": "5G membawa data",
+        "partly": "5G membawa sebagian",
+        "lte": "Kebanyakan LTE di balik tanda 5G",
+        "few": "Data belum cukup"
+      },
+      "real": "Carrier 5G dipakai",
+      "lte_only": "Hanya LTE dipakai",
+      "share": "Bagian Anda dari sel 5G",
+      "note": "Satu pembacaan per menit sibuk (lebih dari 5 MB). Beban ringan bisa sengaja tetap di LTE, jadi nilailah selama sehari atau lebih.",
+      "since": "Diukur sejak {{time}}."
+    },
+    "hours": {
+      "title": "Jeda menurut jam",
+      "description": "Jeda rata-rata pada menit sepi, jadi unduhan Anda tidak dihitung.",
+      "bar": "{{h}}:00: {{ms}} ms",
+      "few": "Perlu riwayat minimal 6 jam.",
+      "slow": "Lebih lambat pada {{hours}} dibanding biasanya {{ms}} ms. Ini khas sel yang padat.",
+      "even": "Tidak ada jam yang menonjol; jeda biasanya {{ms}} ms."
+    },
+    "events": {
+      "title": "Apa yang berubah",
+      "description": "40 perubahan terbaru, yang terbaru lebih dulu.",
+      "none": "Tidak ada perubahan pada periode ini.",
+      "boot": "Modem dimulai ulang",
+      "qm": "QManager dimulai ulang, modem tetap berjalan",
+      "ip": "Alamat IP publik berubah",
+      "radio": "Radio mogok dan memulai ulang sendiri",
+      "cell": {
+        "tac": "eNB {{enb}}: kode area {{from}} menjadi {{to}}",
+        "pci": "eNB {{enb}}: PCI {{from}} menjadi {{to}}",
+        "channel": "eNB {{enb}}: kanal {{from}} menjadi {{to}}",
+        "bw": "eNB {{enb}}: lebar kanal {{from}} menjadi {{to}}"
+      },
+      "qos": {
+        "class": "Kelas prioritas {{from}} menjadi {{to}}",
+        "dl": "Batas unduh {{from}} menjadi {{to}}",
+        "ul": "Batas unggah {{from}} menjadi {{to}}"
+      }
+    },
+    "cells": {
+      "title": "Profil sel",
+      "description": "Hingga 12 sel yang paling banyak dipakai modem pada periode ini.",
+      "none": "Tidak ada sel tercatat pada periode ini.",
+      "time": "Waktu di sel ini",
+      "signal": "Sinyal rata-rata",
+      "spread": "Terlemah dan terkuat",
+      "spread_value": "{{from}} dan {{to}} dBm",
+      "sinr": "Kualitas sinyal (SINR)",
+      "share": "Bagian Anda saat sibuk",
+      "speed": "Kecepatan rata-rata saat sibuk",
+      "bandwidth": "Lebar kanal",
+      "channel": "Kanal",
+      "tac": "Kode area (TAC)",
+      "first_seen": "Pertama terlihat"
+    }
   }
 }

@@ -3226,5 +3226,94 @@
       "off": "Los cambios se mantendrán sin confirmación",
       "failed": "No se pudo guardar el ajuste de protección"
     }
+  },
+  "operator_report": {
+    "page": {
+      "title": "Informe del operador",
+      "description": "Lo que hizo la red mientras no mirabas: si el 5G se usó de verdad, qué cambió el operador y cuándo fue más lenta.",
+      "load_failed": "No se pudo cargar el informe"
+    },
+    "off": "Desactivado",
+    "range": {
+      "24h": "24 horas",
+      "7d": "7 días",
+      "30d": "30 días"
+    },
+    "summary": {
+      "title": "Resumen",
+      "description": "Contado a partir de las mediciones del propio módem. Muestran qué pasó, no por qué.",
+      "shown": "5G indicado",
+      "used": "5G usado con carga",
+      "anchors": "Cambios de celda LTE",
+      "slow": "Horas más lentas",
+      "qos": "Cambios de límite de velocidad o prioridad",
+      "cell": "Ajustes de celda cambiados",
+      "guard": "Avisos de Cell Guard",
+      "ip": "Cambios de IP pública",
+      "outages": "Cortes",
+      "outages_value": "{{n}} ({{dur}})",
+      "radio": "Fallos de la radio",
+      "boot": "Reinicios del módem",
+      "since": "Los cambios se registran desde {{time}}."
+    },
+    "check": {
+      "title": "¿Se usa de verdad el 5G?",
+      "description": "De los minutos con carga y señal 5G, cuántos tenían una portadora 5G transmitiendo datos.",
+      "verdict": {
+        "good": "El 5G lleva los datos",
+        "partly": "El 5G lleva una parte",
+        "lte": "Sobre todo LTE tras la señal 5G",
+        "few": "Aún no hay datos suficientes"
+      },
+      "real": "Portadora 5G en uso",
+      "lte_only": "Solo LTE en uso",
+      "share": "Tu parte de la celda 5G",
+      "note": "Una lectura por minuto con carga (más de 5 MB). Una carga ligera puede quedarse en LTE a propósito, así que júzgalo a lo largo de un día o más.",
+      "since": "Medido desde {{time}}."
+    },
+    "hours": {
+      "title": "Retardo por hora del día",
+      "description": "Retardo medio en minutos tranquilos, así tus descargas no cuentan.",
+      "bar": "{{h}}:00: {{ms}} ms",
+      "few": "Hacen falta al menos 6 horas de historial.",
+      "slow": "Más lento a las {{hours}} que los {{ms}} ms habituales. Es típico de una celda cargada.",
+      "even": "Ninguna hora destaca; el retardo habitual es de {{ms}} ms."
+    },
+    "events": {
+      "title": "Qué cambió",
+      "description": "Los 40 cambios más recientes, primero los nuevos.",
+      "none": "Nada cambió en este periodo.",
+      "boot": "El módem se reinició",
+      "qm": "QManager se reinició, el módem siguió funcionando",
+      "ip": "Cambió la dirección IP pública",
+      "radio": "La radio falló y se reinició sola",
+      "cell": {
+        "tac": "eNB {{enb}}: código de área {{from}} a {{to}}",
+        "pci": "eNB {{enb}}: PCI {{from}} a {{to}}",
+        "channel": "eNB {{enb}}: canal {{from}} a {{to}}",
+        "bw": "eNB {{enb}}: ancho de canal {{from}} a {{to}}"
+      },
+      "qos": {
+        "class": "Clase de prioridad {{from}} a {{to}}",
+        "dl": "Límite de bajada {{from}} a {{to}}",
+        "ul": "Límite de subida {{from}} a {{to}}"
+      }
+    },
+    "cells": {
+      "title": "Perfiles de celda",
+      "description": "Hasta 12 celdas que más usó el módem en este periodo.",
+      "none": "No hay celdas registradas en este periodo.",
+      "time": "Tiempo en esta celda",
+      "signal": "Señal media",
+      "spread": "Más débil y más fuerte",
+      "spread_value": "{{from}} y {{to}} dBm",
+      "sinr": "Calidad de señal (SINR)",
+      "share": "Tu parte con carga",
+      "speed": "Velocidad media con carga",
+      "bandwidth": "Ancho de canal",
+      "channel": "Canal",
+      "tac": "Código de área (TAC)",
+      "first_seen": "Vista por primera vez"
+    }
   }
 }
