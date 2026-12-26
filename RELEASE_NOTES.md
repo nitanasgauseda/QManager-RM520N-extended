@@ -43,7 +43,7 @@ SSH or ADB into the modem and run:
 
 ```sh
 curl -fsSL -o /tmp/qmanager-installer.sh \
-  https://github.com/dr-dolomite/QManager-RM520N/raw/refs/heads/main/qmanager-installer.sh && \
+  https://github.com/nitanasgauseda/QManager-RM520N-extended/raw/refs/heads/eu-edition/qmanager-installer.sh && \
   bash /tmp/qmanager-installer.sh
 ```
 
@@ -51,7 +51,7 @@ No `curl`? Use `wget` — the installer works either way:
 
 ```sh
 wget -O /tmp/qmanager-installer.sh \
-  https://github.com/dr-dolomite/QManager-RM520N/raw/refs/heads/main/qmanager-installer.sh && \
+  https://github.com/nitanasgauseda/QManager-RM520N-extended/raw/refs/heads/eu-edition/qmanager-installer.sh && \
   bash /tmp/qmanager-installer.sh
 ```
 

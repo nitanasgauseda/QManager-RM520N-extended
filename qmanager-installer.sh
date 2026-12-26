@@ -1,24 +1,25 @@
 #!/bin/bash
 # ==============================================================================
-# QManager — Installer Bootstrap for RM520N-GL
+# QManager extended (EU edition) — Installer Bootstrap for RM520N
 # Quectel Modem Manager
-# https://github.com/dr-dolomite/QManager-RM520N
+# https://github.com/nitanasgauseda/QManager-RM520N-extended
+# Fork of https://github.com/dr-dolomite/QManager-RM520N
 #
 # Usage (use whichever downloader your modem has — curl or wget both work):
 #   curl -fsSL -o /tmp/qmanager-installer.sh \
-#     https://github.com/dr-dolomite/QManager-RM520N/raw/refs/heads/main/qmanager-installer.sh && \
+#     https://github.com/nitanasgauseda/QManager-RM520N-extended/raw/refs/heads/eu-edition/qmanager-installer.sh && \
 #     bash /tmp/qmanager-installer.sh
 #
 # Environment variables:
 #   QMANAGER_VERSION  Pin a specific release version (default: latest including pre-releases)
 #   QMANAGER_REPO     Override the GitHub repo to install from
-#                     (default: dr-dolomite/QManager-RM520N)
+#                     (default: nitanasgauseda/QManager-RM520N-extended)
 #
 # ==============================================================================
 
 # --- Configuration -----------------------------------------------------------
 
-GITHUB_REPO="${QMANAGER_REPO:-dr-dolomite/QManager-RM520N}"
+GITHUB_REPO="${QMANAGER_REPO:-nitanasgauseda/QManager-RM520N-extended}"
 GITHUB_API="https://api.github.com/repos/${GITHUB_REPO}/releases"
 ARCHIVE_PATH="/tmp/qmanager.tar.gz"
 CHECKSUM_PATH="/tmp/qmanager_sha256sum.txt"
@@ -112,6 +113,13 @@ download_file() {
 
 # --- GitHub API Helper -------------------------------------------------------
 
+# Newest QManager version among the release tags on stdin, by number (v0.1.20-eu.10 is newer than v0.1.20-eu.9;
+# GitHub may list them the other way round). Tags that are no version, such as "language-packs", are skipped.
+newest_version_tag() {
+    grep '^v[0-9]' | awk '{ s = $0; gsub(/[^0-9]+/, " ", s); split(s, n, " ")
+        printf "%05d%05d%05d%05d %s\n", n[1], n[2], n[3], n[4], $0 }' | sort | tail -n 1 | cut -d' ' -f2
+}
+
 fetch_release_info() {
     local api_url="$1" tmp_file="/tmp/qm_installer_api.json"
     local is_list=false
@@ -125,12 +133,10 @@ fetch_release_info() {
     fi
 
     # Parse with jq if available, otherwise fallback to grep
-    if command -v jq >/dev/null 2>&1; then
-        if $is_list; then
-            RELEASE_TAG=$(jq -r '.[0].tag_name // empty' "$tmp_file" 2>/dev/null)
-        else
-            RELEASE_TAG=$(jq -r '.tag_name // empty' "$tmp_file" 2>/dev/null)
-        fi
+    if $is_list; then
+        RELEASE_TAG=$(grep -o '"tag_name"[[:space:]]*:[[:space:]]*"[^"]*"' "$tmp_file" | cut -d'"' -f4 | newest_version_tag)
+    elif command -v jq >/dev/null 2>&1; then
+        RELEASE_TAG=$(jq -r '.tag_name // empty' "$tmp_file" 2>/dev/null)
     else
         # Fallback: grep for tag_name in JSON (first match)
         RELEASE_TAG=$(grep -o '"tag_name"[[:space:]]*:[[:space:]]*"[^"]*"' "$tmp_file" | head -1 | cut -d'"' -f4)
@@ -166,8 +172,8 @@ do_install() {
             die "Release $QMANAGER_VERSION not found on GitHub"
         fi
     else
-        # Fetch all releases (includes pre-releases) — latest first
-        if ! fetch_release_info "${GITHUB_API}?per_page=1"; then
+        # The repo also holds releases that are not QManager (language packs, Tailscale): look at a page of them
+        if ! fetch_release_info "${GITHUB_API}?per_page=30"; then
             die "Could not fetch latest release from GitHub. Check your internet connection."
         fi
     fi
@@ -286,7 +292,7 @@ do_download_only() {
             die "Release $QMANAGER_VERSION not found on GitHub"
         fi
     else
-        if ! fetch_release_info "${GITHUB_API}?per_page=1"; then
+        if ! fetch_release_info "${GITHUB_API}?per_page=30"; then
             die "Could not fetch latest release from GitHub. Check your internet connection."
         fi
     fi
@@ -323,7 +329,7 @@ show_menu() {
     clear 2>/dev/null || true
     printf "\n"
     printf "  ${CYAN}==========================================${NC}\n"
-    printf "  ${BOLD}       QManager — Setup Wizard${NC}\n"
+    printf "  ${BOLD}  QManager extended — Setup Wizard${NC}\n"
     printf "  ${DIM}   Quectel RM520N-GL Modem Manager${NC}\n"
     printf "  ${CYAN}==========================================${NC}\n"
     printf "\n"

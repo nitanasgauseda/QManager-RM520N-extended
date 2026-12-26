@@ -5,7 +5,7 @@
   <h3>A modern, custom GUI for Quectel modem management</h3>
   <p>Visualize, configure, and optimize your cellular modem's performance with an intuitive web interface</p>
 
-  ![Version](https://img.shields.io/badge/version-v0.1.18-blue?style=flat-square)
+  ![Version](https://img.shields.io/github/v/release/nitanasgauseda/QManager-RM520N-extended?style=flat-square&label=version&color=blue)
   ![License](https://img.shields.io/badge/license-MIT%20%2B%20Commons%20Clause-green?style=flat-square)
   ![Platform](https://img.shields.io/badge/platform-RM520N--GL-orange?style=flat-square)
   ![Next.js](https://img.shields.io/badge/Next.js-16-black?style=flat-square)
@@ -101,11 +101,11 @@
 
 ## Quick Install
 
-ADB or SSH into the modem and run:
+These commands install **this extended (EU) edition**, not the original. ADB or SSH into the modem and run:
 
 ```sh
 curl -fsSL -o /tmp/qmanager-installer.sh \
-  https://github.com/dr-dolomite/QManager-RM520N/raw/refs/heads/main/qmanager-installer.sh && \
+  https://github.com/nitanasgauseda/QManager-RM520N-extended/raw/refs/heads/eu-edition/qmanager-installer.sh && \
   bash /tmp/qmanager-installer.sh
 ```
 
@@ -116,7 +116,7 @@ The interactive installer fetches the latest release, verifies the SHA-256 check
 > ```sh
 > opkg update && opkg install curl
 > /opt/bin/curl -fsSL -o /tmp/qmanager-installer.sh \
->   https://github.com/dr-dolomite/QManager-RM520N/raw/refs/heads/main/qmanager-installer.sh && \
+>   https://github.com/nitanasgauseda/QManager-RM520N-extended/raw/refs/heads/eu-edition/qmanager-installer.sh && \
 >   bash /tmp/qmanager-installer.sh
 > ```
 >
@@ -124,7 +124,7 @@ The interactive installer fetches the latest release, verifies the SHA-256 check
 >
 > ```sh
 > wget -O /tmp/qmanager-installer.sh \
->   https://github.com/dr-dolomite/QManager-RM520N/raw/refs/heads/main/qmanager-installer.sh && \
+>   https://github.com/nitanasgauseda/QManager-RM520N-extended/raw/refs/heads/eu-edition/qmanager-installer.sh && \
 >   bash /tmp/qmanager-installer.sh
 > ```
 >
@@ -133,12 +133,16 @@ The interactive installer fetches the latest release, verifies the SHA-256 check
 > via Windows
 > ```powershell
 > curl -fsSL -o qmanager-installer.sh `
->   https://github.com/dr-dolomite/QManager-RM520N/raw/refs/heads/main/qmanager-installer.sh; `
+>   https://github.com/nitanasgauseda/QManager-RM520N-extended/raw/refs/heads/eu-edition/qmanager-installer.sh; `
 >   adb push .\qmanager-installer.sh /tmp/; `
 >   adb shell bash /tmp/qmanager-installer.sh
 > ```
 >
 > The QManager installer creates a `/usr/bin/curl` symlink during install, so subsequent commands and OTA updates pick up `curl` from the standard PATH without manual export.
+
+### Switching from the original QManager
+
+Run the same installer once and choose **[1] Install QManager**. It upgrades the installed copy in place and keeps your settings. From then on, **System Settings → Software Update** finds new versions of this edition.
 
 ### Upgrading
 
@@ -246,8 +250,8 @@ The frontend is a statically-exported Next.js app served by lighttpd from `/usrd
 
 ```bash
 # Clone the repository
-git clone https://github.com/dr-dolomite/QManager-RM520N.git
-cd QManager-RM520N && git checkout development
+git clone https://github.com/nitanasgauseda/QManager-RM520N-extended.git
+cd QManager-RM520N-extended   # default branch: eu-edition
 
 # Install dependencies
 bun install

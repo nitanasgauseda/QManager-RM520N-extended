@@ -2,7 +2,7 @@
 
 Everything this edition adds to or changes in the original **QManager RM520N v0.1.18** by dr-dolomite (https://github.com/dr-dolomite/QManager-RM520N). Since v0.1.18-eu.1 the original v0.1.18 is merged in; its own changes are in `RELEASE_NOTES.md`.
 
-Install: copy `qmanager.tar.gz` to the modem, then `cd /tmp && tar xzf qmanager.tar.gz && cd qmanager_install && sh install_rm520n.sh`, or update from **System Settings → Software Update**.
+Install: run the command in [README.md](README.md#quick-install), or copy `qmanager.tar.gz` to the modem, then `cd /tmp && tar xzf qmanager.tar.gz && cd qmanager_install && sh install_rm520n.sh`, or update from **System Settings → Software Update**.
 
 ## ✨ New Features
 
