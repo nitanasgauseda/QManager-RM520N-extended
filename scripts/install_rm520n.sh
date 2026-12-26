@@ -1300,6 +1300,7 @@ SVCEOF
             || dl_get_pinned "http://$ENTWARE_PATH/opkg.conf" /opt/etc/opkg.conf "$ENTWARE_CONF_SHA256" \
             || { rm -f /opt/bin/opkg; die "Failed to download a verified opkg.conf from $ENTWARE_PATH"; }
         info "opkg package manager ready"
+        info "Downloading the Entware base system — several minutes with no output are normal"
 
         # Install base Entware. Both failure paths remove the just-downloaded opkg binary before
         # dying (like the ELF check), so a failed bootstrap leaves no poison-pill binary for

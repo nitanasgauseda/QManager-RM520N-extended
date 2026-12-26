@@ -239,6 +239,7 @@ do_install() {
 
     # Run install_rm520n.sh from the archive
     step "Running QManager installer..."
+    info "The first install is silent for several minutes in step 3 (Entware). Leave the window open."
     printf "\n"
     if [ -f "$EXTRACT_DIR/install_rm520n.sh" ]; then
         chmod +x "$EXTRACT_DIR/install_rm520n.sh"
