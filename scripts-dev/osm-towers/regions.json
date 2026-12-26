@@ -1,0 +1,7 @@
+{
+  "lithuania": { "extract": "europe/lithuania", "mcc": ["246"] },
+  "latvia": { "extract": "europe/latvia", "mcc": ["247"] },
+  "estonia": { "extract": "europe/estonia", "mcc": ["248"] },
+  "poland": { "extract": "europe/poland", "mcc": ["260"] },
+  "hungary": { "extract": "europe/hungary", "mcc": ["216"] }
+}
