@@ -2838,14 +2838,17 @@
       "source": {
         "yours": "Tu corrección",
         "database": "De la base de datos",
-        "missing": "No está en la base de datos"
+        "missing": "No está en la base de datos",
+        "unwired": "Estimación de Unwired Labs",
+        "import": "Tu archivo importado"
       },
       "agreement": {
         "agrees": "Coincide con la medición",
         "off": "No coincide"
       },
       "off_hint": "El módem mide una distancia distinta a la que muestra el mapa, por lo que probablemente la posición de la base de datos es incorrecta. Cambia a Satélite, busca el mástil cerca del anillo discontinuo y mueve la torre hasta él.",
-      "cellmapper": "Comprobar en CellMapper"
+      "cellmapper": "Comprobar en CellMapper",
+      "copy_id": "Copiar el número {{type}}"
     },
     "db": {
       "title": "Base de datos de torres",
@@ -2887,7 +2890,9 @@
       "db_updated": "Base de datos de torres actualizada.",
       "save_failed": "No se pudo guardar. Inténtalo de nuevo.",
       "key_saved": "Clave de OpenCelliD guardada.",
-      "key_removed": "Clave de OpenCelliD quitada."
+      "key_removed": "Clave de OpenCelliD quitada.",
+      "id_copied": "Número de torre copiado.",
+      "copy_failed": "No se pudo copiar."
     },
     "condition": {
       "load_failed_title": "No se pudo cargar el mapa de torres",
@@ -2943,6 +2948,24 @@
         "no_curl": "La búsqueda necesita curl, que este módem no tiene.",
         "write_failed": "No se pudo preparar la búsqueda en el módem.",
         "invalid_cell": "El módem aún no informa de esta celda por completo. Inténtalo en un momento."
+      }
+    },
+    "paste": {
+      "label": "O pega las coordenadas de la torre o un enlace completo de mapa.",
+      "save": "Guardar posición",
+      "invalid": "No se encontraron coordenadas. Ejemplo: 54.68720, 25.27970. Un enlace corto de mapa hay que abrirlo antes."
+    },
+    "import": {
+      "action": "Importar mis torres",
+      "remove": "Quitar importadas: {{n}}",
+      "hint": "Tu propia lista, CSV o JSON: columnas mcc, mnc, radio (LTE o NR), enb, lat, lon. Las torres que colocaste a mano se conservan.",
+      "done": "Torres importadas: {{n}}. Omitidas: {{skipped}}.",
+      "removed": "Torres importadas eliminadas.",
+      "errors": {
+        "invalid_import": "No se pudo leer ninguna torre de este archivo. Revisa los nombres de las columnas.",
+        "too_many": "Se pueden guardar como máximo {{max}} posiciones de torres. Acorta la lista.",
+        "too_big": "El archivo supera los 5 MB. Acorta la lista.",
+        "all_kept": "No se importó nada: ya colocaste a mano todas estas torres."
       }
     }
   },

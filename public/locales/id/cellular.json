@@ -2838,14 +2838,17 @@
       "source": {
         "yours": "Koreksi Anda",
         "database": "Dari basis data",
-        "missing": "Tidak ada di basis data"
+        "missing": "Tidak ada di basis data",
+        "unwired": "Perkiraan Unwired Labs",
+        "import": "File impor Anda"
       },
       "agreement": {
         "agrees": "Sesuai pengukuran",
         "off": "Tidak sesuai"
       },
       "off_hint": "Modem mengukur jarak yang berbeda dari peta, jadi posisi di basis data kemungkinan meleset. Beralih ke Satelit, cari tiang di dekat lingkaran putus-putus, lalu pindahkan menara ke sana.",
-      "cellmapper": "Periksa di CellMapper"
+      "cellmapper": "Periksa di CellMapper",
+      "copy_id": "Salin nomor {{type}}"
     },
     "db": {
       "title": "Basis data menara",
@@ -2887,7 +2890,9 @@
       "db_updated": "Basis data menara diperbarui.",
       "save_failed": "Gagal menyimpan. Coba lagi.",
       "key_saved": "Kunci OpenCelliD disimpan.",
-      "key_removed": "Kunci OpenCelliD dihapus."
+      "key_removed": "Kunci OpenCelliD dihapus.",
+      "id_copied": "Nomor menara disalin.",
+      "copy_failed": "Gagal menyalin."
     },
     "condition": {
       "load_failed_title": "Peta menara tidak dapat dimuat",
@@ -2943,6 +2948,24 @@
         "no_curl": "Pencarian memerlukan curl, yang tidak ada di modem ini.",
         "write_failed": "Pencarian tidak dapat disiapkan di modem.",
         "invalid_cell": "Modem belum melaporkan sel ini secara lengkap. Coba lagi sebentar."
+      }
+    },
+    "paste": {
+      "label": "Atau tempel koordinat menara atau tautan peta lengkap.",
+      "save": "Simpan posisi",
+      "invalid": "Koordinat tidak ditemukan. Contoh: 54.68720, 25.27970. Tautan peta pendek harus dibuka dulu."
+    },
+    "import": {
+      "action": "Impor menara saya",
+      "remove": "Hapus yang diimpor: {{n}}",
+      "hint": "Daftar Anda sendiri, CSV atau JSON: kolom mcc, mnc, radio (LTE atau NR), enb, lat, lon. Menara yang Anda tempatkan sendiri tetap disimpan.",
+      "done": "Menara diimpor: {{n}}. Dilewati: {{skipped}}.",
+      "removed": "Menara yang diimpor dihapus.",
+      "errors": {
+        "invalid_import": "Tidak ada menara yang dapat dibaca dari file ini. Periksa nama kolomnya.",
+        "too_many": "Paling banyak {{max}} posisi menara dapat disimpan. Persingkat daftarnya.",
+        "too_big": "File lebih besar dari 5 MB. Persingkat daftarnya.",
+        "all_kept": "Tidak ada yang diimpor: semua menara ini sudah Anda tempatkan sendiri."
       }
     }
   },

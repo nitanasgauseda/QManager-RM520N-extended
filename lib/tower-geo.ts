@@ -82,7 +82,37 @@ export interface TowerIndex {
   towers: TowerRow[];
 }
 
-export const towerKey = (mcc: number, mnc: number, id: number) => `${mcc}-${mnc}-${id}`;
+export type TowerRadio = "L" | "N";
+
+/** Who placed a saved tower: absent = the user, by hand. A new provider adds its slug here and in tower_map.sh. */
+export type OverrideSource = "unwired" | "import";
+export interface TowerOverride extends LatLon {
+  src?: OverrideSource;
+}
+
+/** Key of a saved tower position. The radio is part of it: an eNB and a gNB can carry the same number. */
+export const towerKey = (mcc: number, mnc: number, r: TowerRadio, id: number) => `${mcc}-${mnc}-${r}-${id}`;
+
+/** The saved position of a tower; one saved before v0.1.20-eu.16 has no radio in its key. */
+export function savedPosition(
+  overrides: Record<string, TowerOverride> | undefined,
+  mcc: number,
+  mnc: number,
+  r: TowerRadio,
+  id: number,
+): TowerOverride | undefined {
+  return overrides?.[towerKey(mcc, mnc, r, id)] ?? overrides?.[`${mcc}-${mnc}-${id}`];
+}
+
+/** Largest eNB number (20 bits); a gNB, as the index counts it, can be longer. */
+const ENB_MAX = 1048575;
+export const TOWER_ID_MAX: Record<TowerRadio, number> = { L: ENB_MAX, N: 4194303 };
+
+/** Parts of a saved key, the radio-less form included (`r` null). */
+export function parseTowerKey(key: string): { mcc: number; mnc: number; r: TowerRadio | null; id: number } | null {
+  const m = /^(\d{3})-(\d{1,3})-(?:([LN])-)?(\d{1,10})$/.exec(key);
+  return m ? { mcc: Number(m[1]), mnc: Number(m[2]), r: (m[3] as TowerRadio) ?? null, id: Number(m[4]) } : null;
+}
 
 /** Distance check between where the database puts a tower and what timing advance measures. */
 export function taAgreement(dbDistanceM: number, taDistanceM: number): "agrees" | "off" {
@@ -92,15 +122,25 @@ export function taAgreement(dbDistanceM: number, taDistanceM: number): "agrees" 
     : "off";
 }
 
-export function cellMapperUrl(mcc: number, mnc: number, at: LatLon, nr: boolean): string {
-  const q = new URLSearchParams({
-    MCC: String(mcc),
-    MNC: String(mnc),
-    type: nr ? "NR" : "LTE",
-    latitude: at.lat.toFixed(5),
-    longitude: at.lon.toFixed(5),
-    zoom: "15",
-  });
+/** Middle of the country's towers (median): public data only, so it says nothing about the user. */
+export function countryCentre(index: TowerIndex | null): LatLon | null {
+  if (!index || index.towers.length === 0) return null;
+  const mid = (v: number[]) => v.sort((a, b) => a - b)[Math.floor(v.length / 2)];
+  return { lat: mid(index.towers.map((t) => t.la)), lon: mid(index.towers.map((t) => t.lo)) };
+}
+
+/**
+ * Link to CellMapper's map. PRIVACY: `tower` is the tower's own position or null. Never pass the home or a GPS
+ * position: the address goes to another company. Without a tower it opens on the country, or with no place at all.
+ */
+export function cellMapperUrl(mcc: number, mnc: number, nr: boolean, tower: LatLon | null, country: LatLon | null): string {
+  const q = new URLSearchParams({ MCC: String(mcc), MNC: String(mnc), type: nr ? "NR" : "LTE" });
+  const at = tower ?? country;
+  if (at) {
+    q.set("latitude", at.lat.toFixed(tower ? 5 : 1));
+    q.set("longitude", at.lon.toFixed(tower ? 5 : 1));
+    q.set("zoom", tower ? "15" : "7");
+  }
   return `https://www.cellmapper.net/map?${q.toString()}`;
 }
 

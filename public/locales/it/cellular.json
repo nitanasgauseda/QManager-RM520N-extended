@@ -2838,14 +2838,17 @@
       "source": {
         "yours": "Tua correzione",
         "database": "Dal database",
-        "missing": "Non nel database"
+        "missing": "Non nel database",
+        "unwired": "Stima di Unwired Labs",
+        "import": "Il tuo file importato"
       },
       "agreement": {
         "agrees": "Coincide con la misura",
         "off": "Non coincide"
       },
       "off_hint": "Il modem misura una distanza diversa da quella sulla mappa, quindi la posizione del database è probabilmente errata. Passa a Satellite, trova il traliccio vicino all'anello tratteggiato e sposta la torre su di esso.",
-      "cellmapper": "Verifica su CellMapper"
+      "cellmapper": "Verifica su CellMapper",
+      "copy_id": "Copia il numero {{type}}"
     },
     "db": {
       "title": "Database torri",
@@ -2887,7 +2890,9 @@
       "db_updated": "Database delle torri aggiornato.",
       "save_failed": "Salvataggio non riuscito. Riprova.",
       "key_saved": "Chiave OpenCelliD salvata.",
-      "key_removed": "Chiave OpenCelliD rimossa."
+      "key_removed": "Chiave OpenCelliD rimossa.",
+      "id_copied": "Numero della torre copiato.",
+      "copy_failed": "Copia non riuscita."
     },
     "condition": {
       "load_failed_title": "Impossibile caricare la mappa",
@@ -2943,6 +2948,24 @@
         "no_curl": "La ricerca richiede curl, assente su questo modem.",
         "write_failed": "Impossibile preparare la ricerca sul modem.",
         "invalid_cell": "Il modem non descrive ancora completamente questa cella. Riprova tra poco."
+      }
+    },
+    "paste": {
+      "label": "Oppure incolla le coordinate della torre o un link completo della mappa.",
+      "save": "Salva posizione",
+      "invalid": "Nessuna coordinata trovata. Esempio: 54.68720, 25.27970. Un link breve va prima aperto."
+    },
+    "import": {
+      "action": "Importa le mie torri",
+      "remove": "Rimuovi importate: {{n}}",
+      "hint": "La tua lista, CSV o JSON: colonne mcc, mnc, radio (LTE o NR), enb, lat, lon. Le torri posizionate a mano restano.",
+      "done": "Torri importate: {{n}}. Saltate: {{skipped}}.",
+      "removed": "Torri importate rimosse.",
+      "errors": {
+        "invalid_import": "Nessuna torre leggibile in questo file. Controlla i nomi delle colonne.",
+        "too_many": "Si possono salvare al massimo {{max}} posizioni di torri. Accorcia la lista.",
+        "too_big": "Il file supera i 5 MB. Accorcia la lista.",
+        "all_kept": "Nulla da importare: hai già posizionato a mano tutte queste torri."
       }
     }
   },

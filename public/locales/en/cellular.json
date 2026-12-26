@@ -2838,14 +2838,17 @@
       "source": {
         "yours": "Your correction",
         "database": "From the database",
-        "missing": "Not in the database"
+        "missing": "Not in the database",
+        "unwired": "Unwired Labs estimate",
+        "import": "Your imported file"
       },
       "agreement": {
         "agrees": "Matches the measurement",
         "off": "Does not match"
       },
       "off_hint": "The modem measures a different distance than the map shows, so the database position is probably off. Switch to Satellite, find the mast near the dashed ring and move the tower onto it.",
-      "cellmapper": "Check on CellMapper"
+      "cellmapper": "Check on CellMapper",
+      "copy_id": "Copy {{type}} number"
     },
     "db": {
       "title": "Tower database",
@@ -2887,7 +2890,9 @@
       "db_updated": "Tower database updated.",
       "save_failed": "Could not save. Try again.",
       "key_saved": "OpenCelliD key saved.",
-      "key_removed": "OpenCelliD key removed."
+      "key_removed": "OpenCelliD key removed.",
+      "id_copied": "Tower number copied.",
+      "copy_failed": "Could not copy."
     },
     "condition": {
       "load_failed_title": "Tower Map could not load",
@@ -2943,6 +2948,24 @@
         "no_curl": "The lookup needs curl, which this modem does not have.",
         "write_failed": "The lookup could not be prepared on the modem.",
         "invalid_cell": "The modem does not report this cell completely yet. Try again shortly."
+      }
+    },
+    "paste": {
+      "label": "Or paste the tower's coordinates or a full map link.",
+      "save": "Save position",
+      "invalid": "No coordinates found. Example: 54.68720, 25.27970. A short map link has to be opened first."
+    },
+    "import": {
+      "action": "Import my towers",
+      "remove": "Remove imported: {{n}}",
+      "hint": "Your own list, CSV or JSON: columns mcc, mnc, radio (LTE or NR), enb, lat, lon. Towers you placed by hand are kept.",
+      "done": "Towers imported: {{n}}. Skipped: {{skipped}}.",
+      "removed": "Imported towers removed.",
+      "errors": {
+        "invalid_import": "No towers could be read from this file. Check the column names.",
+        "too_many": "At most {{max}} tower positions can be saved. Shorten the list.",
+        "too_big": "The file is larger than 5 MB. Shorten the list.",
+        "all_kept": "Nothing imported: you have already placed all these towers by hand."
       }
     }
   },

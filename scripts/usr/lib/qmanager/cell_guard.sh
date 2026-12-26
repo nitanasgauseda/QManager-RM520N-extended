@@ -89,7 +89,8 @@ _cg_learning() {
 _cg_in_db() {
     local f="$CG_TOWER_DIR/$1.json" hit
     if [ -f "$CG_TOWER_CONF" ]; then
-        hit=$(jq -r --arg k "$1-$2-$4" '(.overrides // {}) | has($k)' "$CG_TOWER_CONF" 2>/dev/null)
+        # A position saved before v0.1.20-eu.16 has no radio in its key.
+        hit=$(jq -r --arg k "$1-$2-$3-$4" --arg o "$1-$2-$4" '(.overrides // {}) | has($k) or has($o)' "$CG_TOWER_CONF" 2>/dev/null)
         [ "$hit" = "true" ] && return 0
     fi
     [ -s "$f" ] || return 2
@@ -101,8 +102,8 @@ _cg_in_db() {
 # _cg_tower_pos <mcc> <mnc> <radio> <id> — "lat lon" (user correction wins), or nothing.
 _cg_tower_pos() {
     local p=""
-    [ -f "$CG_TOWER_CONF" ] && p=$(jq -r --arg k "$1-$2-$4" \
-        '(.overrides // {})[$k] // empty | "\(.lat) \(.lon)"' "$CG_TOWER_CONF" 2>/dev/null)
+    [ -f "$CG_TOWER_CONF" ] && p=$(jq -r --arg k "$1-$2-$3-$4" --arg o "$1-$2-$4" \
+        '(.overrides // {}) | .[$k] // .[$o] // empty | "\(.lat) \(.lon)"' "$CG_TOWER_CONF" 2>/dev/null)
     if [ -z "$p" ] && [ -s "$CG_TOWER_DIR/$1.json" ]; then
         p=$(jq -r --arg r "$3" --argjson m "$2" --argjson e "$4" \
             'first(.towers[] | select(.r == $r and .m == $m and .e == $e) | "\(.la) \(.lo)") // empty' \

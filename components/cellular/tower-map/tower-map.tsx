@@ -23,15 +23,22 @@ import {
   bearingDeg,
   cellMapperUrl,
   compassPoint,
+  countryCentre,
   distanceM,
   LTE_TA_STEP_M,
   magneticBearing,
+  parseTowerKey,
+  savedPosition,
   taAgreement,
+  TOWER_ID_MAX,
   towerIdFromCell,
   towerKey,
   type LatLon,
+  type OverrideSource,
 } from "@/lib/tower-geo";
 import { Tag } from "@/components/ui/tag";
+import { copyText } from "@/lib/clipboard";
+import { MAX_IMPORT_BYTES, MAX_SAVED_TOWERS, parseCoordinates, parseTowerFile } from "@/lib/tower-import";
 import Link from "next/link";
 import { cn } from "@/lib/utils";
 import { calculateLteDistance, calculateNrDistance } from "@/types/modem-status";
@@ -161,16 +168,24 @@ export default function TowerMapComponent() {
   const servingId = radio === "N" ? (data?.nr?.enodeb_id ?? null) : (data?.lte?.enodeb_id ?? null);
   const taKm = radio === "N" ? calculateNrDistance(data?.nr?.ta ?? null) : calculateLteDistance(data?.lte?.ta ?? null);
   const taM = taKm !== null ? taKm * 1000 : null;
-  const key = mcc !== null && mnc !== null && servingId !== null ? towerKey(mcc, mnc, servingId) : null;
+  const key = mcc !== null && mnc !== null && servingId !== null ? towerKey(mcc, mnc, radio, servingId) : null;
 
   const home = tm.state?.home ?? null;
-  const override = key ? tm.state?.overrides[key] : undefined;
+  const override =
+    mcc !== null && mnc !== null && servingId !== null
+      ? savedPosition(tm.state?.overrides, mcc, mnc, radio, servingId)
+      : undefined;
   const row = useMemo(
     () => tm.index?.towers.find((r) => r.r === radio && r.m === mnc && r.e === servingId) ?? null,
     [tm.index, radio, mnc, servingId],
   );
   const towerAt: LatLon | null = override ?? (row ? { lat: row.la, lon: row.lo } : null);
-  const source: "yours" | "database" | "missing" = override ? "yours" : row ? "database" : "missing";
+  const source: "yours" | OverrideSource | "database" | "missing" = override
+    ? (override.src ?? "yours")
+    : row
+      ? "database"
+      : "missing";
+  const country = useMemo(() => countryCentre(tm.index), [tm.index]);
 
   const dist = home && towerAt ? distanceM(home, towerAt) : null;
   const bearing = home && towerAt ? bearingDeg(home, towerAt) : null;
@@ -186,37 +201,47 @@ export default function TowerMapComponent() {
   const serving = useMemo(
     () =>
       towerAt && servingId !== null && key
-        ? { key, at: towerAt, label: towerLabel(servingId, towerAt), corrected: source === "yours" }
+        ? { key, at: towerAt, label: towerLabel(servingId, towerAt), corrected: !!override }
         : null,
     // eslint-disable-next-line react-hooks/exhaustive-deps
-    [towerAt?.lat, towerAt?.lon, servingId, key, source, home?.lat, home?.lon],
+    [towerAt?.lat, towerAt?.lon, servingId, key, !!override, home?.lat, home?.lon],
   );
 
-  // Every tower of the index, wherever the user is: no location and no known serving tower needed.
-  const others: MapDot[] = useMemo(() => {
-    if (!tm.index || mnc === null || mcc === null) return [];
-    return tm.index.towers
-      .filter((r) => (allOperators || r.m === mnc) && !(r.m === mnc && r.r === radio && r.e === servingId))
-      .map((r) => {
-        const k = towerKey(mcc, r.m, r.e);
-        const at = tm.state?.overrides[k] ?? { lat: r.la, lon: r.lo };
-        const id = r.r === "N" ? "gNB" : "eNB";
-        return {
-          key: `${r.r}-${k}`,
-          at,
-          label: () => towerLabel(r.e, at, r.m === mnc ? id : `${mcc}-${String(r.m).padStart(2, "0")} ${id}`),
-        };
-      });
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [tm.index, tm.state?.overrides, mnc, mcc, radio, servingId, allOperators, home?.lat, home?.lon]);
-
-  // Towers from the last Cell Scanner sweep, located through the same index and corrections.
   const indexMap = useMemo(() => {
     const m = new Map<string, { lat: number; lon: number }>();
     for (const r of tm.index?.towers ?? []) m.set(`${r.r}|${r.m}|${r.e}`, { lat: r.la, lon: r.lo });
     return m;
   }, [tm.index]);
 
+  // Every tower of the index, wherever the user is: no location and no known serving tower needed.
+  const others: MapDot[] = useMemo(() => {
+    if (mnc === null || mcc === null || (!tm.index && tm.hasDb)) return [];
+    const dot = (r: "L" | "N", m: number, e: number, at: LatLon): MapDot => {
+      const id = r === "N" ? "gNB" : "eNB";
+      return {
+        key: `${r}-${m}-${e}`,
+        at,
+        label: () => towerLabel(e, at, m === mnc ? id : `${mcc}-${String(m).padStart(2, "0")} ${id}`),
+      };
+    };
+    // Saved towers the database does not have.
+    const own: MapDot[] = [];
+    for (const [k, at] of Object.entries(tm.state?.overrides ?? {})) {
+      const p = parseTowerKey(k);
+      if (!p || p.mcc !== mcc || (!allOperators && p.mnc !== mnc)) continue;
+      const isKnown = (r: "L" | "N") =>
+        indexMap.has(`${r}|${p.mnc}|${p.id}`) || (p.mnc === mnc && r === radio && p.id === servingId);
+      if (p.r ? isKnown(p.r) : isKnown("L") || isKnown("N")) continue;
+      own.push(dot(p.r ?? (p.id > TOWER_ID_MAX.L ? "N" : "L"), p.mnc, p.id, at));
+    }
+    const known = (tm.index?.towers ?? [])
+      .filter((r) => (allOperators || r.m === mnc) && !(r.m === mnc && r.r === radio && r.e === servingId))
+      .map((r) => dot(r.r, r.m, r.e, savedPosition(tm.state?.overrides, mcc, r.m, r.r, r.e) ?? { lat: r.la, lon: r.lo }));
+    return own.length ? known.concat(own) : known;
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [tm.index, tm.hasDb, indexMap, tm.state?.overrides, mnc, mcc, radio, servingId, allOperators, home?.lat, home?.lon]);
+
+  // Towers from the last Cell Scanner sweep, located through the same index and corrections.
   const scanned: ScannedTower[] = useMemo(() => {
     const cells = tm.state?.scan?.cells ?? [];
     if (mcc === null) return [];
@@ -225,7 +250,7 @@ export default function TowerMapComponent() {
       if (c.mcc !== mcc || !c.cell) continue;
       const r: "L" | "N" = c.type === "NR5G" ? "N" : "L";
       const id = towerIdFromCell(r, c.cell);
-      const k = `${r}-${towerKey(mcc, c.mnc, id)}`;
+      const k = towerKey(mcc, c.mnc, r, id);
       const g = groups.get(k) ?? { key: k, r, mnc: c.mnc, id, provider: c.provider, bands: [], rsrp: c.rsrp, at: null };
       if (c.band && !g.bands.includes(c.band)) g.bands.push(c.band);
       if (c.rsrp > g.rsrp) g.rsrp = c.rsrp;
@@ -234,7 +259,7 @@ export default function TowerMapComponent() {
     const out = [...groups.values()];
     for (const g of out) {
       g.bands.sort((a, b) => a - b);
-      g.at = tm.state?.overrides[towerKey(mcc, g.mnc, g.id)] ?? indexMap.get(`${g.r}|${g.mnc}|${g.id}`) ?? null;
+      g.at = savedPosition(tm.state?.overrides, mcc, g.mnc, g.r, g.id) ?? indexMap.get(`${g.r}|${g.mnc}|${g.id}`) ?? null;
     }
     return out.sort((a, b) => b.rsrp - a.rsrp);
   }, [tm.state?.scan, tm.state?.overrides, indexMap, mcc]);
@@ -264,13 +289,57 @@ export default function TowerMapComponent() {
       await placeTower(p);
     }
   };
-  const placeTower = async (p: LatLon) => {
+  const placeTower = async (p: LatLon, src?: OverrideSource) => {
     if (!key) return false;
-    const r = await tm.setOverride(key, p);
+    const r = await tm.setOverride(key, p, src);
     if (r.ok) toast.success(t(`${K}.toast.tower_saved`));
     else toast.error(t(`${K}.toast.save_failed`));
     setMode("view");
     return r.ok;
+  };
+  const [coordDraft, setCoordDraft] = useState("");
+  const pasted = parseCoordinates(coordDraft);
+  const placePasted = async () => {
+    if (pasted && (await placeTower(pasted))) setCoordDraft("");
+  };
+  const copyId = async () => {
+    if (await copyText(String(servingId))) toast.success(t(`${K}.toast.id_copied`));
+    else toast.error(t(`${K}.toast.copy_failed`));
+  };
+  const importInput = useRef<HTMLInputElement>(null);
+  const [importBusy, setImportBusy] = useState(false);
+  const imported = Object.values(tm.state?.overrides ?? {}).filter((o) => o.src === "import").length;
+  const importFile = async (file: File | undefined) => {
+    if (importInput.current) importInput.current.value = "";
+    if (!file) return;
+    if (file.size > MAX_IMPORT_BYTES) {
+      toast.error(t(`${K}.import.errors.too_big`));
+      return;
+    }
+    setImportBusy(true);
+    try {
+      const { towers, skipped } = parseTowerFile(await file.text());
+      const n = Object.keys(towers).length;
+      if (n === 0) toast.error(t(`${K}.import.errors.invalid_import`));
+      else if (n > MAX_SAVED_TOWERS) toast.error(t(`${K}.import.errors.too_many`, { max: MAX_SAVED_TOWERS }));
+      else {
+        const r = await tm.importTowers(towers);
+        if (!r.ok) toast.error(t(`${K}.import.errors.${r.code}`, { max: MAX_SAVED_TOWERS, defaultValue: t(`${K}.toast.save_failed`) }));
+        else if (r.added === 0) toast.error(t(`${K}.import.errors.all_kept`));
+        else toast.success(t(`${K}.import.done`, { n: r.added, skipped: skipped + r.kept }));
+      }
+    } catch {
+      toast.error(t(`${K}.import.errors.invalid_import`));
+    } finally {
+      setImportBusy(false);
+    }
+  };
+  const removeImport = async () => {
+    setImportBusy(true);
+    const r = await tm.clearImport();
+    setImportBusy(false);
+    if (r.ok) toast.success(t(`${K}.import.removed`));
+    else toast.error(t(`${K}.toast.save_failed`));
   };
   const resetTower = async () => {
     if (!key) return;
@@ -330,7 +399,7 @@ export default function TowerMapComponent() {
   };
   const acceptEstimate = async () => {
     if (!shownEstimate) return;
-    if (await placeTower(shownEstimate.at)) setEstimate(null);
+    if (await placeTower(shownEstimate.at, "unwired")) setEstimate(null);
   };
   const [unwiredDraft, setUnwiredDraft] = useState("");
   const saveUnwired = async () => {
@@ -518,6 +587,32 @@ export default function TowerMapComponent() {
             ) : null}
             {modeHint ? <p className="text-on-surface-variant text-sm text-pretty">{modeHint}</p> : null}
           </div>
+          {mode === "move_tower" && key ? (
+            <form
+              className="flex flex-wrap items-center gap-2.5"
+              onSubmit={(e) => {
+                e.preventDefault();
+                void placePasted();
+              }}
+            >
+              <Input
+                value={coordDraft}
+                onChange={(e) => setCoordDraft(e.target.value)}
+                autoComplete="off"
+                spellCheck={false}
+                placeholder="54.68720, 25.27970"
+                aria-label={t(`${K}.paste.label`)}
+                aria-invalid={coordDraft.trim() !== "" && !pasted}
+                className="h-9 w-full max-w-72 text-sm"
+              />
+              <Button type="submit" size="action" variant="tonal-neutral" disabled={!pasted}>
+                {t(`${K}.paste.save`)}
+              </Button>
+              <p className="text-on-surface-variant w-full text-sm text-pretty">
+                {t(coordDraft.trim() !== "" && !pasted ? `${K}.paste.invalid` : `${K}.paste.label`)}
+              </p>
+            </form>
+          ) : null}
           {shownEstimate ? (
             <div className="bg-surface-container flex flex-col gap-3 rounded-tile p-4" role="status">
               <p className="text-sm text-pretty">
@@ -572,10 +667,24 @@ export default function TowerMapComponent() {
               <p className="text-on-surface-variant text-sm">{t(`${K}.serving.no_cell`)}</p>
             ) : (
               <>
-                <Row label={t(`${K}.serving.tower`)} value={`${idLabel} ${servingId} · ${data?.network?.carrier || `${mcc}-${mnc}`}`} />
+                <Row label={t(`${K}.serving.tower`)}>
+                  <span className="flex min-w-0 items-center gap-1">
+                    <span className={ROW_VALUE}>{`${idLabel} ${servingId} · ${data?.network?.carrier || `${mcc}-${mnc}`}`}</span>
+                    <Button
+                      type="button"
+                      variant="ghost"
+                      size="icon-sm"
+                      className="-my-2 -mr-2 shrink-0"
+                      aria-label={t(`${K}.serving.copy_id`, { type: idLabel })}
+                      onClick={() => void copyId()}
+                    >
+                      <MaterialSymbol name="content_copy" size={16} />
+                    </Button>
+                  </span>
+                </Row>
                 <Row label={t(`${K}.serving.position`)}>
-                  <Badge variant={source === "yours" ? "success" : source === "database" ? "info" : "warning"}>
-                    <MaterialSymbol name={source === "yours" ? "check_circle" : source === "database" ? "info" : "warning"} size={12} />
+                  <Badge variant={source === "yours" ? "success" : source === "missing" ? "warning" : "info"}>
+                    <MaterialSymbol name={source === "yours" ? "check_circle" : source === "missing" ? "warning" : "info"} size={12} />
                     {t(`${K}.serving.source.${source}`)}
                   </Badge>
                 </Row>
@@ -605,7 +714,7 @@ export default function TowerMapComponent() {
                 ) : null}
                 {mcc !== null && mnc !== null ? (
                   <a
-                    href={cellMapperUrl(mcc, mnc, towerAt ?? home ?? { lat: 55.17, lon: 23.88 }, radio === "N")}
+                    href={cellMapperUrl(mcc, mnc, radio === "N", towerAt, country)}
                     target="_blank"
                     rel="noopener noreferrer"
                     className="text-primary-on-surface inline-flex items-center gap-1 pt-2 text-sm font-medium underline-offset-4 hover:underline"
@@ -636,7 +745,24 @@ export default function TowerMapComponent() {
                 <MaterialSymbol name={tm.isUpdating ? "progress_activity" : "download"} size={18} className={tm.isUpdating ? "motion-safe:animate-spin" : undefined} />
                 {tm.isUpdating ? t(`${K}.db.updating`) : db ? t(`${K}.db.update`) : t(`${K}.db.download`)}
               </Button>
+              <input
+                ref={importInput}
+                type="file"
+                accept=".csv,.json,.txt,text/csv,application/json"
+                className="hidden"
+                onChange={(e) => void importFile(e.target.files?.[0])}
+              />
+              <Button type="button" size="action" variant="tonal-neutral" disabled={importBusy} onClick={() => importInput.current?.click()}>
+                <MaterialSymbol name="add" size={18} />
+                {t(`${K}.import.action`)}
+              </Button>
+              {imported > 0 ? (
+                <Button type="button" size="action" variant="ghost" disabled={importBusy} onClick={() => void removeImport()}>
+                  {t(`${K}.import.remove`, { n: imported })}
+                </Button>
+              ) : null}
             </div>
+            <p className="text-on-surface-variant pt-1 text-xs text-pretty">{t(`${K}.import.hint`)}</p>
             <p className="text-on-surface-variant pt-1 text-xs text-pretty">{t(`${K}.db.coverage_note`)}</p>
             <p className="text-on-surface-variant text-xs">{tm.state?.attribution}</p>
             <div className={cn(ROW, "mt-3")}>

@@ -133,9 +133,10 @@ outages=$({ [ -s "$OUTAGES" ] && cat "$OUTAGES"; [ -n "$open_since" ] && printf 
         a = $1 + 0; b = $2 + 0; if (a < s + 0) a = s + 0; if (b > e + 0) b = e + 0; n++; d += b - a }
     END { printf "{\"count\":%d,\"down_s\":%d}", n, d }')
 
+# No jq regex functions (test, sub, ...): the modem's jq is built without them.
 log='[]'
 [ -s "$NETLOG" ] && log=$(jq -R -s -c --argjson s "$start" --argjson e "$now" '[split("\n")[] | split("|")
-    | select(length >= 3 and (.[0] | test("^[0-9]+$"))) | {at: (.[0] | tonumber), kind: .[1], f: .[2:]}
+    | select(length >= 3) | {at: (.[0] | tonumber? // null), kind: .[1], f: .[2:]} | select(.at != null)
     | select(.at >= $s and .at <= $e and (.f[1] != "first"))]' "$NETLOG" 2>/dev/null)
 [ -n "$log" ] || log='[]'
 log_since=null

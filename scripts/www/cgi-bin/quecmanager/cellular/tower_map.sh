@@ -8,7 +8,8 @@
 #   POST save_unwired {token} | clear_unwired   the user's Unwired Labs key (else the OpenCelliD key is tried)
 #   POST lookup_tower {radio,mcc,mnc,tac,cell,pci}   ask Unwired Labs where one cell is; stores nothing
 #   POST save_home {lat,lon} | clear_home
-#   POST set_override {key,lat,lon} | clear_override {key}   key = <mcc>-<mnc>-<enb>
+#   POST set_override {key,lat,lon[,src]} | clear_override {key}   key = <mcc>-<mnc>-<L|N>-<enb or gnb>
+#   POST import_overrides {towers:{key:{lat,lon}}} | clear_import   the user's own list, parsed in the browser
 # See docs/reference/tower-map.md.
 
 qlog_init "cgi_tower_map"
@@ -89,17 +90,21 @@ conf_json() {
     printf '%s' "$_c"
 }
 
-# conf_write <jq filter> [jq args...] — atomic merge-write of the config.
+# conf_write <jq filter> [jq args...] — atomic merge-write of the config; no change, no write.
 conf_write() {
     _filter="$1"; shift
     _cur=$(conf_json)
     mkdir -p "$(dirname "$CONF")" 2>/dev/null
-    if ! printf '%s' "$_cur" | jq -c "$@" "$_filter" > "${CONF}.tmp" 2>/dev/null; then
-        rm -f "${CONF}.tmp"
-        return 1
-    fi
+    _new=$(printf '%s' "$_cur" | jq -c "$@" "$_filter" 2>/dev/null) && [ -n "$_new" ] || return 1
+    [ "$_new" = "$_cur" ] && [ -f "$CONF" ] && return 0
+    printf '%s\n' "$_new" > "${CONF}.tmp" 2>/dev/null || { rm -f "${CONF}.tmp"; return 1; }
     mv "${CONF}.tmp" "$CONF"
 }
+
+# Saved positions in all, by hand and imported.
+MAX_OVERRIDES=500
+# A key without its radio, as versions before v0.1.20-eu.16 wrote it.
+old_key() { printf '%s' "$1" | sed 's/-[LN]-/-/'; }
 
 # valid_coord <lat> <lon> — finite decimal degrees in range.
 valid_coord() {
@@ -113,10 +118,12 @@ valid_coord() {
 valid_mcc() { case "$1" in [2-7][0-9][0-9]) return 0 ;; esac; return 1; }
 
 valid_key() {
-    case "$1" in
+    # With the radio, or without it from a page that was open during the update.
+    case "$1" in *-L-*) _k="${1%%-L-*}-${1#*-L-}" ;; *-N-*) _k="${1%%-N-*}-${1#*-N-}" ;; *) _k="$1" ;; esac
+    case "$_k" in
         *[!0-9-]*|'') return 1 ;;
     esac
-    _m="${1%%-*}"; _r="${1#*-}"; _n="${_r%%-*}"; _e="${_r#*-}"
+    _m="${_k%%-*}"; _r="${_k#*-}"; _n="${_r%%-*}"; _e="${_r#*-}"
     valid_mcc "$_m" || return 1
     case "$_n" in ''|*[!0-9]*|????*) return 1 ;; esac
     case "$_e" in ''|*[!0-9]*|???????????*) return 1 ;; esac
@@ -349,22 +356,60 @@ case "$ACTION" in
         ;;
 
     set_override)
-        key=$(p_str key); lat=$(p_str lat); lon=$(p_str lon)
-        valid_key "$key" || { cgi_error "invalid_key" "key must be <mcc>-<mnc>-<enb>"; exit 0; }
+        key=$(p_str key); lat=$(p_str lat); lon=$(p_str lon); src=$(p_str src)
+        valid_key "$key" || { cgi_error "invalid_key" "key must be <mcc>-<mnc>-<L|N>-<id>"; exit 0; }
+        case "$src" in ''|unwired) ;; *) cgi_error "invalid_source" "Unknown source"; exit 0 ;; esac
+        old=$(old_key "$key")
         valid_coord "$lat" "$lon" || { cgi_error "invalid_coord" "lat/lon out of range"; exit 0; }
-        n=$(conf_json | jq -r '(.overrides // {}) | length')
-        if [ "${n:-0}" -ge 500 ] && [ "$(conf_json | jq -r --arg k "$key" '(.overrides // {}) | has($k)')" != "true" ]; then
-            cgi_error "too_many" "At most 500 tower corrections can be saved"; exit 0
+        n=$(conf_json | jq -r --arg k "$key" --arg old "$old" '(.overrides // {}) | del(.[$k], .[$old]) | length')
+        if [ "${n:-0}" -ge "$MAX_OVERRIDES" ]; then
+            cgi_error "too_many" "At most $MAX_OVERRIDES tower positions can be saved"; exit 0
         fi
-        conf_write '.overrides = ((.overrides // {}) + {($k): {lat: ($a|tonumber), lon: ($o|tonumber)}})' \
-            --arg k "$key" --arg a "$lat" --arg o "$lon" || { cgi_error "write_failed" "Could not save"; exit 0; }
+        conf_write '.overrides = ((.overrides // {}) | del(.[$old])
+            + {($k): ({lat: ($a|tonumber), lon: ($o|tonumber)} + if $s == "" then {} else {src: $s} end)})' \
+            --arg k "$key" --arg old "$old" --arg a "$lat" --arg o "$lon" --arg s "$src" || { cgi_error "write_failed" "Could not save"; exit 0; }
         cgi_success
         ;;
 
     clear_override)
         key=$(p_str key)
-        valid_key "$key" || { cgi_error "invalid_key" "key must be <mcc>-<mnc>-<enb>"; exit 0; }
-        conf_write '.overrides = ((.overrides // {}) | del(.[$k]))' --arg k "$key" \
+        valid_key "$key" || { cgi_error "invalid_key" "key must be <mcc>-<mnc>-<L|N>-<id>"; exit 0; }
+        conf_write '.overrides = ((.overrides // {}) | del(.[$k], .[$old]))' --arg k "$key" --arg old "$(old_key "$key")" \
+            || { cgi_error "write_failed" "Could not save"; exit 0; }
+        cgi_success
+        ;;
+
+    import_overrides)
+        list=$(mktemp /tmp/qmanager_towers.XXXXXX 2>/dev/null) || { cgi_error "write_failed" "No temp space"; exit 0; }
+        trap 'rm -f "$list"' EXIT
+        # Every entry must be sound; the page has already left out the rows it could not read.
+        # No jq regex functions (test, sub, ...): the modem's jq is built without them.
+        printf '%s' "$POST_DATA" | jq -c '
+            def num($n): length > 0 and length <= $n and (explode | all(. >= 48 and . <= 57)) and (. == "0" or .[0:1] != "0");
+            def key_ok: split("-") | length == 4 and (.[0] | num(3) and . >= "200" and . < "800") and (.[1] | num(3))
+                and (.[2] == "L" or .[2] == "N") and (.[3] | num(10) and . != "0");
+            .towers | if type == "object" and length > 0 and all(to_entries[];
+                (.key | key_ok)
+                and (.value | type == "object" and (.lat | type) == "number" and (.lon | type) == "number"
+                    and .lat >= -90 and .lat <= 90 and .lon >= -180 and .lon <= 180))
+            then map_values({lat, lon, src: "import"}) else error("bad") end' > "$list" 2>/dev/null \
+            || { cgi_error "invalid_import" "The list of towers could not be read"; exit 0; }
+        # A tower the user placed stays; an earlier import of the same tower is replaced.
+        fresh='def fresh($old): with_entries(select((.key | split("-") | "\(.[0])-\(.[1])-\(.[3])") as $o
+            | $old[$o] == null and (($old[.key] // {src: "import"}).src == "import")));'
+        res=$(conf_json | jq -c --slurpfile l "$list" "$fresh"' (.overrides // {}) as $old | ($l[0] | fresh($old)) as $f
+            | {success: true, added: ($f | length), kept: (($l[0] | length) - ($f | length)), total: ($old + $f | length)}' 2>/dev/null)
+        [ -n "$res" ] || { cgi_error "write_failed" "Could not save"; exit 0; }
+        if [ "$(printf '%s' "$res" | jq -r '.total')" -gt "$MAX_OVERRIDES" ]; then
+            cgi_error "too_many" "At most $MAX_OVERRIDES tower positions can be saved"; exit 0
+        fi
+        conf_write "$fresh"' (.overrides // {}) as $old | .overrides = $old + ($l[0] | fresh($old))' --slurpfile l "$list" \
+            || { cgi_error "write_failed" "Could not save"; exit 0; }
+        printf '%s\n' "$res"
+        ;;
+
+    clear_import)
+        conf_write '.overrides = ((.overrides // {}) | with_entries(select(.value.src != "import")))' \
             || { cgi_error "write_failed" "Could not save"; exit 0; }
         cgi_success
         ;;

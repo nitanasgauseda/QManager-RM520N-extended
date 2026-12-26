@@ -2838,14 +2838,17 @@
       "source": {
         "yours": "你的修正",
         "database": "來自資料庫",
-        "missing": "不在資料庫中"
+        "missing": "不在資料庫中",
+        "unwired": "Unwired Labs 估算",
+        "import": "你匯入的檔案"
       },
       "agreement": {
         "agrees": "與測量一致",
         "off": "與測量不符"
       },
       "off_hint": "數據機測得的距離與地圖不同，資料庫中的位置可能有誤。切換到衛星視圖，在虛線圓環附近找到鐵塔，並將基地台移到其上。",
-      "cellmapper": "在 CellMapper 上查看"
+      "cellmapper": "在 CellMapper 上查看",
+      "copy_id": "複製 {{type}} 編號"
     },
     "db": {
       "title": "基地台資料庫",
@@ -2887,7 +2890,9 @@
       "db_updated": "基地台資料庫已更新。",
       "save_failed": "儲存失敗，請重試。",
       "key_saved": "OpenCelliD 金鑰已儲存。",
-      "key_removed": "OpenCelliD 金鑰已移除。"
+      "key_removed": "OpenCelliD 金鑰已移除。",
+      "id_copied": "基地台編號已複製。",
+      "copy_failed": "無法複製。"
     },
     "condition": {
       "load_failed_title": "無法載入基地台地圖",
@@ -2943,6 +2948,24 @@
         "no_curl": "尋找需要 curl，而此數據機沒有。",
         "write_failed": "無法在數據機上準備尋找。",
         "invalid_cell": "數據機尚未完整回報此細胞。請稍後再試。"
+      }
+    },
+    "paste": {
+      "label": "或貼上基地台座標，或完整的地圖連結。",
+      "save": "儲存位置",
+      "invalid": "找不到座標。範例：54.68720, 25.27970。地圖短網址需要先開啟。"
+    },
+    "import": {
+      "action": "匯入我的基地台",
+      "remove": "移除已匯入的基地台：{{n}}",
+      "hint": "你自己的清單，CSV 或 JSON：欄位 mcc、mnc、radio（LTE 或 NR）、enb、lat、lon。手動放置的基地台會保留。",
+      "done": "已匯入基地台：{{n}}。已略過：{{skipped}}。",
+      "removed": "已移除匯入的基地台。",
+      "errors": {
+        "invalid_import": "無法從此檔案讀取任何基地台。請檢查欄位名稱。",
+        "too_many": "最多可儲存 {{max}} 個基地台位置。請縮短清單。",
+        "too_big": "檔案大於 5 MB。請縮短清單。",
+        "all_kept": "未匯入任何內容：這些基地台你都已手動放置。"
       }
     }
   },

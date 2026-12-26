@@ -94,7 +94,7 @@ def r6: . * 1000000 | round / 1000000;
       .["\($t.r)|\($t.m)|\($t.e)"] = {lat: $t.la, lon: $t.lo, g: ($t.g // 0)})) as $tix
 # A tower position: the user correction first, then the database.
 | def tower($r; $enb):
-    ([$mncs[] as $m | ($ov["\($mccn)-\($m)-\($enb)"]) as $o
+    ([$mncs[] as $m | ($ov["\($mccn)-\($m)-\($r)-\($enb)"] // $ov["\($mccn)-\($m)-\($enb)"]) as $o
         | select($o != null and ($o.lat | type) == "number" and ($o.lon | type) == "number")
         | {lat: $o.lat, lon: $o.lon, g: 0, source: "correction"}] | .[0]) as $c
     | if $c != null then $c

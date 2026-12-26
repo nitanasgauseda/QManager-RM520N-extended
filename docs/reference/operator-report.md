@@ -22,4 +22,5 @@
 - **Cell settings** are compared by Cell Guard per cell id: TAC, PCI, channel, LTE bandwidth index (field 7 of `cell_guard_known`, empty before eu.13). A reading without a value keeps the known one. In NSA this is the LTE anchor; the 5G carrier's own settings are not tracked. The report joins the history to these cells by eNB, PCI and band; two known cells behind one key show no settings. A TAC change is one line, not also a Cell Guard warning.
 - **A source that is switched off shows "Off", not 0:** signal history, public IP check, Cell Guard.
 - The public address is stored in `netlog` to compare it after a reboot, but the CGI does not return it.
+- The CGI reads `netlog` without jq regex functions: the modem's jq has none, and until eu.16 one `test()` there left the list and its counters empty.
 - Uninstall removes `netlog` with the `sighist` directory.

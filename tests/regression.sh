@@ -1,11 +1,20 @@
 #!/bin/bash
 # Regression tests for the parts corrected in v0.1.20-eu.12 and the operator report of eu.13. Off-device: loads the shipped libraries,
 # changes nothing outside a temporary folder and runs no worker, no systemctl and no AT command.
-#   bash tests/regression.sh        (needs jq and busybox)
+#   bash tests/regression.sh        (needs jq and busybox; bun for the Tower Map page)
 cd "$(dirname "$0")/.." || exit 1
 L="$PWD/scripts/usr/lib/qmanager"
 T=$(mktemp -d) || exit 1
 trap 'rm -rf "${T:?}"' EXIT
+# The modem's jq is built without regular expressions: a filter that uses one gets no answer here either.
+jq_real=$(command -v jq) || exit 1
+mkdir "$T/bin"; cat > "$T/bin/jq" <<J
+#!/bin/bash
+re='(^|[^A-Za-z0-9_\$.])(test|match|capture|scan|splits|sub|gsub|ascii)\('
+for a in "\$@"; do [[ "\$a" =~ \$re ]] && { echo "jq was compiled without ONIGURUMA" >&2; exit 5; }; done
+exec "$jq_real" "\$@"
+J
+chmod +x "$T/bin/jq"; PATH="$T/bin:$PATH"
 pass=0; fail=0
 is() { if [ "$2" = "$3" ]; then pass=$((pass + 1)); else fail=$((fail + 1)); printf 'FAIL %s: got [%s], expected [%s]\n' "$1" "$2" "$3"; fi; }
 # One function of a library, without the library's own start-up code.
@@ -119,7 +128,82 @@ is "own downloads are not congestion" "$(echo "$own" | jq -c '[.latency.hours[] 
 is "a busy evening is still seen"  "$(rep 24h "$T/slow" | jq -c '[.latency.hours[] | select(.slow)] | length')" 5
 is "bands of one eNB kept apart"  "$(echo "$own" | jq -c '[.cells[] | select(.radio == "L") | [.band, .channel, .bw]] | sort')" '[["B1",300,5],["B3",1348,3]]'
 is "a band change is a cell change" "$(echo "$own" | jq '.stats.anchor_changes > 0')" true
+mkdir -p "$T/h"; printf '%s|cell|230010|58882561|bw|3|5\nbad|line|x\n%s|ip|192.0.2.2\n' "$((now - 500))" "$((now - 400))" > "$T/h/netlog"
+is "the change log is listed"     "$(rep 24h "$T/buf" | jq -c '[.counts.cell, .counts.ip, (.events | map(.kind))]')" '[1,1,["ip","cell"]]'
 is "a bad period is refused"      "$(rep 9h "$T/buf")" "invalid_range"
+
+# --- Tower Map -------------------------------------------------------------------------
+cat > "$T/cgi2.sh" <<'B'
+qlog_init() { :; }; qlog_warn() { :; }; cgi_headers() { :; }; cgi_handle_options() { :; }
+cgi_error() { echo "$1"; }; cgi_success() { echo ok; }; cgi_read_post() { POST_DATA=$(cat); }
+B
+sed "s|/usr/lib/qmanager/cgi_base.sh|$T/cgi2.sh|; s|/usr/lib/qmanager/downloader.sh|$L/downloader.sh|" scripts/www/cgi-bin/quecmanager/cellular/tower_map.sh > "$T/tower.sh"
+tw() { printf '%s' "$1" | env REQUEST_METHOD=POST QM_TOWER_CONF="$T/tw.json" QM_TOWER_DB_DIR="$T/twdb" busybox ash "$T/tower.sh"; }
+ov() { jq -cS '.overrides' "$T/tw.json"; }
+before='{"home":{"lat":54.1,"lon":25.1},"overrides":{"246-1-500":{"lat":55,"lon":24},"246-1-600":{"lat":55.5,"lon":24.5}}}'
+echo "$before" > "$T/tw.json"
+mkdir -p "$T/twdb"
+echo '{"mcc":246,"towers":[{"r":"N","m":1,"e":700,"la":54.7,"lo":25.2}]}' > "$T/twdb/246.json"
+guard() { bash -c "CG_TOWER_CONF='$T/tw.json' CG_TOWER_DIR='$T/twdb'; $(fn cell_guard.sh _cg_tower_pos; fn cell_guard.sh _cg_in_db)
+_cg_tower_pos 246 1 $1 $2; _cg_in_db 246 1 $1 $2 && echo ' known'"; }
+is "an old correction still counts" "$(guard L 500)" "55 24 known"
+is "a 5G tower gets its own key"  "$(tw '{"action":"set_override","key":"246-1-N-600","lat":"56","lon":"23"}'; ov)" 'ok
+{"246-1-500":{"lat":55,"lon":24},"246-1-N-600":{"lat":56,"lon":23}}'
+tw '{"action":"set_override","key":"246-1-L-600","lat":"57","lon":"22","src":"unwired"}' > /dev/null
+is "4G and 5G with one number"    "$(guard L 600)|$(guard N 600)" "57 22 known|56 23 known"
+is "reset of one leaves the other" "$(tw '{"action":"clear_override","key":"246-1-L-600"}'; guard L 600; guard N 600)" "ok
+56 23 known"
+is "reset drops the old key too"  "$(tw '{"action":"clear_override","key":"246-1-L-500"}'; ov)" 'ok
+{"246-1-N-600":{"lat":56,"lon":23}}'
+echo "$before" > "$T/tw.json"
+list='{"action":"import_overrides","towers":{"246-1-L-500":{"lat":1,"lon":1},"246-1-L-900":{"lat":54,"lon":25},"246-1-N-901":{"lat":54,"lon":26}}}'
+is "import keeps your own towers" "$(tw "$list"; jq -c '[.home.lat, (.overrides | length), .overrides["246-1-500"].lat, .overrides["246-1-L-900"].src]' "$T/tw.json")" '{"success":true,"added":2,"kept":1,"total":4}
+[54.1,4,55,"import"]'
+touch -d '2020-01-01' "$T/tw.json"; tw "$list" > /dev/null
+is "the same import writes nothing" "$(date -r "$T/tw.json" +%Y)" 2020
+is "imported towers removed"      "$(tw '{"action":"clear_import"}'; jq -c . "$T/tw.json")" "ok
+$before"
+for bad in '{"246-01-L-1":{"lat":1,"lon":1}}' '{"246-1-X-1":{"lat":1,"lon":1}}' '{"246-1-1":{"lat":1,"lon":1}}' '{"946-1-L-1":{"lat":1,"lon":1}}' '{"246-1-L-1;x":{"lat":1,"lon":1}}' '{"246-1-L-1":{"lat":91,"lon":1}}' '{"246-1-L-1":{"lat":"1","lon":1}}' '{}' '[]' 'null'; do
+    is "bad import refused: $bad" "$(tw "{\"action\":\"import_overrides\",\"towers\":$bad}"; jq -c . "$T/tw.json")" "invalid_import
+$before"
+done
+many() { jq -nc --argjson n "$1" '{action: "import_overrides", towers: ([range(1; $n + 1) | {key: "246-1-L-\(. + 1000)", value: {lat: 54.123456, lon: 25.123456}}] | from_entries)}'; }
+is "more than 500 refused whole"  "$(tw "$(many 499)"; jq -c . "$T/tw.json")" "too_many
+$before"
+is "500 in all fit"               "$(tw "$(many 498)" | jq -c '[.added, .total]')" "[498,500]"
+is "and the page still loads them" "$(env REQUEST_METHOD=GET QUERY_STRING= QM_TOWER_CONF="$T/tw.json" QM_TOWER_DB_DIR="$T/twdb" QM_TOWER_SCAN_TMP=/nonexistent busybox ash "$T/tower.sh" | jq '.overrides | length')" 500
+is "a full list refuses one more" "$(tw '{"action":"set_override","key":"246-1-L-7","lat":"1","lon":"1"}')" too_many
+is "but still moves a saved one"  "$(tw '{"action":"set_override","key":"246-1-L-500","lat":"1","lon":"1"}')" ok
+if command -v bun >/dev/null 2>&1; then
+    cat > "$T/geo.ts" <<J
+import { cellMapperUrl, countryCentre } from "$PWD/lib/tower-geo";
+import { parseCoordinates as c, parseTowerFile as f } from "$PWD/lib/tower-import";
+const out = (n: string, v: unknown) => console.log(n + "=" + JSON.stringify(v));
+const idx = { mcc: 246, generated: "", built: 0, towers: [54, 55, 56].map((la, i) => ({ r: "L", m: 1, e: i, la, lo: 24, c: 1, s: 1, u: 0, g: 0 })) } as never;
+out("url_tower", cellMapperUrl(246, 1, false, { lat: 54.7, lon: 25.2 }, null));
+out("url_country", cellMapperUrl(246, 1, true, null, countryCentre(idx)));
+out("url_none", cellMapperUrl(246, 1, true, null, countryCentre(null)));
+out("coords", ["54.6872, 25.2797", "54,6872 25,2797", "54.6872N 25.2797E", "54°41'13.9\"N 25°16'46.9\"E",
+  "https://www.google.com/maps/place/X/@54.1,25.1,17z/data=!3m1!4b1!4m6!3m5!1s0x0:0x0!8m2!3d54.6872!4d25.2797", "https://www.openstreetmap.org/#map=17/54.6872/25.2797"]
+  .map((s) => { const p = c(s); return p && [p.lat.toFixed(2), p.lon.toFixed(2)].join(); }));
+out("nocoords", ["", "54,6872", "54 25", "95.1234, 25.1234", "0.000, 0.000", "https://maps.app.goo.gl/abc", "https://x/%"].map(c));
+out("csv", f("\ufeffmcc;mnc;radio;enb;lat;lon\r\n246;01;LTE;500;54,5;25,5\r\n246;1;NR;500;55;24\r\n246;1;GSM;5;55;24\r\n246;1;LTE;501;;\r\n"));
+out("ocid", f("radio,mcc,net,area,cell,unit,lon,lat\nLTE,246,1,100,128001,0,25,54\nLTE,246,1,100,128002,0,26,55\n"));
+out("json", f('{"towers":[{"mcc":246,"mnc":1,"gnb":7,"lat":54,"lon":25}]}'));
+out("junk", [f("hello"), f("{bad"), f("[1,2]"), f("")].map((r) => Object.keys(r.towers).length));
+J
+    geo=$(bun run "$T/geo.ts" 2>&1); g() { printf '%s\n' "$geo" | sed -n "s/^$1=//p"; }
+    m='https://www.cellmapper.net/map?MCC=246&MNC=1&type='
+    is "CellMapper: the tower"        "$(g url_tower)" "\"${m}LTE&latitude=54.70000&longitude=25.20000&zoom=15\""
+    is "CellMapper: only the country" "$(g url_country)" "\"${m}NR&latitude=55.0&longitude=24.0&zoom=7\""
+    is "CellMapper: no place at all"  "$(g url_none)" "\"${m}NR\""
+    is "pasted coordinates"           "$(g coords)" "[$(printf '"54.69,25.28",%.0s' 1 2 3 4 5 6 | sed 's/,$//')]"
+    is "no coordinates in there"      "$(g nocoords)" "[null,null,null,null,null,null,null]"
+    is "own list, 4G and 5G apart"    "$(g csv)" '{"towers":{"246-1-L-500":{"lat":54.5,"lon":25.5},"246-1-N-500":{"lat":55,"lon":24}},"skipped":2}'
+    is "sectors of one tower"         "$(g ocid)" '{"towers":{"246-1-L-500":{"lat":54.5,"lon":25.5}},"skipped":0}'
+    is "JSON list"                    "$(g json)" '{"towers":{"246-1-N-7":{"lat":54,"lon":25}},"skipped":0}'
+    is "a wrong file"                 "$(g junk)" "[0,0,0,0]"
+fi
 
 printf '%d passed, %d failed\n' "$pass" "$fail"
 [ "$fail" -eq 0 ]

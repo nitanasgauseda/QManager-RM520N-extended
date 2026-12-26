@@ -2838,14 +2838,17 @@
       "source": {
         "yours": "你的修正",
         "database": "来自数据库",
-        "missing": "不在数据库中"
+        "missing": "不在数据库中",
+        "unwired": "Unwired Labs 估算",
+        "import": "你导入的文件"
       },
       "agreement": {
         "agrees": "与测量一致",
         "off": "与测量不符"
       },
       "off_hint": "调制解调器测得的距离与地图不同，数据库中的位置可能有误。切换到卫星视图，在虚线圆环附近找到铁塔，并将基站移到其上。",
-      "cellmapper": "在 CellMapper 上查看"
+      "cellmapper": "在 CellMapper 上查看",
+      "copy_id": "复制 {{type}} 编号"
     },
     "db": {
       "title": "基站数据库",
@@ -2887,7 +2890,9 @@
       "db_updated": "基站数据库已更新。",
       "save_failed": "保存失败，请重试。",
       "key_saved": "OpenCelliD 密钥已保存。",
-      "key_removed": "OpenCelliD 密钥已移除。"
+      "key_removed": "OpenCelliD 密钥已移除。",
+      "id_copied": "基站编号已复制。",
+      "copy_failed": "无法复制。"
     },
     "condition": {
       "load_failed_title": "无法加载基站地图",
@@ -2943,6 +2948,24 @@
         "no_curl": "查找需要 curl，而此调制解调器没有。",
         "write_failed": "无法在调制解调器上准备查找。",
         "invalid_cell": "调制解调器尚未完整报告此小区。请稍后重试。"
+      }
+    },
+    "paste": {
+      "label": "或粘贴基站坐标，或完整的地图链接。",
+      "save": "保存位置",
+      "invalid": "未找到坐标。示例：54.68720, 25.27970。地图短链接需要先打开。"
+    },
+    "import": {
+      "action": "导入我的基站",
+      "remove": "移除已导入的基站：{{n}}",
+      "hint": "你自己的列表，CSV 或 JSON：列名 mcc、mnc、radio（LTE 或 NR）、enb、lat、lon。手动放置的基站会保留。",
+      "done": "已导入基站：{{n}}。已跳过：{{skipped}}。",
+      "removed": "已移除导入的基站。",
+      "errors": {
+        "invalid_import": "无法从此文件读取任何基站。请检查列名。",
+        "too_many": "最多可保存 {{max}} 个基站位置。请缩短列表。",
+        "too_big": "文件大于 5 MB。请缩短列表。",
+        "all_kept": "未导入任何内容：这些基站你都已手动放置。"
       }
     }
   },

@@ -2838,14 +2838,17 @@
       "source": {
         "yours": "Votre correction",
         "database": "Depuis la base de données",
-        "missing": "Absente de la base de données"
+        "missing": "Absente de la base de données",
+        "unwired": "Estimation d'Unwired Labs",
+        "import": "Votre fichier importé"
       },
       "agreement": {
         "agrees": "Correspond à la mesure",
         "off": "Ne correspond pas"
       },
       "off_hint": "Le modem mesure une distance différente de celle de la carte, la position de la base de données est donc probablement erronée. Passez en Satellite, repérez le mât près du cercle en pointillés et déplacez la tour dessus.",
-      "cellmapper": "Vérifier sur CellMapper"
+      "cellmapper": "Vérifier sur CellMapper",
+      "copy_id": "Copier le numéro {{type}}"
     },
     "db": {
       "title": "Base de données des tours",
@@ -2887,7 +2890,9 @@
       "db_updated": "Base de données des tours mise à jour.",
       "save_failed": "Impossible d'enregistrer. Réessayez.",
       "key_saved": "Clé OpenCelliD enregistrée.",
-      "key_removed": "Clé OpenCelliD supprimée."
+      "key_removed": "Clé OpenCelliD supprimée.",
+      "id_copied": "Numéro de la tour copié.",
+      "copy_failed": "Impossible de copier."
     },
     "condition": {
       "load_failed_title": "Impossible de charger la carte des tours",
@@ -2943,6 +2948,24 @@
         "no_curl": "La recherche nécessite curl, absent de ce modem.",
         "write_failed": "La recherche n'a pas pu être préparée sur le modem.",
         "invalid_cell": "Le modem ne décrit pas encore entièrement cette cellule. Réessayez dans un instant."
+      }
+    },
+    "paste": {
+      "label": "Ou collez les coordonnées de la tour ou un lien de carte complet.",
+      "save": "Enregistrer la position",
+      "invalid": "Aucune coordonnée trouvée. Exemple : 54.68720, 25.27970. Un lien court doit d'abord être ouvert."
+    },
+    "import": {
+      "action": "Importer mes tours",
+      "remove": "Supprimer les tours importées: {{n}}",
+      "hint": "Votre propre liste, CSV ou JSON : colonnes mcc, mnc, radio (LTE ou NR), enb, lat, lon. Les tours placées à la main sont conservées.",
+      "done": "Tours importées : {{n}}. Ignorées : {{skipped}}.",
+      "removed": "Tours importées supprimées.",
+      "errors": {
+        "invalid_import": "Aucune tour n'a pu être lue dans ce fichier. Vérifiez les noms des colonnes.",
+        "too_many": "Au plus {{max}} positions de tours peuvent être enregistrées. Raccourcissez la liste.",
+        "too_big": "Le fichier dépasse 5 Mo. Raccourcissez la liste.",
+        "all_kept": "Rien n'a été importé : vous avez déjà placé toutes ces tours à la main."
       }
     }
   },
