@@ -25,7 +25,8 @@ for name in $(jq -r 'keys_unsorted[]' "$here/regions.json"); do
     [ "$(md5sum "$pbf" | cut -d' ' -f1)" = "$sum" ] || { echo "$name: the download is damaged" >&2; exit 1; }
     osmium tags-filter --no-progress -O -o "$work/$name.f.pbf" "$pbf" \
         nwr/communication:mobile_phone nwr/communication:gsm nwr/communication:umts nwr/communication:lte nwr/communication:nr \
-        nwr/communication:2G nwr/communication:3G nwr/communication:4G nwr/communication:5G nwr/communication:4g nwr/communication:5g
+        nwr/communication:2G nwr/communication:3G nwr/communication:4G nwr/communication:5G nwr/communication:4g nwr/communication:5g \
+        nwr/tower:type=communication
     osmium export --no-progress -O -f geojsonseq --add-unique-id=type_id -o "$work/$name.geojsonseq" "$work/$name.f.pbf"
     printf '%s\n' "$date" > "$work/$name.date"
     rm -f "${work:?}/${name:?}.osm.pbf" "${work:?}/${name:?}.f.pbf"

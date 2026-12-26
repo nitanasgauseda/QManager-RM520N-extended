@@ -28,6 +28,13 @@ def is_mobile(t):
     return any(TECH.match(v) for v in main) or any(t.get("communication:" + k) == "yes" for k in TECH_KEYS)
 
 
+def is_comms(t):
+    """A communication tower nobody has tagged as mobile: worth a look, never a match by itself."""
+    if any(t.get(k, "no") != "no" for k in GONE) or t.get("man_made") not in ("mast", "tower", "communications_tower"):
+        return False
+    return t.get("tower:type") == "communication" and t.get("communication:mobile_phone") is None
+
+
 def bindings(t):
     """Radio identities stated outright: one network, its eNB numbers. Several networks on one object say nothing."""
     mcc, mnc = t.get("MCC", "").strip(), t.get("MNC", "").strip()
@@ -56,13 +63,16 @@ def osm_id(fid):
 
 def site(f):
     t = f["properties"]
-    if not is_mobile(t):
+    mobile = is_mobile(t)
+    if not mobile and not is_comms(t):
         return None
     pts = list(points(f["geometry"]["coordinates"]))
     lon = (min(p[0] for p in pts) + max(p[0] for p in pts)) / 2
     lat = (min(p[1] for p in pts) + max(p[1] for p in pts)) / 2
     s = {"osm": osm_id(str(f["id"])), "lat": round(lat, 6), "lon": round(lon, 6),
-         "geometry": "point" if f["geometry"]["type"] == "Point" else "centre", "bindings": bindings(t)}
+         "geometry": "point" if f["geometry"]["type"] == "Point" else "centre", "bindings": bindings(t) if mobile else []}
+    if not mobile:
+        s["maybe"] = True
     op = (t.get("operator") or "").strip()
     if op:
         s["op"] = op[:60]
@@ -164,7 +174,7 @@ def main():
             entries.append({"region": part, "source": name, "mcc": cfg["mcc"], "bbox": [round(v, 4) for v in b],
                             "date": date, "sites": len(inside), "size": len(gz), "raw": len(raw), "sha256": sha, "file": fn})
         ids = [b for s in rows for b in s["bindings"]]
-        print(f"{name}: {len(rows)} masts, {sum('op' in s for s in rows)} with an operator, {len(ids)} eNB numbers, "
+        print(f"{name}: {len(rows)} masts, {sum('maybe' in s for s in rows)} of them not tagged as mobile, {sum('op' in s for s in rows)} with an operator, {len(ids)} eNB numbers, "
               f"{sum('dup' in b for b in ids)} of them ambiguous, date {date}")
     cat = {"schema": SCHEMA, "attribution": "© OpenStreetMap contributors, ODbL 1.0", "regions": entries}
     (out / "catalog.json").write_text(json.dumps(cat, separators=(",", ":"), ensure_ascii=False) + "\n", encoding="utf-8")

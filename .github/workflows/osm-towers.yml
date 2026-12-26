@@ -33,12 +33,12 @@ jobs:
       - run: sudo apt-get update -qq && sudo apt-get install -y -qq osmium-tool
       - name: Extracts
         run: bash scripts-dev/osm-towers/fetch.sh ../work ../prev
-      - run: python3 scripts-dev/osm-towers/build.py ../work ../out ../prev
+      - run: python3 scripts-dev/osm-towers/build.py ../work out ../prev
       - uses: actions/upload-artifact@v4
         with:
           name: tower-data
-          path: ../out
+          path: out
           retention-days: 14
       - name: Publish
         if: vars.PUBLISH_TOWER_DATA == 'yes'
-        run: bash scripts-dev/osm-towers/publish.sh ../out ../prev
+        run: bash scripts-dev/osm-towers/publish.sh out ../prev
