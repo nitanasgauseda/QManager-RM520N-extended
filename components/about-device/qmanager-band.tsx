@@ -21,7 +21,7 @@ import { PILL_GLYPH, WIDE } from "./shapes";
 
 const K = "aboutDevice";
 
-const REPO_URL = "https://github.com/dr-dolomite/QManager-RM520N";
+const REPO_URL = "https://github.com/nitanasgauseda/QManager-RM520N-extended";
 const RELEASES_URL = `${REPO_URL}/releases`;
 
 /** Not a key: the licence name is a legal identifier, identical in every locale. */

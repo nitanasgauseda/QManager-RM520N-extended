@@ -42,7 +42,7 @@ const D = "donate";
 
 // Addresses, not copy — none of these is translated. The repo slug mirrors
 // system/update.sh's own GITHUB_REPO, which is the build this device ships from.
-const GITHUB_REPO = "dr-dolomite/QManager-RM520N";
+const GITHUB_REPO = "nitanasgauseda/QManager-RM520N-extended";
 
 const LINKS = {
   ISSUES: `https://github.com/${GITHUB_REPO}/issues`,

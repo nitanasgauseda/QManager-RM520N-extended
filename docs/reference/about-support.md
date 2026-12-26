@@ -123,7 +123,7 @@ the repo URLs, and the three channel names in `donate-links.tsx` — "Wise", "Pa
 identical in all five locales; the allowlist was the wrong fix, since suppressing "Cellular",
 "Modem" and "Development" globally is what that file's own readme forbids.
 
-**The repo slug is `dr-dolomite/QManager-RM520N`**, matching `system/update.sh`'s
+**The repo slug is this fork's, `nitanasgauseda/QManager-RM520N-extended`**, matching `system/update.sh`'s
 `GITHUB_REPO`. The approved mock carried `dr-dolomite/QManager`, which 404s.
 
 ---
