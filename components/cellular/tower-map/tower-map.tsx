@@ -18,7 +18,7 @@ import { SegmentedField, SEGMENTED } from "@/components/ui/segmented-field";
 import { Skeleton } from "@/components/ui/skeleton";
 import { useLinkLocation } from "@/hooks/use-link-check";
 import { useModemStatus } from "@/hooks/use-modem-status";
-import { useTowerMap } from "@/hooks/use-tower-map";
+import { useTowerMap, type CellEstimate } from "@/hooks/use-tower-map";
 import {
   bearingDeg,
   cellMapperUrl,
@@ -36,7 +36,7 @@ import Link from "next/link";
 import { cn } from "@/lib/utils";
 import { calculateLteDistance, calculateNrDistance } from "@/types/modem-status";
 
-import type { BaseLayer, MapMode, MapTower } from "./map-view";
+import type { BaseLayer, MapDot, MapMode, MapTower } from "./map-view";
 
 const MapView = dynamic(() => import("./map-view"), {
   ssr: false,
@@ -44,7 +44,6 @@ const MapView = dynamic(() => import("./map-view"), {
 });
 
 const K = "tower_map";
-const NEARBY_M = 25_000;
 /** With an OpenCelliD key the page refreshes a database older than this when it opens. */
 const AUTO_REFRESH_S = 7 * 86_400;
 
@@ -154,6 +153,7 @@ export default function TowerMapComponent() {
   const [mode, setMode] = useState<MapMode>("view");
   const [aimKey, setAimKey] = useState<string | null>(null);
   const [layer, setLayer] = useState<BaseLayer>("map");
+  const [allOperators, setAllOperators] = useState(false);
 
   // Serving cell identity: the NR gNB in SA, the LTE eNB otherwise (NSA anchors on LTE).
   const isSA = data?.network?.type === "5G-SA";
@@ -192,19 +192,23 @@ export default function TowerMapComponent() {
     [towerAt?.lat, towerAt?.lon, servingId, key, source, home?.lat, home?.lon],
   );
 
-  const others: MapTower[] = useMemo(() => {
-    const centre = home ?? towerAt;
-    if (!tm.index || mnc === null || mcc === null || !centre) return [];
+  // Every tower of the index, wherever the user is: no location and no known serving tower needed.
+  const others: MapDot[] = useMemo(() => {
+    if (!tm.index || mnc === null || mcc === null) return [];
     return tm.index.towers
-      .filter((r) => r.m === mnc && !(r.r === radio && r.e === servingId))
+      .filter((r) => (allOperators || r.m === mnc) && !(r.m === mnc && r.r === radio && r.e === servingId))
       .map((r) => {
-        const k = towerKey(mcc, mnc, r.e);
+        const k = towerKey(mcc, r.m, r.e);
         const at = tm.state?.overrides[k] ?? { lat: r.la, lon: r.lo };
-        return { key: `${r.r}-${k}`, at, label: towerLabel(r.e, at) };
-      })
-      .filter((o) => distanceM(centre, o.at) <= NEARBY_M);
+        const id = r.r === "N" ? "gNB" : "eNB";
+        return {
+          key: `${r.r}-${k}`,
+          at,
+          label: () => towerLabel(r.e, at, r.m === mnc ? id : `${mcc}-${String(r.m).padStart(2, "0")} ${id}`),
+        };
+      });
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [tm.index, tm.state?.overrides, mnc, mcc, radio, servingId, home?.lat, home?.lon, towerAt?.lat, towerAt?.lon]);
+  }, [tm.index, tm.state?.overrides, mnc, mcc, radio, servingId, allOperators, home?.lat, home?.lon]);
 
   // Towers from the last Cell Scanner sweep, located through the same index and corrections.
   const indexMap = useMemo(() => {
@@ -298,17 +302,66 @@ export default function TowerMapComponent() {
     else toast.error(t(`${K}.toast.save_failed`));
   };
 
+  // Online lookup of the serving cell. The answer belongs to one tower and is dropped when the modem moves on.
+  const [estimate, setEstimate] = useState<(CellEstimate & { key: string }) | null>(null);
+  const [lookupBusy, setLookupBusy] = useState(false);
+  const shownEstimate = estimate && estimate.key === key ? estimate : null;
+  const servingCell = radio === "N" ? data?.nr : data?.lte;
+  const lookup = async () => {
+    if (!key || mcc === null || mnc === null || !servingCell?.cell_id) return;
+    setLookupBusy(true);
+    const r = await tm.lookupTower({
+      radio: radio === "N" ? "nr" : "lte",
+      mcc,
+      mnc,
+      tac: servingCell.tac ?? null,
+      cell: servingCell.cell_id,
+      pci: servingCell.pci ?? null,
+    });
+    setLookupBusy(false);
+    if (r.estimate) setEstimate({ ...r.estimate, key });
+    else toast.error(t(`${K}.lookup.errors.${r.code ?? "lookup_failed"}`, { defaultValue: t(`${K}.lookup.errors.lookup_failed`) }));
+  };
+  const acceptEstimate = async () => {
+    if (!shownEstimate) return;
+    await placeTower(shownEstimate.at);
+    setEstimate(null);
+  };
+  const [unwiredDraft, setUnwiredDraft] = useState("");
+  const saveUnwired = async () => {
+    setTokenBusy(true);
+    const r = await tm.saveUnwired(unwiredDraft.trim());
+    setTokenBusy(false);
+    if (r.ok) {
+      setUnwiredDraft("");
+      toast.success(t(`${K}.lookup.key_saved`));
+    } else toast.error(t(`${K}.toast.save_failed`));
+  };
+  const clearUnwired = async () => {
+    setTokenBusy(true);
+    const r = await tm.clearUnwired();
+    setTokenBusy(false);
+    if (r.ok) toast.success(t(`${K}.lookup.key_removed`));
+    else toast.error(t(`${K}.toast.save_failed`));
+  };
+
   // Background refresh, at most once per page visit: no toast (it is not a user action).
   const autoTried = useRef(false);
   const hasToken = tm.state?.hasToken === true;
   const dbBuilt = tm.state?.databases.find((d) => d.mcc === mcc)?.built ?? null;
   const { updateDb: tmUpdateDb, isUpdating } = tm;
+  const stateLoaded = tm.state !== null;
+  const [autoError, setAutoError] = useState<string | null>(null);
   useEffect(() => {
-    if (autoTried.current || !hasToken || dbBuilt === null || isUpdating) return;
-    if (Date.now() / 1000 - dbBuilt <= AUTO_REFRESH_S) return;
+    if (autoTried.current || !stateLoaded || mcc === null || isUpdating) return;
+    // No database yet: fetch it, or the map stays empty. Otherwise only a stale one, and only with a key.
+    if (dbBuilt !== null && (!hasToken || Date.now() / 1000 - dbBuilt <= AUTO_REFRESH_S)) return;
     autoTried.current = true;
-    void tmUpdateDb();
-  }, [hasToken, dbBuilt, isUpdating, tmUpdateDb]);
+    const first = dbBuilt === null;
+    void tmUpdateDb().then((r) => {
+      if (first && !r.ok) setAutoError(r.code ?? "download_failed");
+    });
+  }, [stateLoaded, mcc, hasToken, dbBuilt, isUpdating, tmUpdateDb]);
 
   // --- Conditions ----------------------------------------------------------------
   const header = (
@@ -400,6 +453,7 @@ export default function TowerMapComponent() {
             others={others}
             scanned={scannedOnMap}
             aim={aim}
+            estimate={shownEstimate ? { at: shownEstimate.at, radiusM: shownEstimate.accuracyM } : null}
             taRadiusM={taM}
             mode={mode}
             layer={layer}
@@ -428,14 +482,76 @@ export default function TowerMapComponent() {
                 {towerAt ? t(`${K}.map.move_tower`) : t(`${K}.map.place_tower`)}
               </Button>
             ) : null}
+            {key && tm.state?.canLookup ? (
+              <Button type="button" size="action" variant="tonal-neutral" disabled={lookupBusy} onClick={() => void lookup()}>
+                <MaterialSymbol
+                  name={lookupBusy ? "progress_activity" : "search"}
+                  size={18}
+                  className={lookupBusy ? "motion-safe:animate-spin" : undefined}
+                />
+                {t(`${K}.lookup.find`)}
+              </Button>
+            ) : null}
             {override ? (
               <Button type="button" size="action" variant="ghost" onClick={() => void resetTower()}>
                 <MaterialSymbol name="restart_alt" size={18} />
                 {t(`${K}.map.reset_tower`)}
               </Button>
             ) : null}
+            {tm.index ? (
+              <Button
+                type="button"
+                size="action"
+                variant={allOperators ? "default" : "tonal-neutral"}
+                aria-pressed={allOperators}
+                onClick={() => setAllOperators((v) => !v)}
+              >
+                <MaterialSymbol name="cell_tower" size={18} />
+                {t(`${K}.map.all_operators`)}
+              </Button>
+            ) : null}
             {modeHint ? <p className="text-on-surface-variant text-sm text-pretty">{modeHint}</p> : null}
           </div>
+          {shownEstimate ? (
+            <div className="bg-surface-container flex flex-col gap-3 rounded-tile p-4" role="status">
+              <p className="text-sm text-pretty">
+                {shownEstimate.accuracyM !== null
+                  ? t(`${K}.lookup.result`, { distance: fmtDistance(shownEstimate.accuracyM) })
+                  : t(`${K}.lookup.result_plain`)}
+              </p>
+              <div className="flex flex-wrap gap-2.5">
+                <Button type="button" size="action" onClick={() => void acceptEstimate()}>
+                  {t(`${K}.lookup.use`)}
+                </Button>
+                <Button type="button" size="action" variant="ghost" onClick={() => setEstimate(null)}>
+                  {t(`${K}.lookup.dismiss`)}
+                </Button>
+              </div>
+            </div>
+          ) : null}
+          {!db ? (
+            tm.isUpdating ? (
+              <p role="status" className="text-on-surface-variant flex items-center gap-2 text-sm">
+                <MaterialSymbol name="progress_activity" size={18} className="motion-safe:animate-spin" />
+                {t(`${K}.map.loading_db`)}
+              </p>
+            ) : autoError ? (
+              <div role="alert" className="flex flex-wrap items-center gap-3">
+                <p className="text-sm text-pretty">
+                  {t(`${K}.db.errors.${autoError}`, { defaultValue: t(`${K}.db.errors.download_failed`) })}
+                </p>
+                <Button type="button" size="action" variant="tonal-neutral" onClick={() => void updateDb()}>
+                  <MaterialSymbol name="refresh" size={18} />
+                  {t(`${K}.condition.retry`)}
+                </Button>
+              </div>
+            ) : null
+          ) : tm.index ? (
+            <p className="text-on-surface-variant text-sm text-pretty">
+              {t(`${K}.map.shown`, { n: others.length + (serving ? 1 : 0) })}
+              {servingId !== null && !towerAt ? ` ${t(`${K}.map.serving_missing`, { tower: `${idLabel} ${servingId}` })}` : ""}
+            </p>
+          ) : null}
         </CardContent>
       </Card>
 
@@ -545,6 +661,51 @@ export default function TowerMapComponent() {
                 opencellid.org
               </a>
             </p>
+            <div className={cn(ROW, "mt-3")}>
+              <span className={ROW_LABEL}>{t(`${K}.lookup.key`)}</span>
+              {tm.state?.hasUnwired ? (
+                <span className={ROW_VALUE}>{t(`${K}.db.key_set`)}</span>
+              ) : (
+                <Input
+                  type="password"
+                  autoComplete="off"
+                  spellCheck={false}
+                  value={unwiredDraft}
+                  onChange={(e) => setUnwiredDraft(e.target.value)}
+                  placeholder="pk.…"
+                  aria-label={t(`${K}.lookup.key`)}
+                  className="bg-surface h-9 w-40 font-mono text-sm"
+                />
+              )}
+            </div>
+            <p className="text-on-surface-variant px-1 text-xs text-pretty">
+              {t(`${K}.lookup.key_hint`)}{" "}
+              <a
+                href="https://my.unwiredlabs.com"
+                target="_blank"
+                rel="noopener noreferrer"
+                className="text-primary-on-surface font-medium underline-offset-4 hover:underline"
+              >
+                unwiredlabs.com
+              </a>
+            </p>
+            <div className="px-1 pt-1">
+              {tm.state?.hasUnwired ? (
+                <Button type="button" variant="ghost" size="action" disabled={tokenBusy} onClick={() => void clearUnwired()}>
+                  {t(`${K}.lookup.key_remove`)}
+                </Button>
+              ) : (
+                <Button
+                  type="button"
+                  variant="tonal-neutral"
+                  size="action"
+                  disabled={tokenBusy || !/^[A-Za-z0-9._-]{8,64}$/.test(unwiredDraft.trim())}
+                  onClick={() => void saveUnwired()}
+                >
+                  {t(`${K}.lookup.key_save`)}
+                </Button>
+              )}
+            </div>
           </CardContent>
           <CardFoot
             className={PAD}

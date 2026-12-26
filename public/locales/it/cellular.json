@@ -2805,7 +2805,7 @@
     },
     "map": {
       "title": "Mappa",
-      "description": "La tua posizione, la cella servente e le celle vicine del tuo operatore.",
+      "description": "La tua posizione, la torre attuale e le torri note del tuo operatore.",
       "layer_label": "Stile mappa",
       "layer_map": "Mappa",
       "layer_satellite": "Satellite",
@@ -2817,7 +2817,11 @@
       "hint_home": "Tocca la mappa dove si trovano il modem o l'antenna.",
       "hint_move": "Trascina il punto blu della torre sul traliccio, o tocca dove si trova. La vista satellite spesso lo mostra.",
       "hint_place": "Questa torre non è nel database. Tocca la mappa dove si trova il traliccio.",
-      "hint_no_home": "Imposta la tua posizione per vedere distanza e direzione."
+      "hint_no_home": "Imposta la tua posizione per vedere distanza e direzione.",
+      "all_operators": "Tutti gli operatori",
+      "loading_db": "Download del database delle torri…",
+      "shown": "{{n}} torri sulla mappa. Ingrandisci per separarle.",
+      "serving_missing": "La tua torre attuale, {{tower}}, non è nel database pubblico. Se sai dove si trova, posizionala con il pulsante qui sopra."
     },
     "serving": {
       "title": "Torre servente",
@@ -2915,6 +2919,27 @@
       "narrow": "Con le celle vicine misurate dal modem, può restringere l'anello a un'area molto più piccola.",
       "error": "Impossibile leggere i dati di posizione.",
       "retry": "Riprova"
+    },
+    "lookup": {
+      "find": "Trova la torre online",
+      "result": "Unwired Labs colloca questa cella entro {{distance}} dal punto segnato. È il centro della zona in cui i telefoni l'hanno usata, non il traliccio: controlla in Satellite.",
+      "result_plain": "Unwired Labs ha segnato il centro della zona in cui i telefoni hanno usato questa cella. Non è il traliccio: controlla in Satellite.",
+      "use": "Usa questa posizione",
+      "dismiss": "Ignora",
+      "key": "Chiave Unwired Labs",
+      "key_hint": "Facoltativa. Trova la tua torre attuale quando il database non la contiene. Ogni ricerca invia il numero di quella cella a Unwired Labs. Chiave gratuita su",
+      "key_save": "Salva chiave Unwired Labs",
+      "key_remove": "Rimuovi chiave Unwired Labs",
+      "key_saved": "Chiave Unwired Labs salvata.",
+      "key_removed": "Chiave Unwired Labs rimossa.",
+      "errors": {
+        "lookup_failed": "Unwired Labs non ha risposto. Riprova.",
+        "lookup_not_found": "Nemmeno Unwired Labs conosce questa torre.",
+        "lookup_limit": "Ricerche esaurite per oggi. Riprova domani.",
+        "lookup_bad_key": "Unwired Labs non ha accettato la chiave.",
+        "lookup_no_key": "Salva prima una chiave Unwired Labs.",
+        "no_curl": "La ricerca richiede curl, assente su questo modem."
+      }
     }
   },
   "esim": {

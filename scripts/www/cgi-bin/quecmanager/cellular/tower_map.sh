@@ -5,6 +5,8 @@
 #   GET ?towers=<mcc>        the eNB index for one MCC (built by update_db)
 #   POST update_db {mcc}     download the MCC file (OpenCelliD with the user's key, else the mirror), build the index
 #   POST save_token {token} | clear_token   the user's OpenCelliD key; GET only reports whether one is set
+#   POST save_unwired {token} | clear_unwired   the user's Unwired Labs key (else the OpenCelliD key is tried)
+#   POST lookup_tower {radio,mcc,mnc,tac,cell,pci}   ask Unwired Labs where one cell is; stores nothing
 #   POST save_home {lat,lon} | clear_home
 #   POST set_override {key,lat,lon} | clear_override {key}   key = <mcc>-<mnc>-<enb>
 # See docs/reference/tower-map.md.
@@ -23,9 +25,31 @@ SCAN_SAVED="${QM_TOWER_DB_DIR:-/etc/qmanager/towers}/last_scan.json"
 # Both hosts serve the same exports; the second is where opencellid.org's own links have pointed.
 OCID_URLS="${QM_OCID_URL:-https://opencellid.org/ocid/downloads https://download.unwiredlabs.com/ocid/downloads}"
 TOKEN_FILE="${QM_OCID_TOKEN_FILE:-/etc/qmanager/opencellid_token}"
+UNWIRED_FILE="${QM_UNWIRED_FILE:-/etc/qmanager/unwired_token}"
+UNWIRED_URL="${QM_UNWIRED_URL:-https://eu1.unwiredlabs.com/v2/process}"
 ATTRIBUTION="Cell tower data from OpenCelliD (https://opencellid.org), CC BY-SA 4.0"
 
 ocid_token() { [ -s "$TOKEN_FILE" ] && head -n1 "$TOKEN_FILE" 2>/dev/null | tr -cd 'A-Za-z0-9._-'; }
+
+unwired_token() {
+    if [ -s "$UNWIRED_FILE" ]; then head -n1 "$UNWIRED_FILE" 2>/dev/null | tr -cd 'A-Za-z0-9._-'; else ocid_token; fi
+}
+
+# save_key <file> <key> — answers the request itself.
+save_key() {
+    case "$2" in ''|*[!A-Za-z0-9._-]*) cgi_error "invalid_token_format" "Paste the key exactly as the site shows it"; return ;; esac
+    [ ${#2} -ge 8 ] && [ ${#2} -le 64 ] || { cgi_error "invalid_token_format" "Paste the key exactly as the site shows it"; return; }
+    mkdir -p "$(dirname "$1")" 2>/dev/null
+    ( umask 077; printf '%s\n' "$2" > "$1.tmp" ) && mv "$1.tmp" "$1" \
+        || { rm -f "$1.tmp"; cgi_error "write_failed" "Could not save"; return; }
+    cgi_success
+}
+
+# is_uint <value> <max>
+is_uint() {
+    case "$1" in ''|*[!0-9]*|????????????*) return 1 ;; esac
+    [ "$1" -le "$2" ] 2>/dev/null
+}
 
 # ocid_fetch <mcc> <out> — today's export from OpenCelliD; on failure prints an error slug.
 # The key goes to curl on stdin, never on its command line.
@@ -169,10 +193,14 @@ if [ "$REQUEST_METHOD" = "GET" ]; then
     [ -n "$scan" ] || scan='null'
 
     has_token=false; [ -n "$(ocid_token)" ] && has_token=true
+    can_lookup=false; [ -n "$(unwired_token)" ] && can_lookup=true
+    has_unwired=false; [ -s "$UNWIRED_FILE" ] && has_unwired=true
     jq -n --argjson c "$(conf_json)" --argjson dbs "$dbs" --arg attr "$ATTRIBUTION" --argjson scan "$scan" \
-        --argjson tok "$has_token" '{
+        --argjson tok "$has_token" --argjson uw "$has_unwired" --argjson cl "$can_lookup" '{
         success: true,
         has_token: $tok,
+        has_unwired: $uw,
+        can_lookup: $cl,
         home: ($c.home // null),
         overrides: ($c.overrides // {}),
         databases: $dbs,
@@ -253,18 +281,58 @@ case "$ACTION" in
         ;;
 
     save_token)
-        tok=$(p_str token)
-        case "$tok" in ''|*[!A-Za-z0-9._-]*) cgi_error "invalid_token_format" "Paste the key exactly as OpenCelliD shows it"; exit 0 ;; esac
-        [ ${#tok} -ge 8 ] && [ ${#tok} -le 64 ] || { cgi_error "invalid_token_format" "Paste the key exactly as OpenCelliD shows it"; exit 0; }
-        mkdir -p "$(dirname "$TOKEN_FILE")" 2>/dev/null
-        ( umask 077; printf '%s\n' "$tok" > "$TOKEN_FILE.tmp" ) && mv "$TOKEN_FILE.tmp" "$TOKEN_FILE" \
-            || { rm -f "$TOKEN_FILE.tmp"; cgi_error "write_failed" "Could not save"; exit 0; }
-        cgi_success
+        save_key "$TOKEN_FILE" "$(p_str token)"
         ;;
 
     clear_token)
         rm -f "$TOKEN_FILE" || { cgi_error "write_failed" "Could not save"; exit 0; }
         cgi_success
+        ;;
+
+    save_unwired)
+        save_key "$UNWIRED_FILE" "$(p_str token)"
+        ;;
+
+    clear_unwired)
+        rm -f "$UNWIRED_FILE" || { cgi_error "write_failed" "Could not save"; exit 0; }
+        cgi_success
+        ;;
+
+    lookup_tower)
+        radio=$(p_str radio); mcc=$(p_str mcc); mnc=$(p_str mnc); tac=$(p_str tac); cell=$(p_str cell); pci=$(p_str pci)
+        case "$radio" in lte) max=268435455 ;; nr) max=68719476735 ;; *) cgi_error "invalid_cell" "radio must be lte or nr"; exit 0 ;; esac
+        { valid_mcc "$mcc" && is_uint "$mnc" 999 && is_uint "$cell" "$max" && [ "$cell" -gt 0 ]; } \
+            || { cgi_error "invalid_cell" "The cell identity is incomplete"; exit 0; }
+        mnc=$(printf '%s' "$mnc" | sed 's/^0*\(.\)/\1/')
+        is_uint "$tac" 16777215 || tac=null
+        is_uint "$pci" 1007 || pci=null
+        [ -n "$(unwired_token)" ] || { cgi_error "lookup_no_key" "Save an Unwired Labs key first"; exit 0; }
+        command -v curl >/dev/null 2>&1 || { cgi_error "no_curl" "The lookup needs curl"; exit 0; }
+        body=$(umask 077; mktemp /tmp/qmanager_lookup.XXXXXX 2>/dev/null) || { cgi_error "write_failed" "No temp space"; exit 0; }
+        trap 'rm -f "$body"' EXIT
+        # The key stays out of every command line: a shell builtin writes it, jq reads it on stdin, curl gets a file.
+        # Fallbacks off: they answer with the area code's or the IP address's surroundings, which is no tower.
+        printf '%s' "$(unwired_token)" | jq -R -s -c --arg r "$radio" --argjson mcc "$((1$mcc - 1000))" --argjson mnc "$mnc" \
+            --argjson tac "$tac" --argjson cid "$cell" --argjson pci "$pci" '{token: ., radio: $r, mcc: $mcc, mnc: $mnc,
+            cells: [({lac: $tac, cid: $cid, psc: $pci, radio: $r, mcc: $mcc, mnc: $mnc} | with_entries(select(.value != null)))],
+            lacf: 0, scf: 0, ipf: 0, address: 0}' > "$body" 2>/dev/null
+        ans=$(curl -sS --max-time 25 --max-filesize 65536 -H 'Content-Type: application/json' --data-binary "@$body" "$UNWIRED_URL" 2>/dev/null)
+        if [ "$(printf '%s' "$ans" | jq -r '.status // empty' 2>/dev/null)" = ok ]; then
+            lat=$(printf '%s' "$ans" | jq -r '.lat // empty' 2>/dev/null); lon=$(printf '%s' "$ans" | jq -r '.lon // empty' 2>/dev/null)
+            if valid_coord "$lat" "$lon" && [ "$(printf '%s' "$ans" | jq -r '.fallback // empty' 2>/dev/null)" = "" ]; then
+                printf '%s' "$ans" | jq -c '{success: true, lat: (.lat | tonumber), lon: (.lon | tonumber), accuracy: ((.accuracy | tonumber?) // null)}'
+                exit 0
+            fi
+            cgi_error "lookup_not_found" "Unwired Labs does not know this cell"; exit 0
+        fi
+        msg=$(printf '%s' "$ans" | jq -r '.message // empty' 2>/dev/null | tr 'A-Z' 'a-z')
+        qlog_warn "unwired lookup failed: ${msg:-no answer}"
+        case "$msg" in
+            *"no matches"*) cgi_error "lookup_not_found" "Unwired Labs does not know this cell" ;;
+            *balance*|*"rate limited"*) cgi_error "lookup_limit" "No lookups left for today" ;;
+            *token*|*"access restricted"*) cgi_error "lookup_bad_key" "Unwired Labs did not accept the key" ;;
+            *) cgi_error "lookup_failed" "Unwired Labs did not answer" ;;
+        esac
         ;;
 
     save_home)

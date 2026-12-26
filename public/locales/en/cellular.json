@@ -2805,7 +2805,7 @@
     },
     "map": {
       "title": "Map",
-      "description": "Your location, the serving tower and nearby towers of your operator.",
+      "description": "Your location, the serving tower and the known towers of your operator.",
       "layer_label": "Map style",
       "layer_map": "Map",
       "layer_satellite": "Satellite",
@@ -2817,7 +2817,11 @@
       "hint_home": "Tap the map where the modem or antenna is.",
       "hint_move": "Drag the blue tower dot onto the mast, or tap where it stands. The satellite view often shows it.",
       "hint_place": "This tower is not in the database. Tap the map where its mast stands.",
-      "hint_no_home": "Set your location to see distance and direction."
+      "hint_no_home": "Set your location to see distance and direction.",
+      "all_operators": "All operators",
+      "loading_db": "Downloading the tower database…",
+      "shown": "{{n}} towers on the map. Zoom in to separate them.",
+      "serving_missing": "Your serving tower, {{tower}}, is not in the public database. If you know where it stands, use Place tower."
     },
     "serving": {
       "title": "Serving tower",
@@ -2915,6 +2919,27 @@
       "narrow": "With the neighbour cells your modem measures, it can narrow that ring to a much smaller area.",
       "error": "Could not read the location data.",
       "retry": "Try again"
+    },
+    "lookup": {
+      "find": "Find tower online",
+      "result": "Unwired Labs places this cell within {{distance}} of the marked point. That is the middle of where phones used it, not the mast itself, so check it in Satellite.",
+      "result_plain": "Unwired Labs marked the middle of where phones used this cell. It is not the mast itself, so check it in Satellite.",
+      "use": "Use this position",
+      "dismiss": "Dismiss",
+      "key": "Unwired Labs key",
+      "key_hint": "Optional. Finds your serving tower when the database does not have it. Each lookup sends that cell's number to Unwired Labs. Free key at",
+      "key_save": "Save Unwired Labs key",
+      "key_remove": "Remove Unwired Labs key",
+      "key_saved": "Unwired Labs key saved.",
+      "key_removed": "Unwired Labs key removed.",
+      "errors": {
+        "lookup_failed": "Unwired Labs did not answer. Try again.",
+        "lookup_not_found": "Unwired Labs does not know this tower either.",
+        "lookup_limit": "No lookups left for today. Try again tomorrow.",
+        "lookup_bad_key": "Unwired Labs did not accept the key.",
+        "lookup_no_key": "Save an Unwired Labs key first.",
+        "no_curl": "The lookup needs curl, which this modem does not have."
+      }
     }
   },
   "esim": {

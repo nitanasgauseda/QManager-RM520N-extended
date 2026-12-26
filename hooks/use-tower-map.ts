@@ -36,6 +36,10 @@ export interface TowerMapState {
   databases: TowerDbSummary[];
   /** An OpenCelliD key is saved; the key itself never leaves the modem. */
   hasToken: boolean;
+  /** An Unwired Labs key is saved. */
+  hasUnwired: boolean;
+  /** Some key to ask Unwired Labs with: its own, else the OpenCelliD one. */
+  canLookup: boolean;
   attribution: string;
   /** The last Cell Scanner sweep, kept across reboots. */
   scan: { at: number; cells: ScanCell[] } | null;
@@ -44,6 +48,22 @@ export interface TowerMapState {
 export interface TowerMutationResult extends MutationResult {
   /** CGI error slug, null on success or a transport failure. */
   code: string | null;
+}
+
+/** One cell to ask about: the serving one. */
+export interface LookupCell {
+  radio: "lte" | "nr";
+  mcc: number;
+  mnc: number;
+  tac: number | null;
+  cell: number;
+  pci: number | null;
+}
+
+/** Where Unwired Labs puts a cell: the middle of where phones saw it, not the mast. */
+export interface CellEstimate {
+  at: LatLon;
+  accuracyM: number | null;
 }
 
 async function post(body: Record<string, unknown>): Promise<TowerMutationResult & { json?: unknown }> {
@@ -87,6 +107,8 @@ export function useTowerMap(mcc: number | null) {
         overrides: json.overrides ?? {},
         databases: json.databases ?? [],
         hasToken: json.has_token === true,
+        hasUnwired: json.has_unwired === true,
+        canLookup: json.can_lookup === true,
         attribution: json.attribution ?? "",
         scan: json.scan && Array.isArray(json.scan.cells) ? json.scan : null,
       });
@@ -161,13 +183,38 @@ export function useTowerMap(mcc: number | null) {
 
   const saveToken = useCallback(async (token: string) => {
     const r = await post({ action: "save_token", token });
-    if (r.ok && mounted.current) setState((s) => (s ? { ...s, hasToken: true } : s));
+    if (r.ok && mounted.current) setState((s) => (s ? { ...s, hasToken: true, canLookup: true } : s));
     return r;
   }, []);
 
+  const saveUnwired = useCallback(async (token: string) => {
+    const r = await post({ action: "save_unwired", token });
+    if (r.ok && mounted.current) setState((s) => (s ? { ...s, hasUnwired: true, canLookup: true } : s));
+    return r;
+  }, []);
+
+  const clearUnwired = useCallback(async () => {
+    const r = await post({ action: "clear_unwired" });
+    if (r.ok && mounted.current) setState((s) => (s ? { ...s, hasUnwired: false, canLookup: s.hasToken } : s));
+    return r;
+  }, []);
+
+  const lookupTower = useCallback(
+    async (c: LookupCell): Promise<TowerMutationResult & { estimate: CellEstimate | null }> => {
+      const { json, ...r } = await post({ action: "lookup_tower", ...c });
+      const j = json as { lat?: number; lon?: number; accuracy?: number | null } | undefined;
+      const estimate =
+        r.ok && typeof j?.lat === "number" && typeof j.lon === "number"
+          ? { at: { lat: j.lat, lon: j.lon }, accuracyM: j.accuracy ?? null }
+          : null;
+      return { ...r, estimate };
+    },
+    [],
+  );
+
   const clearToken = useCallback(async () => {
     const r = await post({ action: "clear_token" });
-    if (r.ok && mounted.current) setState((s) => (s ? { ...s, hasToken: false } : s));
+    if (r.ok && mounted.current) setState((s) => (s ? { ...s, hasToken: false, canLookup: s.hasUnwired } : s));
     return r;
   }, []);
 
@@ -185,6 +232,9 @@ export function useTowerMap(mcc: number | null) {
     clearOverride,
     saveToken,
     clearToken,
+    saveUnwired,
+    clearUnwired,
+    lookupTower,
   };
 }
 

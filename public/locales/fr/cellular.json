@@ -2805,7 +2805,7 @@
     },
     "map": {
       "title": "Carte",
-      "description": "Votre position, la tour de service et les tours voisines de votre opérateur.",
+      "description": "Votre position, la tour actuelle et les tours connues de votre opérateur.",
       "layer_label": "Style de carte",
       "layer_map": "Plan",
       "layer_satellite": "Satellite",
@@ -2817,7 +2817,11 @@
       "hint_home": "Touchez la carte à l'endroit où se trouve le modem ou l'antenne.",
       "hint_move": "Faites glisser le point bleu de la tour sur le mât, ou touchez l'endroit où il se trouve. La vue satellite le montre souvent.",
       "hint_place": "Cette tour n'est pas dans la base de données. Touchez la carte à l'endroit où se trouve son mât.",
-      "hint_no_home": "Définissez votre position pour voir la distance et la direction."
+      "hint_no_home": "Définissez votre position pour voir la distance et la direction.",
+      "all_operators": "Tous les opérateurs",
+      "loading_db": "Téléchargement de la base de données des tours…",
+      "shown": "{{n}} tours sur la carte. Zoomez pour les séparer.",
+      "serving_missing": "Votre tour actuelle, {{tower}}, n'est pas dans la base publique. Si vous savez où elle se trouve, placez-la avec le bouton ci-dessus."
     },
     "serving": {
       "title": "Tour de service",
@@ -2915,6 +2919,27 @@
       "narrow": "Avec les cellules voisines que votre modem mesure, il peut réduire ce cercle à une zone beaucoup plus petite.",
       "error": "Impossible de lire les données de position.",
       "retry": "Réessayer"
+    },
+    "lookup": {
+      "find": "Trouver la tour en ligne",
+      "result": "Unwired Labs situe cette cellule à moins de {{distance}} du point marqué. C'est le centre de la zone où les téléphones l'ont utilisée, pas le mât : vérifiez en vue Satellite.",
+      "result_plain": "Unwired Labs a marqué le centre de la zone où les téléphones ont utilisé cette cellule. Ce n'est pas le mât : vérifiez en vue Satellite.",
+      "use": "Utiliser cette position",
+      "dismiss": "Ignorer",
+      "key": "Clé Unwired Labs",
+      "key_hint": "Facultatif. Trouve votre tour actuelle quand la base ne la contient pas. Chaque recherche envoie le numéro de cette cellule à Unwired Labs. Clé gratuite sur",
+      "key_save": "Enregistrer la clé Unwired Labs",
+      "key_remove": "Supprimer la clé Unwired Labs",
+      "key_saved": "Clé Unwired Labs enregistrée.",
+      "key_removed": "Clé Unwired Labs supprimée.",
+      "errors": {
+        "lookup_failed": "Unwired Labs n'a pas répondu. Réessayez.",
+        "lookup_not_found": "Unwired Labs ne connaît pas non plus cette tour.",
+        "lookup_limit": "Plus de recherche disponible aujourd'hui. Réessayez demain.",
+        "lookup_bad_key": "Unwired Labs n'a pas accepté la clé.",
+        "lookup_no_key": "Enregistrez d'abord une clé Unwired Labs.",
+        "no_curl": "La recherche nécessite curl, absent de ce modem."
+      }
     }
   },
   "esim": {

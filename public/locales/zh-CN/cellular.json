@@ -2805,7 +2805,7 @@
     },
     "map": {
       "title": "地图",
-      "description": "你的位置、服务基站以及你的运营商在附近的基站。",
+      "description": "您的位置、当前基站以及您的运营商的已知基站。",
       "layer_label": "地图样式",
       "layer_map": "地图",
       "layer_satellite": "卫星",
@@ -2817,7 +2817,11 @@
       "hint_home": "在地图上点击调制解调器或天线所在的位置。",
       "hint_move": "将蓝色基站圆点拖到铁塔上，或点击铁塔所在位置。卫星视图通常能看到铁塔。",
       "hint_place": "数据库中没有此基站。请在地图上点击铁塔所在的位置。",
-      "hint_no_home": "设置你的位置后即可查看距离和方向。"
+      "hint_no_home": "设置你的位置后即可查看距离和方向。",
+      "all_operators": "所有运营商",
+      "loading_db": "正在下载基站数据库…",
+      "shown": "地图上有 {{n}} 个基站。放大可将它们分开。",
+      "serving_missing": "您当前的基站 {{tower}} 不在公开数据库中。如果您知道它的位置，请用上方按钮放置。"
     },
     "serving": {
       "title": "服务基站",
@@ -2915,6 +2919,27 @@
       "narrow": "结合调制解调器测量的邻区，网络可以把这个圆环缩小到小得多的范围。",
       "error": "无法读取位置数据。",
       "retry": "重试"
+    },
+    "lookup": {
+      "find": "在线查找基站",
+      "result": "Unwired Labs 认为该小区位于标记点 {{distance}} 范围内。这是手机使用该小区区域的中心，而不是铁塔本身，请在卫星图中核对。",
+      "result_plain": "Unwired Labs 标记了手机使用该小区区域的中心。它不是铁塔本身，请在卫星图中核对。",
+      "use": "使用此位置",
+      "dismiss": "忽略",
+      "key": "Unwired Labs 密钥",
+      "key_hint": "可选。当数据库中没有您当前的基站时用于查找。每次查找都会将该小区的编号发送给 Unwired Labs。免费密钥：",
+      "key_save": "保存 Unwired Labs 密钥",
+      "key_remove": "移除 Unwired Labs 密钥",
+      "key_saved": "Unwired Labs 密钥已保存。",
+      "key_removed": "Unwired Labs 密钥已移除。",
+      "errors": {
+        "lookup_failed": "Unwired Labs 没有响应。请重试。",
+        "lookup_not_found": "Unwired Labs 也不知道这个基站。",
+        "lookup_limit": "今天的查找次数已用完。请明天再试。",
+        "lookup_bad_key": "Unwired Labs 未接受该密钥。",
+        "lookup_no_key": "请先保存 Unwired Labs 密钥。",
+        "no_curl": "查找需要 curl，而此调制解调器没有。"
+      }
     }
   },
   "esim": {

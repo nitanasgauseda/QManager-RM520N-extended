@@ -2805,7 +2805,7 @@
     },
     "map": {
       "title": "Peta",
-      "description": "Lokasi Anda, menara yang melayani, dan menara operator Anda di sekitar.",
+      "description": "Lokasi Anda, menara yang melayani, dan menara operator Anda yang diketahui.",
       "layer_label": "Gaya peta",
       "layer_map": "Peta",
       "layer_satellite": "Satelit",
@@ -2817,7 +2817,11 @@
       "hint_home": "Ketuk peta di tempat modem atau antena berada.",
       "hint_move": "Seret titik biru menara ke tiangnya, atau ketuk tempatnya berdiri. Tampilan satelit sering memperlihatkannya.",
       "hint_place": "Menara ini tidak ada di basis data. Ketuk peta di tempat tiangnya berdiri.",
-      "hint_no_home": "Atur lokasi Anda untuk melihat jarak dan arah."
+      "hint_no_home": "Atur lokasi Anda untuk melihat jarak dan arah.",
+      "all_operators": "Semua operator",
+      "loading_db": "Mengunduh basis data menara…",
+      "shown": "{{n}} menara di peta. Perbesar untuk memisahkannya.",
+      "serving_missing": "Menara Anda saat ini, {{tower}}, tidak ada di basis data publik. Jika tahu letaknya, tempatkan dengan tombol di atas."
     },
     "serving": {
       "title": "Menara yang melayani",
@@ -2915,6 +2919,27 @@
       "narrow": "Dengan sel tetangga yang diukur modem Anda, jaringan dapat mempersempitnya ke area yang jauh lebih kecil.",
       "error": "Tidak dapat membaca data lokasi.",
       "retry": "Coba lagi"
+    },
+    "lookup": {
+      "find": "Cari menara secara daring",
+      "result": "Unwired Labs menempatkan sel ini dalam jarak {{distance}} dari titik yang ditandai. Itu tengah area pemakaian ponsel, bukan tiangnya, jadi periksa di Satelit.",
+      "result_plain": "Unwired Labs menandai tengah area tempat ponsel memakai sel ini. Itu bukan tiangnya, jadi periksa di Satelit.",
+      "use": "Gunakan posisi ini",
+      "dismiss": "Abaikan",
+      "key": "Kunci Unwired Labs",
+      "key_hint": "Opsional. Menemukan menara Anda saat ini bila tidak ada di basis data. Setiap pencarian mengirim nomor sel itu ke Unwired Labs. Kunci gratis di",
+      "key_save": "Simpan kunci Unwired Labs",
+      "key_remove": "Hapus kunci Unwired Labs",
+      "key_saved": "Kunci Unwired Labs tersimpan.",
+      "key_removed": "Kunci Unwired Labs dihapus.",
+      "errors": {
+        "lookup_failed": "Unwired Labs tidak menjawab. Coba lagi.",
+        "lookup_not_found": "Unwired Labs juga tidak mengenal menara ini.",
+        "lookup_limit": "Jatah pencarian hari ini habis. Coba lagi besok.",
+        "lookup_bad_key": "Unwired Labs tidak menerima kunci itu.",
+        "lookup_no_key": "Simpan kunci Unwired Labs dahulu.",
+        "no_curl": "Pencarian memerlukan curl, yang tidak ada di modem ini."
+      }
     }
   },
   "esim": {

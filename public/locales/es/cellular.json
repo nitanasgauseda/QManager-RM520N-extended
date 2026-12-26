@@ -2805,7 +2805,7 @@
     },
     "map": {
       "title": "Mapa",
-      "description": "Tu ubicación, la torre de servicio y las torres cercanas de tu operador.",
+      "description": "Tu ubicación, la torre actual y las torres conocidas de tu operador.",
       "layer_label": "Estilo de mapa",
       "layer_map": "Mapa",
       "layer_satellite": "Satélite",
@@ -2817,7 +2817,11 @@
       "hint_home": "Toca el mapa donde está el módem o la antena.",
       "hint_move": "Arrastra el punto azul de la torre hasta el mástil, o toca donde se encuentra. La vista de satélite suele mostrarlo.",
       "hint_place": "Esta torre no está en la base de datos. Toca el mapa donde está su mástil.",
-      "hint_no_home": "Fija tu ubicación para ver la distancia y la dirección."
+      "hint_no_home": "Fija tu ubicación para ver la distancia y la dirección.",
+      "all_operators": "Todos los operadores",
+      "loading_db": "Descargando la base de datos de torres…",
+      "shown": "{{n}} torres en el mapa. Acerca el zoom para separarlas.",
+      "serving_missing": "Tu torre actual, {{tower}}, no está en la base de datos pública. Si sabes dónde está, colócala con el botón de arriba."
     },
     "serving": {
       "title": "Torre de servicio",
@@ -2915,6 +2919,27 @@
       "narrow": "Con las celdas vecinas que mide tu módem, puede reducir ese anillo a un área mucho más pequeña.",
       "error": "No se pudieron leer los datos de ubicación.",
       "retry": "Intentar de nuevo"
+    },
+    "lookup": {
+      "find": "Buscar la torre en línea",
+      "result": "Unwired Labs sitúa esta celda a menos de {{distance}} del punto marcado. Es el centro de la zona donde la usaron los teléfonos, no el mástil; compruébalo en Satélite.",
+      "result_plain": "Unwired Labs marcó el centro de la zona donde los teléfonos usaron esta celda. No es el mástil; compruébalo en Satélite.",
+      "use": "Usar esta posición",
+      "dismiss": "Descartar",
+      "key": "Clave de Unwired Labs",
+      "key_hint": "Opcional. Encuentra tu torre actual cuando no está en la base de datos. Cada búsqueda envía el número de esa celda a Unwired Labs. Clave gratuita en",
+      "key_save": "Guardar clave de Unwired Labs",
+      "key_remove": "Quitar clave de Unwired Labs",
+      "key_saved": "Clave de Unwired Labs guardada.",
+      "key_removed": "Clave de Unwired Labs eliminada.",
+      "errors": {
+        "lookup_failed": "Unwired Labs no respondió. Inténtalo de nuevo.",
+        "lookup_not_found": "Unwired Labs tampoco conoce esta torre.",
+        "lookup_limit": "No quedan búsquedas para hoy. Inténtalo mañana.",
+        "lookup_bad_key": "Unwired Labs no aceptó la clave.",
+        "lookup_no_key": "Guarda antes una clave de Unwired Labs.",
+        "no_curl": "La búsqueda necesita curl, que este módem no tiene."
+      }
     }
   },
   "esim": {

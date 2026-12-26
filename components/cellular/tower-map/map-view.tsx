@@ -19,14 +19,24 @@ export interface MapTower {
   label: string;
 }
 
+/** A database tower. There can be thousands, so its label is made only when the popup opens. */
+export interface MapDot {
+  key: string;
+  at: LatLon;
+  label: () => string;
+}
+
 export interface MapViewProps {
   home: LatLon | null;
   serving: (MapTower & { corrected: boolean }) | null;
-  others: MapTower[];
+  /** Every database tower to show; the map draws those in view. */
+  others: MapDot[];
   /** Towers from the last Cell Scanner sweep. */
   scanned: MapTower[];
   /** The tower being aimed at: drawn as a dashed line from home. */
   aim: LatLon | null;
+  /** An online estimate of the serving cell: a dashed circle, not a tower. */
+  estimate: { at: LatLon; radiusM: number | null } | null;
   /** Timing-advance distance, metres: drawn as a ring around home. */
   taRadiusM: number | null;
   mode: MapMode;
@@ -61,14 +71,21 @@ const escapeHtml = (s: string) =>
 const DOT = (cls: string, size: number) =>
   `<span class="block rounded-full border-2 border-white shadow ${cls}" style="width:${size}px;height:${size}px"></span>`;
 
+/** One dot per this many pixels, so a whole country stays readable and quick to draw. */
+const DOT_GRID_PX = 14;
+
 export function MapView(props: MapViewProps) {
   const el = useRef<HTMLDivElement>(null);
   const L = useRef<typeof Leaflet | null>(null);
   const map = useRef<Leaflet.Map | null>(null);
   const tiles = useRef<Leaflet.TileLayer | null>(null);
   const overlay = useRef<Leaflet.LayerGroup | null>(null);
+  const dots = useRef<Leaflet.LayerGroup | null>(null);
+  const dotPopup = useRef(false);
+  const dotsFitted = useRef(false);
   const fitted = useRef(0);
   const aimed = useRef("");
+  const estimated = useRef("");
   const latest = useRef(props);
 
   useEffect(() => {
@@ -88,9 +105,13 @@ export function MapView(props: MapViewProps) {
       m.on("click", (e: Leaflet.LeafletMouseEvent) => {
         if (latest.current.mode !== "view") latest.current.onMapClick({ lat: e.latlng.lat, lon: e.latlng.lng });
       });
+      // Dots first: the overlay's lines and markers go on top of them.
+      dots.current = lf.layerGroup().addTo(m);
       overlay.current = lf.layerGroup().addTo(m);
       map.current = m;
+      m.on("moveend", drawDots);
       draw();
+      drawDots();
     });
     return () => {
       cancelled = true;
@@ -112,7 +133,53 @@ export function MapView(props: MapViewProps) {
   // Overlay, redrawn from props on every render that changes them.
   useEffect(() => {
     draw();
-  }, [props.home, props.serving, props.others, props.scanned, props.aim, props.taRadiusM, props.mode]);
+  }, [props.home, props.serving, props.scanned, props.aim, props.estimate, props.taRadiusM, props.mode]);
+
+  useEffect(() => {
+    dotPopup.current = false;
+    drawDots();
+  }, [props.others]);
+
+  function drawDots() {
+    const lf = L.current;
+    const m = map.current;
+    const g = dots.current;
+    // Opening a popup can pan the map; a redraw then would close it again.
+    if (!lf || !m || !g || dotPopup.current) return;
+    const { others } = latest.current;
+    // Nothing else to look at yet: start with the area the towers cover.
+    if (!dotsFitted.current && others.length > 0) {
+      dotsFitted.current = true;
+      if (fitted.current === 0) {
+        m.fitBounds(lf.latLngBounds(others.map((o) => [o.at.lat, o.at.lon] as [number, number])), { animate: false });
+      }
+    }
+    g.clearLayers();
+    const view = m.getBounds().pad(0.1);
+    const zoom = m.getZoom();
+    const taken = new Set<string>();
+    for (const o of others) {
+      if (!view.contains([o.at.lat, o.at.lon])) continue;
+      const px = m.project([o.at.lat, o.at.lon], zoom);
+      const cell = `${Math.floor(px.x / DOT_GRID_PX)}|${Math.floor(px.y / DOT_GRID_PX)}`;
+      if (taken.has(cell)) continue;
+      taken.add(cell);
+      lf.circleMarker([o.at.lat, o.at.lon], {
+        radius: 5,
+        weight: 1.5,
+        className: "stroke-on-surface-variant fill-surface-container-high",
+        fillOpacity: 0.9,
+      })
+        .bindPopup(() => escapeHtml(o.label()))
+        .on("popupopen", () => {
+          dotPopup.current = true;
+        })
+        .on("popupclose", () => {
+          dotPopup.current = false;
+        })
+        .addTo(g);
+    }
+  }
 
   function draw() {
     const lf = L.current;
@@ -124,18 +191,7 @@ export function MapView(props: MapViewProps) {
       tiles.current = lf.tileLayer(t.url, { attribution: t.attribution, maxZoom: t.maxZoom }).addTo(m);
     }
     g.clearLayers();
-    const { home, serving, others, scanned, aim, taRadiusM, mode } = latest.current;
-
-    for (const o of others) {
-      lf.circleMarker([o.at.lat, o.at.lon], {
-        radius: 5,
-        weight: 1.5,
-        className: "stroke-on-surface-variant fill-surface-container-high",
-        fillOpacity: 0.9,
-      })
-        .bindPopup(escapeHtml(o.label))
-        .addTo(g);
-    }
+    const { home, serving, scanned, aim, estimate, taRadiusM, mode } = latest.current;
 
     for (const o of scanned) {
       lf.circleMarker([o.at.lat, o.at.lon], {
@@ -147,6 +203,24 @@ export function MapView(props: MapViewProps) {
         .bindPopup(escapeHtml(o.label))
         .addTo(g);
     }
+
+    if (estimate) {
+      const c: [number, number] = [estimate.at.lat, estimate.at.lon];
+      const ring = lf
+        .circle(c, {
+          radius: Math.max(estimate.radiusM ?? 0, 50),
+          weight: 2,
+          dashArray: "4 6",
+          className: "stroke-warning fill-warning",
+          fillOpacity: 0.12,
+          interactive: false,
+        })
+        .addTo(g);
+      lf.circleMarker(c, { radius: 5, weight: 2, className: "stroke-warning fill-warning", fillOpacity: 1, interactive: false }).addTo(g);
+      const sig = c.join();
+      if (sig !== estimated.current) m.fitBounds(ring.getBounds(), { padding: [32, 32], maxZoom: 16 });
+      estimated.current = sig;
+    } else estimated.current = "";
 
     if (home && aim) {
       lf.polyline(

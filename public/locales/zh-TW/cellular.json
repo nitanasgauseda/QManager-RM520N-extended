@@ -2805,7 +2805,7 @@
     },
     "map": {
       "title": "地圖",
-      "description": "你的位置、服務基地台以及你的電信業者在附近的基地台。",
+      "description": "您的位置、目前的基地台以及您的電信業者的已知基地台。",
       "layer_label": "地圖樣式",
       "layer_map": "地圖",
       "layer_satellite": "衛星",
@@ -2817,7 +2817,11 @@
       "hint_home": "在地圖上點選數據機或天線所在的位置。",
       "hint_move": "將藍色基地台圓點拖到鐵塔上，或點選鐵塔所在位置。衛星視圖通常能看到鐵塔。",
       "hint_place": "資料庫中沒有此基地台。請在地圖上點選鐵塔所在的位置。",
-      "hint_no_home": "設定你的位置後即可查看距離和方向。"
+      "hint_no_home": "設定你的位置後即可查看距離和方向。",
+      "all_operators": "所有電信業者",
+      "loading_db": "正在下載基地台資料庫…",
+      "shown": "地圖上有 {{n}} 個基地台。放大可將它們分開。",
+      "serving_missing": "您目前的基地台 {{tower}} 不在公開資料庫中。如果您知道它的位置，請用上方按鈕放置。"
     },
     "serving": {
       "title": "服務基地台",
@@ -2915,6 +2919,27 @@
       "narrow": "結合數據機量測的鄰近細胞，網路可以把這個圓環縮小到小得多的範圍。",
       "error": "無法讀取位置資料。",
       "retry": "重試"
+    },
+    "lookup": {
+      "find": "線上尋找基地台",
+      "result": "Unwired Labs 認為此細胞位於標記點 {{distance}} 範圍內。這是手機使用此細胞區域的中心，而不是鐵塔本身，請在衛星圖中核對。",
+      "result_plain": "Unwired Labs 標記了手機使用此細胞區域的中心。它不是鐵塔本身，請在衛星圖中核對。",
+      "use": "使用此位置",
+      "dismiss": "忽略",
+      "key": "Unwired Labs 金鑰",
+      "key_hint": "選填。當資料庫中沒有您目前的基地台時用於尋找。每次尋找都會將該細胞的編號傳送給 Unwired Labs。免費金鑰：",
+      "key_save": "儲存 Unwired Labs 金鑰",
+      "key_remove": "移除 Unwired Labs 金鑰",
+      "key_saved": "Unwired Labs 金鑰已儲存。",
+      "key_removed": "Unwired Labs 金鑰已移除。",
+      "errors": {
+        "lookup_failed": "Unwired Labs 沒有回應。請重試。",
+        "lookup_not_found": "Unwired Labs 也不知道這個基地台。",
+        "lookup_limit": "今天的尋找次數已用完。請明天再試。",
+        "lookup_bad_key": "Unwired Labs 未接受此金鑰。",
+        "lookup_no_key": "請先儲存 Unwired Labs 金鑰。",
+        "no_curl": "尋找需要 curl，而此數據機沒有。"
+      }
     }
   },
   "esim": {
