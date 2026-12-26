@@ -108,7 +108,7 @@ function CheckCard({ d }: { d: OperatorReport }) {
       <CardContent className={cn(PAD, "flex flex-col gap-4")}>
         <div className="flex flex-wrap items-baseline justify-between gap-3">
           <span className="text-3xl font-bold tabular-nums">{used === null ? "—" : `${used} %`}</span>
-          <Badge variant={verdict === "good" ? "success" : verdict === "few" ? "muted" : "warning"}>
+          <Badge variant={!d.sources.history ? "muted" : verdict === "good" ? "success" : verdict === "few" ? "muted" : "warning"}>
             {verdict === "good" ? (
               <CheckIcon className="size-3" aria-hidden />
             ) : verdict === "few" ? (
@@ -116,7 +116,7 @@ function CheckCard({ d }: { d: OperatorReport }) {
             ) : (
               <TriangleAlertIcon className="size-3" aria-hidden />
             )}
-            {t(`${K}.check.verdict.${verdict}`)}
+            {d.sources.history ? t(`${K}.check.verdict.${verdict}`) : t(`${K}.off`)}
           </Badge>
         </div>
         {s && judged > 0 ? (
@@ -149,7 +149,7 @@ function CheckCard({ d }: { d: OperatorReport }) {
             </div>
           </>
         ) : null}
-        <p className={NOTE}>{t(`${K}.check.note`)}</p>
+        <p className={NOTE}>{t(d.sources.history ? `${K}.check.note` : `${K}.history_off`)}</p>
         {s?.measured_since && s.measured_since > d.start + 7200 ? (
           <p className={NOTE}>{t(`${K}.check.since`, { time: fmtTime(s.measured_since, i18n.language) })}</p>
         ) : null}
@@ -194,7 +194,9 @@ function HoursCard({ d }: { d: OperatorReport }) {
           <span>23</span>
         </div>
         <p className={NOTE}>
-          {d.latency.median_ms === null
+          {!d.sources.history
+            ? t(`${K}.history_off`)
+            : d.latency.median_ms === null
             ? t(`${K}.hours.few`)
             : slow
               ? t(`${K}.hours.slow`, { hours: slow, ms: Math.round(d.latency.median_ms) })

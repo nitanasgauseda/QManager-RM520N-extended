@@ -80,6 +80,7 @@ share() { bash -c "network_type=$1; qcmd() { printf '%b' \"\$R\"; }; . '$T/share
 two='+QNWCFG: "rb_ratio",1,0,300,82\r\n+QNWCFG: "rb_ratio",1,1,1348,50\r\n'
 is "5G carrier in use"            "$(R="$two+QNWCFG: \"rb_ratio\",1,8,634080,92\\r\\n+QNWCFG: \"nr5g_dlMCS\",1,20\\r\\n" share 5G-NSA)" "92,20,92,82"
 is "5G sign, only LTE in use"     "$(R="$two" share 5G-NSA)" "82,,0,82"
+is "standalone 5G has no LTE part" "$(R='+QNWCFG: "rb_ratio",1,0,634080,70\r\n' share 5G-SA)" "70,,70,0"
 is "no answer is not a zero"      "$(R='ERROR\r\n' share 5G-NSA)" ",,,"
 
 boot() { echo "$1-x" > "$T/id"; bash -c "NL_FILE='$T/log/netlog' NL_BOOT_ID='$T/id'; . '$L/netlog.sh'; netlog_tick; netlog_tick; netlog_ip $2"; }
@@ -103,6 +104,21 @@ rep() { env REQUEST_METHOD=GET QUERY_STRING="range=$1" QM_SIGHIST_DIR="$T/h" QM_
 is "5G minutes are judged"        "$(rep 24h "$T/buf" | jq -c '[.stats | .minutes, .shown, .real, .lte_only, .unclear, .anchor_changes]')" "[5,5,2,1,1,1]"
 is "cell joined with its settings" "$(rep 24h "$T/buf" | jq -c '.cells[] | select(.radio == "L" and .pci == "82") | [.tac, .channel, .bw]')" "[100,300,5]"
 is "an empty modem still answers" "$(rep 7d /nonexistent | jq -c '[.success, .stats.minutes, .cells]')" "[true,0,[]]"
+# B1 and B3 on one eNB with one PCI; the owner downloads one minute in six on a steady 30 ms network.
+cat > "$T/two" <<'K'
+L|58882561|100|82|300|1765000000|5
+L|58882562|100|82|1348|1765000000|3
+K
+awk -v n="$now" 'BEGIN { for (i = 1400; i > 0; i--) { h = int(((n - i * 60) % 86400) / 3600); d = (h >= 9 && h < 14); b = (d && i % 6 == 0)
+    printf "%d,5G-NSA,%s,82,230010,-90,-11,12,n78,301,-88,17,50,%d,1000,%d,0,20,150,,,,\n", n - i * 60, (i % 700 < 350 ? "B1" : "B3"), (b ? 90000000 : 1000), (d ? 90 : 30) } }' > "$T/own"
+# The same evening with the column of eu.13, really slow from 9 to 14 UTC and a download every second minute.
+awk -v n="$now" 'BEGIN { for (i = 1400; i > 0; i--) { h = int(((n - i * 60) % 86400) / 3600); d = (h >= 9 && h < 14); b = (i % 2 == 0)
+    printf "%d,5G-NSA,B1,82,230010,-90,-11,12,n78,301,-88,17,50,%d,1000,200,0,20,150,,,,,%d\n", n - i * 60, (b ? 90000000 : 1000), (b ? 300 : (d ? 90 : 30)) } }' > "$T/slow"
+own=$(cp "$T/two" "$T/cg/known"; rep 24h "$T/own")
+is "own downloads are not congestion" "$(echo "$own" | jq -c '[.latency.hours[] | select(.slow)] | length')" 0
+is "a busy evening is still seen"  "$(rep 24h "$T/slow" | jq -c '[.latency.hours[] | select(.slow)] | length')" 5
+is "bands of one eNB kept apart"  "$(echo "$own" | jq -c '[.cells[] | select(.radio == "L") | [.band, .channel, .bw]] | sort')" '[["B1",300,5],["B3",1348,3]]'
+is "a band change is a cell change" "$(echo "$own" | jq '.stats.anchor_changes > 0')" true
 is "a bad period is refused"      "$(rep 9h "$T/buf")" "invalid_range"
 
 printf '%d passed, %d failed\n' "$pass" "$fail"

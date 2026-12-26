@@ -3234,6 +3234,7 @@
       "load_failed": "Could not load the report"
     },
     "off": "Off",
+    "history_off": "Signal history is switched off, so there is nothing to measure here.",
     "range": {
       "24h": "24 hours",
       "7d": "7 days",
@@ -3273,9 +3274,9 @@
     },
     "hours": {
       "title": "Delay by hour of day",
-      "description": "Average delay in quiet minutes, so your own downloads do not count.",
+      "description": "Average delay in minutes without your own downloads.",
       "bar": "{{h}}:00: {{ms}} ms",
-      "few": "Needs at least 6 hours of history.",
+      "few": "Needs at least 6 hours of the day with quiet minutes.",
       "slow": "Slower at {{hours}} than the usual {{ms}} ms. This is typical of a busy cell.",
       "even": "No hour stands out; the usual delay is {{ms}} ms."
     },

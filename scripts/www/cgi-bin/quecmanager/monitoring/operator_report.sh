@@ -60,6 +60,11 @@ stats=$(cat "$@" 2>/dev/null | awk -F, -v start="$start" -v now="$now" -v off="$
         if (int_(share)) { hs[k] += share; hn[k]++ }
         if (int_($14) && $14 + 0 >= 5000000) { bn[k]++; bx[k] += $14 }
     }
+    # LTE band of a channel number (3GPP 36.101, table 5.7.3-1), as the history writes it.
+    function band_of(c,   i) { for (i = 1; i <= nb; i += 3) if (c + 0 >= bt[i] && c + 0 <= bt[i + 1]) return "B" bt[i + 2]; return "" }
+    BEGIN {
+        nb = split("0 599 1 600 1199 2 1200 1949 3 1950 2399 4 2400 2649 5 2750 3449 7 3450 3799 8 5010 5179 12 5180 5279 13 5280 5379 14 5730 5849 17 5850 5999 18 6000 6149 19 6150 6449 20 8040 8689 25 8690 9039 26 9210 9659 28 9660 9769 29 9770 9869 30 9920 10359 32 36200 36349 34 37750 38249 38 38250 38649 39 38650 39649 40 39650 41589 41 41590 43589 42 43590 45589 43 46790 54539 46 55240 56739 48 66436 67335 66 68586 68935 71", bt, " ")
+    }
     function opt(name, sum, n, fmt) { if (n > 0) printf ",\"%s\":" fmt, name, sum / n; else printf ",\"%s\":null", name }
     $1 ~ /^[0-9]+$/ && $1 + 0 >= start + 0 && $1 + 0 <= now + 0 {
         t = $1 + 0; total++
@@ -74,13 +79,16 @@ stats=$(cat "$@" 2>/dev/null | awk -F, -v start="$start" -v now="$now" -v off="$
             }
         }
         # LTE anchor changes, minute to minute; a gap in the history is not a change.
-        a = ($5 != "" ? $5 "|" $4 : "")
+        a = ($5 != "" ? $5 "|" $4 "|" $3 : "")
         if (a != "" && pa != "" && a != pa && t - pt <= 180) moves++
         pa = a; pt = t
-        # Latency while this connection is nearly idle: what is left is the network.
-        if ($16 ~ /^[0-9]+(\.[0-9]+)?$/ && int_($14) && int_($15) && $14 + $15 < 5000000) {
-            h = int(((t + off) % 86400) / 3600); lt[h] += $16; ln[h]++
-        }
+        # Latency of the network alone: the newest ping (column 24) of a minute in which the owner was quiet. Rows from
+        # before eu.13 have only column 16, an average of up to 10 minutes of pings: there he must have been quiet that
+        # long. A busy minute, one without a byte count and a gap all start the wait again.
+        if (!int_($14) || !int_($15) || $14 + $15 >= 5000000 || lt0 == "" || t - lt0 > 180) loud = t
+        lt0 = t
+        ms = ($24 != "") ? $24 : ((NF < 24 && t - loud >= 660) ? $16 : "")
+        if (t > loud && ms ~ /^[0-9]+(\.[0-9]+)?$/) { h = int(((t + off) % 86400) / 3600); lt[h] += ms; ln[h]++ }
         if ($5 != "" || $3 != "") cell("L|" $5 "|" $4 "|" $3, $6, $8, $23)
         if ($10 != "" || $9 != "") cell("N|" (($5 == "" && $3 == "") ? "" : $5) "|" $10 "|" $9, $11, $12, $22)
     }
@@ -89,10 +97,12 @@ stats=$(cat "$@" 2>/dev/null | awk -F, -v start="$start" -v now="$now" -v off="$
             total, (first == "" ? "null" : first), shown, real, placebo, unclear, (since == "" ? "null" : since), (real > 0 ? sprintf("%.0f", nrs / real) : "null"), moves
         for (h = 0; h < 24; h++) if (ln[h] >= 10) printf "H {\"h\":%d,\"ms\":%.1f,\"n\":%d}\n", h, lt[h] / ln[h], ln[h]
         # Known LTE cells: R|CID|TAC|PCI|ARFCN|first seen|bandwidth index; the eNB is the cell id without its last 8 bits.
+        # Two known cells behind one key cannot be told apart in the history: no settings rather than wrong ones.
         while ((getline line < kf) > 0) {
             split(line, q, "|")
             if (q[1] == "L" && q[2] ~ /^[0-9]+$/) {
-                k = int(q[2] / 256) "|" q[4]
+                k = int(q[2] / 256) "|" q[4] "|" band_of(q[5])
+                if (k in kt) { twin[k] = 1; continue }
                 kt[k] = q[3]; ka[k] = q[5]; ks[k] = q[6]; kb[k] = q[7]
             }
         }
@@ -103,8 +113,8 @@ stats=$(cat "$@" 2>/dev/null | awk -F, -v start="$start" -v now="$now" -v off="$
             opt("rsrp", rs[k], rn[k], "%.0f"); opt("sinr", ss[k], sn[k], "%.0f"); opt("share", hs[k], hn[k], "%.0f")
             opt("busy_mbps", bx[k] * 8 / 60000000, bn[k], "%.1f")
             printf ",\"rsrp_min\":%s,\"rsrp_max\":%s", ((k in lo) ? lo[k] : "null"), ((k in hi) ? hi[k] : "null")
-            i = p[2] "|" p[3]
-            u = (p[1] == "L" && (i in kt))
+            i = p[2] "|" p[3] "|" p[4]
+            u = (p[1] == "L" && (i in kt) && !(i in twin))
             printf ",\"tac\":%s,\"channel\":%s,\"first_seen\":%s,\"bw\":%s}\n", \
                 (u && kt[i] ~ /^[0-9]+$/ ? kt[i] + 0 : "null"), (u && ka[i] ~ /^[0-9]+$/ ? ka[i] + 0 : "null"), \
                 (u && ks[i] ~ /^[0-9]+$/ && ks[i] + 0 > 1700000000 ? ks[i] + 0 : "null"), (u && kb[i] ~ /^[0-5]$/ ? kb[i] + 0 : "null")

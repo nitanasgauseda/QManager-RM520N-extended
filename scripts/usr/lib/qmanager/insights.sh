@@ -263,16 +263,26 @@ _in_share_mcs() {
         LTE) out=$(QCMD_QUIET=1 qcmd 'AT+QNWCFG="rb_ratio"' 2>/dev/null | tr -d '\r') ;;
         *) printf ',,,'; return 0 ;;
     esac
-    printf '%s\n' "$out" | awk -F, '
+    # Index 8 and up is NR beside an LTE anchor; standalone 5G has no LTE carrier, whatever the index.
+    printf '%s\n' "$out" | awk -F, -v sa="$([ "$network_type" = 5G-SA ] && echo 1)" '
         /^\+QNWCFG: "rb_ratio"/ && $5 ~ /^[0-9]+$/ {
             v = $5 + 0; seen = 1
-            if ($3 + 0 >= 8) { nr = v; if (v > nm) nm = v } else { if ($3 + 0 == 0) lte = v; if (v > lm) lm = v }
+            if (sa || $3 + 0 >= 8) { nr = v; if (v > nm) nm = v } else { if ($3 + 0 == 0) lte = v; if (v > lm) lm = v }
         }
         /"nr5g_dlMCS"/ { mcs = $3 + 0 }
         END { s = (nr != "") ? nr : lte; printf "%s,%s,%s,%s", s, mcs, (seen ? nm + 0 : ""), (seen ? lm + 0 : "") }'
 }
 
-# One CSV line per minute: ts,net,lband,lpci,lenb,lrsrp,lrsrq,lsinr,nband,npci,nrsrp,nsinr,temp,rx,tx,lat,loss,cpu,mem,share,mcs,nrshare,lteshare
+_in_rb_tried=0
+_in_rb_enable() {
+    [ "$_in_rb_tried" = 0 ] || return 0
+    _in_rb_tried=1
+    QCMD_QUIET=1 qcmd 'AT+QNWCFG="rb_ratio",1' >/dev/null 2>&1
+    return 0
+}
+
+# One CSV line per minute: ts,net,lband,lpci,lenb,lrsrp,lrsrq,lsinr,nband,npci,nrsrp,nsinr,temp,rx,tx,lat,loss,cpu,mem,share,mcs,nrshare,lteshare,ping
+# lat is an average of the last 5-10 minutes; ping is the newest single reading, so it belongs to this minute alone.
 _in_write_minute() {
     local now rx tx drx="" dtx="" sm=",,,"
     _in_cpu_pct
@@ -282,15 +292,20 @@ _in_write_minute() {
         drx=$((rx - _in_prev_rx)); dtx=$((tx - _in_prev_tx))
     fi
     _in_prev_rx="$rx"; _in_prev_tx="$tx"
-    [ "$_in_hist_enabled" = "true" ] && [ -n "$drx" ] && [ "$drx" -ge 5000000 ] && sm=$(_in_share_mcs)
+    if [ "$_in_hist_enabled" = "true" ] && [ -n "$drx" ] && [ "$drx" -ge 5000000 ]; then
+        sm=$(_in_share_mcs)
+        # No carrier shares in the answer: the counter may be off. Switch it on as Link Check does, once per start.
+        case "$sm" in *,,) _in_rb_enable ;; esac
+    fi
     if [ "$_in_hist_enabled" = "true" ] && [ "$now" -ge "$IN_SANE_EPOCH" ] \
         && [ $((_in_n_lrsrp + _in_n_lrsrq + _in_n_lsinr + _in_n_nrsrp + _in_n_nsinr)) -gt 0 ]; then
-        printf '%s,%s,%s,%s,%s,%s,%s,%s,%s,%s,%s,%s,%s,%s,%s,%s,%s,%s,%s,%s\n' \
+        printf '%s,%s,%s,%s,%s,%s,%s,%s,%s,%s,%s,%s,%s,%s,%s,%s,%s,%s,%s,%s,%s\n' \
             "$now" "${network_type:-}" "${lte_band:-}" "${lte_pci:-}" "${lte_enodeb_id:-}" \
             "$(_in_avg "$_in_s_lrsrp" "$_in_n_lrsrp")" "$(_in_avg "$_in_s_lrsrq" "$_in_n_lrsrq")" "$(_in_avg "$_in_s_lsinr" "$_in_n_lsinr")" \
             "${nr_band:-}" "${nr_pci:-}" "$(_in_avg "$_in_s_nrsrp" "$_in_n_nrsrp")" "$(_in_avg "$_in_s_nsinr" "$_in_n_nsinr")" \
             "${t2_temperature:-}" "$drx" "$dtx" \
             "$(_in_num_or_empty "${conn_avg_latency:-}")" "$(_in_num_or_empty "${conn_packet_loss:-}")" "$_in_cpu" "$(_in_mem_mb)" "$sm" \
+            "$(_in_num_or_empty "${conn_latency:-}")" \
             | tr -d ' ' >> "$IN_BUF" 2>/dev/null
     fi
     _in_acc_reset

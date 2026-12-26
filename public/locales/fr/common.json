@@ -3234,6 +3234,7 @@
       "load_failed": "Impossible de charger le rapport"
     },
     "off": "Désactivé",
+    "history_off": "L'historique du signal est désactivé : rien à mesurer ici.",
     "range": {
       "24h": "24 heures",
       "7d": "7 jours",
@@ -3273,9 +3274,9 @@
     },
     "hours": {
       "title": "Délai par heure de la journée",
-      "description": "Délai moyen pendant les minutes calmes : vos téléchargements ne comptent pas.",
+      "description": "Délai moyen pendant les minutes sans téléchargement de votre part.",
       "bar": "{{h}}:00 : {{ms}} ms",
-      "few": "Il faut au moins 6 heures d'historique.",
+      "few": "Il faut au moins 6 heures de la journée avec des minutes calmes.",
       "slow": "Plus lent à {{hours}} que les {{ms}} ms habituels. C'est typique d'une cellule chargée.",
       "even": "Aucune heure ne se distingue ; le délai habituel est de {{ms}} ms."
     },

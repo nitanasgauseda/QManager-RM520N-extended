@@ -3234,6 +3234,7 @@
       "load_failed": "Laporan tidak dapat dimuat"
     },
     "off": "Mati",
+    "history_off": "Riwayat sinyal dimatikan, jadi tidak ada yang diukur di sini.",
     "range": {
       "24h": "24 jam",
       "7d": "7 hari",
@@ -3273,9 +3274,9 @@
     },
     "hours": {
       "title": "Jeda menurut jam",
-      "description": "Jeda rata-rata pada menit sepi, jadi unduhan Anda tidak dihitung.",
+      "description": "Jeda rata-rata pada menit tanpa unduhan Anda.",
       "bar": "{{h}}:00: {{ms}} ms",
-      "few": "Perlu riwayat minimal 6 jam.",
+      "few": "Perlu minimal 6 jam dalam sehari yang memiliki menit sepi.",
       "slow": "Lebih lambat pada {{hours}} dibanding biasanya {{ms}} ms. Ini khas sel yang padat.",
       "even": "Tidak ada jam yang menonjol; jeda biasanya {{ms}} ms."
     },

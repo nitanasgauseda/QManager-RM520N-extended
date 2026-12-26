@@ -138,12 +138,13 @@ _cg_status_write() {
 }
 
 # Raise one finding: an event every time; a warning also alerts, at most once per CG_ALERT_GAP_SECS.
+# _cg_finding <text> [severity] [logged] — "logged": the change is in netlog already, so no second line there.
 _cg_finding() {
     local msg="$1" sev="${2:-warning}" now ch
     _cg_last_finding="$msg"
     append_event "suspicious_cell" "$msg" "$sev"
     [ "$sev" = "warning" ] || return 0
-    command -v netlog_add >/dev/null 2>&1 && netlog_add now guard "$msg"
+    [ "${3:-}" = logged ] || { command -v netlog_add >/dev/null 2>&1 && netlog_add now guard "$msg"; }
     now=$(_cg_up)
     case "$now" in ''|*[!0-9]*) now=0 ;; esac
     if [ $((now - _cg_last_alert_up)) -lt "$CG_ALERT_GAP_SECS" ]; then
@@ -237,7 +238,7 @@ _cg_check_cell() {
     _cg_cell_changed "$id" "$cid" channel "$parfcn" "$arfcn"
     _cg_cell_changed "$id" "$cid" bw "$pbw" "$bw"
     if [ -n "$ptac" ] && [ -n "$tac" ] && [ "$ptac" != "$tac" ]; then
-        _cg_finding "$label $id now reports TAC $tac (it was $ptac)"
+        _cg_finding "$label $id now reports TAC $tac (it was $ptac)" warning logged
     elif [ -n "$ppci" ] && [ -n "$pci" ] && [ "$ppci" != "$pci" ]; then
         _cg_finding "$label $id cell $cid now uses PCI $pci (it was $ppci)" "info"
     elif [ -n "$parfcn" ] && [ -n "$arfcn" ] && [ "$parfcn" != "$arfcn" ]; then

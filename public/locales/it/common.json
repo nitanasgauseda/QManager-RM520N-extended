@@ -3234,6 +3234,7 @@
       "load_failed": "Impossibile caricare il rapporto"
     },
     "off": "Disattivato",
+    "history_off": "La cronologia del segnale è disattivata, quindi qui non c'è nulla da misurare.",
     "range": {
       "24h": "24 ore",
       "7d": "7 giorni",
@@ -3273,9 +3274,9 @@
     },
     "hours": {
       "title": "Ritardo per ora del giorno",
-      "description": "Ritardo medio nei minuti tranquilli, così i tuoi download non contano.",
+      "description": "Ritardo medio nei minuti senza tuoi download.",
       "bar": "{{h}}:00: {{ms}} ms",
-      "few": "Servono almeno 6 ore di cronologia.",
+      "few": "Servono almeno 6 ore del giorno con minuti tranquilli.",
       "slow": "Più lento alle {{hours}} rispetto ai soliti {{ms}} ms. È tipico di una cella carica.",
       "even": "Nessuna ora spicca; il ritardo abituale è {{ms}} ms."
     },

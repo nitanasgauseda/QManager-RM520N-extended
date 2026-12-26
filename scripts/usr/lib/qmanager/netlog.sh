@@ -68,7 +68,8 @@ netlog_tick() {
     case "$up" in ''|*[!0-9]*) return 0 ;; esac
     # Either kind carries the boot id, so a trimmed "boot" line does not turn a collector restart into a reboot.
     last=$(awk -F'|' '$2 == "boot" || $2 == "qm" { v = $3 } END { print v }' "$NL_FILE" 2>/dev/null)
-    if [ -z "$last" ]; then netlog_add $((now - up)) boot "$id" first
+    # The opening line carries the time the log began, a later one the time the modem started.
+    if [ -z "$last" ]; then netlog_add now boot "$id" first
     elif [ "$last" != "$id" ]; then netlog_add $((now - up)) boot "$id"
     else netlog_add now qm "$id"
     fi

@@ -3234,6 +3234,7 @@
       "load_failed": "No se pudo cargar el informe"
     },
     "off": "Desactivado",
+    "history_off": "El historial de señal está desactivado, así que aquí no hay nada que medir.",
     "range": {
       "24h": "24 horas",
       "7d": "7 días",
@@ -3273,9 +3274,9 @@
     },
     "hours": {
       "title": "Retardo por hora del día",
-      "description": "Retardo medio en minutos tranquilos, así tus descargas no cuentan.",
+      "description": "Retardo medio en los minutos sin descargas tuyas.",
       "bar": "{{h}}:00: {{ms}} ms",
-      "few": "Hacen falta al menos 6 horas de historial.",
+      "few": "Hacen falta al menos 6 horas del día con minutos tranquilos.",
       "slow": "Más lento a las {{hours}} que los {{ms}} ms habituales. Es típico de una celda cargada.",
       "even": "Ninguna hora destaca; el retardo habitual es de {{ms}} ms."
     },
