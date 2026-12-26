@@ -367,6 +367,11 @@ dl_get_pinned() {
     return 0
 }
 
+# copy_pinned <bundled file> <dest> <sha256>: the same check for a copy shipped in this package.
+copy_pinned() {
+    [ -f "$1" ] && sha256_ok "$1" "$3" && cp "$1" "$2"
+}
+
 
 preflight() {
     step "Running pre-flight checks"
@@ -1211,9 +1216,10 @@ SHIMEOF
 
         ENTWARE_ARCH="armv7sf-k3.2"
         ENTWARE_PATH="bin.entware.net/${ENTWARE_ARCH}/installer"
-        # Pinned SHA-256 of the files as served by the mirror (opkg 752580 B); hash the download,
-        # never an installed copy. Check: scripts-dev/check-pins.sh
-        ENTWARE_OPKG_SHA256="c00a33892e950a16b3064fdca0b1a02ede9447351a61d00e27f9b415770a1cf9"
+        # Pinned SHA-256 of the files as served by the mirror (opkg 752580 B, built 2026-12-17); hash the
+        # download, never an installed copy. Entware rebuilds opkg now and then, so build.sh bundles the pinned
+        # files and the mirror is only the fallback. Check: scripts-dev/check-pins.sh
+        ENTWARE_OPKG_SHA256="f473ba80af82c8efe571b85d4564086421929056e3dd20cf86b526c028098433"
         ENTWARE_CONF_SHA256="bca7307a5d323911be95875037dfa83f0e0720a7c88a59ddc233b080495c6b5f"
 
         # Rename factory opkg if present (conflicts with Entware opkg)
@@ -1274,10 +1280,11 @@ SVCEOF
         done
         chmod 0755 /opt/tmp
 
-        # Download opkg binary and config: https first, then plain http for a
-        # BusyBox wget, which fails the TLS handshake with this mirror.
-        # Both are checked against the pinned SHA-256.
-        dl_get_pinned "https://$ENTWARE_PATH/opkg" /opt/bin/opkg "$ENTWARE_OPKG_SHA256" \
+        # opkg binary and config: the bundled copy, else a download: https first, then plain http
+        # for a BusyBox wget, which fails the TLS handshake with this mirror.
+        # All are checked against the pinned SHA-256.
+        copy_pinned "$SRC_DEPS/opkg" /opt/bin/opkg "$ENTWARE_OPKG_SHA256" \
+            || dl_get_pinned "https://$ENTWARE_PATH/opkg" /opt/bin/opkg "$ENTWARE_OPKG_SHA256" \
             || dl_get_pinned "http://$ENTWARE_PATH/opkg" /opt/bin/opkg "$ENTWARE_OPKG_SHA256" \
             || die "Failed to download a verified opkg from $ENTWARE_PATH"
         # wget (unlike curl -f) writes HTTP error pages to the output file on 4xx/5xx. Verify a real
@@ -1288,10 +1295,11 @@ SVCEOF
             die "Downloaded opkg is not a valid binary (server error or bad mirror?)"
         fi
         chmod 755 /opt/bin/opkg
-        dl_get_pinned "https://$ENTWARE_PATH/opkg.conf" /opt/etc/opkg.conf "$ENTWARE_CONF_SHA256" \
+        copy_pinned "$SRC_DEPS/opkg.conf" /opt/etc/opkg.conf "$ENTWARE_CONF_SHA256" \
+            || dl_get_pinned "https://$ENTWARE_PATH/opkg.conf" /opt/etc/opkg.conf "$ENTWARE_CONF_SHA256" \
             || dl_get_pinned "http://$ENTWARE_PATH/opkg.conf" /opt/etc/opkg.conf "$ENTWARE_CONF_SHA256" \
             || { rm -f /opt/bin/opkg; die "Failed to download a verified opkg.conf from $ENTWARE_PATH"; }
-        info "Downloaded opkg package manager"
+        info "opkg package manager ready"
 
         # Install base Entware. Both failure paths remove the just-downloaded opkg binary before
         # dying (like the ELF check), so a failed bootstrap leaves no poison-pill binary for

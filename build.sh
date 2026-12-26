@@ -144,6 +144,20 @@ cp "$DEPS_DIR/jq.ipk"      "$STAGING_DIR/dependencies/jq.ipk"
 cp "$DEPS_DIR"/dropbear_*.ipk "$STAGING_DIR/dependencies/"
 chmod 755 "$STAGING_DIR/dependencies/qmanager_atd"
 
+# Entware's opkg and opkg.conf, checked against the pins in install_rm520n.sh. Bundled because the mirror
+# replaces opkg in place: with a download on the modem, a rebuild there stops every fresh install.
+step "Fetching Entware opkg..."
+_pin() { sed -n "s/.*$1=\"\([^\"]*\)\".*/\1/p" "$SCRIPTS_DIR/install_rm520n.sh" | head -n1; }
+for _f in "opkg ENTWARE_OPKG_SHA256" "opkg.conf ENTWARE_CONF_SHA256"; do
+  _name="${_f% *}"; _want=$(_pin "${_f#* }")
+  curl -fsSL --retry 3 --max-time 120 -o "$STAGING_DIR/dependencies/$_name" \
+    "https://bin.entware.net/$(_pin ENTWARE_ARCH)/installer/$_name" || fail "Could not download $_name from Entware"
+  _got=$(sha256sum "$STAGING_DIR/dependencies/$_name" | awk '{print $1}')
+  [ -n "$_want" ] && [ "$_got" = "$_want" ] \
+    || fail "Entware's $_name changed (got $_got): check it and update the pin in install_rm520n.sh"
+done
+step "Staged Entware opkg"
+
 # Discord bot binary — built fresh on every package run via build-discord-bot.sh.
 DISCORD_BUILT="$ROOT_DIR/qmanager-build/bin/qmanager_discord"
 [ -f "$ROOT_DIR/build-discord-bot.sh" ] || fail "build-discord-bot.sh missing — required to build qmanager_discord"

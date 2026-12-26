@@ -111,22 +111,15 @@ curl -fsSL -o /tmp/qmanager-installer.sh \
 
 The interactive installer fetches the latest release, verifies the SHA-256 checksum, bootstraps Entware (if needed), installs lighttpd, deploys the QManager frontend and backend, configures systemd services, and optionally sets up SSH (dropbear). Bundled dependencies (`qmanager_atd`, `jq`, `dropbear`) are installed automatically. The SSH root password is automatically set to match the web UI password during first-time onboarding. A reboot is triggered after installation.
 
-> **If `curl` isn't available on your modem** (common on x5x/x6x firmwares like RM502, RM520, RM521), install it through Entware first, then call it by absolute path so the BusyBox shell's default `PATH` doesn't trip you up:
->
-> ```sh
-> opkg update && opkg install curl
-> /opt/bin/curl -fsSL -o /tmp/qmanager-installer.sh \
->   https://github.com/nitanasgauseda/QManager-RM520N-extended/raw/refs/heads/eu-edition/qmanager-installer.sh && \
->   bash /tmp/qmanager-installer.sh
-> ```
->
-> **If you have `wget` but not `curl`**, just use `wget` to fetch the installer — the installer's preflight will install `curl` from Entware automatically (Entware must already be bootstrapped) so future OTA updates work:
+> **If the modem answers `curl: not found`**, use `wget`. The installer sets up Entware and `curl` by itself, so nothing has to be installed first:
 >
 > ```sh
 > wget -O /tmp/qmanager-installer.sh \
 >   https://github.com/nitanasgauseda/QManager-RM520N-extended/raw/refs/heads/eu-edition/qmanager-installer.sh && \
 >   bash /tmp/qmanager-installer.sh
 > ```
+>
+> **If it stops with `SHA-256 mismatch ... opkg`**, you have an installer from before 26 December 2026. Download it again with the command above and run it once more.
 >
 > **If `wget` and `curl`** are not working, push the installer via ADB from local workstation:
 >

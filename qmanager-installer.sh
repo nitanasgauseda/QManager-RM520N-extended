@@ -232,12 +232,18 @@ do_install() {
     [ -d "$EXTRACT_DIR" ] || die "Extraction failed — $EXTRACT_DIR not found"
     info "Extracted to $EXTRACT_DIR"
 
+    # Releases up to v0.1.20-eu.13 check Entware's opkg against the build of November 2026. Entware replaced that
+    # file on 2026-12-17, so a fresh install stopped with "SHA-256 mismatch". Put in the checksum of the new file.
+    sed -i 's/"c00a33892e950a16b3064fdca0b1a02ede9447351a61d00e27f9b415770a1cf9"/"f473ba80af82c8efe571b85d4564086421929056e3dd20cf86b526c028098433"/' \
+        "$EXTRACT_DIR/install_rm520n.sh" 2>/dev/null
+
     # Run install_rm520n.sh from the archive
     step "Running QManager installer..."
     printf "\n"
     if [ -f "$EXTRACT_DIR/install_rm520n.sh" ]; then
         chmod +x "$EXTRACT_DIR/install_rm520n.sh"
-        bash "$EXTRACT_DIR/install_rm520n.sh"
+        bash "$EXTRACT_DIR/install_rm520n.sh" \
+            || die "The installation did not finish. The reason is in the last lines above; it is safe to run this again."
     else
         die "install_rm520n.sh not found inside archive"
     fi
