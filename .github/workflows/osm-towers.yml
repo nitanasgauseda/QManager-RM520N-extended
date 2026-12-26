@@ -34,6 +34,11 @@ jobs:
       - name: Extracts
         run: bash scripts-dev/osm-towers/fetch.sh ../work ../prev
       - run: python3 scripts-dev/osm-towers/build.py ../work out ../prev
+      - name: How good the positions are
+        continue-on-error: true
+        run: |
+          for m in 246 216; do curl -fsSL --retry 3 -o "../$m.csv.gz" "https://github.com/NorthveilSystems/treadstone-celldata/releases/latest/download/$m.csv.gz"; done
+          python3 scripts-dev/osm-towers/evaluate.py out ../246.csv.gz ../216.csv.gz | tee -a "$GITHUB_STEP_SUMMARY"
       - uses: actions/upload-artifact@v4
         with:
           name: tower-data
