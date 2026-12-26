@@ -1,10 +1,10 @@
-# QManager Documentation
+# QManager Extended: technical documentation
 
 QManager is a modern web-based GUI that runs **on the Quectel RM520N-GL modem itself** — served from the modem's internal vanilla Linux OS (systemd, lighttpd serving CGI shell scripts as `www-data`, bash available alongside BusyBox applets). It provides real-time signal monitoring, cellular configuration, network management, and advanced diagnostics through an intuitive interface, with no external OpenWRT host required.
 
 **Version:** see `package.json` (`version` field) — this doc no longer hardcodes it to avoid drift.
 **License:** MIT + Commons Clause
-**Successor to:** [SimpleAdmin](https://github.com/iamromulan/quectel-rgmii-toolkit) (QManager is now fully independent of SimpleAdmin)
+**What this edition adds:** [CHANGELOG-EU.md](../CHANGELOG-EU.md)
 
 ---
 

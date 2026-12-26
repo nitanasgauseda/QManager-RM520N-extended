@@ -39,7 +39,8 @@ Rules that hold on every task here:
   Don't build test harnesses for this edition: the owner's own tarball run is the authority.
 - **After two failed fix rounds, stop and ask the owner** rather than try a third theory.
 - **Docs move with behaviour:** update the reference doc and its router row; a user-visible
-  change also gets a line in `RELEASE_NOTES.md`, written by `docs/reference/release-notes.md`.
+  change also gets a line in `CHANGELOG-EU.md` and in `docs/releases/<version>.md`, in the tone of
+  `docs/reference/release-notes.md`.
 - **Redesign, polish and repolish requests** start with the `qm-redesign-review` skill
   (`.claude/skills/qm-redesign-review/SKILL.md`; providers without skills read it).
 - **VPN (NetBird) and Low Power Mode were removed.** Don't reference or re-create their

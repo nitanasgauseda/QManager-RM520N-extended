@@ -1,16 +1,12 @@
-# QManager RM520N — EU edition
+# QManager Extended: what this edition adds
 
-Everything this edition adds to or changes in the original **QManager RM520N v0.1.18** by dr-dolomite (https://github.com/dr-dolomite/QManager-RM520N). Since v0.1.18-eu.1 the original v0.1.18 is merged in; its own changes are in `RELEASE_NOTES.md`.
-
-Install: run the command in [README.md](README.md#quick-install), or copy `qmanager.tar.gz` to the modem, then `cd /tmp && tar xzf qmanager.tar.gz && cd qmanager_install && sh install_rm520n.sh`, or update from **System Settings → Software Update**.
+Every function, improvement and fix of this edition on top of the original QManager RM520N (currently v0.1.20). Notes per version are on the [Releases](https://github.com/nitanasgauseda/QManager-RM520N-extended/releases) page, installation is in the [README](README.md#install).
 
 ## ✨ New Features
 
 - **Connected tower is labelled** on Tower Map, and the map opens on it again.
 - **Tower Map shows towers right away.** It downloads the database by itself and draws every known tower of your operator, or of all operators, without needing your location first. With a free Unwired Labs key it can also look up a tower the database lacks.
-- **First install works again.** Entware replaced its `opkg` file on 17 December 2026, and the installer refused the new one (`SHA-256 mismatch`). The package now carries a checked copy, so this cannot stop an install again.
 - **Operator report.** **Monitoring → Connection Quality → Operator Report** shows whether 5G really carries your data or is only displayed, the hours the network slows down, a profile of every cell, and a log of cell, speed-ceiling and IP changes and radio or modem restarts that survives a reboot.
-- **Corrected schedules and statistics.** Windows over midnight, a reboot schedule that is off, restored alerts, 5G SA history, averages, data plan after a reset, outages across months.
 - **Through the carrier's NAT (off by default).** **System Settings → Remote access** tests whether your operator's shared address leaves a way in and can hold one port open without a public IP or a VPN.
 - **APN test.** **Cellular → Settings → APN** tries other APNs beside your connection and shows which give a public address.
 - **What the operator wrote on your SIM.** **System Settings → Security Check** shows the networks, APN limits, access class and codes stored on the SIM and warns when one changes.
@@ -23,15 +19,10 @@ Install: run the command in [README.md](README.md#quick-install), or copy `qmana
 - **TR-069 block and a stealth radio-off switch** (both off by default).
 - **Sidebar logo breathes while connected.** (A partition backup added in eu.5 was removed in eu.7: reading `efs2` reboots the RM520N-EU.)
 - **Sidebar logo shows the connection state** (steady, connecting arc, offline fade).
-- **Pages no longer crash** when the modem's status reply is incomplete (Dashboard, Band Locking, About Device).
-- **Holiday greeting removed** (came with upstream v0.1.20); first-install summary mentions creating a password again.
-- **Upstream v0.1.20 merged:** Watchdog reboot fix, radio-restart wait, uninstall fixes and the new control look (setup code not taken).
-- **Router gets internet back after a modem reboot** (IP Passthrough over Ethernet renews after every boot, checks that the router took the address, and tries again if not).
 - **New public IP, decoy traffic, duress password, honeypot, hidden-SMS detector and operator location view** (all off by default).
 - **File integrity monitor, weekly security audit, HTTPS interception test, close-all-ports and tethering fingerprint masking** (all off by default).
 - **Home location source.** **Cellular → GPS → Location** shows whether the home came from GPS or was marked on Tower Map.
 - **GPS.** New **Cellular → GPS** page (off by default): fix and satellites, clock from GPS after reboot, jamming and spoofing detector with alerts, home location and geofence, drive track map; Cell Guard checks network time against GPS.
-- **Software Update picks the newest version by number.** eu.10 and later were hidden behind eu.9 by GitHub's text ordering.
 - **Band finder (off by default).** **Cellular → Band Locking** tests up to six band combinations with speed tests on a schedule and reports or applies the fastest; original bands are always restored first.
 - **Weather vs signal.** **Monitoring → Signal History** can show rain over the signal charts and compare signal and speed in rain vs dry weather (Open-Meteo).
 - **Home Assistant and Prometheus.** New **System Settings → Home Assistant** page: MQTT publishing with Home Assistant discovery, and a token-protected Prometheus metrics address.
@@ -76,19 +67,13 @@ Install: run the command in [README.md](README.md#quick-install), or copy `qmana
 - **Hide the modem from internet scans.** A new **Cellular-side privacy** card in **System Settings → Security** stops the modem answering ping and closed-port probes from the cellular side, so scanners see nothing. Your router, its traffic and VPNs such as NetBird are not affected. (Drops inbound echo-request and outbound unreachable/RST on `rmnet+`, IPv4 and IPv6; NDP left alone.)
 - **Turn IPv6 off for your network.** The same card can stop the router and devices behind the modem getting IPv6, so they use IPv4 only; the modem keeps its own IPv6. (Blocks IPv6 forwarding, router advertisements and DHCPv6 on the LAN bridge; re-applied after a re-dial.)
 - **eSIM profiles.** New **Cellular → Settings → eSIM** page: see the EID, switch, rename and delete profiles, and download a new one with the operator's activation code. Needs an eSIM chip or a removable eSIM card in the SIM slot; a regular SIM shows "No eSIM found". (lpac v2.3.0 over AT+CCHO/CGLA with an AT+CSIM fallback.)
-
 - **Jamming detection.** **Monitoring → Cell Guard** now warns when signal quality collapses while signal strength stays the same for 3 minutes, which is what a jammer does, and tells you when it is back to normal. Turn it off with **Detect jamming**. (LTE and 5G separately, against a learned per-cell baseline.)
-
 - **The router keeps its internet after the carrier changes the IP (IP Passthrough).** When the carrier gives the modem a new IPv4 address (after a reboot or a re-dial), the router behind it used to keep the old one and lose the internet until it was restarted. The modem now restarts its Ethernet link 20 seconds after the change, so the router asks for the new address. (At most once per 10 minutes; logged in Network Events.)
 - **Alert when the router behind the modem stops responding.** **Local Network → Ethernet** has a new **Router behind the modem** card: the modem checks every minute that your router answers and alerts you by SMS, email, Telegram or Discord after 3 minutes of silence, and again when it is back. The router is found automatically in IP Passthrough. (Ping, then ARP, on the LAN bridge; a router that still forwards but whose DHCP or DNS crashed is not detected.)
 - **Scan an eSIM QR code.** **Cellular → Settings → eSIM** has a **Scan QR code** button: take a photo of the operator's QR code or pick a screenshot, and the activation code fills in by itself. The picture stays in your browser.
-- **Original v0.1.18 merged in.** Setup wizard, encrypted Config Backup, Device Access, Adaptive Polling, SMS conversations, the new sidebar and redesigned pages, plus its fixes (SSH and LAN devices closed to the mobile network, Web Console sign-in). The EU edition's own **Backup & Restore** page stays beside **Config Backup** for the EU settings. (The web server no longer gets raw iptables, so DNS Privacy and Security Check go through a fixed-verb root helper, `qmanager_eu_fw`.)
-
 - **Why the internet went.** **Monitoring → Connection Quality → Outages** now shows a reason next to each outage: weak signal, interference, no network, registration refused, no SIM, modem not answering, or a lost data session while the signal was fine. (Read from what the modem already reported at that moment; older outages have no reason.)
 - **Unusual cell changes in Cell Guard.** **Monitoring → Cell Guard → Findings** notes when the network moves the modem from a strong cell to a clearly weaker one, or switches cells 8 or more times in 10 minutes. (Information only, no alerts.)
-
 - **SIM card and SIM PIN.** **System Settings → Security** has a new **SIM card** card: the operator name stored on the SIM, the SMS centre, whether the PIN lock is on and how many attempts are left, and buttons to turn the PIN on or off, change it, or unlock the SIM. With **Unlock automatically after a restart** on, the modem enters the PIN itself after every restart, so the internet comes back without you; it never retries a PIN the SIM refused and never acts with fewer than two attempts left. (The PIN is kept where only root can read it.)
-
 - **See what the internet throws at the modem.** **System Settings → Security** has a **Blocked from the internet** card: how many packets the firewall dropped, by port, hidden pings and unrequested IPv6 to your devices. (Read from the firewall's own counters when you open the page; no new firewall rules.)
 - **Who is talking to whom.** A second new card on the same page lists the connections open through the modem right now, per device, with the addresses and ports each one talks to. (In IP Passthrough every flow shows under your router's address.)
 - **Changes since the last scan.** **Cellular → Cell Scanner** now lists cells that appeared or disappeared since your previous full scan.
@@ -103,6 +88,11 @@ Install: run the command in [README.md](README.md#quick-install), or copy `qmana
 
 ## 🐛 Fixes
 
+- **First install works again.** Entware replaced its `opkg` file on 17 December 2026, and the installer refused the new one (`SHA-256 mismatch`). The package now carries a checked copy, so this cannot stop an install again.
+- **Corrected schedules and statistics.** Windows over midnight, a reboot schedule that is off, restored alerts, 5G SA history, averages, data plan after a reset, outages across months.
+- **Pages no longer crash** when the modem's status reply is incomplete (Dashboard, Band Locking, About Device).
+- **Router gets internet back after a modem reboot** (IP Passthrough over Ethernet renews after every boot, checks that the router took the address, and tries again if not).
+- **Software Update picks the newest version by number.** eu.10 and later were hidden behind eu.9 by GitHub's text ordering.
 - **No false "router is not responding" alert when the carrier changes the IP.** In IP Passthrough the modem kept checking the router on the old address for a few minutes, sent the alert, and only then noticed the new address. It now notices the change within about 20 seconds, tells the router to renew sooner, and does not count failed checks while the address is changing.
 - **IP Passthrough is recognised even when the modem starts slowly.** After some boots QManager read the passthrough setting before the modem was ready and treated it as off until the next restart, so the router was not told to renew its address and stayed without internet. It now reads the setting again until the modem answers. (Measured on hardware: `ippt_mode` stayed `disabled` 12 minutes after boot.)
 - **Tailscale install script is no longer kept in a shared folder.** The script the installer runs as root now lives where only root can write. (`/run/qmanager_tailscale`, not `/tmp`.)
