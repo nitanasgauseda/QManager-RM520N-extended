@@ -73,7 +73,9 @@ const TILES: Record<BaseLayer, { url: string; attribution: string; maxZoom: numb
   },
 };
 const OCID_ATTRIBUTION =
-  'Towers &copy; <a href="https://opencellid.org" target="_blank" rel="noreferrer">OpenCelliD</a> CC BY-SA 4.0, masts &copy; <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noreferrer">OpenStreetMap</a> ODbL';
+  'Towers &copy; <a href="https://opencellid.org" target="_blank" rel="noreferrer">OpenCelliD</a> CC BY-SA 4.0';
+const OSM_ATTRIBUTION =
+  'Masts &copy; <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noreferrer">OpenStreetMap</a> ODbL';
 
 const escapeHtml = (s: string) =>
   s.replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c]!);
@@ -153,6 +155,12 @@ export function MapView(props: MapViewProps) {
     dotPopup.current = false;
     drawDots();
   }, [props.others, props.masts, props.mode]);
+
+  const withMasts = props.masts.length > 0;
+  useEffect(() => {
+    if (withMasts) map.current?.attributionControl.addAttribution(OSM_ATTRIBUTION);
+    else map.current?.attributionControl.removeAttribution(OSM_ATTRIBUTION);
+  }, [withMasts]);
 
   useEffect(() => {
     if (!props.focus || props.focus === focused.current || !map.current) return;

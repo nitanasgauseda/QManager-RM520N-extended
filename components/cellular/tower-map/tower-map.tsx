@@ -667,7 +667,7 @@ export default function TowerMapComponent() {
                 {t(`${K}.map.all_operators`)}
               </Button>
             ) : null}
-            {tm.state ? (
+            {tm.state && osm.available ? (
               <Button
                 type="button"
                 size="action"
@@ -881,7 +881,7 @@ export default function TowerMapComponent() {
             {db ? (
               <Row label={t(`${K}.db.source`)} value={db.source === "opencellid" ? t(`${K}.db.source_ocid`) : t(`${K}.db.source_mirror`)} />
             ) : null}
-            {tm.state?.masts ? (
+            {tm.state?.masts && osm.available ? (
               <Row
                 label={t(`${K}.masts.row`)}
                 value={

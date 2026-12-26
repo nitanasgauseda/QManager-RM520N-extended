@@ -11,7 +11,8 @@ qlog_init "cgi_tower_osm"
 cgi_headers
 cgi_handle_options
 
-BASE="${QM_TOWER_OSM_BASE:-https://raw.githubusercontent.com/nitanasgauseda/QManager-RM520N-extended/tower-data}"
+# Where the packages are published. Empty: nowhere yet, so the page shows nothing of masts and nothing is requested.
+BASE="${QM_TOWER_OSM_BASE:-}"
 DIR="${QM_TOWER_OSM_DIR:-/etc/qmanager/masts}"
 CATALOG="${QM_TOWER_OSM_CATALOG:-/tmp/qmanager_masts_catalog.json}"
 PROTO="${QM_TOWER_OSM_PROTO:-=https}"
@@ -55,6 +56,7 @@ if [ "$REQUEST_METHOD" = "GET" ]; then
             exit 0
             ;;
     esac
+    [ -n "$BASE" ] || { echo '{"success":true,"configured":false,"installed":[]}'; exit 0; }
     # An empty file beside each package carries the date.
     seen='{}'
     for f in "$DIR"/*.checked; do
@@ -63,12 +65,13 @@ if [ "$REQUEST_METHOD" = "GET" ]; then
         case "$at" in ''|*[!0-9]*) continue ;; esac
         seen=$(printf '%s' "$seen" | jq -c --arg r "${r%.checked}" --argjson t "$at" '.[$r] = $t')
     done
-    installed | jq -c --argjson c "$seen" '{success: true, installed: map(. + {checked: ($c[.region] // 0)})}'
+    installed | jq -c --argjson c "$seen" '{success: true, configured: true, installed: map(. + {checked: ($c[.region] // 0)})}'
     exit 0
 fi
 [ "$REQUEST_METHOD" = "POST" ] || { cgi_method_not_allowed; exit 0; }
 
 cgi_read_post
+[ -n "$BASE" ] || { cgi_error "not_configured" "No mast data is published"; exit 0; }
 p_str() { printf '%s' "$POST_DATA" | jq -r --arg k "$1" '.[$k] // "" | tostring' 2>/dev/null; }
 ACTION=$(p_str action)
 

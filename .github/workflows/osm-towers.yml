@@ -1,4 +1,5 @@
-# Weekly: masts from OpenStreetMap for Tower Map, one small package per region. See docs/reference/tower-osm.md.
+# Masts from OpenStreetMap for Tower Map, one small package per region. See docs/reference/tower-osm.md.
+# No weekly run while nothing is published; add it back with:  schedule: [{cron: "41 3 * * 3"}]
 # Every run builds the packages; they are published (branch "tower-data") only when the repository variable
 # PUBLISH_TOWER_DATA is "yes", which is the owner's decision.
 name: OSM mast data
@@ -10,8 +11,6 @@ on:
     paths:
       - scripts-dev/osm-towers/**
       - .github/workflows/osm-towers.yml
-  schedule:
-    - cron: "41 3 * * 3"
   workflow_dispatch:
 
 concurrency:

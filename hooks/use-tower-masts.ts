@@ -24,6 +24,8 @@ async function call(body?: Record<string, unknown>, query = ""): Promise<Record<
 export type Refresh = "ok" | "none" | "failed";
 
 export interface UseTowerMasts {
+  /** A data source exists; without one the page shows nothing of masts. */
+  available: boolean;
   masts: Mast[];
   date: string | null;
   isLoading: boolean;
@@ -41,6 +43,7 @@ const outside = (r: MastRegion, p: LatLon | null) =>
 /** `at` only picks the package of a divided country, here in the browser; it is sent nowhere. */
 export function useTowerMasts(enabled: boolean, mcc: number | null, at: LatLon | null): UseTowerMasts {
   const [pkg, setPkg] = useState<{ mcc: number; region: MastRegion; sites: Mast[] } | null>(null);
+  const [available, setAvailable] = useState(false);
   const [isLoading, setIsLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
   // Answers that belong to an earlier network are dropped.
@@ -72,6 +75,8 @@ export function useTowerMasts(enabled: boolean, mcc: number | null, at: LatLon |
       setIsLoading(true);
       try {
         const st = await call();
+        if (st.configured !== true) return "none";
+        if (current()) setAvailable(true);
         const mine = ((st.installed as Installed[]) ?? []).filter((r) => r.mcc.includes(String(mcc)));
         let have = pickRegion(mine, place.current);
         try {
@@ -123,5 +128,5 @@ export function useTowerMasts(enabled: boolean, mcc: number | null, at: LatLon |
   }, [enabled, mcc, wrongPart, load]);
 
   const live = enabled && pkg?.mcc === mcc ? pkg : null;
-  return { masts: live?.sites ?? NONE, date: live?.region.date ?? null, isLoading, error: enabled ? error : null, refresh: useCallback(() => load(true), [load]) };
+  return { available, masts: live?.sites ?? NONE, date: live?.region.date ?? null, isLoading, error: enabled ? error : null, refresh: useCallback(() => load(true), [load]) };
 }

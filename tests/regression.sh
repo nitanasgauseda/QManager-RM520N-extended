@@ -243,6 +243,8 @@ feat n1 19,47 "$h" > "$T/w1/hungary.geojsonseq"; echo 2026-12-01 > "$T/w1/hungar
 feat n2 25,54 "$h" > "$T/w2/lithuania.geojsonseq"; echo 2026-12-08 > "$T/w2/lithuania.date"
 python3 scripts-dev/osm-towers/build.py "$T/w1" "$T/o1" > /dev/null; python3 scripts-dev/osm-towers/build.py "$T/w2" "$T/o2" "$T/o1" > /dev/null
 is "a carried region learns of a clash" "$(for f in "$T"/o2/*.gz; do gzip -dc "$f" | jq -c '[.region, .sites[].bindings[].dup]'; done | sort | tr '\n' ' ')" '["hungary",true] ["lithuania",true] '
+is "no address, no masts"          "$(for m in GET POST; do printf '%s' "$up" | env REQUEST_METHOD=$m QM_TOWER_OSM_DIR="$T/masts" QM_TOWER_OSM_CATALOG="$T/cat.json" busybox ash "$T/osm.sh"; done)" '{"success":true,"configured":false,"installed":[]}
+not_configured'
 is "path in a read refused"       "$(os GET '' 'region=../towers')" invalid_region
 
 # Operator View: one eNB number in two networks of a country; the SIM is of the first, the second one serves.

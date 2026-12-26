@@ -2,12 +2,14 @@
 
 > **Applies to:** RM520N-EU / RM520N-GL · tested off-device (BusyBox 1.36, headless Chromium, made-up packages) and in the project's workflow with real extracts; not yet on hardware
 
+**Off in v0.1.20-eu.16 by the owner's decision (27 December 2026):** no data is published, `BASE` in `tower_osm.sh` is empty, and the page shows nothing of masts. *Publishing* below says how to turn it on.
+
 Physical masts beside the OpenCelliD estimates of [tower-map.md](tower-map.md). They answer "which mast is my tower", which OpenCelliD cannot: its positions are the middle of where phones used a cell.
 
 | Item | Value |
 |---|---|
 | Generator | `scripts-dev/osm-towers/`: `regions.json` (region, Geofabrik extract, MCCs), `fetch.sh`, `build.py`, `evaluate.py`, `publish.sh` |
-| Workflow | `.github/workflows/osm-towers.yml`: Wednesdays, by hand, or when the generator changes |
+| Workflow | `.github/workflows/osm-towers.yml`: by hand, or when the generator changes |
 | CGI | `cellular/tower_osm.sh`: GET state, GET `?region=<code>`, POST `catalog {mcc}`, POST `update {region}` |
 | On the modem | `/etc/qmanager/masts/`: `<region>.json.gz`, `<region>.checked` (its date is the last check), `installed.json`; catalog in `/tmp/qmanager_masts_catalog.json` for an hour |
 | On / off | **Masts** button, `masts` in `/etc/qmanager/tower_map.json` (on unless `false`) |
@@ -49,4 +51,10 @@ OpenStreetMap is no independent truth here: some of its numbers were matched wit
 
 ## Publishing
 
-The workflow builds and uploads an artifact on every run. It publishes to the branch `tower-data` only when the repository variable `PUBLISH_TOWER_DATA` is `yes`; until then the page says **Not available** and Tower Map works as before. One push replaces packages and catalog together and leaves the previous packages in place. The data is under the ODbL and stays a separate database: do not merge it with OpenCelliD's (CC BY-SA) into one published file.
+Only with the owner's yes. Then, in this order:
+
+1. Set the repository variable `PUBLISH_TOWER_DATA` to `yes`, put the weekly `schedule` back into the workflow and run it: it pushes the packages to the branch `tower-data`.
+2. Set `BASE` in `tower_osm.sh` to `https://raw.githubusercontent.com/nitanasgauseda/QManager-RM520N-extended/tower-data`.
+3. Release, with a line in the release notes.
+
+One push replaces packages and catalog together and leaves the previous packages in place. The data is under the ODbL and stays a separate database: do not merge it with OpenCelliD's (CC BY-SA) into one published file.

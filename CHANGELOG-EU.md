@@ -4,7 +4,6 @@ Every function, improvement and fix of this edition on top of the original QMana
 
 ## ✨ New Features
 
-- **Real masts on Tower Map.** Masts from OpenStreetMap appear on the map. When the exact place of your tower is not known, the page offers up to five that fit, also by the distance your modem measured; look at each in Satellite and confirm the right one.
 - **Your own towers on Tower Map.** Import a CSV or JSON list, paste coordinates or a map link, copy the tower number, and see who each position comes from.
 - **Connected tower is labelled** on Tower Map, and the map opens on it again.
 - **Tower Map shows towers right away.** It downloads the database by itself and draws every known tower of your operator, or of all operators, without needing your location first. With a free Unwired Labs key it can also look up a tower the database lacks.
