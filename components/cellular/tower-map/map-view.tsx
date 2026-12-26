@@ -138,7 +138,7 @@ export function MapView(props: MapViewProps) {
   useEffect(() => {
     dotPopup.current = false;
     drawDots();
-  }, [props.others]);
+  }, [props.others, props.mode]);
 
   function drawDots() {
     const lf = L.current;
@@ -169,6 +169,8 @@ export function MapView(props: MapViewProps) {
         weight: 1.5,
         className: "stroke-on-surface-variant fill-surface-container-high",
         fillOpacity: 0.9,
+        // While a place is being picked, a tap on a dot is a tap on the map.
+        interactive: latest.current.mode === "view",
       })
         .bindPopup(() => escapeHtml(o.label()))
         .on("popupopen", () => {
@@ -176,6 +178,8 @@ export function MapView(props: MapViewProps) {
         })
         .on("popupclose", () => {
           dotPopup.current = false;
+          // Catch up on moves made meanwhile, unless this popup closed because the next one opens.
+          setTimeout(drawDots, 0);
         })
         .addTo(g);
     }
@@ -199,6 +203,7 @@ export function MapView(props: MapViewProps) {
         weight: 2,
         className: "stroke-primary fill-primary-container",
         fillOpacity: 0.95,
+        interactive: mode === "view",
       })
         .bindPopup(escapeHtml(o.label))
         .addTo(g);

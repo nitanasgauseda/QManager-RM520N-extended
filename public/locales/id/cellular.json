@@ -2867,7 +2867,8 @@
         "invalid_mcc": "Kode negara SIM Anda tidak dapat dibaca.",
         "rate_limited": "OpenCelliD mengizinkan dua unduhan per hari. Coba lagi besok.",
         "invalid_token": "OpenCelliD tidak menerima kunci Anda. Periksa di opencellid.org.",
-        "invalid_token_format": "Tempel kunci persis seperti yang ditampilkan OpenCelliD."
+        "invalid_token_format": "Tempel kunci persis seperti yang ditampilkan OpenCelliD.",
+        "no_curl": "Mengunduh dengan kunci OpenCelliD memerlukan curl, yang tidak ada di modem ini. Hapus kunci untuk memakai mirror GitHub."
       },
       "source": "Sumber",
       "source_ocid": "OpenCelliD, harian",
@@ -2938,7 +2939,9 @@
         "lookup_limit": "Jatah pencarian hari ini habis. Coba lagi besok.",
         "lookup_bad_key": "Unwired Labs tidak menerima kunci itu.",
         "lookup_no_key": "Simpan kunci Unwired Labs dahulu.",
-        "no_curl": "Pencarian memerlukan curl, yang tidak ada di modem ini."
+        "no_curl": "Pencarian memerlukan curl, yang tidak ada di modem ini.",
+        "write_failed": "Pencarian tidak dapat disiapkan di modem.",
+        "invalid_cell": "Modem belum melaporkan sel ini secara lengkap. Coba lagi sebentar."
       }
     }
   },

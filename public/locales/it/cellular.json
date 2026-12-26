@@ -2867,7 +2867,8 @@
         "invalid_mcc": "Impossibile leggere il prefisso nazionale della SIM.",
         "rate_limited": "OpenCelliD consente due download al giorno. Riprova domani.",
         "invalid_token": "OpenCelliD non ha accettato la chiave. Controllala su opencellid.org.",
-        "invalid_token_format": "Incolla la chiave esattamente come la mostra OpenCelliD."
+        "invalid_token_format": "Incolla la chiave esattamente come la mostra OpenCelliD.",
+        "no_curl": "Il download con una chiave OpenCelliD richiede curl, assente su questo modem. Rimuovi la chiave per usare il mirror GitHub."
       },
       "source": "Fonte",
       "source_ocid": "OpenCelliD, giornaliero",
@@ -2938,7 +2939,9 @@
         "lookup_limit": "Ricerche esaurite per oggi. Riprova domani.",
         "lookup_bad_key": "Unwired Labs non ha accettato la chiave.",
         "lookup_no_key": "Salva prima una chiave Unwired Labs.",
-        "no_curl": "La ricerca richiede curl, assente su questo modem."
+        "no_curl": "La ricerca richiede curl, assente su questo modem.",
+        "write_failed": "Impossibile preparare la ricerca sul modem.",
+        "invalid_cell": "Il modem non descrive ancora completamente questa cella. Riprova tra poco."
       }
     }
   },

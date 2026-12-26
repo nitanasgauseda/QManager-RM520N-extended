@@ -265,11 +265,12 @@ export default function TowerMapComponent() {
     }
   };
   const placeTower = async (p: LatLon) => {
-    if (!key) return;
+    if (!key) return false;
     const r = await tm.setOverride(key, p);
     if (r.ok) toast.success(t(`${K}.toast.tower_saved`));
     else toast.error(t(`${K}.toast.save_failed`));
     setMode("view");
+    return r.ok;
   };
   const resetTower = async () => {
     if (!key) return;
@@ -306,6 +307,11 @@ export default function TowerMapComponent() {
   const [estimate, setEstimate] = useState<(CellEstimate & { key: string }) | null>(null);
   const [lookupBusy, setLookupBusy] = useState(false);
   const shownEstimate = estimate && estimate.key === key ? estimate : null;
+  // One object per answer: a new one on every poll would redraw the map under a dragged marker.
+  const mapEstimate = useMemo(
+    () => (shownEstimate ? { at: shownEstimate.at, radiusM: shownEstimate.accuracyM } : null),
+    [shownEstimate],
+  );
   const servingCell = radio === "N" ? data?.nr : data?.lte;
   const lookup = async () => {
     if (!key || mcc === null || mnc === null || !servingCell?.cell_id) return;
@@ -324,8 +330,7 @@ export default function TowerMapComponent() {
   };
   const acceptEstimate = async () => {
     if (!shownEstimate) return;
-    await placeTower(shownEstimate.at);
-    setEstimate(null);
+    if (await placeTower(shownEstimate.at)) setEstimate(null);
   };
   const [unwiredDraft, setUnwiredDraft] = useState("");
   const saveUnwired = async () => {
@@ -453,7 +458,7 @@ export default function TowerMapComponent() {
             others={others}
             scanned={scannedOnMap}
             aim={aim}
-            estimate={shownEstimate ? { at: shownEstimate.at, radiusM: shownEstimate.accuracyM } : null}
+            estimate={mapEstimate}
             taRadiusM={taM}
             mode={mode}
             layer={layer}

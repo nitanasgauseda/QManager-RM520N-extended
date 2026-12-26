@@ -2867,7 +2867,8 @@
         "invalid_mcc": "无法读取 SIM 卡的国家代码。",
         "rate_limited": "OpenCelliD 每天只允许下载两次，请明天再试。",
         "invalid_token": "OpenCelliD 未接受您的密钥，请在 opencellid.org 上检查。",
-        "invalid_token_format": "请按 OpenCelliD 显示的原样粘贴密钥。"
+        "invalid_token_format": "请按 OpenCelliD 显示的原样粘贴密钥。",
+        "no_curl": "使用 OpenCelliD 密钥下载需要 curl，而此调制解调器没有。移除密钥即可使用 GitHub 镜像。"
       },
       "source": "来源",
       "source_ocid": "OpenCelliD，每日",
@@ -2938,7 +2939,9 @@
         "lookup_limit": "今天的查找次数已用完。请明天再试。",
         "lookup_bad_key": "Unwired Labs 未接受该密钥。",
         "lookup_no_key": "请先保存 Unwired Labs 密钥。",
-        "no_curl": "查找需要 curl，而此调制解调器没有。"
+        "no_curl": "查找需要 curl，而此调制解调器没有。",
+        "write_failed": "无法在调制解调器上准备查找。",
+        "invalid_cell": "调制解调器尚未完整报告此小区。请稍后重试。"
       }
     }
   },

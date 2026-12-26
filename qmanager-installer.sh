@@ -243,8 +243,11 @@ do_install() {
     printf "\n"
     if [ -f "$EXTRACT_DIR/install_rm520n.sh" ]; then
         chmod +x "$EXTRACT_DIR/install_rm520n.sh"
-        bash "$EXTRACT_DIR/install_rm520n.sh" \
-            || die "The installation did not finish. The reason is in the last lines above; it is safe to run this again."
+        bash "$EXTRACT_DIR/install_rm520n.sh"
+        rc=$?
+        # Ctrl+C is also the offered way to skip the reboot at the end.
+        [ "$rc" -eq 130 ] && die "Stopped with Ctrl+C. If the summary was shown, the installation is complete: restart the modem when it suits you."
+        [ "$rc" -eq 0 ] || die "The installation did not finish. The reason is in the last lines above; it is safe to run this again."
     else
         die "install_rm520n.sh not found inside archive"
     fi

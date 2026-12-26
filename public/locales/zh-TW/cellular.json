@@ -2867,7 +2867,8 @@
         "invalid_mcc": "無法讀取 SIM 卡的國家代碼。",
         "rate_limited": "OpenCelliD 每天只允許下載兩次，請明天再試。",
         "invalid_token": "OpenCelliD 未接受您的金鑰，請在 opencellid.org 上檢查。",
-        "invalid_token_format": "請依 OpenCelliD 顯示的原樣貼上金鑰。"
+        "invalid_token_format": "請依 OpenCelliD 顯示的原樣貼上金鑰。",
+        "no_curl": "使用 OpenCelliD 金鑰下載需要 curl，而此數據機沒有。移除金鑰即可使用 GitHub 鏡像。"
       },
       "source": "來源",
       "source_ocid": "OpenCelliD，每日",
@@ -2938,7 +2939,9 @@
         "lookup_limit": "今天的尋找次數已用完。請明天再試。",
         "lookup_bad_key": "Unwired Labs 未接受此金鑰。",
         "lookup_no_key": "請先儲存 Unwired Labs 金鑰。",
-        "no_curl": "尋找需要 curl，而此數據機沒有。"
+        "no_curl": "尋找需要 curl，而此數據機沒有。",
+        "write_failed": "無法在數據機上準備尋找。",
+        "invalid_cell": "數據機尚未完整回報此細胞。請稍後再試。"
       }
     }
   },

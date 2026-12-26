@@ -2867,7 +2867,8 @@
         "invalid_mcc": "Your SIM's country code could not be read.",
         "rate_limited": "OpenCelliD allows two downloads a day. Try again tomorrow.",
         "invalid_token": "OpenCelliD did not accept your key. Check it on opencellid.org.",
-        "invalid_token_format": "Paste the key exactly as OpenCelliD shows it."
+        "invalid_token_format": "Paste the key exactly as OpenCelliD shows it.",
+        "no_curl": "Downloading with an OpenCelliD key needs curl, which this modem does not have. Remove the key to use the GitHub mirror."
       },
       "source": "Source",
       "source_ocid": "OpenCelliD, daily",
@@ -2938,7 +2939,9 @@
         "lookup_limit": "No lookups left for today. Try again tomorrow.",
         "lookup_bad_key": "Unwired Labs did not accept the key.",
         "lookup_no_key": "Save an Unwired Labs key first.",
-        "no_curl": "The lookup needs curl, which this modem does not have."
+        "no_curl": "The lookup needs curl, which this modem does not have.",
+        "write_failed": "The lookup could not be prepared on the modem.",
+        "invalid_cell": "The modem does not report this cell completely yet. Try again shortly."
       }
     }
   },

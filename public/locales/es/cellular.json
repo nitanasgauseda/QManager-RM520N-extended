@@ -2867,7 +2867,8 @@
         "invalid_mcc": "No se pudo leer el código de país de tu SIM.",
         "rate_limited": "OpenCelliD permite dos descargas al día. Inténtalo de nuevo mañana.",
         "invalid_token": "OpenCelliD no aceptó tu clave. Compruébala en opencellid.org.",
-        "invalid_token_format": "Pega la clave exactamente como la muestra OpenCelliD."
+        "invalid_token_format": "Pega la clave exactamente como la muestra OpenCelliD.",
+        "no_curl": "La descarga con clave de OpenCelliD necesita curl, que este módem no tiene. Quita la clave para usar el espejo de GitHub."
       },
       "source": "Fuente",
       "source_ocid": "OpenCelliD, diaria",
@@ -2938,7 +2939,9 @@
         "lookup_limit": "No quedan búsquedas para hoy. Inténtalo mañana.",
         "lookup_bad_key": "Unwired Labs no aceptó la clave.",
         "lookup_no_key": "Guarda antes una clave de Unwired Labs.",
-        "no_curl": "La búsqueda necesita curl, que este módem no tiene."
+        "no_curl": "La búsqueda necesita curl, que este módem no tiene.",
+        "write_failed": "No se pudo preparar la búsqueda en el módem.",
+        "invalid_cell": "El módem aún no informa de esta celda por completo. Inténtalo en un momento."
       }
     }
   },
