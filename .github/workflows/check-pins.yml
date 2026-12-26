@@ -1,0 +1,25 @@
+# Fails when a third-party file the installer checks by SHA-256 has changed on its server (Entware rebuilds its
+# opkg from time to time). A stale value stops every fresh install, so look weekly and on every installer change.
+name: Check pinned downloads
+
+on:
+  push:
+    branches:
+      - eu-edition
+    paths:
+      - scripts/install_rm520n.sh
+      - scripts-dev/check-pins.sh
+      - .github/workflows/check-pins.yml
+  schedule:
+    - cron: "17 5 * * 1"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: bash scripts-dev/check-pins.sh
