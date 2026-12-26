@@ -7,9 +7,10 @@
 regions.json; a region without a pair is carried over from <previous>, an earlier <out>. Writes <out>/catalog.json and
 <region>.<sha12>.json.gz. The same input gives the same bytes. Format and rules: docs/reference/tower-osm.md.
 """
-import gzip, hashlib, json, math, pathlib, re, shutil, sys
+import gzip, hashlib, json, math, pathlib, re, sys
 
 SCHEMA = 1
+RULES = 1  # raise it when the filter below changes: every region is then made again
 MAX_GZ, MAX_RAW = 256 * 1024, 2 * 1024 * 1024  # tower_osm.sh refuses more
 MARGIN = 0.3  # degrees a part reaches over its own bounds, so a point near the edge still has every mast around it
 TECH = re.compile(r"^(yes|gsm.*|umts.*|hspa.*|cdma.*|lte.*|nr\d*|[2345]g)$", re.I)
@@ -127,12 +128,24 @@ def main():
         for r in json.loads((prev / "catalog.json").read_text())["regions"]:
             old.setdefault(r["source"], []).append(r)
     out.mkdir(parents=True, exist_ok=True)
-    data = {}
+    data, dates = {}, {}
     for name in regions:
-        src = work / f"{name}.geojsonseq"
-        if not src.exists():
+        src, found = work / f"{name}.geojsonseq", {}
+        if not (src.exists() and (work / f"{name}.date").exists()):
+            # Carried over, but packed again: a new region can make one of its numbers ambiguous, or clear it.
+            for r in old.get(name, []):
+                dates[name] = r["date"]
+                for s in json.loads(gzip.decompress((prev / r["file"]).read_bytes()))["sites"]:
+                    for b in s["bindings"]:
+                        b.pop("dup", None)
+                    found.setdefault(s["osm"], s)
+            if not found:
+                print(f"{name}: no data")
+                continue
+            data[name] = list(found.values())
+            data[name].sort(key=lambda s: (s["osm"][0], int(s["osm"][1:])))
             continue
-        found = {}
+        dates[name] = (work / f"{name}.date").read_text().strip()
         for line in src.read_text(encoding="utf-8").split("\n"):
             line = line.strip("\x1e \r")
             if line:
@@ -142,20 +155,14 @@ def main():
         data[name] = sorted(found.values(), key=lambda s: (s["osm"][0], int(s["osm"][1:])))
     # One identity on objects more than 100 m apart names no single place, whichever regions they are in.
     seen = {}
-    for name in regions:
-        rows = data.get(name)
-        if rows is None and prev:
-            rows = [s for r in old.get(name, []) for s in json.loads(gzip.decompress((prev / r["file"]).read_bytes()))["sites"]]
-        for s in rows or []:
+    for rows in data.values():
+        for s in rows:
             for b in s["bindings"]:
                 seen.setdefault((b["mcc"], b["mnc"], b["id"]), {})[s["osm"]] = s
     clash = {k for k, v in seen.items() if any(dist(a, b) > 100 for a in v.values() for b in v.values())}
     entries = []
     for name, cfg in regions.items():
         if name not in data:
-            for r in old.get(name, []):
-                shutil.copy(prev / r["file"], out / r["file"])
-                entries.append(r)
             continue
         rows = data[name]
         if not rows:
@@ -166,7 +173,7 @@ def main():
                     b["dup"] = True
         lon, lat = [s["lon"] for s in rows], [s["lat"] for s in rows]
         box = (min(lon), min(lat), max(lon), max(lat))
-        date = (work / f"{name}.date").read_text().strip()
+        date = dates[name]
         for part, b, inside, raw, gz in parts(name, rows, box):
             sha = hashlib.sha256(gz).hexdigest()
             fn = f"{part}.{sha[:12]}.json.gz"
@@ -176,7 +183,7 @@ def main():
         ids = [b for s in rows for b in s["bindings"]]
         print(f"{name}: {len(rows)} masts, {sum('maybe' in s for s in rows)} of them not tagged as mobile, {sum('op' in s for s in rows)} with an operator, {len(ids)} eNB numbers, "
               f"{sum('dup' in b for b in ids)} of them ambiguous, date {date}")
-    cat = {"schema": SCHEMA, "attribution": "© OpenStreetMap contributors, ODbL 1.0", "regions": entries}
+    cat = {"schema": SCHEMA, "rules": RULES, "attribution": "© OpenStreetMap contributors, ODbL 1.0", "regions": entries}
     (out / "catalog.json").write_text(json.dumps(cat, separators=(",", ":"), ensure_ascii=False) + "\n", encoding="utf-8")
     print(f"{len(entries)} packages, {sum(r['size'] for r in entries)} bytes")
 

@@ -9,7 +9,7 @@ Physical masts beside the OpenCelliD estimates of [tower-map.md](tower-map.md). 
 | Generator | `scripts-dev/osm-towers/`: `regions.json` (region, Geofabrik extract, MCCs), `fetch.sh`, `build.py`, `evaluate.py`, `publish.sh` |
 | Workflow | `.github/workflows/osm-towers.yml`: Wednesdays, by hand, or when the generator changes |
 | CGI | `cellular/tower_osm.sh`: GET state, GET `?region=<code>`, POST `catalog {mcc}`, POST `update {region}` |
-| On the modem | `/etc/qmanager/masts/`: `<region>.json.gz`, `installed.json`, `checked` (its date is the last check); catalog in `/tmp/qmanager_masts_catalog.json` for an hour |
+| On the modem | `/etc/qmanager/masts/`: `<region>.json.gz`, `<region>.checked` (its date is the last check), `installed.json`; catalog in `/tmp/qmanager_masts_catalog.json` for an hour |
 | On / off | **Masts** button, `masts` in `/etc/qmanager/tower_map.json` (on unless `false`) |
 | Page | `lib/tower-osm.ts` (rules), `hooks/use-tower-masts.ts`, `components/cellular/tower-map/` |
 
@@ -30,9 +30,9 @@ OpenStreetMap is no independent truth here: some of its numbers were matched wit
 ## Rules
 
 - **Order:** a position the user saved, then a mast whose number matches, then OpenCelliD. Everything else is an offer.
-- **A match** needs the serving MCC and MNC as strings (`01` is not `001`), 4G, and the eNB number stated on one mast. The SIM's own network is never enough. It is only shown, not used, when the number sits on masts more than 100 m apart (`dup`, checked across all regions), or lies over 5 km from the estimate unless the timing advance from home agrees with it.
+- **A match** needs the serving MCC and MNC as strings (`01` is not `001`), 4G, and the eNB number stated on one mast. The SIM's own network is never enough. It is only shown, not used, when the number sits on masts more than 100 m apart (`dup`, checked across all regions), lies over 5 km from the estimate unless the timing advance from home agrees with it, or, without an estimate, does not fit that advance.
 - **5G numbers are not matched.** `NCI / 16384` assumes a 22-bit gNB number; the real length is not broadcast to us.
-- **Offers** (at most five): within 3 km of the estimate, or, for a tower no database has, on the ring the timing advance draws around home. Sorted by fit with that ring, own operator's name, mobile tag, distance. Another owner's name only moves a mast down, because owners rent masts out. Communication towers without a mobile tag (`maybe`) are offered but never matched.
+- **Offers** (at most five): within 3 km of the estimate, or, for a tower no database has, on the ring the timing advance draws around home. The advance is read once per tower, so the list does not reorder under a finger. Sorted by fit with that ring, own operator's name, mobile tag, distance. Another owner's name only moves a mast down, because owners rent masts out. Communication towers without a mobile tag (`maybe`) are offered but never matched.
 - **Confirming** saves an ordinary correction with `src: "osm"`. The automatic choice is never written anywhere. Cell Guard and Operator View see saved positions and OpenCelliD only, never an OpenStreetMap match.
 - **Requests carry a file name only.** The browser picks the part of a divided country itself. The server still learns the country, or its part.
 
@@ -44,7 +44,8 @@ OpenStreetMap is no independent truth here: some of its numbers were matched wit
 - **Bindings** only from one `MCC`, one `MNC` and `lte:eNB`. Several networks on one object give none.
 - **Limits:** 256 KiB packed, 2 MiB unpacked. A bigger region is halved into `-a`, `-b`, ...; parts overlap by 0.3 degrees. The modem keeps four packages.
 - **Install:** HTTPS only, size and time limits, file name rebuilt from the region and its SHA-256, checksum, stream check, then one rename. Any failure keeps the old package. The same content writes nothing but the date of the check.
-- **Adding a country:** one line in `regions.json`.
+- **Adding a country:** one line in `regions.json`. Raise `RULES` in `build.py` when its filter changes, or unchanged extracts keep their old packages.
+- **A region that fails** to download keeps its published data; the run goes on and leaves a warning.
 
 ## Publishing
 

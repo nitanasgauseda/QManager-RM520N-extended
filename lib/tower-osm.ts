@@ -61,8 +61,9 @@ export function matchMast(
   const dup = mast.bindings.some((b) => b.id === id && b.dup) || hits.some((h) => distanceM(h, mast) > 100);
   const fits = (p: LatLon) => (home && taM !== null ? taAgreement(distanceM(home, p), taM) === "agrees" : null);
   const far =
-    estimate !== null && fromEstimate !== null &&
-    ((fromEstimate > FAR_M && fits(mast) !== true) || (fits(mast) === false && fits(estimate) === true));
+    fromEstimate === null
+      ? fits(mast) === false
+      : (fromEstimate > FAR_M && fits(mast) !== true) || (fits(mast) === false && fits(estimate!) === true);
   return { mast, fromEstimate, conflict: dup ? "several" : far ? "far" : null };
 }
 

@@ -1,7 +1,7 @@
 #!/bin/sh
 . /usr/lib/qmanager/cgi_base.sh
 # tower_osm.sh — masts from OpenStreetMap for Tower Map: small packages per region, made by the project's weekly workflow.
-#   GET                      installed packages and when the catalog was last read
+#   GET                      installed packages, each with the time of its last check
 #   GET ?region=<code>       one installed package
 #   POST catalog {mcc}       read the catalog, answer the packages of that country
 #   POST update {region}     install or refresh one package named in the catalog
@@ -55,10 +55,15 @@ if [ "$REQUEST_METHOD" = "GET" ]; then
             exit 0
             ;;
     esac
-    checked=0
-    [ -f "$DIR/checked" ] && checked=$(date -r "$DIR/checked" +%s 2>/dev/null)
-    is_num "${checked%?}" || checked=0
-    installed | jq -c --argjson c "$checked" '{success: true, checked: $c, installed: .}'
+    # An empty file beside each package carries the date.
+    seen='{}'
+    for f in "$DIR"/*.checked; do
+        [ -f "$f" ] || continue
+        r=${f##*/}; at=$(date -r "$f" +%s 2>/dev/null)
+        case "$at" in ''|*[!0-9]*) continue ;; esac
+        seen=$(printf '%s' "$seen" | jq -c --arg r "${r%.checked}" --argjson t "$at" '.[$r] = $t')
+    done
+    installed | jq -c --argjson c "$seen" '{success: true, installed: map(. + {checked: ($c[.region] // 0)})}'
     exit 0
 fi
 [ "$REQUEST_METHOD" = "POST" ] || { cgi_method_not_allowed; exit 0; }
@@ -93,7 +98,8 @@ case "$ACTION" in
             cgi_error "bad_package" "The package description is not valid"; exit 0
         fi
         mkdir -p "$DIR" 2>/dev/null
-        exec 9<"$DIR" || { cgi_error "write_failed" "Could not save"; exit 0; }
+        [ -d "$DIR" ] && [ -w "$DIR" ] || { cgi_error "write_failed" "Could not save"; exit 0; }
+        exec 9<"$DIR"
         if command -v flock >/dev/null 2>&1; then flock -n 9 || { cgi_error "busy" "Another update is running"; exit 0; }; fi
 
         have=$(sha256sum "$DIR/$region.json.gz" 2>/dev/null | cut -d' ' -f1)
@@ -125,12 +131,12 @@ case "$ACTION" in
             { printf '%s\n' "$new" > "$DIR/.list" && mv "$DIR/.list" "$DIR/installed.json"; } 2>/dev/null \
                 || { rm -f "$DIR/.list"; cgi_error "write_failed" "Could not save"; exit 0; }
             for f in "$DIR"/*.json.gz; do
-                f=${f##*/}
-                printf '%s' "$new" | jq -e --arg r "${f%.json.gz}" 'any(.[]; .region == $r)' >/dev/null 2>&1 || rm -f "${DIR:?}/${f:?}"
+                f=${f##*/}; f=${f%.json.gz}
+                printf '%s' "$new" | jq -e --arg r "$f" 'any(.[]; .region == $r)' >/dev/null 2>&1 || rm -f "${DIR:?}/${f:?}.json.gz" "${DIR:?}/${f:?}.checked"
             done
             qlog_info "mast package $region installed: $sites masts"
         fi
-        : > "$DIR/checked"
+        : > "$DIR/$region.checked"
         cgi_success
         ;;
 

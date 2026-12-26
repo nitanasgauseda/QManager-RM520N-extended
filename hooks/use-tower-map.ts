@@ -91,6 +91,11 @@ export function useTowerMap(mcc: number | null) {
   const [error, setError] = useState<string | null>(null);
   const [isUpdating, setIsUpdating] = useState(false);
   const mounted = useRef(true);
+  // Another network can take over while a request runs: its answer then belongs to no page.
+  const wanted = useRef(mcc);
+  useEffect(() => {
+    wanted.current = mcc;
+  }, [mcc]);
 
   useEffect(() => {
     mounted.current = true;
@@ -128,10 +133,10 @@ export function useTowerMap(mcc: number | null) {
     try {
       const res = await authFetch(`${CGI}?towers=${m}`);
       const json = await res.json();
-      if (!mounted.current) return;
+      if (!mounted.current || wanted.current !== m) return;
       setIndex(Array.isArray(json?.towers) ? (json as TowerIndex) : null);
     } catch {
-      if (mounted.current) setIndex(null);
+      if (mounted.current && wanted.current === m) setIndex(null);
     }
   }, []);
 
@@ -246,7 +251,7 @@ export function useTowerMap(mcc: number | null) {
 
   return {
     state,
-    index,
+    index: index && index.mcc === mcc ? index : null,
     isLoading,
     error,
     isUpdating,

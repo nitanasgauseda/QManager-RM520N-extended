@@ -48,6 +48,8 @@ export interface MapViewProps {
   /** Timing-advance distance, metres: drawn as a ring around home. */
   taRadiusM: number | null;
   mode: MapMode;
+  /** "move_tower" is about the serving tower itself, not one served before a handover. */
+  canDrag: boolean;
   layer: BaseLayer;
   /** Fires for a map click in any mode but "view". */
   onMapClick: (p: LatLon) => void;
@@ -145,7 +147,7 @@ export function MapView(props: MapViewProps) {
   // Overlay, redrawn from props on every render that changes them.
   useEffect(() => {
     draw();
-  }, [props.home, props.serving, props.candidates, props.scanned, props.aim, props.estimate, props.taRadiusM, props.mode]);
+  }, [props.home, props.serving, props.candidates, props.scanned, props.aim, props.estimate, props.taRadiusM, props.mode, props.canDrag]);
 
   useEffect(() => {
     dotPopup.current = false;
@@ -307,7 +309,7 @@ export function MapView(props: MapViewProps) {
     if (serving) {
       const marker = lf
         .marker([serving.at.lat, serving.at.lon], {
-          draggable: mode === "move_tower",
+          draggable: mode === "move_tower" && latest.current.canDrag,
           interactive: mode !== "set_home",
           keyboard: true,
           icon: lf.divIcon({

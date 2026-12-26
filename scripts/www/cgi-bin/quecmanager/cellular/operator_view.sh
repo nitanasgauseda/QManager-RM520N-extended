@@ -98,7 +98,7 @@ def r6: . * 1000000 | round / 1000000;
    elif $mode == "both" then [($mnc2 | tonumber), ($mnc3 | tonumber)]
    elif $mode == "three" then [($mnc3 | tonumber)]
    else [($mnc2 | tonumber)] end) as $sim
-| (if $s.network.mcc == $mcc and ($s.network.mnc | type) == "string" then [($s.network.mnc | tonumber)] + $sim | unique else $sim end) as $mncs
+| (if $s.network.mcc == $mcc and ($s.network.mnc | type) == "string" then [($s.network.mnc | tonumber)] else $sim end) as $mncs
 | (($conf[0] // {}).overrides // {}) as $ov
 | (reduce (($idx[0] // {}).towers // [])[] as $t ({};
       .["\($t.r)|\($t.m)|\($t.e)"] = {lat: $t.la, lon: $t.lo, g: ($t.g // 0)})) as $tix

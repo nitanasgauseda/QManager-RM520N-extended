@@ -232,7 +232,25 @@ kept"
 is "another schema"               "$(forge 's/"schema":1/"schema":2/')" "bad_package
 kept"
 for r in '' ../x 'a b' lithuania.json nowhere; do is "region refused: [$r]" "$(os POST "{\"action\":\"update\",\"region\":\"$r\"}")" invalid_region; done
+rm "$T/masts/lithuania.json.gz"; build
+is "a lost package comes back"    "$(os POST "$up"; os GET '' region=lithuania | jq '.sites | length')" "ok
+$(jq '.regions[0].sites' "$T/pub/catalog.json")"
+is "each package has its own date" "$(os GET '' '' | jq --argjson n "$(date +%s)" '.installed[0].checked > $n - 60')" true
+is "no folder to write to"        "$(printf '%s' "$up" | env REQUEST_METHOD=POST QM_TOWER_OSM_BASE="file://$T/pub" QM_TOWER_OSM_PROTO="=file" QM_TOWER_OSM_DIR="/proc/none" QM_TOWER_OSM_CATALOG="$T/cat.json" busybox ash "$T/osm.sh")" write_failed
+# Hungary is carried over from the week before; a new Lithuanian mast claims one of its numbers.
+mkdir "$T/w1" "$T/w2" "$T/o1" "$T/o2"; h=',"MCC":"216","MNC":"30","lte:eNB":"88"'
+feat n1 19,47 "$h" > "$T/w1/hungary.geojsonseq"; echo 2026-12-01 > "$T/w1/hungary.date"
+feat n2 25,54 "$h" > "$T/w2/lithuania.geojsonseq"; echo 2026-12-08 > "$T/w2/lithuania.date"
+python3 scripts-dev/osm-towers/build.py "$T/w1" "$T/o1" > /dev/null; python3 scripts-dev/osm-towers/build.py "$T/w2" "$T/o2" "$T/o1" > /dev/null
+is "a carried region learns of a clash" "$(for f in "$T"/o2/*.gz; do gzip -dc "$f" | jq -c '[.region, .sites[].bindings[].dup]'; done | sort | tr '\n' ' ')" '["hungary",true] ["lithuania",true] '
 is "path in a read refused"       "$(os GET '' 'region=../towers')" invalid_region
+
+# Operator View: one eNB number in two networks of a country; the SIM is of the first, the second one serves.
+sed "s|/usr/lib/qmanager/cgi_base.sh|$T/cgi2.sh|" scripts/www/cgi-bin/quecmanager/cellular/operator_view.sh > "$T/opv.sh"
+echo '{"mcc":246,"towers":[{"r":"L","m":1,"e":5000,"la":54.0,"lo":24.0},{"r":"L","m":2,"e":5000,"la":55.5,"lo":25.5}]}' > "$T/twdb/246.json"
+opv() { echo "{\"network\":{\"type\":\"LTE\"$1},\"device\":{\"imsi\":\"246010000000000\"},\"lte\":{\"cell_id\":1280001,\"enodeb_id\":5000,\"ta\":5},\"nr\":{}}" > "$T/st.json"
+    env REQUEST_METHOD=GET OV_STATUS="$T/st.json" QM_TOWER_CONF=/nonexistent QM_TOWER_DB_DIR="$T/twdb" OV_KNOWN=/nonexistent OV_GNSS=/nonexistent busybox ash -c "qcmd() { :; }; . '$T/opv.sh'" | jq -c '[.serving.tower.lat | floor]'; }
+is "operator view: serving network" "$(opv ',"mcc":"246","mnc":"02"')$(opv ',"mcc":null,"mnc":null')$(opv '')" "[55][54][54]"
 
 if command -v bun >/dev/null 2>&1; then
     cat > "$T/geo.ts" <<J
@@ -259,6 +277,7 @@ out("mast", m(pk)); out("mast_mnc", m(pk, { mcc: "234", mnc: "001" })); out("mas
 const none = pk.map((s: object) => ({ ...s, bindings: [] })); out("mast_none", [m(none), cand(none, est, null, null, "").map((c) => c.mast.osm)]);
 const two = pk.map((s: object) => ({ ...s, bindings: pk[1].bindings })); out("mast_two", m(two)?.[2]);
 const off = pk.map((s: { lat: number }) => ({ ...s, lat: s.lat + 0.1 })); out("mast_far", [m(off)?.[2], m(off, net, E, est, { lat: 50.1036, lon: 10.014 }, 1000)?.[2]]);
+out("mast_ringfar", m(pk, net, E, null, { lat: 51, lon: 10 }, 1000)?.[2]);
 out("mast_ring", [cand(none, null, { lat: 50.0036, lon: 10.014 }, 1000, "").map((c) => [c.mast.osm, c.fitsTa]), cand(none, null, null, null, ""), cand([], est, null, null, "")]);
 out("part", ["a", "b"].map((_, i) => pickRegion([{ region: "x-a", bbox: [0, 0, 5, 5] }, { region: "x-b", bbox: [5, 0, 9, 5] }] as never, { lat: 1, lon: i ? 7 : 1 })?.region));
 const oldk = { "246-1-600": { lat: 1, lon: 1 } }; out("settle", [settleOldKey(oldk, "246-1-N-600"), settleOldKey(oldk, "246-1-L-600"), savedPosition(oldk, 246, 1, "N", 600)]);
@@ -282,6 +301,7 @@ J
     is "mast: no number, only offers" "$(g mast_none)" '[null,["n101","n102"]]'
     is "mast: one number on two"      "$(g mast_two)" '"several"'
     is "mast: too far, unless measured" "$(g mast_far)" '["far",null]'
+    is "mast: against the measured ring" "$(g mast_ringfar)" '"far"'
     is "mast: on the measured ring"   "$(g mast_ring)" '[[["n102",true],["n101",true]],[],[]]'
     is "mast: part of a country"      "$(g part)" '["x-a","x-b"]'
     is "old key: page as the modem"   "$(g settle)" '[{"246-1-L-600":{"lat":1,"lon":1}},{},{"lat":1,"lon":1}]'

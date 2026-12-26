@@ -180,9 +180,7 @@ export default function TowerMapComponent() {
   const home = tm.state?.home ?? null;
   const override =
     mcc !== null && mnc !== null && servingId !== null
-      ? (savedPosition(tm.state?.overrides, mcc, mnc, radio, servingId) ??
-        // Saved under the SIM's network by versions that knew no other.
-        (sim && sim.mcc === mcc ? tm.state?.overrides[`${mcc}-${sim.mncs[0]}-${servingId}`] : undefined))
+      ? savedPosition(tm.state?.overrides, mcc, mnc, radio, servingId)
       : undefined;
   const row = useMemo(
     () => tm.index?.towers.find((r) => r.r === radio && r.m === mnc && r.e === servingId) ?? null,
@@ -191,8 +189,11 @@ export default function TowerMapComponent() {
   const estimateAt = useMemo<LatLon | null>(() => (row ? { lat: row.la, lon: row.lo } : null), [row]);
   const osm = useTowerMasts(tm.state?.masts === true, mcc, estimateAt ?? home);
   const enb = radio === "L" ? servingId : null;
-  const ringM = radio === "L" ? taM : null;
-  // Worked out when the tower, the data or the measured ring changes, not on every poll.
+  // One reading per tower: the advance flickers by a step, and the offers must not trade places under a finger.
+  const [ring, setRing] = useState<{ key: string | null; m: number | null }>({ key: null, m: null });
+  const ringNow = radio === "L" ? taM : null;
+  if (ring.key !== key || (ring.m === null && ringNow !== null)) setRing({ key, m: ringNow });
+  const ringM = ring.key === key ? ring.m : null;
   const match = useMemo(
     () => matchMast(osm.masts, net, enb, estimateAt, home, ringM),
     // eslint-disable-next-line react-hooks/exhaustive-deps
@@ -416,8 +417,9 @@ export default function TowerMapComponent() {
   };
   const updateDb = async () => {
     const r = await tm.updateDb();
-    const mastsOk = !r.ok || !tm.state?.masts || (await osm.refresh());
-    if (r.ok && !mastsOk) toast.error(t(`${K}.masts.update_failed`));
+    // A country without masts is no failure; one that lost its update is.
+    const masts = r.ok && tm.state?.masts ? await osm.refresh() : "none";
+    if (masts === "failed" && osm.masts.length > 0) toast.error(t(`${K}.masts.update_failed`));
     else if (r.ok) toast.success(t(`${K}.toast.db_updated`));
     else toast.error(t(`${K}.db.errors.${r.code ?? "download_failed"}`, { defaultValue: t(`${K}.db.errors.download_failed`) }));
   };
@@ -489,20 +491,21 @@ export default function TowerMapComponent() {
   };
 
   // Background refresh, at most once per page visit: no toast (it is not a user action).
-  const autoTried = useRef(false);
+  const autoTried = useRef<number | null>(null);
   const hasToken = tm.state?.hasToken === true;
   const dbBuilt = tm.state?.databases.find((d) => d.mcc === mcc)?.built ?? null;
   const { updateDb: tmUpdateDb, isUpdating } = tm;
   const stateLoaded = tm.state !== null;
-  const [autoError, setAutoError] = useState<string | null>(null);
+  const [autoFailed, setAutoFailed] = useState<{ mcc: number; code: string } | null>(null);
+  const autoError = autoFailed?.mcc === mcc ? autoFailed.code : null;
   useEffect(() => {
-    if (autoTried.current || !stateLoaded || mcc === null || isUpdating) return;
+    if (autoTried.current === mcc || !stateLoaded || mcc === null || isUpdating) return;
     // No database yet: fetch it, or the map stays empty. Otherwise only a stale one, and only with a key.
     if (dbBuilt !== null && (!hasToken || Date.now() / 1000 - dbBuilt <= AUTO_REFRESH_S)) return;
-    autoTried.current = true;
+    autoTried.current = mcc;
     const first = dbBuilt === null;
     void tmUpdateDb().then((r) => {
-      if (first && !r.ok) setAutoError(r.code ?? "download_failed");
+      if (first && !r.ok) setAutoFailed({ mcc, code: r.code ?? "download_failed" });
     });
   }, [stateLoaded, mcc, hasToken, dbBuilt, isUpdating, tmUpdateDb]);
 
@@ -604,6 +607,7 @@ export default function TowerMapComponent() {
               estimate={mapEstimate}
               taRadiusM={taM}
               mode={mode}
+              canDrag={moving?.key === key}
               layer={layer}
               onMapClick={(p) => void onMapClick(p)}
               onTowerDrag={(p) => void placeTower(p)}

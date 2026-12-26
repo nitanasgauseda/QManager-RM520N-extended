@@ -11,6 +11,8 @@ const REFRESH_S = 7 * 86_400;
 
 interface Installed extends MastRegion {
   mcc: string[];
+  /** Last check of this package, epoch seconds */
+  checked: number;
 }
 
 async function call(body?: Record<string, unknown>, query = ""): Promise<Record<string, unknown>> {
@@ -18,13 +20,16 @@ async function call(body?: Record<string, unknown>, query = ""): Promise<Record<
   return (await res.json()) as Record<string, unknown>;
 }
 
+/** "none": no masts for this country, or the network changed meanwhile. */
+export type Refresh = "ok" | "none" | "failed";
+
 export interface UseTowerMasts {
   masts: Mast[];
   date: string | null;
   isLoading: boolean;
   /** CGI error slug of the last automatic or manual refresh. */
   error: string | null;
-  refresh: () => Promise<boolean>;
+  refresh: () => Promise<Refresh>;
 }
 
 const NONE: Mast[] = [];
@@ -41,18 +46,23 @@ export function useTowerMasts(enabled: boolean, mcc: number | null, at: LatLon |
   // Answers that belong to an earlier network are dropped.
   const run = useRef(0);
   const place = useRef(at);
+  const wanted = useRef(mcc);
   const shown = useRef("");
   useEffect(() => {
     place.current = at;
+    wanted.current = mcc;
   });
 
   const load = useCallback(
-    async (force: boolean): Promise<boolean> => {
-      if (mcc === null) return false;
+    async (force: boolean): Promise<Refresh> => {
+      if (mcc === null || wanted.current !== mcc) return "none";
       const id = ++run.current;
       const current = () => run.current === id;
       const show = async (r: MastRegion) => {
-        if (shown.current === `${r.region}|${r.sha256}`) return;
+        if (shown.current === `${r.region}|${r.sha256}`) {
+          if (current()) setPkg((p) => (p && p.mcc !== mcc ? { ...p, mcc } : p));
+          return;
+        }
         const p = await call(undefined, `?region=${r.region}`);
         if (!Array.isArray(p.sites)) throw new Error("bad_package");
         if (!current()) return;
@@ -63,26 +73,40 @@ export function useTowerMasts(enabled: boolean, mcc: number | null, at: LatLon |
       try {
         const st = await call();
         const mine = ((st.installed as Installed[]) ?? []).filter((r) => r.mcc.includes(String(mcc)));
-        const have = pickRegion(mine, place.current);
-        if (have) await show(have);
-        if (!current()) return false;
+        let have = pickRegion(mine, place.current);
+        try {
+          if (have) await show(have);
+        } catch {
+          // Listed, but lost or damaged: fetch it again below.
+          have = null;
+        }
+        if (!current()) return "none";
         const covers = !!have && !outside(have, place.current);
-        if (!force && have && covers && Date.now() / 1000 - Number(st.checked) < REFRESH_S) {
+        const fresh = !force && !!have && Date.now() / 1000 - have.checked < REFRESH_S;
+        if (fresh && covers) {
           setError(null);
-          return true;
+          return "ok";
         }
         const cat = await call({ action: "catalog", mcc: String(mcc) });
         if (!cat.success) throw new Error(String(cat.error));
         const want = pickRegion((cat.regions as MastRegion[]) ?? [], place.current);
-        if (!want) throw new Error("no_region");
+        if (!want) {
+          if (current()) setError("no_region");
+          return "none";
+        }
+        // No part of the country holds this place, and the nearest one is here already.
+        if (fresh && want.region === have?.region) {
+          if (current()) setError(null);
+          return "ok";
+        }
         const up = await call({ action: "update", region: want.region });
         if (!up.success) throw new Error(String(up.error));
         if (current()) await show(want);
         if (current()) setError(null);
-        return true;
+        return "ok";
       } catch (e) {
         if (current()) setError(e instanceof Error && /^[a-z_]+$/.test(e.message) ? e.message : "download_failed");
-        return false;
+        return "failed";
       } finally {
         if (current()) setIsLoading(false);
       }
