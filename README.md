@@ -111,7 +111,7 @@ curl -fsSL -o /tmp/qmanager-installer.sh \
 
 The interactive installer fetches the latest release, verifies the SHA-256 checksum, bootstraps Entware (if needed), installs lighttpd, deploys the QManager frontend and backend, configures systemd services, and optionally sets up SSH (dropbear). Bundled dependencies (`qmanager_atd`, `jq`, `dropbear`) are installed automatically. The SSH root password is automatically set to match the web UI password during first-time onboarding. A reboot is triggered after installation.
 
-> **If the modem answers `curl: not found`**, use `wget`. The installer sets up Entware and `curl` by itself, so nothing has to be installed first:
+> **If the modem answers `curl: not found`**, use `wget`. The installer works with either one and sets up Entware by itself, so nothing has to be installed first:
 >
 > ```sh
 > wget -O /tmp/qmanager-installer.sh \
