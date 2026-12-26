@@ -2840,7 +2840,9 @@
         "database": "From the database",
         "missing": "Not in the database",
         "unwired": "Unwired Labs estimate",
-        "import": "Your imported file"
+        "import": "Your imported file",
+        "osm": "Mast you confirmed",
+        "mapped": "OpenStreetMap, number matches"
       },
       "agreement": {
         "agrees": "Matches the measurement",
@@ -2848,7 +2850,10 @@
       },
       "off_hint": "The modem measures a different distance than the map shows, so the database position is probably off. Switch to Satellite, find the mast near the dashed ring and move the tower onto it.",
       "cellmapper": "Check on CellMapper",
-      "copy_id": "Copy {{type}} number"
+      "copy_id": "Copy {{type}} number",
+      "role": "Role",
+      "anchor": "4G anchor of the 5G connection",
+      "from_database": "From the database position"
     },
     "db": {
       "title": "Tower database",
@@ -2951,9 +2956,12 @@
       }
     },
     "paste": {
-      "label": "Or paste the tower's coordinates or a full map link.",
+      "label": "Or paste the coordinates of {{tower}} or a full map link.",
       "save": "Save position",
-      "invalid": "No coordinates found. Example: 54.68720, 25.27970. A short map link has to be opened first."
+      "invalid": "No coordinates found. Example: 54.68720, 25.27970. A short map link has to be opened first.",
+      "preview_home": "{{at}} for {{tower}}, {{distance}} from you.",
+      "preview_country": "{{at}} for {{tower}}, {{distance}} from the middle of the country.",
+      "preview_plain": "{{at}} for {{tower}}."
     },
     "import": {
       "action": "Import my towers",
@@ -2966,6 +2974,30 @@
         "too_many": "At most {{max}} tower positions can be saved. Shorten the list.",
         "too_big": "The file is larger than 5 MB. Shorten the list.",
         "all_kept": "Nothing imported: you have already placed all these towers by hand."
+      }
+    },
+    "masts": {
+      "toggle": "Masts",
+      "shown": "Masts shown.",
+      "hidden": "Masts hidden.",
+      "offer_title": "Which mast is {{tower}}?",
+      "offer": "These masts stand near the approximate position. The nearest is often not the right one, so look at them in Satellite before you confirm.",
+      "offer_ring": "These masts stand at the distance the modem measured. Look at them in Satellite before you confirm.",
+      "conflict_several": "OpenStreetMap gives this tower's number to several masts, so none is chosen for you.",
+      "conflict_far": "OpenStreetMap places this tower's number far from the other data, so it is not used until you confirm it.",
+      "from_estimate": "{{distance}} from the approximate position",
+      "fits": "fits the measured distance",
+      "fits_not": "does not fit the measured distance",
+      "look": "Look",
+      "confirm": "This is it",
+      "row": "Masts (OpenStreetMap)",
+      "no_region": "None for this country",
+      "failed": "Not available",
+      "update_failed": "The towers were updated, but the masts could not be downloaded.",
+      "kind": {
+        "mast": "Mast",
+        "roof": "Antennas on a building",
+        "maybe": "Communication tower"
       }
     }
   },

@@ -144,11 +144,14 @@ gnss_home() {
 
 # gnss_home_write <lat> <lon> — sets .home in the tower-map config and keeps its other keys.
 gnss_home_write() {
-    local cur
     _gn_coord_ok "$1" "$2" || return 1
-    cur=$(cat "$GN_TOWER_CONF" 2>/dev/null)
-    [ -n "$cur" ] || cur='{}'
-    printf '%s' "$cur" | jq -c --argjson a "$1" --argjson o "$2" '.home = {lat: $a, lon: $o, source: "gps"}' 2>/dev/null | _gn_write "$GN_TOWER_CONF"
+    (
+        # tower_map.sh saves tower positions in the same file and holds the same lock (the directory itself).
+        if exec 8<"${GN_TOWER_CONF%/*}" && command -v flock >/dev/null 2>&1; then flock 8; fi
+        cur=$(cat "$GN_TOWER_CONF" 2>/dev/null)
+        [ -n "$cur" ] || cur='{}'
+        printf '%s' "$cur" | jq -c --argjson a "$1" --argjson o "$2" '.home = {lat: $a, lon: $o, source: "gps"}' 2>/dev/null | _gn_write "$GN_TOWER_CONF"
+    )
 }
 
 # Haversine in metres between two "lat lon" pairs (jq: BusyBox awk can be built without math).

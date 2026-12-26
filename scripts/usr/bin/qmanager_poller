@@ -2445,6 +2445,8 @@ write_cache() {
         --arg net_type "${network_type:-}" \
         --argjson sim_slot "${t2_sim_slot:-1}" \
         --arg carrier "$t2_carrier" \
+        --arg smcc "${serving_mcc:-}" \
+        --arg smnc "${serving_mnc:-}" \
         --arg service_status "$service_status" \
         --argjson ca_active "$t2_ca_active" \
         --argjson ca_count "$t2_ca_count" \
@@ -2603,6 +2605,8 @@ write_cache() {
                 type: $net_type,
                 sim_slot: $sim_slot,
                 carrier: $carrier,
+                mcc: (if $smcc == "" then null else $smcc end),
+                mnc: (if $smnc == "" then null else $smnc end),
                 service_status: $service_status,
                 ca_active: $ca_active,
                 ca_count: $ca_count,

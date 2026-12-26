@@ -2840,7 +2840,9 @@
         "database": "來自資料庫",
         "missing": "不在資料庫中",
         "unwired": "Unwired Labs 估算",
-        "import": "你匯入的檔案"
+        "import": "你匯入的檔案",
+        "osm": "你確認的鐵塔",
+        "mapped": "OpenStreetMap，編號一致"
       },
       "agreement": {
         "agrees": "與測量一致",
@@ -2848,7 +2850,10 @@
       },
       "off_hint": "數據機測得的距離與地圖不同，資料庫中的位置可能有誤。切換到衛星視圖，在虛線圓環附近找到鐵塔，並將基地台移到其上。",
       "cellmapper": "在 CellMapper 上查看",
-      "copy_id": "複製 {{type}} 編號"
+      "copy_id": "複製 {{type}} 編號",
+      "role": "作用",
+      "anchor": "5G 連線的 4G 錨點",
+      "from_database": "距資料庫位置"
     },
     "db": {
       "title": "基地台資料庫",
@@ -2951,9 +2956,12 @@
       }
     },
     "paste": {
-      "label": "或貼上基地台座標，或完整的地圖連結。",
+      "label": "或貼上 {{tower}} 的座標，或完整的地圖連結。",
       "save": "儲存位置",
-      "invalid": "找不到座標。範例：54.68720, 25.27970。地圖短網址需要先開啟。"
+      "invalid": "找不到座標。範例：54.68720, 25.27970。地圖短網址需要先開啟。",
+      "preview_home": "{{tower}}：{{at}}，距你 {{distance}}。",
+      "preview_country": "{{tower}}：{{at}}，距國家中心 {{distance}}。",
+      "preview_plain": "{{tower}}：{{at}}。"
     },
     "import": {
       "action": "匯入我的基地台",
@@ -2966,6 +2974,30 @@
         "too_many": "最多可儲存 {{max}} 個基地台位置。請縮短清單。",
         "too_big": "檔案大於 5 MB。請縮短清單。",
         "all_kept": "未匯入任何內容：這些基地台你都已手動放置。"
+      }
+    },
+    "masts": {
+      "toggle": "鐵塔",
+      "shown": "已顯示鐵塔。",
+      "hidden": "已隱藏鐵塔。",
+      "offer_title": "哪座鐵塔是 {{tower}}？",
+      "offer": "這些鐵塔位於大致位置附近。最近的往往不是正確的，請先在衛星圖中查看再確認。",
+      "offer_ring": "這些鐵塔位於數據機測得的距離上。請先在衛星圖中查看再確認。",
+      "conflict_several": "OpenStreetMap 中有多座鐵塔標註了此基地台編號，因此未自動選擇。",
+      "conflict_far": "OpenStreetMap 中此基地台編號的位置與其他資料相距很遠，在你確認之前不會使用。",
+      "from_estimate": "距大致位置 {{distance}}",
+      "fits": "符合測得的距離",
+      "fits_not": "不符合測得的距離",
+      "look": "查看",
+      "confirm": "就是這座",
+      "row": "鐵塔（OpenStreetMap）",
+      "no_region": "此國家沒有資料",
+      "failed": "無法使用",
+      "update_failed": "基地台已更新，但無法下載鐵塔資料。",
+      "kind": {
+        "mast": "鐵塔",
+        "roof": "建築物上的天線",
+        "maybe": "通訊塔"
       }
     }
   },

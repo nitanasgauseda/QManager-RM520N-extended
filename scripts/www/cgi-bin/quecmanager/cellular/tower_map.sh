@@ -9,6 +9,7 @@
 #   POST lookup_tower {radio,mcc,mnc,tac,cell,pci}   ask Unwired Labs where one cell is; stores nothing
 #   POST save_home {lat,lon} | clear_home
 #   POST set_override {key,lat,lon[,src]} | clear_override {key}   key = <mcc>-<mnc>-<L|N>-<enb or gnb>
+#   POST set_masts {enabled}   show the OpenStreetMap masts (tower_osm.sh)
 #   POST import_overrides {towers:{key:{lat,lon}}} | clear_import   the user's own list, parsed in the browser
 # See docs/reference/tower-map.md.
 
@@ -90,21 +91,28 @@ conf_json() {
     printf '%s' "$_c"
 }
 
-# conf_write <jq filter> [jq args...] — atomic merge-write of the config; no change, no write.
-conf_write() {
+# conf_write <jq filter> [jq args...] — atomic merge-write of the config; no change, no write. gnss.sh writes the home
+# position into the same file: both hold a lock on its directory while they read and replace it.
+conf_write() (
     _filter="$1"; shift
-    _cur=$(conf_json)
     mkdir -p "$(dirname "$CONF")" 2>/dev/null
+    if exec 8<"$(dirname "$CONF")" && command -v flock >/dev/null 2>&1; then flock 8; fi
+    _cur=$(conf_json)
     _new=$(printf '%s' "$_cur" | jq -c "$@" "$_filter" 2>/dev/null) && [ -n "$_new" ] || return 1
     [ "$_new" = "$_cur" ] && [ -f "$CONF" ] && return 0
     printf '%s\n' "$_new" > "${CONF}.tmp" 2>/dev/null || { rm -f "${CONF}.tmp"; return 1; }
     mv "${CONF}.tmp" "$CONF"
-}
+)
 
 # Saved positions in all, by hand and imported.
 MAX_OVERRIDES=500
 # A key without its radio, as versions before v0.1.20-eu.16 wrote it.
 old_key() { printf '%s' "$1" | sed 's/-[LN]-/-/'; }
+# Such an entry served both radios. The first save or reset of the 4G tower takes it over; when the 5G tower of the same
+# number is touched first, it stays on as the 4G one, so no position is lost.
+SETTLE='def settle($k; $old): if $k == $old or .[$old] == null then .
+    elif ($k | split("-")[2]) == "N" then ($old | split("-") | "\(.[0])-\(.[1])-L-\(.[2])") as $l | (if .[$l] == null then .[$l] = .[$old] else . end) | del(.[$old])
+    else del(.[$old]) end;'
 
 # valid_coord <lat> <lon> — finite decimal degrees in range.
 valid_coord() {
@@ -117,17 +125,12 @@ valid_coord() {
 
 valid_mcc() { case "$1" in [2-7][0-9][0-9]) return 0 ;; esac; return 1; }
 
+# <mcc>-<mnc>-<L|N>-<id>, or without the radio from a page that was open during the update. Numbers without leading zeros.
 valid_key() {
-    # With the radio, or without it from a page that was open during the update.
-    case "$1" in *-L-*) _k="${1%%-L-*}-${1#*-L-}" ;; *-N-*) _k="${1%%-N-*}-${1#*-N-}" ;; *) _k="$1" ;; esac
-    case "$_k" in
-        *[!0-9-]*|'') return 1 ;;
-    esac
-    _m="${_k%%-*}"; _r="${_k#*-}"; _n="${_r%%-*}"; _e="${_r#*-}"
-    valid_mcc "$_m" || return 1
-    case "$_n" in ''|*[!0-9]*|????*) return 1 ;; esac
-    case "$_e" in ''|*[!0-9]*|???????????*) return 1 ;; esac
-    [ "$_r" != "$_n" ]
+    case "$1" in *[!0-9LN-]*) return 1 ;; esac
+    printf '%s\n' "$1" | awk -F- '
+        function num(v, n) { return v ~ /^[0-9]+$/ && length(v) <= n && (v == "0" || substr(v, 1, 1) != "0") }
+        { id = $NF; exit !((NF == 3 || (NF == 4 && ($3 == "L" || $3 == "N"))) && $1 ~ /^[2-7][0-9][0-9]$/ && num($2, 3) && num(id, 10) && id != "0") }'
 }
 
 # build_index <mcc> <csv.gz> <out.json> <generated> <source> — one row per (mnc, eNB/gNB):
@@ -208,6 +211,7 @@ if [ "$REQUEST_METHOD" = "GET" ]; then
         has_token: $tok,
         has_unwired: $uw,
         can_lookup: $cl,
+        masts: ($c.masts != false),
         home: ($c.home // null),
         overrides: ($c.overrides // {}),
         databases: $dbs,
@@ -358,14 +362,14 @@ case "$ACTION" in
     set_override)
         key=$(p_str key); lat=$(p_str lat); lon=$(p_str lon); src=$(p_str src)
         valid_key "$key" || { cgi_error "invalid_key" "key must be <mcc>-<mnc>-<L|N>-<id>"; exit 0; }
-        case "$src" in ''|unwired) ;; *) cgi_error "invalid_source" "Unknown source"; exit 0 ;; esac
+        case "$src" in ''|unwired|osm) ;; *) cgi_error "invalid_source" "Unknown source"; exit 0 ;; esac
         old=$(old_key "$key")
         valid_coord "$lat" "$lon" || { cgi_error "invalid_coord" "lat/lon out of range"; exit 0; }
-        n=$(conf_json | jq -r --arg k "$key" --arg old "$old" '(.overrides // {}) | del(.[$k], .[$old]) | length')
+        n=$(conf_json | jq -r --arg k "$key" --arg old "$old" "$SETTLE"'(.overrides // {}) | settle($k; $old) | del(.[$k]) | length')
         if [ "${n:-0}" -ge "$MAX_OVERRIDES" ]; then
             cgi_error "too_many" "At most $MAX_OVERRIDES tower positions can be saved"; exit 0
         fi
-        conf_write '.overrides = ((.overrides // {}) | del(.[$old])
+        conf_write "$SETTLE"'.overrides = ((.overrides // {}) | settle($k; $old)
             + {($k): ({lat: ($a|tonumber), lon: ($o|tonumber)} + if $s == "" then {} else {src: $s} end)})' \
             --arg k "$key" --arg old "$old" --arg a "$lat" --arg o "$lon" --arg s "$src" || { cgi_error "write_failed" "Could not save"; exit 0; }
         cgi_success
@@ -374,7 +378,7 @@ case "$ACTION" in
     clear_override)
         key=$(p_str key)
         valid_key "$key" || { cgi_error "invalid_key" "key must be <mcc>-<mnc>-<L|N>-<id>"; exit 0; }
-        conf_write '.overrides = ((.overrides // {}) | del(.[$k], .[$old]))' --arg k "$key" --arg old "$(old_key "$key")" \
+        conf_write "$SETTLE"'.overrides = ((.overrides // {}) | settle($k; $old) | del(.[$k]))' --arg k "$key" --arg old "$(old_key "$key")" \
             || { cgi_error "write_failed" "Could not save"; exit 0; }
         cgi_success
         ;;
@@ -406,6 +410,12 @@ case "$ACTION" in
         conf_write "$fresh"' (.overrides // {}) as $old | .overrides = $old + ($l[0] | fresh($old))' --slurpfile l "$list" \
             || { cgi_error "write_failed" "Could not save"; exit 0; }
         printf '%s\n' "$res"
+        ;;
+
+    set_masts)
+        case "$(p_str enabled)" in true) on=true ;; *) on=false ;; esac
+        conf_write '.masts = $v' --argjson v "$on" || { cgi_error "write_failed" "Could not save"; exit 0; }
+        cgi_success
         ;;
 
     clear_import)

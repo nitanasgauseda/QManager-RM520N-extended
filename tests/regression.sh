@@ -147,8 +147,11 @@ echo '{"mcc":246,"towers":[{"r":"N","m":1,"e":700,"la":54.7,"lo":25.2}]}' > "$T/
 guard() { bash -c "CG_TOWER_CONF='$T/tw.json' CG_TOWER_DIR='$T/twdb'; $(fn cell_guard.sh _cg_tower_pos; fn cell_guard.sh _cg_in_db)
 _cg_tower_pos 246 1 $1 $2; _cg_in_db 246 1 $1 $2 && echo ' known'"; }
 is "an old correction still counts" "$(guard L 500)" "55 24 known"
-is "a 5G tower gets its own key"  "$(tw '{"action":"set_override","key":"246-1-N-600","lat":"56","lon":"23"}'; ov)" 'ok
-{"246-1-500":{"lat":55,"lon":24},"246-1-N-600":{"lat":56,"lon":23}}'
+is "5G first: the old one stays for 4G" "$(tw '{"action":"set_override","key":"246-1-N-600","lat":"56","lon":"23"}'; ov)" 'ok
+{"246-1-500":{"lat":55,"lon":24},"246-1-L-600":{"lat":55.5,"lon":24.5},"246-1-N-600":{"lat":56,"lon":23}}'
+for k in 246-L-1-600 246-001-L-600 246-1-L-0600 246-1-L-0 246-1-X-6 246-1; do
+    is "odd key refused: $k" "$(tw "{\"action\":\"set_override\",\"key\":\"$k\",\"lat\":\"1\",\"lon\":\"1\"}")" invalid_key
+done
 tw '{"action":"set_override","key":"246-1-L-600","lat":"57","lon":"22","src":"unwired"}' > /dev/null
 is "4G and 5G with one number"    "$(guard L 600)|$(guard N 600)" "57 22 known|56 23 known"
 is "reset of one leaves the other" "$(tw '{"action":"clear_override","key":"246-1-L-600"}'; guard L 600; guard N 600)" "ok
@@ -174,10 +177,70 @@ is "500 in all fit"               "$(tw "$(many 498)" | jq -c '[.added, .total]'
 is "and the page still loads them" "$(env REQUEST_METHOD=GET QUERY_STRING= QM_TOWER_CONF="$T/tw.json" QM_TOWER_DB_DIR="$T/twdb" QM_TOWER_SCAN_TMP=/nonexistent busybox ash "$T/tower.sh" | jq '.overrides | length')" 500
 is "a full list refuses one more" "$(tw '{"action":"set_override","key":"246-1-L-7","lat":"1","lon":"1"}')" too_many
 is "but still moves a saved one"  "$(tw '{"action":"set_override","key":"246-1-L-500","lat":"1","lon":"1"}')" ok
+# The home position (GPS service) and tower positions (page) land in one file at the same time.
+echo '{}' > "$T/tw.json"
+{ sed -n '/^_gn_write() {/,/^}/p' "$L/gnss.sh"; fn gnss.sh _gn_isnum; fn gnss.sh _gn_num; fn gnss.sh _gn_coord_ok; fn gnss.sh gnss_home_write; } > "$T/home.sh"
+for i in 1 2 3 4 5 6 7 8 9 10 11 12; do
+    tw "{\"action\":\"set_override\",\"key\":\"246-1-L-$i\",\"lat\":\"1\",\"lon\":\"1\"}" > /dev/null &
+    bash -c "GN_TOWER_CONF='$T/tw.json'; . '$T/home.sh'; gnss_home_write 54.$i 25.1" &
+done; wait
+is "no write is lost"             "$(jq -c '[(.overrides | length), .home.lon]' "$T/tw.json")" "[12,25.1]"
+
+# --- Serving network ----------------------------------------------------------------------
+{ echo 'qlog_warn() { :; }'; fn parse_at.sh parse_serving_cell; } > "$T/plmn.sh"
+net() { bash -c ". '$T/plmn.sh'; parse_serving_cell \"\$(printf '%b' \"\$1\")\"; echo \"\$network_type \$serving_mcc-\$serving_mnc \$lte_enodeb_id\$nr_enodeb_id \$lte_tac\$nr_tac\"" _ "$1"; }
+is "network: LTE"       "$(net '+QENG: "servingcell","NOCONN","LTE","FDD",246,01,2C12D01,82,300,1,5,5,64,-90,-11,-60,12,10,-,-\r')" "LTE 246-01 180525 100"
+is "network: 5G NSA"    "$(net '+QENG: "servingcell","NOCONN"\r\n+QENG: "LTE","FDD",234,001,303907,82,300,1,5,5,64,-90,-11,-60,12,10,-,-\r\n+QENG: "NR5G-NSA",234,001,301,-88,17,-11,634080,78,12,1\r')" "5G-NSA 234-001 12345 100"
+is "network: 5G SA"     "$(net '+QENG: "servingcell","CONNECT","NR5G-SA","TDD",310,260,FFFFFFFFF,5,64,634080,78,12,-90,-11,20,1,-\r')" "5G-SA 310-260 4194303 100"
+is "network: no service" "$(net '+QENG: "servingcell","SEARCH","LTE"\r')" "LTE -  "
+
+# --- Mast packages (OpenStreetMap) ---------------------------------------------------------
+sed "s|/usr/lib/qmanager/cgi_base.sh|$T/cgi2.sh|" scripts/www/cgi-bin/quecmanager/cellular/tower_osm.sh > "$T/osm.sh"; echo 'qlog_info() { :; }' >> "$T/cgi2.sh"
+os() { printf '%s' "$2" | env REQUEST_METHOD="$1" QUERY_STRING="$3" QM_TOWER_OSM_BASE="file://$T/pub" QM_TOWER_OSM_PROTO="=file" QM_TOWER_OSM_DIR="$T/masts" QM_TOWER_OSM_CATALOG="$T/cat.json" busybox ash "$T/osm.sh"; }
+mkdir -p "$T/ow" "$T/pub"
+feat() { printf '{"type":"Feature","id":"%s","geometry":{"type":"Point","coordinates":[%s]},"properties":{"communication:mobile_phone":"yes"%s}}\n' "$1" "$2" "$3"; }
+{ feat n101 10.0,50.00045; feat n102 10.0,50.0036 ',"MCC":"234","MNC":"01","lte:eNB":"12345"'; } > "$T/ow/lithuania.geojsonseq"
+echo 2026-12-01 > "$T/ow/lithuania.date"
+build() { python3 scripts-dev/osm-towers/build.py "$T/ow" "$T/pub" > /dev/null; rm -f "$T/cat.json"; }
+build
+up='{"action":"update","region":"lithuania"}'
+is "no catalog, no harm"          "$(QM=1 env REQUEST_METHOD=POST QM_TOWER_OSM_BASE="file:///nonexistent" QM_TOWER_OSM_PROTO="=file" QM_TOWER_OSM_DIR="$T/masts" QM_TOWER_OSM_CATALOG="$T/cat.json" busybox ash "$T/osm.sh" <<< "$up")" download_failed
+is "packages of a country"        "$(os POST '{"action":"catalog","mcc":"246"}' | jq -c '[.regions[] | [.region, .sites]]')" '[["lithuania",2]]'
+is "none for another"             "$(os POST '{"action":"catalog","mcc":"262"}' | jq -c .regions)" "[]"
+is "first package"                "$(os POST "$up"; os GET '' region=lithuania | jq -c '[.sites[].osm]')" 'ok
+["n101","n102"]'
+touch -d 2020-01-01 "$T/masts/lithuania.json.gz" "$T/masts/installed.json"
+is "same content writes nothing"  "$(os POST "$up"; date -r "$T/masts/lithuania.json.gz" +%Y; date -r "$T/masts/installed.json" +%Y)" "ok
+2020
+2020"
+feat n103 10.1,50.1 >> "$T/ow/lithuania.geojsonseq"; echo 2026-12-08 > "$T/ow/lithuania.date"; build
+is "a newer package replaces it"  "$(os POST "$up"; os GET '' '' | jq -c '[.installed[] | [.region, .date, .sites]]')" 'ok
+[["lithuania","2026-12-08",3]]'
+good=$(sha256sum "$T/masts/lithuania.json.gz")
+breakit() { feat n104 10.2,50.2 >> "$T/ow/lithuania.geojsonseq"; build; f=$(jq -r '.regions[0].file' "$T/pub/catalog.json"); eval "$1"; os POST "$up"; [ "$(sha256sum "$T/masts/lithuania.json.gz")" = "$good" ] && echo kept; }
+is "damaged download"             "$(breakit 'echo x >> "$T/pub/$f"')" "checksum_mismatch
+kept"
+is "missing file"                 "$(breakit 'rm "$T/pub/$f"')" "download_failed
+kept"
+is "too large"                    "$(breakit 'head -c 300000 /dev/urandom > "$T/pub/$f"')" "download_failed
+kept"
+is "a name that points elsewhere" "$(breakit 'jq -c ".regions[0].file=\"../../etc/passwd\"" "$T/pub/catalog.json" > "$T/c" && cp "$T/c" "$T/pub/catalog.json"')" "bad_package
+kept"
+forge() { breakit "gzip -dc \"\$T/pub/\$f\" | sed '$1' | gzip -9n > \"\$T/x\"; h=\$(sha256sum \"\$T/x\" | cut -d' ' -f1); n=lithuania.\${h:0:12}.json.gz; cp \"\$T/x\" \"\$T/pub/\$n\"; jq -c --arg h \"\$h\" --arg n \"\$n\" --argjson r \"\$(gzip -dc \"\$T/x\" | wc -c)\" '.regions[0] += {sha256: \$h, file: \$n, raw: \$r}' \"\$T/pub/catalog.json\" > \"\$T/c\" && cp \"\$T/c\" \"\$T/pub/catalog.json\""; }
+is "a place off the globe"        "$(forge 's/"lat":50.1,/"lat":95.1,/')" "bad_package
+kept"
+is "another schema"               "$(forge 's/"schema":1/"schema":2/')" "bad_package
+kept"
+for r in '' ../x 'a b' lithuania.json nowhere; do is "region refused: [$r]" "$(os POST "{\"action\":\"update\",\"region\":\"$r\"}")" invalid_region; done
+is "path in a read refused"       "$(os GET '' 'region=../towers')" invalid_region
+
 if command -v bun >/dev/null 2>&1; then
     cat > "$T/geo.ts" <<J
 import { cellMapperUrl, countryCentre } from "$PWD/lib/tower-geo";
 import { parseCoordinates as c, parseTowerFile as f } from "$PWD/lib/tower-import";
+import { mastCandidates as cand, matchMast as match, pickRegion } from "$PWD/lib/tower-osm";
+import { savedPosition, settleOldKey } from "$PWD/lib/tower-geo";
+import { readFileSync } from "node:fs";
 const out = (n: string, v: unknown) => console.log(n + "=" + JSON.stringify(v));
 const idx = { mcc: 246, generated: "", built: 0, towers: [54, 55, 56].map((la, i) => ({ r: "L", m: 1, e: i, la, lo: 24, c: 1, s: 1, u: 0, g: 0 })) } as never;
 out("url_tower", cellMapperUrl(246, 1, false, { lat: 54.7, lon: 25.2 }, null));
@@ -190,8 +253,18 @@ out("nocoords", ["", "54,6872", "54 25", "95.1234, 25.1234", "0.000, 0.000", "ht
 out("csv", f("\ufeffmcc;mnc;radio;enb;lat;lon\r\n246;01;LTE;500;54,5;25,5\r\n246;1;NR;500;55;24\r\n246;1;GSM;5;55;24\r\n246;1;LTE;501;;\r\n"));
 out("ocid", f("radio,mcc,net,area,cell,unit,lon,lat\nLTE,246,1,100,128001,0,25,54\nLTE,246,1,100,128002,0,26,55\n"));
 out("json", f('{"towers":[{"mcc":246,"mnc":1,"gnb":7,"lat":54,"lon":25}]}'));
+const pk = JSON.parse(readFileSync("$T/pack.json", "utf8")).sites; const net = { mcc: "234", mnc: "01" }; const E = Math.floor(3160327 / 256);
+const est = { lat: 50, lon: 10 }; const m = (list: never, n = net, id: number | null = E, e: typeof est | null = est, h: typeof est | null = null, ta: number | null = null) => { const r = match(list, n, id, e, h, ta); return r && [r.mast.osm, Math.round(r.fromEstimate ?? -1), r.conflict]; };
+out("mast", m(pk)); out("mast_mnc", m(pk, { mcc: "234", mnc: "001" })); out("mast_roam", m(pk, null as never)); out("mast_sa", m(pk, net, null));
+const none = pk.map((s: object) => ({ ...s, bindings: [] })); out("mast_none", [m(none), cand(none, est, null, null, "").map((c) => c.mast.osm)]);
+const two = pk.map((s: object) => ({ ...s, bindings: pk[1].bindings })); out("mast_two", m(two)?.[2]);
+const off = pk.map((s: { lat: number }) => ({ ...s, lat: s.lat + 0.1 })); out("mast_far", [m(off)?.[2], m(off, net, E, est, { lat: 50.1036, lon: 10.014 }, 1000)?.[2]]);
+out("mast_ring", [cand(none, null, { lat: 50.0036, lon: 10.014 }, 1000, "").map((c) => [c.mast.osm, c.fitsTa]), cand(none, null, null, null, ""), cand([], est, null, null, "")]);
+out("part", ["a", "b"].map((_, i) => pickRegion([{ region: "x-a", bbox: [0, 0, 5, 5] }, { region: "x-b", bbox: [5, 0, 9, 5] }] as never, { lat: 1, lon: i ? 7 : 1 })?.region));
+const oldk = { "246-1-600": { lat: 1, lon: 1 } }; out("settle", [settleOldKey(oldk, "246-1-N-600"), settleOldKey(oldk, "246-1-L-600"), savedPosition(oldk, 246, 1, "N", 600)]);
 out("junk", [f("hello"), f("{bad"), f("[1,2]"), f("")].map((r) => Object.keys(r.towers).length));
 J
+    os GET '' region=lithuania | jq -c '.sites |= .[0:2]' > "$T/pack.json"
     geo=$(bun run "$T/geo.ts" 2>&1); g() { printf '%s\n' "$geo" | sed -n "s/^$1=//p"; }
     m='https://www.cellmapper.net/map?MCC=246&MNC=1&type='
     is "CellMapper: the tower"        "$(g url_tower)" "\"${m}LTE&latitude=54.70000&longitude=25.20000&zoom=15\""
@@ -202,6 +275,16 @@ J
     is "own list, 4G and 5G apart"    "$(g csv)" '{"towers":{"246-1-L-500":{"lat":54.5,"lon":25.5},"246-1-N-500":{"lat":55,"lon":24}},"skipped":2}'
     is "sectors of one tower"         "$(g ocid)" '{"towers":{"246-1-L-500":{"lat":54.5,"lon":25.5}},"skipped":0}'
     is "JSON list"                    "$(g json)" '{"towers":{"246-1-N-7":{"lat":54,"lon":25}},"skipped":0}'
+    is "mast: by number, not nearest" "$(g mast)" '["n102",400,null]'
+    is "mast: 001 is not 01"          "$(g mast_mnc)" null
+    is "mast: network not known"      "$(g mast_roam)" null
+    is "mast: no guess for 5G SA"     "$(g mast_sa)" null
+    is "mast: no number, only offers" "$(g mast_none)" '[null,["n101","n102"]]'
+    is "mast: one number on two"      "$(g mast_two)" '"several"'
+    is "mast: too far, unless measured" "$(g mast_far)" '["far",null]'
+    is "mast: on the measured ring"   "$(g mast_ring)" '[[["n102",true],["n101",true]],[],[]]'
+    is "mast: part of a country"      "$(g part)" '["x-a","x-b"]'
+    is "old key: page as the modem"   "$(g settle)" '[{"246-1-L-600":{"lat":1,"lon":1}},{},{"lat":1,"lon":1}]'
     is "a wrong file"                 "$(g junk)" "[0,0,0,0]"
 fi
 

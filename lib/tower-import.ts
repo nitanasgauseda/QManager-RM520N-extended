@@ -14,15 +14,31 @@ function valid(lat: number, lon: number): LatLon | null {
 
 const DEC = "([+-]?\\d{1,3}[.,]\\d{2,})";
 const PLAIN = new RegExp(`^\\(?\\s*${DEC}\\s*°?\\s*([NS])?\\s*[,;\\s]\\s*${DEC}\\s*°?\\s*([EW])?\\s*\\)?$`, "i");
-const DMS = /^(\d{1,2})°\s*(\d{1,2})['′’]\s*([\d.,]+)["″”]\s*([NS])[,\s]+(\d{1,3})°\s*(\d{1,2})['′’]\s*([\d.,]+)["″”]\s*([EW])$/i;
-/** In a map link the pin (!3d…!4d…) says more than the middle of the view (@…). */
+const DMS = /(\d{1,2})°\s*([0-5]?\d)['′’]\s*([0-5]?\d(?:[.,]\d+)?)["″”]\s*([NS])[,+\s]+(\d{1,3})°\s*([0-5]?\d)['′’]\s*([0-5]?\d(?:[.,]\d+)?)["″”]\s*([EW])/i;
+const PAIR = "(-?\\d{1,3}\\.\\d+),[\\s+]*(-?\\d{1,3}\\.\\d+)";
+/** Places in a map link, the surest first: the pin, the place asked for, the way's end, and last the middle of the view. */
 const LINKS = [
   /!3d(-?\d+\.\d+)!4d(-?\d+\.\d+)/,
-  /[?&](?:q|query|ll|destination)=(?:loc:)?(-?\d+\.\d+),\s*(-?\d+\.\d+)/,
+  new RegExp(`[?&](?:q|query|destination|daddr|coordinate)=(?:loc:)?[\\s+]*${PAIR}`),
+  /[?&]q=loc:(-?\d{1,3}\.\d+)[\s+]+(-?\d{1,3}\.\d+)/,
   /[?&]mlat=(-?\d+\.\d+)&mlon=(-?\d+\.\d+)/,
+  new RegExp(`/(?:place|search)/${PAIR}`),
+  new RegExp(`/dir/[^@]*/${PAIR}(?=/|$)`),
+  DMS,
+  /[?&]latitude=(-?\d+\.\d+)&longitude=(-?\d+\.\d+)/,
+  new RegExp(`[?&]ll=${PAIR}`),
   /@(-?\d+\.\d+),(-?\d+\.\d+)/,
   /#map=[\d.]+\/(-?\d+\.\d+)\/(-?\d+\.\d+)/,
 ];
+/** Yandex writes longitude first. */
+const YANDEX = [/[?&]whatshere\[point\]=(-?\d+\.\d+),(-?\d+\.\d+)/, /[?&]pt=(-?\d+\.\d+),(-?\d+\.\d+)/, /[?&]ll=(-?\d+\.\d+),(-?\d+\.\d+)/];
+
+const num = (v: string) => Number(v.replace(",", "."));
+
+function fromDms(d: RegExpExecArray): LatLon | null {
+  const deg = (i: number) => (Number(d[i]) + Number(d[i + 1]) / 60 + num(d[i + 2]) / 3600) * (/[SW]/i.test(d[i + 3]) ? -1 : 1);
+  return valid(deg(1), deg(5));
+}
 
 /** Coordinates as people copy them: "54.6872, 25.2797", 54°41'13.9"N 25°16'46.9"E, or a full map link. */
 export function parseCoordinates(text: string): LatLon | null {
@@ -33,20 +49,27 @@ export function parseCoordinates(text: string): LatLon | null {
     } catch {
       // A stray "%": read the link as it is.
     }
+    if (/^https?:\/\/([a-z0-9-]+\.)*(yandex\.[a-z.]+|ya\.ru)\//i.test(s)) {
+      for (const re of YANDEX) {
+        const m = re.exec(s);
+        if (m) return valid(Number(m[2]), Number(m[1]));
+      }
+      return null;
+    }
     for (const re of LINKS) {
       const m = re.exec(s);
-      if (m) return valid(Number(m[1]), Number(m[2]));
+      if (m) return re === DMS ? fromDms(m) : valid(Number(m[1]), Number(m[2]));
     }
     return null;
   }
-  const num = (v: string) => Number(v.replace(",", "."));
-  const sign = (h: string | undefined) => (h && /[SW]/i.test(h) ? -1 : 1);
   const p = PLAIN.exec(s);
-  if (p) return valid(num(p[1]) * sign(p[2]), num(p[3]) * sign(p[4]));
+  if (p) {
+    // A sign and a letter together say the same thing twice, or contradict each other.
+    if ((p[2] && /^[+-]/.test(p[1])) || (p[4] && /^[+-]/.test(p[3]))) return null;
+    return valid(num(p[1]) * (/s/i.test(p[2] ?? "") ? -1 : 1), num(p[3]) * (/w/i.test(p[4] ?? "") ? -1 : 1));
+  }
   const d = DMS.exec(s);
-  if (!d) return null;
-  const deg = (a: string, b: string, c: string) => Number(a) + Number(b) / 60 + num(c) / 3600;
-  return valid(deg(d[1], d[2], d[3]) * sign(d[4]), deg(d[5], d[6], d[7]) * sign(d[8]));
+  return d && d[0].length === s.length ? fromDms(d) : null;
 }
 
 export interface TowerImport {
@@ -88,12 +111,17 @@ function splitLine(line: string, sep: string): string[] {
 }
 
 function csvRows(text: string): Record<string, unknown>[] {
-  const lines = text.split(/\r?\n/).filter((l) => l.trim());
+  // Excel can start a file with "sep=;".
+  const lines = text.split(/\r?\n/).filter((l) => l.trim() && !/^"?sep=.{1,2}$/i.test(l.trim()));
+  // OpenCelliD's own export has no line of names.
+  if (/^(LTE|NR|GSM|UMTS|CDMA),\d{3},\d+,/.test(lines[0] ?? "")) lines.unshift("radio,mcc,net,area,cell,unit,lon,lat");
   if (lines.length < 2) return [];
   const sep = [";", "\t", ","].find((c) => lines[0].includes(c)) ?? ",";
   const head = splitLine(lines[0], sep);
   return lines.slice(1).map((l) => {
     const v = splitLine(l, sep);
+    // More fields than names, as with an unquoted decimal comma: nobody can tell which is which.
+    if (v.length > head.length && !(head[0] === "radio" && head[7] === "lat")) return {};
     return Object.fromEntries(head.map((h, i) => [h, v[i]]));
   });
 }
@@ -133,9 +161,9 @@ export function parseTowerFile(raw: string): TowerImport {
     const tech = String(get("radio") ?? "").trim().toUpperCase();
     const enb = get("enb");
     const gnb = get("gnb");
-    const r: TowerRadio | null = /^(LTE|4G|L)$/.test(tech)
+    const r: TowerRadio | null = /^(L|4G|LTE)([ -]?(LTE|A|M|FDD|TDD))*$/.test(tech)
       ? "L"
-      : /^(NR|NR5G|5G|N)$/.test(tech)
+      : /^(N|NR|NR5G|5G)([ -]?(NR|SA|NSA))*$/.test(tech)
         ? "N"
         : tech
           ? null
@@ -158,6 +186,8 @@ export function parseTowerFile(raw: string): TowerImport {
       skipped++;
       continue;
     }
+    // A row that names a 4G and a 5G number at once gives only the 4G one.
+    if (!tech && enb !== undefined && gnb !== undefined) skipped++;
     const k = towerKey(mcc, mnc, r, id);
     const s = sum.get(k) ?? { lat: 0, lon: 0, n: 0 };
     sum.set(k, { lat: s.lat + at.lat, lon: s.lon + at.lon, n: s.n + 1 });

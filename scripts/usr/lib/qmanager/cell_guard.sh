@@ -203,6 +203,10 @@ _cg_check_cell() {
 
     mcc=$(printf '%s' "${boot_imsi:-}" | cut -c1-3)
     mnc=$(printf '%s' "${boot_imsi:-}" | cut -c4-5 | sed 's/^0*//')
+    # The network that serves, where the modem names it: the SIM's own is another one when roaming.
+    if [ -n "${serving_mcc:-}" ] && [ -n "${serving_mnc:-}" ]; then
+        mcc="$serving_mcc"; mnc=$(printf '%s' "$serving_mnc" | sed 's/^0*//')
+    fi
     [ -n "$mnc" ] || mnc=0
     key="$radio|$cid"
     _cg_learning && learning=1

@@ -2840,7 +2840,9 @@
         "database": "Depuis la base de données",
         "missing": "Absente de la base de données",
         "unwired": "Estimation d'Unwired Labs",
-        "import": "Votre fichier importé"
+        "import": "Votre fichier importé",
+        "osm": "Mât que vous avez confirmé",
+        "mapped": "OpenStreetMap, numéro identique"
       },
       "agreement": {
         "agrees": "Correspond à la mesure",
@@ -2848,7 +2850,10 @@
       },
       "off_hint": "Le modem mesure une distance différente de celle de la carte, la position de la base de données est donc probablement erronée. Passez en Satellite, repérez le mât près du cercle en pointillés et déplacez la tour dessus.",
       "cellmapper": "Vérifier sur CellMapper",
-      "copy_id": "Copier le numéro {{type}}"
+      "copy_id": "Copier le numéro {{type}}",
+      "role": "Rôle",
+      "anchor": "Ancrage 4G de la connexion 5G",
+      "from_database": "Depuis la position de la base"
     },
     "db": {
       "title": "Base de données des tours",
@@ -2951,9 +2956,12 @@
       }
     },
     "paste": {
-      "label": "Ou collez les coordonnées de la tour ou un lien de carte complet.",
+      "label": "Ou collez les coordonnées de {{tower}} ou un lien de carte complet.",
       "save": "Enregistrer la position",
-      "invalid": "Aucune coordonnée trouvée. Exemple : 54.68720, 25.27970. Un lien court doit d'abord être ouvert."
+      "invalid": "Aucune coordonnée trouvée. Exemple : 54.68720, 25.27970. Un lien court doit d'abord être ouvert.",
+      "preview_home": "{{at}} pour {{tower}}, à {{distance}} de vous.",
+      "preview_country": "{{at}} pour {{tower}}, à {{distance}} du centre du pays.",
+      "preview_plain": "{{at}} pour {{tower}}."
     },
     "import": {
       "action": "Importer mes tours",
@@ -2966,6 +2974,30 @@
         "too_many": "Au plus {{max}} positions de tours peuvent être enregistrées. Raccourcissez la liste.",
         "too_big": "Le fichier dépasse 5 Mo. Raccourcissez la liste.",
         "all_kept": "Rien n'a été importé : vous avez déjà placé toutes ces tours à la main."
+      }
+    },
+    "masts": {
+      "toggle": "Mâts",
+      "shown": "Mâts affichés.",
+      "hidden": "Mâts masqués.",
+      "offer_title": "Quel mât est {{tower}} ?",
+      "offer": "Ces mâts se trouvent près de la position approximative. Le plus proche n'est souvent pas le bon : regardez-les en vue Satellite avant de confirmer.",
+      "offer_ring": "Ces mâts se trouvent à la distance mesurée par le modem. Regardez-les en vue Satellite avant de confirmer.",
+      "conflict_several": "OpenStreetMap attribue le numéro de cette tour à plusieurs mâts, aucun n'est donc choisi.",
+      "conflict_far": "OpenStreetMap place le numéro de cette tour loin des autres données ; il n'est pas utilisé tant que vous ne le confirmez pas.",
+      "from_estimate": "à {{distance}} de la position approximative",
+      "fits": "correspond à la distance mesurée",
+      "fits_not": "ne correspond pas à la distance mesurée",
+      "look": "Voir",
+      "confirm": "C'est lui",
+      "row": "Mâts (OpenStreetMap)",
+      "no_region": "Aucun pour ce pays",
+      "failed": "Non disponible",
+      "update_failed": "Les tours ont été mises à jour, mais les mâts n'ont pas pu être téléchargés.",
+      "kind": {
+        "mast": "Mât",
+        "roof": "Antennes sur un bâtiment",
+        "maybe": "Tour de communication"
       }
     }
   },

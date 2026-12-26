@@ -18,7 +18,7 @@ UPTIME="${OV_UPTIME:-/proc/uptime}"
 
 [ -s "$ST" ] && jq -e . "$ST" >/dev/null 2>&1 || { cgi_error "no_status" "The modem has not reported yet"; exit 0; }
 
-# Serving PLMN from the SIM's IMSI, as the tower database and Cell Guard key it: 3-digit MNC for the listed MCCs.
+# The SIM's own network from its IMSI, for when the modem does not name the serving one; as the tower database and Cell Guard key it: 3-digit MNC for the listed MCCs.
 imsi=$(jq -r '.device.imsi // "" | tostring' "$ST" 2>/dev/null)
 mcc=""; mode=two; mnc2=""; mnc3=""
 case "$imsi" in
@@ -32,6 +32,15 @@ case "$imsi" in
             405) mode=both ;;
         esac
         ;;
+esac
+
+# Roaming: the serving network counts, not the SIM's.
+smcc=$(jq -r '.network.mcc // "" | tostring' "$ST" 2>/dev/null)
+case "$smcc" in
+    [2-7][0-9][0-9]) if [ "$smcc" != "$mcc" ]; then
+        mcc="$smcc"; mode=two; mnc2=$(jq -r '.network.mnc // "" | tostring' "$ST" 2>/dev/null | sed 's/^0*//')
+        case "$mnc2" in ''|*[!0-9]*) mnc2=0 ;; esac
+    fi ;;
 esac
 
 radio=$(jq -r 'if .network.type == "5G-SA" and (.nr.cell_id | type) == "number" then "N" else "L" end' "$ST" 2>/dev/null)
@@ -88,7 +97,8 @@ def r6: . * 1000000 | round / 1000000;
 | (if $mcc == "" then []
    elif $mode == "both" then [($mnc2 | tonumber), ($mnc3 | tonumber)]
    elif $mode == "three" then [($mnc3 | tonumber)]
-   else [($mnc2 | tonumber)] end) as $mncs
+   else [($mnc2 | tonumber)] end) as $sim
+| (if $s.network.mcc == $mcc and ($s.network.mnc | type) == "string" then [($s.network.mnc | tonumber)] + $sim | unique else $sim end) as $mncs
 | (($conf[0] // {}).overrides // {}) as $ov
 | (reduce (($idx[0] // {}).towers // [])[] as $t ({};
       .["\($t.r)|\($t.m)|\($t.e)"] = {lat: $t.la, lon: $t.lo, g: ($t.g // 0)})) as $tix

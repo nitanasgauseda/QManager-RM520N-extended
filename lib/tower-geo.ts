@@ -85,7 +85,7 @@ export interface TowerIndex {
 export type TowerRadio = "L" | "N";
 
 /** Who placed a saved tower: absent = the user, by hand. A new provider adds its slug here and in tower_map.sh. */
-export type OverrideSource = "unwired" | "import";
+export type OverrideSource = "unwired" | "import" | "osm";
 export interface TowerOverride extends LatLon {
   src?: OverrideSource;
 }
@@ -102,6 +102,18 @@ export function savedPosition(
   id: number,
 ): TowerOverride | undefined {
   return overrides?.[towerKey(mcc, mnc, r, id)] ?? overrides?.[`${mcc}-${mnc}-${id}`];
+}
+
+/** The saved list once `key` has taken over the entry that served both radios, as `settle` in tower_map.sh does it. */
+export function settleOldKey(overrides: Record<string, TowerOverride>, key: string): Record<string, TowerOverride> {
+  const old = key.replace(/-[LN]-/, "-");
+  const rest = { ...overrides };
+  const entry = rest[old];
+  if (old === key || !entry) return rest;
+  delete rest[old];
+  // The 5G tower was touched first: the entry goes on as the 4G one of that number.
+  if (key.includes("-N-")) rest[key.replace("-N-", "-L-")] ??= entry;
+  return rest;
 }
 
 /** Largest eNB number (20 bits); a gNB, as the index counts it, can be longer. */
@@ -130,8 +142,8 @@ export function countryCentre(index: TowerIndex | null): LatLon | null {
 }
 
 /**
- * Link to CellMapper's map. PRIVACY: `tower` is the tower's own position or null. Never pass the home or a GPS
- * position: the address goes to another company. Without a tower it opens on the country, or with no place at all.
+ * Link to CellMapper's map. PRIVACY: `tower` is a public position (database or OpenStreetMap) or null.
+ * Never pass home, GPS or a position the user saved: the address goes to another company. Without a tower it opens on the country, or with no place at all.
  */
 export function cellMapperUrl(mcc: number, mnc: number, nr: boolean, tower: LatLon | null, country: LatLon | null): string {
   const q = new URLSearchParams({ MCC: String(mcc), MNC: String(mnc), type: nr ? "NR" : "LTE" });

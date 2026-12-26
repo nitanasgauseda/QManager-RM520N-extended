@@ -2840,7 +2840,9 @@
         "database": "De la base de datos",
         "missing": "No está en la base de datos",
         "unwired": "Estimación de Unwired Labs",
-        "import": "Tu archivo importado"
+        "import": "Tu archivo importado",
+        "osm": "Mástil que confirmaste",
+        "mapped": "OpenStreetMap, el número coincide"
       },
       "agreement": {
         "agrees": "Coincide con la medición",
@@ -2848,7 +2850,10 @@
       },
       "off_hint": "El módem mide una distancia distinta a la que muestra el mapa, por lo que probablemente la posición de la base de datos es incorrecta. Cambia a Satélite, busca el mástil cerca del anillo discontinuo y mueve la torre hasta él.",
       "cellmapper": "Comprobar en CellMapper",
-      "copy_id": "Copiar el número {{type}}"
+      "copy_id": "Copiar el número {{type}}",
+      "role": "Función",
+      "anchor": "Ancla 4G de la conexión 5G",
+      "from_database": "Desde la posición de la base"
     },
     "db": {
       "title": "Base de datos de torres",
@@ -2951,9 +2956,12 @@
       }
     },
     "paste": {
-      "label": "O pega las coordenadas de la torre o un enlace completo de mapa.",
+      "label": "O pega las coordenadas de {{tower}} o un enlace completo de mapa.",
       "save": "Guardar posición",
-      "invalid": "No se encontraron coordenadas. Ejemplo: 54.68720, 25.27970. Un enlace corto de mapa hay que abrirlo antes."
+      "invalid": "No se encontraron coordenadas. Ejemplo: 54.68720, 25.27970. Un enlace corto de mapa hay que abrirlo antes.",
+      "preview_home": "{{at}} para {{tower}}, a {{distance}} de ti.",
+      "preview_country": "{{at}} para {{tower}}, a {{distance}} del centro del país.",
+      "preview_plain": "{{at}} para {{tower}}."
     },
     "import": {
       "action": "Importar mis torres",
@@ -2966,6 +2974,30 @@
         "too_many": "Se pueden guardar como máximo {{max}} posiciones de torres. Acorta la lista.",
         "too_big": "El archivo supera los 5 MB. Acorta la lista.",
         "all_kept": "No se importó nada: ya colocaste a mano todas estas torres."
+      }
+    },
+    "masts": {
+      "toggle": "Mástiles",
+      "shown": "Mástiles visibles.",
+      "hidden": "Mástiles ocultos.",
+      "offer_title": "¿Qué mástil es {{tower}}?",
+      "offer": "Estos mástiles están cerca de la posición aproximada. El más cercano a menudo no es el correcto, así que míralos en Satélite antes de confirmar.",
+      "offer_ring": "Estos mástiles están a la distancia que midió el módem. Míralos en Satélite antes de confirmar.",
+      "conflict_several": "OpenStreetMap asigna el número de esta torre a varios mástiles, por eso no se elige ninguno.",
+      "conflict_far": "OpenStreetMap sitúa el número de esta torre lejos de los demás datos, por eso no se usa hasta que lo confirmes.",
+      "from_estimate": "a {{distance}} de la posición aproximada",
+      "fits": "coincide con la distancia medida",
+      "fits_not": "no coincide con la distancia medida",
+      "look": "Ver",
+      "confirm": "Es este",
+      "row": "Mástiles (OpenStreetMap)",
+      "no_region": "Ninguno para este país",
+      "failed": "No disponible",
+      "update_failed": "Las torres se actualizaron, pero no se pudieron descargar los mástiles.",
+      "kind": {
+        "mast": "Mástil",
+        "roof": "Antenas en un edificio",
+        "maybe": "Torre de comunicaciones"
       }
     }
   },

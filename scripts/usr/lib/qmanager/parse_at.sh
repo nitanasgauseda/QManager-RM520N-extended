@@ -116,6 +116,8 @@ parse_serving_cell() {
     nr_band="" ; nr_arfcn="" ; nr_pci=""
     nr_rsrp="" ; nr_rsrq="" ; nr_sinr="" ; nr_scs=""
     nr_cell_id="" ; nr_enodeb_id="" ; nr_sector_id="" ; nr_tac=""
+    # The network that serves, as strings: "01" and "001" are two networks. Not the SIM's when roaming.
+    serving_mcc="" ; serving_mnc=""
 
     # ONE awk pass emits ONE pipe-delimited record; the walk below is pure bash.
     #
@@ -243,6 +245,12 @@ parse_serving_cell() {
             return ""
         }
 
+        # MCC and MNC, both or none.
+        function plmn(c, n) {
+            c = stripcr(c); n = stripcr(n)
+            if (c ~ /^[2-7][0-9][0-9]$/ && n ~ /^[0-9][0-9][0-9]?$/) { pcc = c; pnc = n }
+        }
+
         function emit(   r) {
             r = warn "|" svc "|" ntype "|" ltest "|" nrst "|"
             r = r lband "|" learfcn "|" lbw "|" lpci "|"
@@ -251,6 +259,7 @@ parse_serving_cell() {
             r = r nband "|" narfcn "|" npci "|"
             r = r nrsrp "|" nrsrq "|" nsinr "|" nscs "|"
             r = r ncid "|" nenb "|" nsec "|" ntac "|"
+            r = r pcc "|" pnc "|"
             print r "END"
         }
 
@@ -266,6 +275,7 @@ parse_serving_cell() {
             nband = ""; narfcn = ""; npci = ""
             nrsrp = ""; nrsrq = ""; nsinr = ""; nscs = ""
             ncid = ""; nenb = ""; nsec = ""; ntac = ""
+            pcc = ""; pnc = ""
 
             if (NLINES == 0) {
                 warn = 1
@@ -306,6 +316,7 @@ parse_serving_cell() {
                     # 1   2      3   4   5      6    7      8    9     10    11  12   13   14   15
                     ltest = "connected"
                     setcsv(mkcsv(ll, 0))
+                    plmn(f(3), f(4))
                     cellparts(stripcr(f(5)), 0)
                     lcid = CD; lenb = CE; lsec = CS
                     lpci = f(6)
@@ -327,6 +338,7 @@ parse_serving_cell() {
                     # 1        2   3   4    5    6    7    8     9    10       11
                     nrst = "connected"
                     setcsv(mkcsv(nline, 1))
+                    if (pcc == "") plmn(f(2), f(3))
                     npci = f(4)
                     nrsrp = f(5)
                     nsinr = f(6)
@@ -343,6 +355,7 @@ parse_serving_cell() {
                 ltest = "inactive"
                 nrst = "connected"
                 setcsv(mkcsv(sc, 0))
+                plmn(f(5), f(6))
                 cellparts(stripcr(f(7)), 1)
                 ncid = CD; nenb = CE; nsec = CS
                 npci = f(8)
@@ -367,6 +380,7 @@ parse_serving_cell() {
                     exit
                 }
                 ltest = "connected"
+                plmn(f(5), f(6))
                 cellparts(stripcr(f(7)), 0)
                 lcid = CD; lenb = CE; lsec = CS
                 lpci = f(8)
@@ -430,7 +444,9 @@ parse_serving_cell() {
     nr_cell_id="${_rest%%|*}"    ; _rest="${_rest#*|}"
     nr_enodeb_id="${_rest%%|*}"  ; _rest="${_rest#*|}"
     nr_sector_id="${_rest%%|*}"  ; _rest="${_rest#*|}"
-    nr_tac="${_rest%%|*}"
+    nr_tac="${_rest%%|*}"        ; _rest="${_rest#*|}"
+    serving_mcc="${_rest%%|*}"   ; _rest="${_rest#*|}"
+    serving_mnc="${_rest%%|*}"
 }
 
 # -----------------------------------------------------------------------------

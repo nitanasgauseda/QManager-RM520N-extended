@@ -2840,7 +2840,9 @@
         "database": "Dari basis data",
         "missing": "Tidak ada di basis data",
         "unwired": "Perkiraan Unwired Labs",
-        "import": "File impor Anda"
+        "import": "File impor Anda",
+        "osm": "Tiang yang Anda konfirmasi",
+        "mapped": "OpenStreetMap, nomor cocok"
       },
       "agreement": {
         "agrees": "Sesuai pengukuran",
@@ -2848,7 +2850,10 @@
       },
       "off_hint": "Modem mengukur jarak yang berbeda dari peta, jadi posisi di basis data kemungkinan meleset. Beralih ke Satelit, cari tiang di dekat lingkaran putus-putus, lalu pindahkan menara ke sana.",
       "cellmapper": "Periksa di CellMapper",
-      "copy_id": "Salin nomor {{type}}"
+      "copy_id": "Salin nomor {{type}}",
+      "role": "Peran",
+      "anchor": "Jangkar 4G untuk koneksi 5G",
+      "from_database": "Dari posisi basis data"
     },
     "db": {
       "title": "Basis data menara",
@@ -2951,9 +2956,12 @@
       }
     },
     "paste": {
-      "label": "Atau tempel koordinat menara atau tautan peta lengkap.",
+      "label": "Atau tempel koordinat {{tower}} atau tautan peta lengkap.",
       "save": "Simpan posisi",
-      "invalid": "Koordinat tidak ditemukan. Contoh: 54.68720, 25.27970. Tautan peta pendek harus dibuka dulu."
+      "invalid": "Koordinat tidak ditemukan. Contoh: 54.68720, 25.27970. Tautan peta pendek harus dibuka dulu.",
+      "preview_home": "{{at}} untuk {{tower}}, {{distance}} dari Anda.",
+      "preview_country": "{{at}} untuk {{tower}}, {{distance}} dari tengah negara.",
+      "preview_plain": "{{at}} untuk {{tower}}."
     },
     "import": {
       "action": "Impor menara saya",
@@ -2966,6 +2974,30 @@
         "too_many": "Paling banyak {{max}} posisi menara dapat disimpan. Persingkat daftarnya.",
         "too_big": "File lebih besar dari 5 MB. Persingkat daftarnya.",
         "all_kept": "Tidak ada yang diimpor: semua menara ini sudah Anda tempatkan sendiri."
+      }
+    },
+    "masts": {
+      "toggle": "Tiang",
+      "shown": "Tiang ditampilkan.",
+      "hidden": "Tiang disembunyikan.",
+      "offer_title": "Tiang mana yang merupakan {{tower}}?",
+      "offer": "Tiang-tiang ini berada di dekat posisi perkiraan. Yang terdekat sering bukan yang benar, jadi lihat di Satelit sebelum mengonfirmasi.",
+      "offer_ring": "Tiang-tiang ini berada pada jarak yang diukur modem. Lihat di Satelit sebelum mengonfirmasi.",
+      "conflict_several": "OpenStreetMap memberi nomor menara ini ke beberapa tiang, jadi tidak ada yang dipilih.",
+      "conflict_far": "OpenStreetMap menempatkan nomor menara ini jauh dari data lain, jadi tidak dipakai sampai Anda mengonfirmasi.",
+      "from_estimate": "{{distance}} dari posisi perkiraan",
+      "fits": "sesuai jarak terukur",
+      "fits_not": "tidak sesuai jarak terukur",
+      "look": "Lihat",
+      "confirm": "Ini dia",
+      "row": "Tiang (OpenStreetMap)",
+      "no_region": "Tidak ada untuk negara ini",
+      "failed": "Tidak tersedia",
+      "update_failed": "Menara diperbarui, tetapi tiang gagal diunduh.",
+      "kind": {
+        "mast": "Tiang",
+        "roof": "Antena di gedung",
+        "maybe": "Menara komunikasi"
       }
     }
   },

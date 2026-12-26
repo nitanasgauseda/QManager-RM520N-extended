@@ -160,6 +160,9 @@ export interface NetworkStatus {
   sim_slot: number;
   /** Registered carrier/operator name */
   carrier: string;
+  /** Serving network, as digits with their leading zeros; null without service. Not the SIM's own when roaming. */
+  mcc?: string | null;
+  mnc?: string | null;
   /** Overall service quality assessment */
   service_status: ServiceStatus;
   /** Whether LTE carrier aggregation is active (LTE SCC lines present in QCAINFO) */

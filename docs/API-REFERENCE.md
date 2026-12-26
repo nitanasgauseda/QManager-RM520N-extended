@@ -159,6 +159,8 @@ Main polling endpoint. Returns the cached modem status JSON (built by `qmanager_
     "type": "5G-NSA",
     "sim_slot": 1,
     "carrier": "T-Mobile",
+    "mcc": "310",
+    "mnc": "260",
     "service_status": "optimal",
     "ca_active": true,
     "ca_count": 2,

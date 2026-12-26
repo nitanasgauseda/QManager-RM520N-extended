@@ -19,6 +19,7 @@ import { Skeleton } from "@/components/ui/skeleton";
 import { useLinkLocation } from "@/hooks/use-link-check";
 import { useModemStatus } from "@/hooks/use-modem-status";
 import { useTowerMap, type CellEstimate } from "@/hooks/use-tower-map";
+import { useTowerMasts } from "@/hooks/use-tower-masts";
 import {
   bearingDeg,
   cellMapperUrl,
@@ -36,6 +37,7 @@ import {
   type LatLon,
   type OverrideSource,
 } from "@/lib/tower-geo";
+import { mastCandidates, matchMast, type Mast } from "@/lib/tower-osm";
 import { Tag } from "@/components/ui/tag";
 import { copyText } from "@/lib/clipboard";
 import { MAX_IMPORT_BYTES, MAX_SAVED_TOWERS, parseCoordinates, parseTowerFile } from "@/lib/tower-import";
@@ -152,7 +154,12 @@ export default function TowerMapComponent() {
   const { t, i18n } = useTranslation("cellular");
   const { data, isLoading: statusLoading, error: statusError } = useModemStatus();
 
-  const plmn = simPlmnFromImsi(data?.device?.imsi);
+  // The network that serves the modem; the SIM's own only when the modem does not name it (no service yet).
+  const sim = simPlmnFromImsi(data?.device?.imsi);
+  const netMcc = data?.network?.mcc ?? null;
+  const netMnc = data?.network?.mnc ?? null;
+  const net = useMemo(() => (netMcc && netMnc ? { mcc: netMcc, mnc: netMnc } : null), [netMcc, netMnc]);
+  const plmn = net ? { mcc: Number(net.mcc), mncs: [Number(net.mnc)] } : sim;
   const mcc = plmn?.mcc ?? null;
   const mnc = plmn?.mncs[0] ?? null;
   const tm = useTowerMap(mcc);
@@ -173,24 +180,48 @@ export default function TowerMapComponent() {
   const home = tm.state?.home ?? null;
   const override =
     mcc !== null && mnc !== null && servingId !== null
-      ? savedPosition(tm.state?.overrides, mcc, mnc, radio, servingId)
+      ? (savedPosition(tm.state?.overrides, mcc, mnc, radio, servingId) ??
+        // Saved under the SIM's network by versions that knew no other.
+        (sim && sim.mcc === mcc ? tm.state?.overrides[`${mcc}-${sim.mncs[0]}-${servingId}`] : undefined))
       : undefined;
   const row = useMemo(
     () => tm.index?.towers.find((r) => r.r === radio && r.m === mnc && r.e === servingId) ?? null,
     [tm.index, radio, mnc, servingId],
   );
-  const towerAt: LatLon | null = override ?? (row ? { lat: row.la, lon: row.lo } : null);
-  const source: "yours" | OverrideSource | "database" | "missing" = override
+  const estimateAt = useMemo<LatLon | null>(() => (row ? { lat: row.la, lon: row.lo } : null), [row]);
+  const osm = useTowerMasts(tm.state?.masts === true, mcc, estimateAt ?? home);
+  const enb = radio === "L" ? servingId : null;
+  const ringM = radio === "L" ? taM : null;
+  // Worked out when the tower, the data or the measured ring changes, not on every poll.
+  const match = useMemo(
+    () => matchMast(osm.masts, net, enb, estimateAt, home, ringM),
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+    [osm.masts, net, enb, estimateAt, home?.lat, home?.lon, ringM],
+  );
+  const matched = match && !match.conflict ? match.mast : null;
+  const towerAt: LatLon | null = override ?? matched ?? estimateAt;
+  const source: "yours" | OverrideSource | "mapped" | "database" | "missing" = override
     ? (override.src ?? "yours")
-    : row
-      ? "database"
-      : "missing";
+    : matched
+      ? "mapped"
+      : row
+        ? "database"
+        : "missing";
+  const offered = useMemo(() => {
+    if (override || matched || enb === null) return [];
+    const list = mastCandidates(osm.masts, estimateAt, home, ringM, data?.network?.carrier ?? "");
+    if (!match) return list;
+    const first = { mast: match.mast, fromEstimate: match.fromEstimate, fitsTa: null };
+    return [first, ...list.filter((c) => c.mast.osm !== match.mast.osm)].slice(0, 5);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [osm.masts, !!override, matched, match, enb, estimateAt, home?.lat, home?.lon, ringM, data?.network?.carrier]);
   const country = useMemo(() => countryCentre(tm.index), [tm.index]);
 
   const dist = home && towerAt ? distanceM(home, towerAt) : null;
   const bearing = home && towerAt ? bearingDeg(home, towerAt) : null;
   const agreement = dist !== null && taM !== null ? taAgreement(dist, taM) : null;
   const idLabel = radio === "N" ? "gNB" : "eNB";
+  const mastName = (m: Mast) => m.op ?? t(`${K}.masts.kind.${m.maybe ? "maybe" : m.kind === "roof" || m.kind === "building" ? "roof" : "mast"}`);
 
   const towerLabel = (id: number, at: LatLon, prefix: string = idLabel) => {
     if (!home) return `${prefix} ${id}`;
@@ -215,7 +246,7 @@ export default function TowerMapComponent() {
 
   // Every tower of the index, wherever the user is: no location and no known serving tower needed.
   const others: MapDot[] = useMemo(() => {
-    if (mnc === null || mcc === null || (!tm.index && tm.hasDb)) return [];
+    if (!tm.index || mnc === null || mcc === null) return [];
     const dot = (r: "L" | "N", m: number, e: number, at: LatLon): MapDot => {
       const id = r === "N" ? "gNB" : "eNB";
       return {
@@ -234,12 +265,36 @@ export default function TowerMapComponent() {
       if (p.r ? isKnown(p.r) : isKnown("L") || isKnown("N")) continue;
       own.push(dot(p.r ?? (p.id > TOWER_ID_MAX.L ? "N" : "L"), p.mnc, p.id, at));
     }
-    const known = (tm.index?.towers ?? [])
+    const known = tm.index.towers
       .filter((r) => (allOperators || r.m === mnc) && !(r.m === mnc && r.r === radio && r.e === servingId))
       .map((r) => dot(r.r, r.m, r.e, savedPosition(tm.state?.overrides, mcc, r.m, r.r, r.e) ?? { lat: r.la, lon: r.lo }));
     return own.length ? known.concat(own) : known;
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [tm.index, tm.hasDb, indexMap, tm.state?.overrides, mnc, mcc, radio, servingId, allOperators, home?.lat, home?.lon]);
+  }, [tm.index, indexMap, tm.state?.overrides, mnc, mcc, radio, servingId, allOperators, home?.lat, home?.lon]);
+
+  const mastDots: MapDot[] = useMemo(
+    () =>
+      osm.masts.map((m) => ({
+        key: m.osm,
+        at: m,
+        label: () => (home ? `${mastName(m)} · ${fmtDistance(distanceM(home, m))}` : mastName(m)),
+      })),
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+    [osm.masts, home?.lat, home?.lon, i18n.language],
+  );
+  const candidateMarks: MapTower[] = useMemo(
+    () => offered.map((c) => ({ key: c.mast.osm, at: c.mast, label: mastName(c.mast) })),
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+    [offered, i18n.language],
+  );
+  const [focus, setFocus] = useState<LatLon | null>(null);
+  const mapBox = useRef<HTMLDivElement>(null);
+  const lookAt = (p: LatLon) => {
+    // On a phone the list sits below the map.
+    mapBox.current?.scrollIntoView({ block: "nearest" });
+    setLayer("satellite");
+    setFocus({ lat: p.lat, lon: p.lon });
+  };
 
   // Towers from the last Cell Scanner sweep, located through the same index and corrections.
   const scanned: ScannedTower[] = useMemo(() => {
@@ -285,14 +340,17 @@ export default function TowerMapComponent() {
       if (r.ok) toast.success(t(`${K}.toast.home_saved`));
       else toast.error(t(`${K}.toast.save_failed`));
       setMode("view");
-    } else if (mode === "move_tower" && key) {
-      await placeTower(p);
+    } else if (mode === "move_tower") {
+      await placeTower(p, undefined, moving?.key);
     }
   };
-  const placeTower = async (p: LatLon, src?: OverrideSource) => {
-    if (!key) return false;
-    const r = await tm.setOverride(key, p, src);
+  // The tower "Move tower" was opened for: the modem may change towers while the user types or looks.
+  const [moving, setMoving] = useState<{ key: string; name: string } | null>(null);
+  const placeTower = async (p: LatLon, src?: OverrideSource, target: string | null | undefined = key) => {
+    if (!target) return false;
+    const r = await tm.setOverride(target, p, src);
     if (r.ok) toast.success(t(`${K}.toast.tower_saved`));
+    else if (r.code === "too_many") toast.error(t(`${K}.import.errors.too_many`, { max: MAX_SAVED_TOWERS }));
     else toast.error(t(`${K}.toast.save_failed`));
     setMode("view");
     return r.ok;
@@ -300,11 +358,20 @@ export default function TowerMapComponent() {
   const [coordDraft, setCoordDraft] = useState("");
   const pasted = parseCoordinates(coordDraft);
   const placePasted = async () => {
-    if (pasted && (await placeTower(pasted))) setCoordDraft("");
+    if (pasted && (await placeTower(pasted, undefined, moving?.key))) setCoordDraft("");
   };
   const copyId = async () => {
     if (await copyText(String(servingId))) toast.success(t(`${K}.toast.id_copied`));
     else toast.error(t(`${K}.toast.copy_failed`));
+  };
+  const [mastsBusy, setMastsBusy] = useState(false);
+  const toggleMasts = async () => {
+    const on = !tm.state?.masts;
+    setMastsBusy(true);
+    const r = await tm.setMasts(on);
+    setMastsBusy(false);
+    if (r.ok) toast.success(t(`${K}.masts.${on ? "shown" : "hidden"}`));
+    else toast.error(t(`${K}.toast.save_failed`));
   };
   const importInput = useRef<HTMLInputElement>(null);
   const [importBusy, setImportBusy] = useState(false);
@@ -349,7 +416,9 @@ export default function TowerMapComponent() {
   };
   const updateDb = async () => {
     const r = await tm.updateDb();
-    if (r.ok) toast.success(t(`${K}.toast.db_updated`));
+    const mastsOk = !r.ok || !tm.state?.masts || (await osm.refresh());
+    if (r.ok && !mastsOk) toast.error(t(`${K}.masts.update_failed`));
+    else if (r.ok) toast.success(t(`${K}.toast.db_updated`));
     else toast.error(t(`${K}.db.errors.${r.code ?? "download_failed"}`, { defaultValue: t(`${K}.db.errors.download_failed`) }));
   };
   const [tokenDraft, setTokenDraft] = useState("");
@@ -521,21 +590,26 @@ export default function TowerMapComponent() {
           />
         </CardHeader>
         <CardContent className={cn(PAD, "flex flex-col gap-3")}>
-          <MapView
-            home={home}
-            serving={serving}
-            servingTag={t(`${K}.map.connected`, { tower: `${idLabel} ${servingId}` })}
-            others={others}
-            scanned={scannedOnMap}
-            aim={aim}
-            estimate={mapEstimate}
-            taRadiusM={taM}
-            mode={mode}
-            layer={layer}
-            onMapClick={(p) => void onMapClick(p)}
-            onTowerDrag={(p) => void placeTower(p)}
-            ariaLabel={t(`${K}.map.aria`)}
-          />
+          <div ref={mapBox} className="scroll-mt-4">
+            <MapView
+              home={home}
+              serving={serving}
+              servingTag={t(`${K}.map.connected`, { tower: `${idLabel} ${servingId}` })}
+              others={others}
+              masts={mastDots}
+              candidates={candidateMarks}
+              focus={focus}
+              scanned={scannedOnMap}
+              aim={aim}
+              estimate={mapEstimate}
+              taRadiusM={taM}
+              mode={mode}
+              layer={layer}
+              onMapClick={(p) => void onMapClick(p)}
+              onTowerDrag={(p) => void placeTower(p)}
+              ariaLabel={t(`${K}.map.aria`)}
+            />
+          </div>
           <div className="flex flex-wrap items-center gap-2.5">
             <Button
               type="button"
@@ -551,7 +625,11 @@ export default function TowerMapComponent() {
                 type="button"
                 size="action"
                 variant={mode === "move_tower" ? "default" : "tonal-neutral"}
-                onClick={() => setMode(mode === "move_tower" ? "view" : "move_tower")}
+                onClick={() => {
+                  setCoordDraft("");
+                  setMoving({ key, name: `${idLabel} ${servingId}` });
+                  setMode(mode === "move_tower" ? "view" : "move_tower");
+                }}
               >
                 <MaterialSymbol name="edit" size={18} />
                 {towerAt ? t(`${K}.map.move_tower`) : t(`${K}.map.place_tower`)}
@@ -585,9 +663,22 @@ export default function TowerMapComponent() {
                 {t(`${K}.map.all_operators`)}
               </Button>
             ) : null}
+            {tm.state ? (
+              <Button
+                type="button"
+                size="action"
+                variant={tm.state.masts ? "default" : "tonal-neutral"}
+                aria-pressed={tm.state.masts}
+                disabled={mastsBusy}
+                onClick={() => void toggleMasts()}
+              >
+                <MaterialSymbol name="location_on" size={18} />
+                {t(`${K}.masts.toggle`)}
+              </Button>
+            ) : null}
             {modeHint ? <p className="text-on-surface-variant text-sm text-pretty">{modeHint}</p> : null}
           </div>
-          {mode === "move_tower" && key ? (
+          {mode === "move_tower" && moving ? (
             <form
               className="flex flex-wrap items-center gap-2.5"
               onSubmit={(e) => {
@@ -601,7 +692,7 @@ export default function TowerMapComponent() {
                 autoComplete="off"
                 spellCheck={false}
                 placeholder="54.68720, 25.27970"
-                aria-label={t(`${K}.paste.label`)}
+                aria-label={t(`${K}.paste.label`, { tower: moving.name })}
                 aria-invalid={coordDraft.trim() !== "" && !pasted}
                 className="h-9 w-full max-w-72 text-sm"
               />
@@ -609,7 +700,14 @@ export default function TowerMapComponent() {
                 {t(`${K}.paste.save`)}
               </Button>
               <p className="text-on-surface-variant w-full text-sm text-pretty">
-                {t(coordDraft.trim() !== "" && !pasted ? `${K}.paste.invalid` : `${K}.paste.label`)}
+                {pasted
+                  ? t(`${K}.paste.preview`, {
+                      at: `${pasted.lat.toFixed(5)}, ${pasted.lon.toFixed(5)}`,
+                      tower: moving.name,
+                      distance: fmtDistance(distanceM(home ?? country ?? pasted, pasted)),
+                      context: home ? "home" : country ? "country" : "plain",
+                    })
+                  : t(coordDraft.trim() !== "" ? `${K}.paste.invalid` : `${K}.paste.label`, { tower: moving.name })}
               </p>
             </form>
           ) : null}
@@ -628,6 +726,42 @@ export default function TowerMapComponent() {
                   {t(`${K}.lookup.dismiss`)}
                 </Button>
               </div>
+            </div>
+          ) : null}
+          {offered.length > 0 && mode === "view" && !shownEstimate ? (
+            <div className="bg-surface-container flex flex-col gap-3 rounded-tile p-4">
+              <div className="flex flex-col gap-1">
+                <h3 className="text-sm font-semibold">{t(`${K}.masts.offer_title`, { tower: `${idLabel} ${servingId}` })}</h3>
+                <p className="text-on-surface-variant text-sm text-pretty">
+                  {match?.conflict
+                    ? t(`${K}.masts.conflict_${match.conflict}`)
+                    : t(`${K}.masts.${estimateAt ? "offer" : "offer_ring"}`)}
+                </p>
+              </div>
+              <ol className="flex flex-col gap-2">
+                {offered.map((c, i) => (
+                  <li key={c.mast.osm} className="bg-surface flex flex-wrap items-center gap-x-3 gap-y-2 rounded-field px-3 py-2">
+                    <span className="grid size-6 shrink-0 place-items-center rounded-sm bg-warning text-xs font-bold text-warning-foreground">{i + 1}</span>
+                    <span className="flex min-w-0 flex-1 basis-40 flex-col">
+                      <span className="truncate text-sm font-semibold">{mastName(c.mast)}</span>
+                      <span className="text-on-surface-variant text-xs">
+                        {[
+                          c.fromEstimate !== null ? t(`${K}.masts.from_estimate`, { distance: fmtDistance(c.fromEstimate) }) : null,
+                          c.fitsTa === null ? null : t(`${K}.masts.${c.fitsTa ? "fits" : "fits_not"}`),
+                        ]
+                          .filter(Boolean)
+                          .join(", ")}
+                      </span>
+                    </span>
+                    <Button type="button" size="action" variant="ghost" onClick={() => lookAt(c.mast)}>
+                      {t(`${K}.masts.look`)}
+                    </Button>
+                    <Button type="button" size="action" variant="tonal-neutral" onClick={() => void placeTower(c.mast, "osm")}>
+                      {t(`${K}.masts.confirm`)}
+                    </Button>
+                  </li>
+                ))}
+              </ol>
             </div>
           ) : null}
           {!db ? (
@@ -682,12 +816,16 @@ export default function TowerMapComponent() {
                     </Button>
                   </span>
                 </Row>
+                {data?.network?.type === "5G-NSA" ? <Row label={t(`${K}.serving.role`)} value={t(`${K}.serving.anchor`)} /> : null}
                 <Row label={t(`${K}.serving.position`)}>
                   <Badge variant={source === "yours" ? "success" : source === "missing" ? "warning" : "info"}>
                     <MaterialSymbol name={source === "yours" ? "check_circle" : source === "missing" ? "warning" : "info"} size={12} />
                     {t(`${K}.serving.source.${source}`)}
                   </Badge>
                 </Row>
+                {matched && source === "mapped" && match?.fromEstimate != null ? (
+                  <Row label={t(`${K}.serving.from_database`)} value={fmtDistance(match.fromEstimate)} />
+                ) : null}
                 <Row label={t(`${K}.serving.distance`)} value={dist !== null ? fmtDistance(dist) : ""} />
                 <Row
                   label={t(`${K}.serving.measured`)}
@@ -714,7 +852,7 @@ export default function TowerMapComponent() {
                 ) : null}
                 {mcc !== null && mnc !== null ? (
                   <a
-                    href={cellMapperUrl(mcc, mnc, radio === "N", towerAt, country)}
+                    href={cellMapperUrl(mcc, mnc, radio === "N", matched ?? estimateAt, country)}
                     target="_blank"
                     rel="noopener noreferrer"
                     className="text-primary-on-surface inline-flex items-center gap-1 pt-2 text-sm font-medium underline-offset-4 hover:underline"
@@ -738,6 +876,16 @@ export default function TowerMapComponent() {
             <Row label={t(`${K}.db.updated`)} value={db?.generated ? db.generated.slice(0, 10) : ""} />
             {db ? (
               <Row label={t(`${K}.db.source`)} value={db.source === "opencellid" ? t(`${K}.db.source_ocid`) : t(`${K}.db.source_mirror`)} />
+            ) : null}
+            {tm.state?.masts ? (
+              <Row
+                label={t(`${K}.masts.row`)}
+                value={
+                  osm.masts.length > 0
+                    ? `${osm.masts.length} (${osm.date})`
+                    : t(`${K}.${osm.isLoading ? "db.updating" : osm.error === "no_region" ? "masts.no_region" : osm.error ? "masts.failed" : "db.none"}`)
+                }
+              />
             ) : null}
             <Row label={t(`${K}.db.corrections`)} value={String(Object.keys(tm.state?.overrides ?? {}).length)} />
             <div className="flex flex-wrap items-center gap-2.5 pt-2">

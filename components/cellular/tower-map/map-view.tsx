@@ -33,10 +33,16 @@ export interface MapViewProps {
   servingTag: string;
   /** Every database tower to show; the map draws those in view. */
   others: MapDot[];
+  /** Physical masts (OpenStreetMap): small squares, drawn like the dots. */
+  masts: MapDot[];
+  /** Masts offered as the serving tower: numbered. */
+  candidates: MapTower[];
   /** Towers from the last Cell Scanner sweep. */
   scanned: MapTower[];
   /** The tower being aimed at: drawn as a dashed line from home. */
   aim: LatLon | null;
+  /** A place to look at closely; a new object moves the map there. */
+  focus: LatLon | null;
   /** An online estimate of the serving cell: a dashed circle, not a tower. */
   estimate: { at: LatLon; radiusM: number | null } | null;
   /** Timing-advance distance, metres: drawn as a ring around home. */
@@ -65,13 +71,15 @@ const TILES: Record<BaseLayer, { url: string; attribution: string; maxZoom: numb
   },
 };
 const OCID_ATTRIBUTION =
-  'Towers &copy; <a href="https://opencellid.org" target="_blank" rel="noreferrer">OpenCelliD</a> CC BY-SA 4.0';
+  'Towers &copy; <a href="https://opencellid.org" target="_blank" rel="noreferrer">OpenCelliD</a> CC BY-SA 4.0, masts &copy; <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noreferrer">OpenStreetMap</a> ODbL';
 
 const escapeHtml = (s: string) =>
   s.replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c]!);
 
 const DOT = (cls: string, size: number) =>
   `<span class="block rounded-full border-2 border-white shadow ${cls}" style="width:${size}px;height:${size}px"></span>`;
+
+const MAST = '<span class="block size-2.5 rotate-45 border-2 border-on-surface-variant bg-surface"></span>';
 
 /** One dot per this many pixels, so a whole country stays readable and quick to draw. */
 const DOT_GRID_PX = 14;
@@ -87,6 +95,7 @@ export function MapView(props: MapViewProps) {
   const dotsFitted = useRef(false);
   const fitted = useRef(0);
   const aimed = useRef("");
+  const focused = useRef<LatLon | null>(null);
   const estimated = useRef("");
   const servingKey = useRef("");
   const latest = useRef(props);
@@ -136,12 +145,18 @@ export function MapView(props: MapViewProps) {
   // Overlay, redrawn from props on every render that changes them.
   useEffect(() => {
     draw();
-  }, [props.home, props.serving, props.scanned, props.aim, props.estimate, props.taRadiusM, props.mode]);
+  }, [props.home, props.serving, props.candidates, props.scanned, props.aim, props.estimate, props.taRadiusM, props.mode]);
 
   useEffect(() => {
     dotPopup.current = false;
     drawDots();
-  }, [props.others, props.mode]);
+  }, [props.others, props.masts, props.mode]);
+
+  useEffect(() => {
+    if (!props.focus || props.focus === focused.current || !map.current) return;
+    focused.current = props.focus;
+    map.current.setView([props.focus.lat, props.focus.lon], 18);
+  }, [props.focus]);
 
   function drawDots() {
     const lf = L.current;
@@ -160,32 +175,45 @@ export function MapView(props: MapViewProps) {
     g.clearLayers();
     const view = m.getBounds().pad(0.1);
     const zoom = m.getZoom();
-    const taken = new Set<string>();
-    for (const o of others) {
-      if (!view.contains([o.at.lat, o.at.lon])) continue;
-      const px = m.project([o.at.lat, o.at.lon], zoom);
-      const cell = `${Math.floor(px.x / DOT_GRID_PX)}|${Math.floor(px.y / DOT_GRID_PX)}`;
-      if (taken.has(cell)) continue;
-      taken.add(cell);
-      lf.circleMarker([o.at.lat, o.at.lon], {
+    const interactive = latest.current.mode === "view";
+    const put = (list: MapDot[], mark: (at: [number, number]) => Leaflet.Marker | Leaflet.CircleMarker) => {
+      const taken = new Set<string>();
+      for (const o of list) {
+        if (!view.contains([o.at.lat, o.at.lon])) continue;
+        const px = m.project([o.at.lat, o.at.lon], zoom);
+        const cell = `${Math.floor(px.x / DOT_GRID_PX)}|${Math.floor(px.y / DOT_GRID_PX)}`;
+        if (taken.has(cell)) continue;
+        taken.add(cell);
+        mark([o.at.lat, o.at.lon])
+          .bindPopup(() => escapeHtml(o.label()))
+          .on("popupopen", () => {
+            dotPopup.current = true;
+          })
+          .on("popupclose", () => {
+            dotPopup.current = false;
+            // Catch up on moves made meanwhile, unless this popup closed because the next one opens.
+            setTimeout(drawDots, 0);
+          })
+          .addTo(g);
+      }
+    };
+    put(latest.current.masts, (at) =>
+      lf.marker(at, {
+        interactive,
+        keyboard: false,
+        icon: lf.divIcon({ className: "", html: MAST, iconSize: [10, 10], iconAnchor: [5, 5] }),
+      }),
+    );
+    put(others, (at) =>
+      lf.circleMarker(at, {
         radius: 5,
         weight: 1.5,
         className: "stroke-on-surface-variant fill-surface-container-high",
         fillOpacity: 0.9,
         // While a place is being picked, a tap on a dot is a tap on the map.
-        interactive: latest.current.mode === "view",
-      })
-        .bindPopup(() => escapeHtml(o.label()))
-        .on("popupopen", () => {
-          dotPopup.current = true;
-        })
-        .on("popupclose", () => {
-          dotPopup.current = false;
-          // Catch up on moves made meanwhile, unless this popup closed because the next one opens.
-          setTimeout(drawDots, 0);
-        })
-        .addTo(g);
-    }
+        interactive,
+      }),
+    );
   }
 
   function draw() {
@@ -198,7 +226,7 @@ export function MapView(props: MapViewProps) {
       tiles.current = lf.tileLayer(t.url, { attribution: t.attribution, maxZoom: t.maxZoom }).addTo(m);
     }
     g.clearLayers();
-    const { home, serving, scanned, aim, estimate, taRadiusM, mode } = latest.current;
+    const { home, serving, candidates, scanned, aim, estimate, taRadiusM, mode } = latest.current;
 
     for (const o of scanned) {
       lf.circleMarker([o.at.lat, o.at.lon], {
@@ -211,6 +239,21 @@ export function MapView(props: MapViewProps) {
         .bindPopup(escapeHtml(o.label))
         .addTo(g);
     }
+
+    candidates.forEach((o, i) => {
+      lf.marker([o.at.lat, o.at.lon], {
+        interactive: mode === "view",
+        icon: lf.divIcon({
+          className: "",
+          html: `<span class="absolute inset-0 rotate-45 rounded-sm border-2 border-white bg-warning shadow"></span><span class="absolute inset-0 grid place-items-center text-xs font-bold text-warning-foreground">${i + 1}</span>`,
+          iconSize: [22, 22],
+          iconAnchor: [11, 11],
+        }),
+        zIndexOffset: 800,
+      })
+        .bindPopup(escapeHtml(o.label))
+        .addTo(g);
+    });
 
     if (estimate) {
       const c: [number, number] = [estimate.at.lat, estimate.at.lon];

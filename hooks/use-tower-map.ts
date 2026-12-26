@@ -2,7 +2,7 @@
 
 import { useCallback, useEffect, useRef, useState } from "react";
 import { authFetch } from "@/lib/auth-fetch";
-import type { LatLon, OverrideSource, TowerIndex, TowerOverride } from "@/lib/tower-geo";
+import { settleOldKey, type LatLon, type OverrideSource, type TowerIndex, type TowerOverride } from "@/lib/tower-geo";
 import type { MutationResult } from "@/types/mutation-result";
 
 // Tower Map state: home position, saved tower corrections and the local OpenCelliD index.
@@ -41,6 +41,8 @@ export interface TowerMapState {
   hasUnwired: boolean;
   /** Some key to ask Unwired Labs with: its own, else the OpenCelliD one. */
   canLookup: boolean;
+  /** The OpenStreetMap masts are shown. */
+  masts: boolean;
   attribution: string;
   /** The last Cell Scanner sweep, kept across reboots. */
   scan: { at: number; cells: ScanCell[] } | null;
@@ -110,6 +112,7 @@ export function useTowerMap(mcc: number | null) {
         hasToken: json.has_token === true,
         hasUnwired: json.has_unwired === true,
         canLookup: json.can_lookup === true,
+        masts: json.masts !== false,
         attribution: json.attribution ?? "",
         scan: json.scan && Array.isArray(json.scan.cells) ? json.scan : null,
       });
@@ -163,16 +166,10 @@ export function useTowerMap(mcc: number | null) {
     [],
   );
 
-  // Saving or clearing a tower also drops its entry from before the radio was part of the key, as the modem does.
   const setOverride = useCallback(async (key: string, p: LatLon, src?: OverrideSource) => {
     const r = await post({ action: "set_override", key, lat: p.lat.toFixed(6), lon: p.lon.toFixed(6), ...(src ? { src } : {}) });
     if (r.ok && mounted.current)
-      setState((s) => {
-        if (!s) return s;
-        const rest = { ...s.overrides };
-        delete rest[key.replace(/-[LN]-/, "-")];
-        return { ...s, overrides: { ...rest, [key]: { ...p, ...(src ? { src } : {}) } } };
-      });
+      setState((s) => (s ? { ...s, overrides: { ...settleOldKey(s.overrides, key), [key]: { ...p, ...(src ? { src } : {}) } } } : s));
     return r;
   }, []);
 
@@ -186,6 +183,12 @@ export function useTowerMap(mcc: number | null) {
     [loadState],
   );
 
+  const setMasts = useCallback(async (enabled: boolean) => {
+    const r = await post({ action: "set_masts", enabled });
+    if (r.ok && mounted.current) setState((s) => (s ? { ...s, masts: enabled } : s));
+    return r;
+  }, []);
+
   const clearImport = useCallback(async () => {
     const r = await post({ action: "clear_import" });
     if (r.ok) await loadState();
@@ -197,9 +200,8 @@ export function useTowerMap(mcc: number | null) {
     if (r.ok && mounted.current)
       setState((s) => {
         if (!s) return s;
-        const rest = { ...s.overrides };
+        const rest = settleOldKey(s.overrides, key);
         delete rest[key];
-        delete rest[key.replace(/-[LN]-/, "-")];
         return { ...s, overrides: rest };
       });
     return r;
@@ -256,6 +258,7 @@ export function useTowerMap(mcc: number | null) {
     clearOverride,
     importTowers,
     clearImport,
+    setMasts,
     saveToken,
     clearToken,
     saveUnwired,
