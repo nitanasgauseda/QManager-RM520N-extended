@@ -2821,7 +2821,8 @@
       "all_operators": "All operators",
       "loading_db": "Downloading the tower database…",
       "shown": "{{n}} towers on the map. Zoom in to separate them.",
-      "serving_missing": "Your serving tower, {{tower}}, is not in the public database. If you know where it stands, use Place tower."
+      "serving_missing": "Your serving tower, {{tower}}, is not in the public database. If you know where it stands, use Place tower.",
+      "connected": "Connected: {{tower}}"
     },
     "serving": {
       "title": "Serving tower",

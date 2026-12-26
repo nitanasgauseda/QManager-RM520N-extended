@@ -2821,7 +2821,8 @@
       "all_operators": "Tutti gli operatori",
       "loading_db": "Download del database delle torri…",
       "shown": "{{n}} torri sulla mappa. Ingrandisci per separarle.",
-      "serving_missing": "La tua torre attuale, {{tower}}, non è nel database pubblico. Se sai dove si trova, posizionala con il pulsante qui sopra."
+      "serving_missing": "La tua torre attuale, {{tower}}, non è nel database pubblico. Se sai dove si trova, posizionala con il pulsante qui sopra.",
+      "connected": "Connesso: {{tower}}"
     },
     "serving": {
       "title": "Torre servente",

@@ -2821,7 +2821,8 @@
       "all_operators": "Todos los operadores",
       "loading_db": "Descargando la base de datos de torres…",
       "shown": "{{n}} torres en el mapa. Acerca el zoom para separarlas.",
-      "serving_missing": "Tu torre actual, {{tower}}, no está en la base de datos pública. Si sabes dónde está, colócala con el botón de arriba."
+      "serving_missing": "Tu torre actual, {{tower}}, no está en la base de datos pública. Si sabes dónde está, colócala con el botón de arriba.",
+      "connected": "Conectado: {{tower}}"
     },
     "serving": {
       "title": "Torre de servicio",

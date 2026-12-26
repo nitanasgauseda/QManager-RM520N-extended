@@ -2821,7 +2821,8 @@
       "all_operators": "所有電信業者",
       "loading_db": "正在下載基地台資料庫…",
       "shown": "地圖上有 {{n}} 個基地台。放大可將它們分開。",
-      "serving_missing": "您目前的基地台 {{tower}} 不在公開資料庫中。如果您知道它的位置，請用上方按鈕放置。"
+      "serving_missing": "您目前的基地台 {{tower}} 不在公開資料庫中。如果您知道它的位置，請用上方按鈕放置。",
+      "connected": "已連線：{{tower}}"
     },
     "serving": {
       "title": "服務基地台",

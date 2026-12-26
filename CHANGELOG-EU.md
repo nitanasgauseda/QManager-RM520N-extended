@@ -6,6 +6,7 @@ Install: run the command in [README.md](README.md#quick-install), or copy `qmana
 
 ## ✨ New Features
 
+- **Connected tower is labelled** on Tower Map, and the map opens on it again.
 - **Tower Map shows towers right away.** It downloads the database by itself and draws every known tower of your operator, or of all operators, without needing your location first. With a free Unwired Labs key it can also look up a tower the database lacks.
 - **First install works again.** Entware replaced its `opkg` file on 17 December 2026, and the installer refused the new one (`SHA-256 mismatch`). The package now carries a checked copy, so this cannot stop an install again.
 - **Operator report.** **Monitoring → Connection Quality → Operator Report** shows whether 5G really carries your data or is only displayed, the hours the network slows down, a profile of every cell, and a log of cell, speed-ceiling and IP changes and radio or modem restarts that survives a reboot.

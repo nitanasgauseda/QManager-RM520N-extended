@@ -2821,7 +2821,8 @@
       "all_operators": "所有运营商",
       "loading_db": "正在下载基站数据库…",
       "shown": "地图上有 {{n}} 个基站。放大可将它们分开。",
-      "serving_missing": "您当前的基站 {{tower}} 不在公开数据库中。如果您知道它的位置，请用上方按钮放置。"
+      "serving_missing": "您当前的基站 {{tower}} 不在公开数据库中。如果您知道它的位置，请用上方按钮放置。",
+      "connected": "已连接：{{tower}}"
     },
     "serving": {
       "title": "服务基站",

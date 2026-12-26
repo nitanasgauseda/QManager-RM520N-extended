@@ -455,6 +455,7 @@ export default function TowerMapComponent() {
           <MapView
             home={home}
             serving={serving}
+            servingTag={t(`${K}.map.connected`, { tower: `${idLabel} ${servingId}` })}
             others={others}
             scanned={scannedOnMap}
             aim={aim}

@@ -2821,7 +2821,8 @@
       "all_operators": "Semua operator",
       "loading_db": "Mengunduh basis data menara…",
       "shown": "{{n}} menara di peta. Perbesar untuk memisahkannya.",
-      "serving_missing": "Menara Anda saat ini, {{tower}}, tidak ada di basis data publik. Jika tahu letaknya, tempatkan dengan tombol di atas."
+      "serving_missing": "Menara Anda saat ini, {{tower}}, tidak ada di basis data publik. Jika tahu letaknya, tempatkan dengan tombol di atas.",
+      "connected": "Terhubung: {{tower}}"
     },
     "serving": {
       "title": "Menara yang melayani",

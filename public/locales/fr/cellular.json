@@ -2821,7 +2821,8 @@
       "all_operators": "Tous les opérateurs",
       "loading_db": "Téléchargement de la base de données des tours…",
       "shown": "{{n}} tours sur la carte. Zoomez pour les séparer.",
-      "serving_missing": "Votre tour actuelle, {{tower}}, n'est pas dans la base publique. Si vous savez où elle se trouve, placez-la avec le bouton ci-dessus."
+      "serving_missing": "Votre tour actuelle, {{tower}}, n'est pas dans la base publique. Si vous savez où elle se trouve, placez-la avec le bouton ci-dessus.",
+      "connected": "Connecté : {{tower}}"
     },
     "serving": {
       "title": "Tour de service",

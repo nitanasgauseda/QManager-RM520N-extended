@@ -29,6 +29,8 @@ export interface MapDot {
 export interface MapViewProps {
   home: LatLon | null;
   serving: (MapTower & { corrected: boolean }) | null;
+  /** Always shown beside the serving tower, e.g. "Connected: eNB 180513". */
+  servingTag: string;
   /** Every database tower to show; the map draws those in view. */
   others: MapDot[];
   /** Towers from the last Cell Scanner sweep. */
@@ -86,6 +88,7 @@ export function MapView(props: MapViewProps) {
   const fitted = useRef(0);
   const aimed = useRef("");
   const estimated = useRef("");
+  const servingKey = useRef("");
   const latest = useRef(props);
 
   useEffect(() => {
@@ -262,10 +265,13 @@ export function MapView(props: MapViewProps) {
       const marker = lf
         .marker([serving.at.lat, serving.at.lon], {
           draggable: mode === "move_tower",
+          interactive: mode !== "set_home",
           keyboard: true,
           icon: lf.divIcon({
             className: "",
-            html: DOT(serving.corrected ? "bg-success" : "bg-primary", mode === "move_tower" ? 26 : 20),
+            html:
+              `<span class="absolute inset-0 rounded-full motion-safe:animate-ping opacity-60 ${serving.corrected ? "bg-success" : "bg-primary"}"></span>` +
+              `<span class="absolute inset-0 grid place-items-center">${DOT(serving.corrected ? "bg-success" : "bg-primary", 26)}</span>`,
             iconSize: [26, 26],
             iconAnchor: [13, 13],
           }),
@@ -273,6 +279,14 @@ export function MapView(props: MapViewProps) {
         })
         .bindPopup(escapeHtml(serving.label))
         .addTo(g);
+      if (mode === "view") {
+        marker.bindTooltip(escapeHtml(latest.current.servingTag), {
+          permanent: true,
+          direction: "top",
+          offset: [0, -14],
+          className: "font-semibold",
+        });
+      }
       marker.on("dragend", () => {
         const p = marker.getLatLng();
         latest.current.onTowerDrag({ lat: p.lat, lon: p.lng });
@@ -292,14 +306,23 @@ export function MapView(props: MapViewProps) {
       }).addTo(g);
     }
 
-    // Refit only when a new kind of point appears (home or tower), never on a redraw.
+    // Refit when a new kind of point appears (home or tower), or when the modem moved to a tower out of view;
+    // never on a mere redraw.
+    const moved =
+      mode === "view" &&
+      !!serving &&
+      servingKey.current !== "" &&
+      servingKey.current !== serving.key &&
+      !m.getBounds().contains([serving.at.lat, serving.at.lon]);
+    if (serving) servingKey.current = serving.key;
     const pts: [number, number][] = [];
     if (home) pts.push([home.lat, home.lon]);
     if (serving) pts.push([serving.at.lat, serving.at.lon]);
-    if (pts.length > fitted.current) {
-      if (pts.length === 2) m.fitBounds(pts, { padding: [48, 48], maxZoom: 16 });
-      else m.setView(pts[0], 14);
+    if (pts.length > fitted.current || moved) {
+      // Before the move: it fires "moveend", where drawDots reads this to leave the view alone.
       fitted.current = pts.length;
+      if (pts.length === 2) m.fitBounds(pts, { padding: [48, 48], maxZoom: 16 });
+      else m.setView(pts[pts.length - 1], 14);
     }
     const aimSig = home && aim ? `${aim.lat},${aim.lon}` : "";
     if (aimSig && aimSig !== aimed.current && home && aim) {
