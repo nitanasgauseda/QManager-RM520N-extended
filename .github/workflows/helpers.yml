@@ -53,8 +53,9 @@ jobs:
         run: |
           mkdir ../b && cd ../b
           curl -fsSL --retry 3 https://ftp.gnu.org/gnu/bash/bash-3.2.57.tar.gz | tar xz --strip-components=1
-          CFLAGS="-O1 -std=gnu89 -w -fcommon" ./configure --without-bash-malloc --disable-nls --build=x86_64-pc-linux-gnu >/dev/null
-          make >make.log 2>&1 || { tail -30 make.log; exit 1; }
+          export CC="gcc -std=gnu89 -w -fcommon -fpermissive" CC_FOR_BUILD="gcc -std=gnu89 -w -fcommon -fpermissive" CFLAGS=-O1
+          ./configure --without-bash-malloc --disable-nls --build=x86_64-pc-linux-gnu >/dev/null
+          make CC_FOR_BUILD="$CC_FOR_BUILD" >make.log 2>&1 || { tail -30 make.log; exit 1; }
           mkdir bin && cp bash bin/bash && bin/bash --version | head -1
       - name: Regression tests with bash 3.2
         run: |
