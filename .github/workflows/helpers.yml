@@ -25,7 +25,7 @@ jobs:
         with:
           go-version: "1.22"
           cache: false
-      - run: sudo apt-get update -qq && sudo apt-get install -y -qq qemu-user-static busybox
+      - run: sudo apt-get update -qq && sudo apt-get install -y -qq qemu-user busybox
       - name: Package (placeholder web UI)
         run: |
           mkdir -p out && echo test > out/index.html
@@ -37,9 +37,9 @@ jobs:
           ls -l
           test ! -e qmanager_esim && test ! -e qmanager_dnsguard && test ! -e qmanager_cgnat_bin
           file qmanager_helpers | grep -q 'ARM, EABI5.*statically linked'
-          test "$(qemu-arm-static ./qmanager_helpers check)" = ok
+          test "$(qemu-arm ./qmanager_helpers check)" = ok
           for n in esim dnsguard cgnat_bin; do ln -s qmanager_helpers qmanager_$n; done
-          qemu-arm-static ./qmanager_esim | grep -q invalid_action
-          qemu-arm-static ./qmanager_cgnat_bin 2>&1 | grep -q 'usage: test|hold'
-          qemu-arm-static ./qmanager_dnsguard -help 2>&1 | grep -q reload-flag
+          qemu-arm ./qmanager_esim | grep -q invalid_action
+          qemu-arm ./qmanager_cgnat_bin 2>&1 | grep -q 'usage: test|hold'
+          qemu-arm ./qmanager_dnsguard -help 2>&1 | grep -q reload-flag
       - run: bash tests/regression.sh
