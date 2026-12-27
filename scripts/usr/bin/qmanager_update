@@ -61,17 +61,19 @@ fi
 log() { printf '[%s] %s\n' "$(date '+%Y-%m-%d %H:%M:%S')" "$1" >> "$LOG_FILE"; }
 
 # Atomic write — prevents readers from seeing partial JSON during the write.
-# $5 is an `errors` catalog code the UI translates; the message stays English for the log.
+# $5 is an `errors` catalog code the UI translates; the message stays English for the log. $6 = MB short, for its text.
 write_status() {
-    local status="$1" msg="$2" version="$3" size="$4" code="${5:-}"
+    local status="$1" msg="$2" version="$3" size="$4" code="${5:-}" short="${6:-}"
     jq -n \
         --arg status "$status" \
         --arg message "$msg" \
         --arg version "$version" \
         --arg size "$size" \
         --arg error "$code" \
+        --arg short "$short" \
         '{status: $status, message: $message, version: $version, size: $size,
-          error: (if $error == "" then null else $error end)}' \
+          error: (if $error == "" then null else $error end)}
+         + (if $short == "" then {} else {short_mb: $short} end)' \
         > "${STATUS_FILE}.tmp" && mv "${STATUS_FILE}.tmp" "$STATUS_FILE"
 }
 
@@ -207,6 +209,56 @@ verify_archive() {
     tar tzf "$path" >/dev/null 2>&1 || return 1
     tar tzf "$path" 2>/dev/null | grep -q "install_rm520n.sh" || return 1
     return 0
+}
+
+# Would <kb> more fit into the stage dir? /tmp is a RAM disk, so both its own limit and the memory behind it count.
+# Compressed swap (zram) lives in RAM too, so only half of the free swap is counted. A figure that cannot be read
+# never stops an update. Returns 1 and sets ROOM_SHORT_MB when it does not fit.
+ROOM_MARGIN_KB=4096
+room_for() {
+    local need=$(($1 + ROOM_MARGIN_KB)) disk ram short=0
+    disk=$(df -k "$STAGE_DIR" 2>/dev/null | awk 'NR > 1 && NF >= 5 { v = $(NF - 2) } END { print v }')
+    ram=$(awk '$2 !~ /^[0-9]+$/ { next } $1 == "MemAvailable:" { a = $2 } $1 == "SwapFree:" { s = $2 } END { if (a != "") print int(a + s / 2) }' "${QM_MEMINFO:-/proc/meminfo}" 2>/dev/null)
+    case "$disk" in ''|*[!0-9]*) ;; *) [ $((need - disk)) -gt "$short" ] && short=$((need - disk)) ;; esac
+    case "$ram" in ''|*[!0-9]*) ;; *) [ $((need - ram)) -gt "$short" ] && short=$((need - ram)) ;; esac
+    [ "$short" -gt 0 ] || return 0
+    ROOM_SHORT_MB=$(((short + 1023) / 1024))
+    log "Not enough memory: $1 KB more needed, /tmp has ${disk:-?} KB, memory ${ram:-?} KB"
+    return 1
+}
+
+no_room() { die "Not enough memory for the update: $ROOM_SHORT_MB MB short. Nothing was changed." ota_no_memory "$ROOM_SHORT_MB"; }
+
+# Before the download: its size, when the server tells it.
+check_download_room() {
+    local bytes
+    command -v curl >/dev/null 2>&1 || return 0
+    bytes=$(curl -fsIL --max-time 15 "$1" 2>/dev/null | tr -d '\r' | awk -F': *' 'tolower($1) == "content-length" { v = $2 } END { print v }')
+    case "$bytes" in ''|*[!0-9]*) return 0 ;; esac
+    room_for $((bytes / 1024)) || no_room
+}
+
+# Unpack a verified tarball into the stage dir, once it is known to fit. Nothing has been changed on the modem yet.
+unpack_update() {
+    local bytes
+    bytes=$(gzip -dc "$1" 2>/dev/null | wc -c | tr -d ' ')
+    case "$bytes" in ''|*[!0-9]*) bytes=0 ;; esac
+    if ! room_for $((bytes / 1024)); then
+        # A staged download stays for another try; anything else only takes up the memory that is short.
+        [ "$1" = "$STAGED_TARBALL" ] || rm -f "$1"
+        no_room
+    fi
+    tar xzf "$1" -C "$STAGE_DIR" || die "Extraction failed" ota_extract_failed
+}
+
+# install_rm520n.sh ends with 28 before it changes anything when the flash is too full.
+install_failed() {
+    local short
+    if [ "$1" = 28 ]; then
+        short=$(sed -n 's/.*Not enough free flash.*: \([0-9][0-9]*\) MB short.*/\1/p' "$LOG_FILE" 2>/dev/null | tail -n 1)
+        die "Not enough free flash for the update: ${short:-?} MB short. Nothing was changed." ota_no_flash "${short:-?}"
+    fi
+    die "$2" "$3"
 }
 
 # Fetch the release's sibling sha256sum.txt and check the tarball against it.
@@ -413,7 +465,7 @@ wait_for_reboot_ack() {
 
 die() {
     log "ERROR: $1"
-    write_status "error" "$1" "${VERSION:-}" "" "${2:-}"
+    write_status "error" "$1" "${VERSION:-}" "" "${2:-}" "${3:-}"
     cleanup
     exit 1
 }
@@ -483,6 +535,7 @@ if [ "$MODE" = "install" ]; then
 
     # 1. Download
     write_status "downloading" "Downloading update..." "$VERSION" "$SIZE"
+    check_download_room "$URL"
     log "Downloading $URL"
     download_path="$STAGE_DIR/download.tar.gz"
 
@@ -511,7 +564,7 @@ if [ "$MODE" = "install" ]; then
     log "Saved previous version ($current_ver) for rollback"
 
     # 4. Extract and run installer with step-streaming progress
-    tar xzf "$download_path" -C "$STAGE_DIR" || die "Extraction failed" ota_extract_failed
+    unpack_update "$download_path"
     rm -f "$download_path"
     cd "$INSTALL_SRC" || die "Extraction failed — $INSTALL_SRC not found" ota_extract_failed
 
@@ -520,9 +573,7 @@ if [ "$MODE" = "install" ]; then
     scrub_legacy_cron
 
     log "Running install_rm520n.sh --force --skip-packages --no-reboot"
-    if ! run_install_with_progress "$VERSION"; then
-        die "Installation failed" ota_install_failed
-    fi
+    run_install_with_progress "$VERSION" || install_failed $? "Installation failed" ota_install_failed
     log "Install complete"
 
     # 5. Verify the VERSION file was stamped correctly
@@ -561,6 +612,7 @@ if [ "$MODE" = "download" ]; then
 
     # 1. Download tarball
     write_status "downloading" "Downloading QManager ${VERSION}..." "$VERSION" ""
+    check_download_room "$URL"
     log "Downloading $URL"
 
     if ! http_download "$URL" "$STAGED_TARBALL"; then
@@ -622,7 +674,7 @@ if [ "$MODE" = "install_staged" ]; then
     log "Saved previous version ($current_ver)"
 
     # 2. Extract and run installer with step-streaming progress
-    tar xzf "$STAGED_TARBALL" -C "$STAGE_DIR" || die "Extraction failed" ota_extract_failed
+    unpack_update "$STAGED_TARBALL"
     rm -f "$STAGED_TARBALL" "$STAGED_VERSION" "$STAGED_SHA"
     cd "$INSTALL_SRC" || die "Extraction failed — $INSTALL_SRC not found" ota_extract_failed
 
@@ -631,9 +683,7 @@ if [ "$MODE" = "install_staged" ]; then
     scrub_legacy_cron
 
     log "Running install_rm520n.sh --force --skip-packages --no-reboot"
-    if ! run_install_with_progress "$VERSION"; then
-        die "Installation failed" ota_install_failed
-    fi
+    run_install_with_progress "$VERSION" || install_failed $? "Installation failed" ota_install_failed
     log "Install complete"
 
     # 3. Verify the VERSION file was stamped correctly
@@ -708,6 +758,7 @@ if [ "$MODE" = "rollback" ]; then
 
     # 1. Download rollback archive
     write_status "downloading" "Downloading previous version..." "$VERSION" ""
+    check_download_room "$URL"
     log "Downloading rollback archive $URL"
     download_path="$STAGE_DIR/download.tar.gz"
 
@@ -735,7 +786,7 @@ if [ "$MODE" = "rollback" ]; then
     log "Saved current version ($current_ver) before rollback"
 
     # 4. Extract and run installer with step-streaming progress
-    tar xzf "$download_path" -C "$STAGE_DIR" || die "Extraction failed" ota_extract_failed
+    unpack_update "$download_path"
     rm -f "$download_path"
     cd "$INSTALL_SRC" || die "Extraction failed — $INSTALL_SRC not found" ota_extract_failed
 
@@ -746,9 +797,7 @@ if [ "$MODE" = "rollback" ]; then
     rollback_prep_at_lock
 
     log "Running install_rm520n.sh --force --skip-packages --no-reboot"
-    if ! run_install_with_progress "$VERSION"; then
-        die "Rollback installation failed" ota_rollback_failed
-    fi
+    run_install_with_progress "$VERSION" || install_failed $? "Rollback installation failed" ota_rollback_failed
     log "Rollback install complete"
 
     # 5. Verify the VERSION file was stamped correctly

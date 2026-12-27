@@ -82,6 +82,8 @@ Every function, improvement and fix of this edition on top of the original QMana
 
 ## 🛠️ Improvements
 
+- **Sites uses less memory.** It checks three sites at a time instead of all at once, and its service ends while the monitor is off.
+- **Updates check for room first.** Memory and flash are checked before anything is changed, and the page says how many MB are missing.
 - **Takes less flash.** The encrypted DNS, eSIM and carrier NAT programs share one file, about 4 MB less on the modem.
 - **Software Update installs the EU edition.** **System Settings → Software Update** and automatic updates now look for new versions in this repository instead of the original, so updating no longer replaces the EU edition with the original. (Versions `vX.Y.Z-eu.N` count as newer than `vX.Y.Z`; a release needs `qmanager.tar.gz` and `sha256sum.txt` from `qmanager-build/`.)
 - **The web page loads faster.** Pages, scripts and styles are sent compressed and cached by the browser, so QManager opens several times faster over Wi-Fi. (lighttpd `mod_deflate` with a cache on `/usrdata`, enabled only if the installer's config test passes.)

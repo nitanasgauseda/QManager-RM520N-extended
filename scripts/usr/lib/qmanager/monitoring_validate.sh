@@ -560,9 +560,19 @@ mv_sites_write() {
         return 1
     }
     if printf '%s\n' "$new" > "$tmp" && chmod 0644 "$tmp" && mv -f "$tmp" "$MV_SITES_CONF"; then
-        [ "$enabled" = "true" ] && : > "$MV_SITES_TMP/qmanager_sites_now" 2>/dev/null
-        # Disabling drops the live lease so the daemon stops live ticks at once.
-        [ "$enabled" = "false" ] && rm -f "$MV_SITES_TMP/qmanager_sites_live" 2>/dev/null
+        # The daemon runs only while the monitor is on. A failure here is logged, not returned: the setting is
+        # saved, a running daemon reads it on its next round, and a stopped one starts at the next boot.
+        if [ "$enabled" = "true" ]; then
+            : > "$MV_SITES_TMP/qmanager_sites_now" 2>/dev/null
+            if ! svc_is_running qmanager_sites; then
+                # Turning it on and off a few times must not run into the unit's start limit.
+                svc_reset_failed qmanager_sites
+                svc_start qmanager_sites || qlog_warn "sites: could not start the daemon"
+            fi
+        elif [ "$enabled" = "false" ]; then
+            rm -f "$MV_SITES_TMP/qmanager_sites_live" "$MV_SITES_TMP/qmanager_sites_now" 2>/dev/null
+            svc_stop qmanager_sites || qlog_warn "sites: could not stop the daemon"
+        fi
         return 0
     fi
     rm -f "$tmp"

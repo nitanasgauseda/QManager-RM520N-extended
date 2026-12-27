@@ -52,10 +52,13 @@ RETAIN_DAYS=90
 DATA_CAP_KB=4096
 MIN_FREE_KB=8192
 MAX_SITES=32
+JOBS="${QM_SITES_JOBS:-3}"  # sites probed at one time: each is a curl with its own TLS state in RAM
+LIVE_START_CS=150           # a live tick starts no new probe after this many hundredths of a second
 
 DEFAULT_SITES="google.com facebook.com tiktok.com youtube.com roblox.com spotify.com x.com cellmapper.net reddit.com github.com discord.com instagram.com messenger.com"
 
 # --- State -------------------------------------------------------------------
+case "$JOBS" in [1-9]|[1-3][0-9]) ;; *) JOBS=3 ;; esac
 cfg_enabled="true"
 cfg_interval=300
 cfg_hosts=""                # newline-separated, validated
@@ -65,6 +68,9 @@ live_on="false"
 live_ips=""                 # "host ipv4" lines learned from live probes
 live_ips_for=""             # cfg_hosts the cache was built for
 live_frac=""                # 1 when sleep takes fractional seconds
+live_pos=0                  # site the next live tick starts with
+live_res=""                 # "s host ms at" lines: the last live result of each site
+HOSTS=()                    # cfg_hosts as an array
 CS=0                        # set by mono_cs
 
 # =============================================================================
@@ -182,6 +188,17 @@ EOF
     return 0
 }
 
+# cfg_hosts -> HOSTS.
+split_hosts() {
+    local h
+    HOSTS=()
+    while IFS= read -r h; do
+        [ -n "$h" ] && HOSTS[${#HOSTS[@]}]="$h"
+    done <<EOF
+$cfg_hosts
+EOF
+}
+
 # --- Probes ------------------------------------------------------------------
 # HEAD (-I) keeps the exchange to a few KB; ms = connect - namelookup.
 # $1 = result file, $2 = host. Writes "s <host> <ms|null>".
@@ -226,12 +243,37 @@ probe_gateway() {
     printf 'g %s %s\n' "$gw" "$ms" > "$1"
 }
 
+# One of JOBS workers: takes the next site nobody has taken until none is left. The claim is a file made with
+# O_EXCL (noclobber), so it costs no process; claims are taken in list order. Runs in a subshell.
+# $1 = sweep | live, $2 = first site, $3 = uptime (cs) after which no new site is started.
+probe_worker() {
+    local j=0 i f n=${#HOSTS[@]}
+    set -C
+    while [ "$j" -lt "$n" ]; do
+        if [ -n "$3" ]; then
+            mono_cs
+            [ "$CS" -ge "$3" ] && return 0
+        fi
+        if { : > "$TMPD/c$j"; } 2>/dev/null; then
+            i=$((($2 + j) % n))
+            printf -v f '%s/r%02d' "$TMPD" "$((i + 1))"
+            if [ "$1" = "live" ]; then
+                lookup_ip "${HOSTS[$i]}"
+                live_probe "$f" "${HOSTS[$i]}" "$LIP"
+            else
+                probe_site "$f" "${HOSTS[$i]}"
+            fi
+        fi
+        j=$((j + 1))
+    done
+}
+
 # =============================================================================
 # SWEEP
 # =============================================================================
 
 sweep() {
-    local start_mono ts ts_json next_json i=0 h f pids="" results nrows
+    local start_mono ts ts_json next_json i=0 pids="" results nrows
 
     start_mono=$(mono_now)
     ts=$(date +%s)
@@ -243,19 +285,14 @@ sweep() {
     atomic_put "$CHECKING_FILE" </dev/null
     TMPD=$(mktemp -d "$TMP_DIR/qmanager_sites.XXXXXX") || { qlog_error "mktemp failed"; return 1; }
 
-    printf -v f '%s/r%02d' "$TMPD" "$i"
-    probe_gateway "$f" &
-    pids="$pids $!"
-    i=$((i + 1))
-    while IFS= read -r h; do
-        [ -n "$h" ] || continue
-        printf -v f '%s/r%02d' "$TMPD" "$i"
-        probe_site "$f" "$h" &
+    probe_gateway "$TMPD/r00" &
+    pids="$!"
+    split_hosts
+    while [ "$i" -lt "$JOBS" ] && [ "$i" -lt "${#HOSTS[@]}" ]; do
+        probe_worker sweep 0 "" &
         pids="$pids $!"
         i=$((i + 1))
-    done <<EOF
-$cfg_hosts
-EOF
+    done
     # shellcheck disable=SC2086
     wait $pids 2>/dev/null
 
@@ -421,43 +458,60 @@ live_probe() {
     printf 's %s %s %s\n' "$2" "$ms" "$ip" > "$1"
 }
 
-# One live tick: probe every host in parallel, publish LIVE_FILE, pace to LIVE_TICK.
+# One live tick: probe the sites, JOBS at a time, publish LIVE_FILE, pace to LIVE_TICK. With many slow sites a tick
+# ends before the list does; the next one goes on from there, and a site not reached keeps its last result and time.
 live_tick() {
-    local t0 at i=0 h f pids="" tag ms ip lines="" nips="" out rem s
+    local t0 at i=0 h f pids="" tag ms ip lines="" nips="" out rem s l done_hosts=$'\n'
 
     mono_cs; t0=$CS
-    [ "$live_ips_for" = "$cfg_hosts" ] || { live_ips=""; live_ips_for="$cfg_hosts"; }
+    [ "$live_ips_for" = "$cfg_hosts" ] || { live_ips=""; live_res=""; live_pos=0; live_ips_for="$cfg_hosts"; }
+    split_hosts
     TMPD=$(mktemp -d "$TMP_DIR/qmanager_sites.XXXXXX") || { qlog_error "mktemp failed"; nap 1; return 1; }
 
-    while IFS= read -r h; do
-        [ -n "$h" ] || continue
-        printf -v f '%s/r%02d' "$TMPD" "$i"
-        lookup_ip "$h"
-        live_probe "$f" "$h" "$LIP" &
+    while [ "$i" -lt "$JOBS" ] && [ "$i" -lt "${#HOSTS[@]}" ]; do
+        probe_worker live "$live_pos" "$((t0 + LIVE_START_CS))" &
         pids="$pids $!"
         i=$((i + 1))
-    done <<EOF
-$cfg_hosts
-EOF
+    done
     # shellcheck disable=SC2086
-    wait $pids 2>/dev/null
+    [ -n "$pids" ] && wait $pids 2>/dev/null
+    # Sites are claimed in order, so the first one without a claim is where the next tick starts.
+    i=0
+    while [ -e "$TMPD/c$i" ]; do i=$((i + 1)); done
+    [ "${#HOSTS[@]}" -gt 0 ] && live_pos=$(((live_pos + i) % ${#HOSTS[@]}))
 
     at=$(date +%s)
     for f in "$TMPD"/r*; do
         [ -f "$f" ] || continue
         read -r tag h ms ip < "$f"
         [ -n "$h" ] || continue
-        lines="$lines$tag $h $ms"$'\n'
+        lines="$lines$tag $h $ms $at"$'\n'
+        done_hosts="$done_hosts$h"$'\n'
         # Cache only a fresh IPv4 from a host name (an IP literal needs no pin).
         case "$h" in *[!0-9.]*) [ -n "$ip" ] && nips="$nips$h $ip"$'\n' ;; esac
     done
+    # What this tick did not reach.
+    while IFS= read -r l; do
+        [ -n "$l" ] || continue
+        h="${l#* }"; h="${h%% *}"
+        case "$done_hosts" in *$'\n'"$h"$'\n'*) ;; *) lines="$lines$l"$'\n' ;; esac
+    done <<EOF
+$live_res
+EOF
+    while IFS= read -r l; do
+        [ -n "$l" ] || continue
+        case "$done_hosts" in *$'\n'"${l%% *}"$'\n'*) ;; *) nips="$nips$l"$'\n' ;; esac
+    done <<EOF
+$live_ips
+EOF
+    live_res="$lines"
     live_ips="$nips"
     rm -rf "$TMPD"; TMPD=""
 
     out=$(printf '%s' "$lines" | jq -Rnc --argjson at "$at" '
         {at: $at,
          results: [inputs | split(" ")
-                   | {host: .[1], ms: (if .[2] == "null" then null else (.[2] | tonumber) end)}
+                   | {host: .[1], ms: (if .[2] == "null" then null else (.[2] | tonumber) end), at: (.[3] | tonumber)}
                    | .ok = (.ms != null)]}')
     [ -n "$out" ] && printf '%s\n' "$out" | atomic_put "$LIVE_FILE"
 
@@ -536,9 +590,11 @@ main() {
             nap 15
             continue
         fi
+        # Turned off: end, and free the RAM. Restart=on-failure leaves a clean exit alone; mv_sites_write starts the
+        # unit again when the monitor is turned on.
         if [ "$cfg_enabled" = "false" ] && [ -z "$ONESHOT" ]; then
-            nap 30
-            continue
+            qlog_info "sites: turned off, daemon ends"
+            exit 0
         fi
 
         [ -e "$NOW_FLAG" ] && rm -f "$NOW_FLAG"

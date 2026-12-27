@@ -1,5 +1,6 @@
-# Tests and builds qmanager_helpers with the Go version of the release, and packs the archive without publishing it.
-name: Go helpers
+# Tests and builds qmanager_helpers with the Go version of the release, packs the archive without publishing it, and runs
+# the regression tests, also with bash 3.2, the version on the modem.
+name: Package check
 
 on:
   push:
@@ -9,8 +10,7 @@ on:
       - helpers/**
       - build.sh
       - build-helpers.sh
-      - scripts/install_rm520n.sh
-      - scripts/uninstall_rm520n.sh
+      - scripts/**
       - tests/regression.sh
       - .github/workflows/helpers.yml
   workflow_dispatch:
@@ -49,3 +49,14 @@ jobs:
           bun-version: "1.4.4"
       - name: Regression tests (as root, like the installer)
         run: sudo env PATH="$PATH" bash tests/regression.sh
+      - name: bash 3.2
+        run: |
+          mkdir ../b && cd ../b
+          curl -fsSL --retry 3 https://ftp.gnu.org/gnu/bash/bash-3.2.57.tar.gz | tar xz --strip-components=1
+          CFLAGS="-O1 -std=gnu89 -w -fcommon" ./configure --without-bash-malloc --disable-nls --build=x86_64-pc-linux-gnu >/dev/null
+          make >make.log 2>&1 || { tail -30 make.log; exit 1; }
+          mkdir bin && cp bash bin/bash && bin/bash --version | head -1
+      - name: Regression tests with bash 3.2
+        run: |
+          for f in scripts/install_rm520n.sh scripts/usr/bin/qmanager_poller scripts/usr/bin/qmanager_sites; do ../b/bin/bash -n "$f"; done
+          sudo env PATH="$PWD/../b/bin:$PATH" bash tests/regression.sh

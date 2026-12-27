@@ -38,13 +38,14 @@ export function resolveErrorMessage(
   code: string | undefined | null,
   detail: string | undefined | null,
   fallback: string,
+  params?: Record<string, string>,
 ): string {
   const trimmedCode = code?.trim();
   const trimmedDetail = detail?.trim();
 
   if (trimmedCode) {
     // defaultValue "" detects a missing key without rendering the key itself.
-    const translated = t(trimmedCode, { ns: "errors", defaultValue: "" });
+    const translated = t(trimmedCode, { ...params, ns: "errors", defaultValue: "" });
     if (translated) return translated;
     if (trimmedDetail) {
       return t("unknown_with_detail", { ns: "errors", detail: trimmedDetail });

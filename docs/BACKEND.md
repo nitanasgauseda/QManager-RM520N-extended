@@ -665,7 +665,7 @@ Consumers: poller and watchcat, both through `/usr/lib/qmanager/conn_state.sh` (
 
 #### `qmanager_sites`
 
-**Location:** `/usr/bin/qmanager_sites` (`qmanager-sites.service`, always on)
+**Location:** `/usr/bin/qmanager_sites` (`qmanager-sites.service`, runs while the monitor is on)
 **State files:** `/tmp/qmanager_sites.json`, `/tmp/qmanager_sites_raw.ndjson`, `/tmp/qmanager_sites_flushed`, `/tmp/qmanager_sites_checking`, `/tmp/qmanager_sites.pid`; history in `/usrdata/qmanager/sites/YYYY-MM-DD.jsonl`
 **Config:** `/etc/qmanager/sites.json` (CGI-written, untrusted)
 
@@ -927,7 +927,7 @@ OTA update worker. See §12 for full pipeline description. Called via `sudo -n` 
 | `qmanager-ping.service` | simple | `/usr/bin/qmanager_ping` | Ping daemon; required by poller |
 | `qmanager-poller.service` | simple | `/usr/bin/qmanager_poller` | Main data poller; guards `/dev/smd11` in `ExecStartPre`; sources Data Used (schema 6, with a static SoC-derived orientation map resolved once at startup) from `/proc/net/dev` every cycle, in every activity tier |
 | `qmanager-setup.service` | oneshot (RemainAfterExit) | `/usr/bin/qmanager_setup` | Permission setup; before ping and poller |
-| `qmanager-sites.service` | simple | `/usr/bin/qmanager_sites` | Sites monitor; `After=network.target qmanager-setup.service`, `Restart=on-failure`; idles while `sites.json` has `"enabled": false` |
+| `qmanager-sites.service` | simple | `/usr/bin/qmanager_sites` | Sites monitor; `After=network.target qmanager-setup.service`, `Restart=on-failure`; ends by itself while `sites.json` has `"enabled": false`, started again by `mv_sites_write` |
 | `qmanager-tower-failover.service` | simple | `/usr/bin/qmanager_tower_failover` | Tower lock failover; guarded by config check in `ExecStartPre` |
 | `qmanager-ttl.service` | oneshot (RemainAfterExit) | inline sh | TTL/HL rule persistence; `ConditionPathExists=/etc/qmanager/ttl_state` |
 | `qmanager-watchcat.service` | simple | `/usr/bin/qmanager_watchcat` | Connection watchdog; guarded by `qm_config_get watchcat enabled` |

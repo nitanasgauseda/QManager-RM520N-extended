@@ -374,6 +374,48 @@ copy_pinned() {
 }
 
 
+# Ends with 28 when the new files will not fit. It runs before anything is stopped or replaced: install_frontend empties
+# the web root before it copies, so a flash that fills up there leaves the modem without its pages.
+# /usrdata takes the web UI, CGI and helper programs, the root filesystem one bundled binary beside the old one at a
+# time. UBIFS compresses, and what is weighed here takes about half its size there; 3/5 is counted. Free space that
+# cannot be read never stops an install.
+check_flash_space() {
+    local new=0 old=0 f big=0 size
+    _tree_kb() { ls -lR "$@" 2>/dev/null | awk '/^-/ { s += $5 } END { print int(s / 1024) }'; }
+    _need_kb() {  # <mount> <needed KB>
+        local free short
+        free=$(df -k "$1" 2>/dev/null | awk 'NR > 1 && NF >= 5 { v = $(NF - 2) } END { print v }')
+        case "$free" in ''|*[!0-9]*) return 0 ;; esac
+        [ "$free" -lt "$2" ] || return 0
+        short=$((($2 - free + 1023) / 1024))
+        error "Not enough free flash on $1: $short MB short. Nothing was changed."
+        exit 28
+    }
+    if [ "$DO_FRONTEND" = "1" ]; then
+        new=$(_tree_kb "$SRC_FRONTEND")
+        old=$(($(_tree_kb "$WWW_ROOT") - $(_tree_kb "$WWW_ROOT/locales-packs") - $(_tree_kb "$WWW_ROOT/cgi-bin")))
+    fi
+    if [ "$DO_BACKEND" = "1" ]; then
+        new=$((new + $(_tree_kb "$SRC_SCRIPTS/www/cgi-bin")))
+        old=$((old + $(_tree_kb "$WWW_ROOT/cgi-bin")))
+    fi
+    new=$((new > old ? new - old : 0))
+    f="$SRC_DEPS/qmanager_helpers"
+    if [ -f "$f" ] && ! cmp -s "$f" /usrdata/qmanager/bin/qmanager_helpers 2>/dev/null; then
+        new=$((new + $(_tree_kb "$f")))
+    fi
+    _need_kb /usrdata $((new * 3 / 5 + 2048))
+
+    for f in qmanager_atd qmanager_discord; do
+        [ -f "$SRC_DEPS/$f" ] || continue
+        cmp -s "$SRC_DEPS/$f" "$BIN_DIR/$f" 2>/dev/null && continue
+        size=$(_tree_kb "$SRC_DEPS/$f")
+        [ "$size" -gt "$big" ] && big=$size
+    done
+    _need_kb / $((big + 1024))
+    return 0
+}
+
 preflight() {
     step "Running pre-flight checks"
 
@@ -486,6 +528,8 @@ preflight() {
             fi
         fi
     fi
+
+    check_flash_space
 
     mark_version_pending
 

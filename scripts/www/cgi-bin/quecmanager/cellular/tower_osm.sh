@@ -120,7 +120,7 @@ case "$ACTION" in
                     END { exit (bad || n != want + 0) }'; then
                 cgi_error "bad_package" "The mast package could not be read"; exit 0
             fi
-            free=$(df -k "$DIR" 2>/dev/null | awk 'NR > 1 { v = $(NF - 2) } END { print v }')
+            free=$(df -k "$DIR" 2>/dev/null | awk 'NR > 1 && NF >= 5 { v = $(NF - 2) } END { print v }')
             if is_num "$free" && [ "$free" -lt $((size / 1024 + 1024)) ]; then cgi_error "no_space" "Not enough free space"; exit 0; fi
             { cp "$work/p.gz" "$DIR/.new" && mv "$DIR/.new" "$DIR/$region.json.gz"; } 2>/dev/null \
                 || { rm -f "$DIR/.new"; cgi_error "write_failed" "Could not save"; exit 0; }

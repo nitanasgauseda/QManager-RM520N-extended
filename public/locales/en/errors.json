@@ -273,6 +273,8 @@
   "ota_download_failed": "The download failed. Check the internet connection and the SIM.",
   "ota_archive_corrupt": "The downloaded file is damaged or incomplete. Download it again.",
   "ota_extract_failed": "The downloaded file could not be unpacked.",
+  "ota_no_memory": "Not enough memory for the update: {{mb}} MB short. Restart the modem and try again. Nothing was changed.",
+  "ota_no_flash": "Not enough free flash for the update: {{mb}} MB short. Free some space first, for example by removing languages or Tailscale. Nothing was changed.",
   "ota_install_failed": "The installer reported an error.",
   "ota_rollback_failed": "Restoring the previous version failed.",
   "ota_no_staged": "No downloaded update was found. Download it again.",

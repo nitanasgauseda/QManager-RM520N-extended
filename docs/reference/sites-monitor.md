@@ -40,7 +40,7 @@ curl -s -I -o /dev/null --connect-timeout 5 --max-time 6 \
 - **A sample counts only when curl exits 0.** A host that completes the TCP handshake but fails TLS or does not answer the `HEAD` within `--max-time 6` reads as no answer (`ms: null`). That is deliberate: it is "the site did not respond", not "the handshake was slow".
 - An IPv4-literal host gets `-k`, because its certificate cannot match the address.
 - `--` precedes the URL so a configured host can never be read as a curl option.
-- All sites run as **parallel background jobs**. Measured on RM520N-GL: a 13-site sweep takes 5–6 s (about 19 s serially); 12 of 13 answered, `cellmapper.net` being flaky from that link.
+- **Three sites at a time** (`JOBS`, since eu.17). Up to then every site had its own `curl` at once, up to 32, each with its own TLS state in RAM. The workers take the next free site through a file made with `O_EXCL` (`set -C`), so one slow site does not hold the others up and no process is spent on the queue; results keep the list's order. Measured on RM520N-GL with all 13 at once: 5–6 s a sweep, about 19 s one by one. With three it lies between; not measured there. Off-device, with stand-ins that answer in 0.4 s: 3.0 s with two workers, 2.2 s with three, 1.8 s with four.
 
 ### The gateway entry
 
@@ -68,7 +68,7 @@ A flag only cuts the wait if at least 10 s (`MIN_FLAG_GAP`) have passed since th
 
 - **Boot:** the first sweep waits until `/proc/uptime ≥ 60 s` (`BOOT_SETTLE`), past the ~24 s clock step and the ~30 s `/opt` (jq) mount. If jq is still unusable, `load_config` retries every 15 s.
 - **Cadence:** the next sweep is `interval_sec` after the previous one **ended**, measured on `/proc/uptime`. `interval_sec` is clamped to 60–3600.
-- **Disabled** (`"enabled": false`): the daemon stays running and re-reads the config every 30 s; it does not sweep.
+- **Disabled** (`"enabled": false`): the daemon ends with status 0, which `Restart=on-failure` leaves alone. `mv_sites_write` stops the unit when the monitor is turned off, and on turning on resets the start limit and starts it. The unit stays enabled at boot, where it reads the config and ends again. The settings restore (`system/backup.sh`) asks for a restart of the modem, which has the same effect.
 - **Wall-clock gate:** the device boots at Jan 1970 ([scheduled-timers.md](scheduled-timers.md)). Below epoch `1700000000` (`SANE_EPOCH`) a sweep still runs and still publishes `/tmp/qmanager_sites.json`, but with `checked_at` and `next_check_at` `null`, and **nothing** is appended to the raw file or the rollups. History is never bucketed under a 1970 timestamp. The CGI applies the same gate: below it, GET reads no history files at all.
 - **SIGTERM** kills in-flight probes and flushes the pending hour into the rollups (when the clock is sane) before exiting; `TimeoutStopSec=10` covers it.
 
@@ -80,11 +80,11 @@ The Sites card's **Now** range shows a figure that refreshes about every 2 s. Th
 |------|-----|--------|
 | 1 | www-data (CGI) | each `GET ?range=now` writes the current epoch to `/tmp/qmanager_sites_live` — only when the saved config has `enabled: true`; a failed write is ignored |
 | 2 | root (daemon) | in the wait between sweeps, `live_fresh` reads the lease (digits only, at most 12, not a symlink) and runs a live tick while it is 0–10 s old (`LIVE_LEASE_SEC`); otherwise it naps 5 s (`POLL`) as before |
-| 3 | root (daemon) | each tick probes all sites in parallel, publishes `/tmp/qmanager_sites_live.json` with `atomic_put`, then sleeps out the rest of 2 s (`LIVE_TICK`) |
-| 4 | www-data (CGI) | a `save` with `enabled: false` runs `rm -f /tmp/qmanager_sites_live` |
+| 3 | root (daemon) | each tick probes the sites three at a time, publishes `/tmp/qmanager_sites_live.json` with `atomic_put`, then sleeps out the rest of 2 s (`LIVE_TICK`) |
+| 4 | www-data (CGI) | a `save` with `enabled: false` runs `rm -f /tmp/qmanager_sites_live` and stops the unit |
 
 - **Root never writes the lease.** It is www-data's file in a `protected_regular` `/tmp`, so the daemon only reads it and trusts nothing but its digits.
-- **Disabling has to remove the lease.** The daemon re-reads the config only at the top of each sweep cycle, so without the `rm` in step 4 live ticks would continue for up to 10 s after a disable.
+- **Disabling removes the lease** in case the unit could not be stopped: the daemon re-reads the config only at the top of each sweep cycle.
 - **Start latency is about 6 s.** The first renewal usually lands during the daemon's 5 s `POLL` nap, so the first live value arrives about one nap plus one tick later. Until then, and whenever the live file is missing or stale, the CGI serves the last sweep's `latest`.
 - **Stop latency is about 10 s** after the last renewal: a hidden tab, another range, or leaving the page stops renewals and the lease ages out.
 - **No live ticks during a sweep.** Live ticks run only in the wait loop; a due sweep or a check-now flag breaks out of it as before.
@@ -103,7 +103,7 @@ curl -s -I --resolve <host>:80:<cached-ipv4> -o /dev/null --connect-timeout 1.5 
 - **Plain HTTP on port 80, not HTTPS.** Measured on RM520N-GL `<rm520n-unit>` (2026-10-12): an HTTPS `HEAD` costs ~8.8 KB per site, an HTTP `HEAD` on :80 ~1.1 KB (13 of 13 answered). At 13 sites every 2 s the TLS handshake would dominate the traffic.
 - **Why still a `HEAD`.** The device's curl has no `--connect-only` and no `telnet://` support, so a bare handshake is not available. bash 3.2 on the device has no `EPOCHREALTIME` and no `declare -A`, so the shell cannot time a connect itself, and the IP cache is a newline-separated `"host ipv4"` string.
 - **`--resolve` to a cached IPv4.** Each tick caches the `remote_ip` of every host name that answered and pins the next tick's probe to it, so live ticks do not hit the resolver every 2 s. A host that fails loses its entry and resolves fresh next tick; a change of the site list clears the cache. An IPv4-literal host is never cached.
-- `--max-time 1.8` keeps a tick near 2 s with a dead site in the list. The pacing sleep needs fractional `sleep`; if it is unavailable the daemon naps 1 s after each tick instead.
+- `--max-time 1.8` and `LIVE_START_CS` (no new probe after 1.5 s) keep a tick under about 3.5 s with dead sites in the list. A list that does not fit goes on in the next tick from the first site not reached; a site that waits keeps its last result with its own time (`results[].at`), so a skipped turn never reads as a failure. The CGI drops a result older than 25 s (`LIVE_SITE_MAX_AGE`) and shows the last sweep instead. The pacing sleep needs fractional `sleep`; if it is unavailable the daemon naps 1 s after each tick instead.
 
 ### What live mode never touches
 
@@ -112,7 +112,7 @@ Live samples go **only** to `/tmp/qmanager_sites_live.json`. They never reach th
 Shape:
 
 ```json
-{ "at": 1760000000, "results": [ { "host": "google.com", "ms": 41.3, "ok": true } ] }
+{ "at": 1760000000, "results": [ { "host": "google.com", "ms": 41.3, "at": 1760000000, "ok": true } ] }
 ```
 
 ### Cost
@@ -193,7 +193,7 @@ Default `24h`. Any other value → `{ "success": false, "error": "invalid_range"
 - `sites` follows the last sweep's order (the gateway entry first, when there was one), then any configured site that sweep did not include, with `latest: null`. A host the last sweep probed but the current config no longer lists is dropped.
 - `series[].ms` is the mean of **answered** samples in the bucket (`null` when none answered); `n` and `ok` let a chart show loss.
 - `checking` is `true` while a sweep runs or a check-now flag is pending. `next_check_at` is `null` while the monitor is disabled.
-- `live_at` is the epoch of the live sample behind `latest`. It is `null` for every range but `now`, and on `now` while the live file is missing or more than 6 s old; each site's `latest` then falls back to the last sweep. When it is set, each `kind: "site"` entry with a live result gets that result as `latest`, with `ts = live_at`; a site the last sweep did not include stays `latest: null`. `summary.answered` counts the same `latest` the cells show.
+- `live_at` is the epoch of the live sample behind `latest`. It is `null` for every range but `now`, and on `now` while the live file is missing or more than 6 s old; each site's `latest` then falls back to the last sweep. When it is set, each `kind: "site"` entry with a live result gets that result as `latest`, with the time it was measured as `ts`; a site the last sweep did not include stays `latest: null`. `summary.answered` counts the same `latest` the cells show.
 - `wans` and the per-sample `wan` exist so a multi-WAN UI fits later; today the value is always `"cellular"`.
 - Torn or malformed history lines are filtered by a `grep -E` row pattern before aggregation; aggregation is `awk`, because jq is too slow on ~28k rows. Measured on RM520N-GL: a synthetic 90-day history read in 3.4 s, 30/90-day reads about 3.3 s, 24 h in 0.7 s.
 

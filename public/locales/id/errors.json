@@ -273,6 +273,8 @@
   "ota_download_failed": "Unduhan gagal. Periksa koneksi internet dan SIM.",
   "ota_archive_corrupt": "File yang diunduh rusak atau tidak lengkap. Unduh lagi.",
   "ota_extract_failed": "File yang diunduh tidak dapat diekstrak.",
+  "ota_no_memory": "Memori tidak cukup untuk pembaruan: kurang {{mb}} MB. Mulai ulang modem lalu coba lagi. Tidak ada yang diubah.",
+  "ota_no_flash": "Ruang penyimpanan tidak cukup untuk pembaruan: kurang {{mb}} MB. Kosongkan ruang dulu, misalnya dengan menghapus bahasa atau Tailscale. Tidak ada yang diubah.",
   "ota_install_failed": "Penginstal melaporkan kesalahan.",
   "ota_rollback_failed": "Gagal memulihkan versi sebelumnya.",
   "ota_no_staged": "Tidak ada pembaruan yang diunduh. Unduh lagi.",

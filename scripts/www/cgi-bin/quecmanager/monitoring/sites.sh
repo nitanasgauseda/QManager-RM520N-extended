@@ -35,6 +35,7 @@ LIVE_FILE="$TMP_DIR/qmanager_sites_live.json"
 
 SANE_EPOCH=1700000000
 LIVE_MAX_AGE=6             # a live sample older than this is ignored
+LIVE_SITE_MAX_AGE=25       # one site's result in it can wait its turn this long (32 sites that do not answer)
 
 reject_field() {
     jq -n --arg field "$1" --arg reason "$2" \
@@ -113,7 +114,7 @@ def nul: if . == "null" then null else tonumber end;
       latest: (if $e.absent then null
                elif $live != null and $e.kind == "site" and ($lv | any(.host == $e.host))
                then ($lv | map(select(.host == $e.host)) | .[0]
-                     | {ts: $live.at, ms, ok, wan: "cellular"})
+                     | {ts: .at, ms, ok, wan: "cellular"})
                else {ts: $e.ts, ms: $e.ms, ok: $e.ok, wan: "cellular"} end),
       series: (($byhost[$e.host] // [])
         | map({ts, ms: (if .ok > 0 then ((.sum / .ok) | r1) else null end), min, max, n, ok})
@@ -174,12 +175,14 @@ handle_get() {
     flushed=0
     live=null
     if [ "$live_mode" = "true" ]; then
-        live=$(jq -c --argjson now "$now" --argjson max "$LIVE_MAX_AGE" '
+        live=$(jq -c --argjson now "$now" --argjson max "$LIVE_MAX_AGE" --argjson smax "$LIVE_SITE_MAX_AGE" '
             select(type == "object" and (.at | type) == "number" and (.results | type) == "array"
                    and ($now - .at) >= 0 and ($now - .at) <= $max)
+            | .at as $at
             | {at: (.at | floor),
                results: [.results[] | select(type == "object" and (.host | type) == "string")
-                         | {host, ms: (if (.ms | type) == "number" then .ms else null end),
+                         | .at = (if (.at | type) == "number" then .at else $at end) | select($now - .at <= $smax)
+                         | {host, at: (.at | floor), ms: (if (.ms | type) == "number" then .ms else null end),
                             ok: (.ok == true)}]}' "$LIVE_FILE" 2>/dev/null)
         case "$live" in '{'*) ;; *) live=null ;; esac
     else

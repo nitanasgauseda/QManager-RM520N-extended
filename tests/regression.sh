@@ -365,5 +365,102 @@ sed -n '/^rm -f .*qmanager_dnsguard.*\\$/,/qmanager_\*$/p; /qmanager_cgnat_bin$/
 is "helpers: uninstall leaves nothing" "$(sh "$T/hbun.sh"; kinds)" ""
 rm -f "$H/active"
 is "installer: a cut copy is removed" "$(mkdir -p "$H/f"; head -c 300000 /dev/zero > "$H/big"; bash -c "trap '' XFSZ; ulimit -f 100; . '$T/hb.sh'; install_file '$H/big' '$H/f/x' 755 || echo failed" 2>/dev/null; ls "$H/f")" failed
+# --- Sites: three at a time, off means gone --------------------------------------------------
+ST="$T/st"; mkdir -p "$ST"
+cat > "$ST/curl" <<'C'
+#!/bin/bash
+h=${!#}; h=${h#*://}; h=${h%/}
+echo "s $h" >> "$FAKE/log"; case $h in dead*) sleep 0.6; echo "e $h" >> "$FAKE/log"; exit 28;; esac
+sleep 0.1; echo "e $h" >> "$FAKE/log"; printf '0.010000 0.051300'; case "$*" in *remote_ip*) printf ' 192.0.2.7';; esac
+C
+chmod +x "$ST/curl"
+sed "s|^CURL=.*|CURL=$ST/curl|; s|/usr/lib/qmanager/qlog.sh|/nonexistent|; s|^BOOT_SETTLE=.*|BOOT_SETTLE=0|; s|^POLL=5 |POLL=1 |" scripts/usr/bin/qmanager_sites > "$ST/d.sh"
+sites() {  # <enabled> <count> <dead>
+    rm -rf "${ST:?}/t"; mkdir "$ST/t"; : > "$ST/t/log"
+    jq -nc --argjson e "$1" --argjson n "$2" --argjson d "$3" '{enabled: $e, interval_sec: 300, sites: [range($n) | {host: "\(if . < $d then "dead" else "s" end)\(.).com"}]}' > "$ST/t/conf"
+}
+sd() { env FAKE="$ST/t" QM_SITES_TMP_DIR="$ST/t" QM_SITES_DATA_DIR="$ST/t/data" QM_SITES_CONF="$ST/t/conf" "$@" bash "$ST/d.sh" 2>&1; }
+most() { awk '/^s/ { n++; if (n > m) m = n } /^e/ { n-- } END { print m + 0 }' "$ST/t/log"; }
+sites true 13 2
+is "sites: 3 at a time, in order"  "$(sd QM_SITES_ONESHOT=1; most; jq -c '[.results[] | select(.kind == "site")] | [length, (map(select(.ok)) | length), .[0].host, .[12].host, .[12].ms]' "$ST/t/qmanager_sites.json"; grep -c '^s' "$ST/t/log")" '3
+[13,11,"dead0.com","s12.com",41.3]
+13'
+sites true 0 0
+is "sites: an empty list"          "$(sd QM_SITES_ONESHOT=1; most)" 0
+sites false 3 0
+is "sites: off ends the daemon"    "$(sd; echo "rc $?"; most; ls "$ST/t" | tr '\n' ' ')" "rc 0
+0
+conf log "
+sites true 9 6
+( for _ in $(seq 1 40); do date +%s > "$ST/t/qmanager_sites_live"; sleep 0.25; done ) & lease=$!
+sd > /dev/null & sleep 9
+live=$(cat "$ST/t/qmanager_sites_live.json"); kill "$lease" 2>/dev/null; pkill -TERM -f "$ST/d.sh"; wait 2>/dev/null
+is "sites: live covers slow lists" "$(printf '%s' "$live" | jq -c '[(.results | length), ([.results[] | select(.ok)] | length), all(.results[]; .at > 1700000000)]'; [ "$(most)" -le 3 ] && echo few)" '[9,3,true]
+few'
+is "sites: stopped cleanly"        "$(ls "$ST/t" | grep -cE 'pid|checking|sites\.[A-Za-z0-9]{6}$')" 0
+printf 'mv_sites_read_config() { echo %s; }\n' "'{\"enabled\":true,\"interval_sec\":300,\"sites\":[{\"host\":\"a.com\",\"label\":\"a\"},{\"host\":\"b.com\",\"label\":\"b\"},{\"host\":\"c.com\",\"label\":\"c\"}]}'" > "$ST/mv.sh"
+sed "s|/usr/lib/qmanager/cgi_base.sh|$T/cgi2.sh|; s|/usr/lib/qmanager/monitoring_validate.sh|$ST/mv.sh|" scripts/www/cgi-bin/quecmanager/monitoring/sites.sh > "$ST/cgi.sh"
+rm -rf "${ST:?}/t"; mkdir "$ST/t"; n=$(date +%s)
+jq -nc --argjson n "$n" '{checked_at: ($n - 200), results: (["a.com", "b.com", "c.com"] | map({host: ., kind: "site", ts: ($n - 200), ms: 9, ok: true}))}' > "$ST/t/qmanager_sites.json"
+jq -nc --argjson n "$n" '{at: $n, results: [{host: "a.com", ms: 1, at: $n, ok: true}, {host: "b.com", ms: null, at: ($n - 10), ok: false}, {host: "c.com", ms: 3, at: ($n - 60), ok: true}]}' > "$ST/t/qmanager_sites_live.json"
+is "sites: each result has its own time" "$(env REQUEST_METHOD=GET QUERY_STRING=range=now QM_SITES_TMP_DIR="$ST/t" QM_SITES_DATA_DIR="$ST/t" busybox ash "$ST/cgi.sh" | jq -c --argjson n "$n" '[.sites[].latest | [($n - .ts), .ms, .ok]]')" '[[0,1,true],[10,null,false],[200,9,true]]'
+fn monitoring_validate.sh mv_sites_write > "$ST/w.sh"
+sw() { bash -c "qlog_warn() { echo \"warn \$*\"; }; qlog_error() { :; }; MV_SITES_CONF='$ST/t/conf'; MV_SITES_TMP='$ST/t'
+svc_is_running() { [ '$2' = up ]; }; svc_reset_failed() { echo reset; }; svc_start() { echo start; }; svc_stop() { echo stop; $3 true; }
+. '$ST/w.sh'; mv_sites_write '{\"enabled\":$1}' $1; echo rc \$?"; cat "$ST/t/conf"; ls "$ST/t" | grep -c sites_now; }
+is "sites: turning on starts it"   "$(sw true down | tr '\n' ' ')" 'reset start rc 0 {"enabled":true} 1 '
+is "sites: saving while it runs"   "$(sw true up | tr '\n' ' ')" 'rc 0 {"enabled":true} 1 '
+is "sites: turning off stops it"   "$(sw false up | tr '\n' ' ')" 'stop rc 0 {"enabled":false} 0 '
+is "sites: saved even if stop fails" "$(sw false up '!' | tr '\n' ' ')" 'stop warn sites: could not stop the daemon rc 0 {"enabled":false} 0 '
+
+# --- Update: room is checked before anything changes ----------------------------------------
+UP="$T/up"; mkdir -p "$UP/stage" "$UP/src/qmanager_install"
+{ for f in write_status die room_for no_room check_download_room unpack_update install_failed; do sed -n "/^$f() {/,/^}/p" scripts/usr/bin/qmanager_update; done; } > "$UP/u.sh"
+head -c 9000000 /dev/zero > "$UP/src/qmanager_install/f"; tar czf "$UP/p.tgz" -C "$UP/src" qmanager_install
+upd() {  # <MemAvailable KB> <SwapFree KB> <free on /tmp KB> <command>
+    rm -rf "$UP/stage/qmanager_install"; printf 'MemTotal: 180000 kB\nMemAvailable: %s kB\nSwapFree: %s kB\n' "$1" "$2" > "$UP/mem"
+    busybox ash -c "log() { echo \"\$1\" >> '$UP/log'; }; cleanup() { :; }; df() { echo Filesystem; echo \"tmpfs 91000 0 $3 0% /tmp\"; }
+ROOM_MARGIN_KB=4096; QM_MEMINFO='$UP/mem'; STAGE_DIR='$UP/stage'; STAGED_TARBALL='$UP/staged.tgz'; LOG_FILE='$UP/log'; STATUS_FILE='$UP/st'; VERSION=v1
+. '$UP/u.sh'; $4; echo went on"; [ -f "$UP/stage/qmanager_install/f" ] && echo unpacked; }
+err() { jq -c '[.error, .short_mb]' "$UP/st"; }
+cp "$UP/p.tgz" "$UP/a.tgz"
+is "update: it fits"               "$(upd 27000 0 80000 "unpack_update '$UP/a.tgz'")" "went on
+unpacked"
+is "update: memory short"          "$(upd 9000 0 80000 "unpack_update '$UP/a.tgz'"; err; ls "$UP/a.tgz" 2>/dev/null)" '["ota_no_memory","4"]'
+cp "$UP/p.tgz" "$UP/staged.tgz"
+is "update: a staged file stays"   "$(upd 9000 0 80000 "unpack_update '$UP/staged.tgz'"; err; [ -f "$UP/staged.tgz" ] && echo there)" '["ota_no_memory","4"]
+there'
+cp "$UP/p.tgz" "$UP/a.tgz"
+is "update: half the swap counts"  "$(upd 9000 10000 80000 "unpack_update '$UP/a.tgz'")" "went on
+unpacked"
+is "update: /tmp full"             "$(upd 90000 0 5000 "unpack_update '$UP/staged.tgz'"; err)" '["ota_no_memory","8"]'
+is "update: unreadable figures"    "$(upd '' '' x "unpack_update '$UP/staged.tgz'")" "went on
+unpacked"
+is "update: size before download"  "$(upd 9000 0 80000 "curl() { printf 'HTTP/2 302\r\ncontent-length: 0\r\n\r\nHTTP/2 200\r\nContent-Length: 13561204\r\n'; }; check_download_room u"; err)" '["ota_no_memory","9"]'
+is "update: size not told"         "$(upd 9000 0 80000 "curl() { return 22; }; check_download_room u")" "went on"
+echo '  x  Not enough free flash on /usrdata: 7 MB short. Nothing was changed.' > "$UP/log"
+is "update: installer says full"   "$(upd 1 1 1 "install_failed 28 m c"; err)" '["ota_no_flash","7"]'
+is "update: installer failed"      "$(upd 1 1 1 "install_failed 1 m c"; err)" '["c",null]'
+
+FL="$T/fl"; mkdir -p "$FL/out" "$FL/scripts/www/cgi-bin" "$FL/deps" "$FL/www/cgi-bin" "$FL/www/locales-packs/x" "$FL/bin"
+head -c 10240000 /dev/zero > "$FL/out/a"; head -c 9216000 /dev/zero > "$FL/www/a"; head -c 5120000 /dev/zero > "$FL/www/locales-packs/x/p"; head -c 5120000 /dev/zero > "$FL/deps/qmanager_helpers"
+head -c 1024000 /dev/zero > "$FL/deps/qmanager_discord"
+sed -n '/^check_flash_space() {/,/^}/p' scripts/install_rm520n.sh > "$FL/c.sh"
+flash() { bash -c "set -e; error() { echo \"\$1\"; }; df() { echo F; case \$2 in /) echo \"ubi0 1 1 $2 1% /\";; *) echo \"/dev/very/long/name\"; echo \"  126000 1 $1 1% /usrdata\";; esac; }
+DO_FRONTEND=1; DO_BACKEND=1; SRC_FRONTEND='$FL/out'; SRC_SCRIPTS='$FL/scripts'; WWW_ROOT='$FL/www'; SRC_DEPS='$FL/deps'; BIN_DIR='$FL/bin'
+. '$FL/c.sh'; check_flash_space; echo fits"; echo "rc $?"; }
+is "installer: flash enough"       "$(flash 5700 2100)" "fits
+rc 0"
+is "installer: flash short"        "$(flash 4600 2100)" "Not enough free flash on /usrdata: 2 MB short. Nothing was changed.
+rc 28"
+is "installer: root filesystem"    "$(flash 90000 900)" "Not enough free flash on /: 2 MB short. Nothing was changed.
+rc 28"
+cp "$FL/deps/qmanager_discord" "$FL/bin/"
+is "installer: nothing new there"  "$(flash 90000 1100)" "fits
+rc 0"
+is "installer: figures unreadable" "$(flash x y)" "fits
+rc 0"
+is "installer: checked before any change" "$(sed -n '/^preflight() {/,/^}/p' scripts/install_rm520n.sh | grep -oE '^    (check_flash_space|mark_version_pending)$' | tr -d ' ' | tr '\n' ' ')" "check_flash_space mark_version_pending "
+
 printf '%d passed, %d failed\n' "$pass" "$fail"
 [ "$fail" -eq 0 ]

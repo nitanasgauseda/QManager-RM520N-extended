@@ -273,6 +273,8 @@
   "ota_download_failed": "下載失敗。請檢查網路連線和 SIM 卡。",
   "ota_archive_corrupt": "下載的檔案已損毀或不完整。請重新下載。",
   "ota_extract_failed": "無法解壓縮下載的檔案。",
+  "ota_no_memory": "記憶體不足，無法更新：還差 {{mb}} MB。請重新啟動數據機後再試。未做任何變更。",
+  "ota_no_flash": "快閃記憶體空間不足，無法更新：還差 {{mb}} MB。請先釋出空間，例如移除語言套件或 Tailscale。未做任何變更。",
   "ota_install_failed": "安裝程式回報了錯誤。",
   "ota_rollback_failed": "還原上一版本失敗。",
   "ota_no_staged": "找不到已下載的更新。請重新下載。",

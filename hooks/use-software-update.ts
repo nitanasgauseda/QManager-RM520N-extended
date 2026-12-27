@@ -37,6 +37,8 @@ export interface DownloadState {
   size?: string;
   /** An `errors` catalog code on failure; `message` is the worker's English log line. */
   error?: string | null;
+  /** MB missing, with `ota_no_memory` and `ota_no_flash`. */
+  short_mb?: string;
 }
 
 export interface UpdateInfo {
@@ -65,6 +67,8 @@ export interface UpdateStatus {
   version?: string;
   size?: string;
   error?: string | null;
+  /** MB missing, with `ota_no_memory` and `ota_no_flash`. */
+  short_mb?: string;
 }
 
 /** Which operation produced `error`. Seven call sites write one shared string. */
@@ -143,8 +147,8 @@ export function useSoftwareUpdate(): UseSoftwareUpdateReturn {
   // The message is never written without the operation that produced it. A
   // backend code resolves through `errors`; an unknown one falls back to its detail.
   const fail = useCallback(
-    (kind: UpdateErrorKind, detail?: string | null, code?: string | null) => {
-      const message = resolveErrorMessage(tRef.current, code, detail, "").trim();
+    (kind: UpdateErrorKind, detail?: string | null, code?: string | null, shortMb?: string) => {
+      const message = resolveErrorMessage(tRef.current, code, detail, "", { mb: shortMb ?? "?" }).trim();
       setErrorKind(kind);
       setError(message || null);
     },
@@ -194,7 +198,7 @@ export function useSoftwareUpdate(): UseSoftwareUpdateReturn {
           if (pollRef.current) clearInterval(pollRef.current);
           pollRef.current = null;
           setIsDownloading(false);
-          fail("download", json.message, json.error);
+          fail("download", json.message, json.error, json.short_mb);
         }
       } catch {
         // Silently retry on next interval
@@ -257,7 +261,7 @@ export function useSoftwareUpdate(): UseSoftwareUpdateReturn {
           if (pollRef.current) clearInterval(pollRef.current);
           pollRef.current = null;
           setIsUpdating(false);
-          fail("install", json.message, json.error);
+          fail("install", json.message, json.error, json.short_mb);
         }
       } catch {
         // Fetch failed — device is likely rebooting already. Navigate
@@ -476,7 +480,7 @@ export function useSoftwareUpdate(): UseSoftwareUpdateReturn {
           if (pollRef.current) clearInterval(pollRef.current);
           pollRef.current = null;
           setIsUpdating(false);
-          fail("install", json.message, json.error);
+          fail("install", json.message, json.error, json.short_mb);
         }
       } catch {
         // Network blink — if we've already posted install_staged, the device is
