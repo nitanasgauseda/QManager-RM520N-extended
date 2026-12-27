@@ -4,6 +4,8 @@ Every function, improvement and fix of this edition on top of the original QMana
 
 ## ✨ New Features
 
+- **The app speaks for this edition.** The About and Support pages describe QManager Extended and send problems to its own GitHub page; the original project is credited in one line and under **Credits**.
+- **Donations go to this edition.** **Donate** shows BTC, ETH / USDT (ERC-20) and USDT (TRC-20) addresses to copy or scan.
 - **Your own towers on Tower Map.** Import a CSV or JSON list, paste coordinates or a map link, copy the tower number, and see who each position comes from.
 - **Connected tower is labelled** on Tower Map, and the map opens on it again.
 - **Tower Map shows towers right away.** It downloads the database by itself and draws every known tower of your operator, or of all operators, without needing your location first. With a free Unwired Labs key it can also look up a tower the database lacks.

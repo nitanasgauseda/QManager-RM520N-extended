@@ -1492,15 +1492,16 @@
       "title": "致謝",
       "description": "QManager 使用了一些外部服務與開放資料，感謝背後的每一位貢獻者。",
       "roles": {
+        "original": "原版 QManager，並感謝 iamromulan、clndwhr 與 Wutang Clan",
         "apn": "電信業者 APN 預設",
         "logos": "簡訊發送者與監控網站的品牌標誌",
         "icons": "找不到標誌時使用的網站圖示"
       }
     },
     "qmanager": {
-      "title": "關於 QManager",
-      "note": "你好！我是 Rus。QManager 是 QuecManager 的最新一代，採用比前代更新、更可靠的實作方式——同時仍將進階使用者的技術設定與新手適用的簡化介面結合在一起。特別感謝 iamromulan、clndwhr 與 Wutang Clan！",
-      "copyright": "© {{year}} QManager。保留一切權利。",
+      "title": "關於 QManager Extended",
+      "note": "適用於 Quectel RM520N 數據機的 QManager 擴充版：能看清電信業者真正在做什麼的工具、更多隱私保護，以及對數據機的更多控制。它直接在數據機上執行。",
+      "copyright": "以 DrDolomite 的 QManager 為基礎，© 2025–{{year}}。",
       "repository": "GitHub 儲存庫",
       "release_notes": "版本資訊",
       "support": "支持本專案",
@@ -1559,19 +1560,16 @@
   "support": {
     "page": {
       "title": "支援",
-      "description": "回報問題、向社群提問，或聯絡維護者。"
+      "description": "回報問題或向社群提問。"
     },
     "help": {
       "title": "取得協助",
-      "description": "四種途徑，依最常需要的順序排列。",
+      "description": "三種途徑，依最常需要的順序排列。",
       "bug": {
         "label": "回報問題"
       },
       "community": {
         "label": "向社群提問"
-      },
-      "email": {
-        "label": "寄信給維護者"
       },
       "release_notes": {
         "label": "查看版本資訊",
@@ -1583,25 +1581,9 @@
       "description": "Discord 上的 Cellular Modem Talk/Development。",
       "body": "使用者在這裡分享設定、一起排除問題，並討論行動網路話題。掃描或直接開啟邀請連結。",
       "open_invite": "開啟邀請連結",
-      "qr_alt": "QManager Discord 伺服器邀請 QR 碼"
+      "qr_alt": "Discord 伺服器邀請 QR 碼"
     },
     "opens_new_tab": "在新分頁中開啟"
-  },
-  "donate": {
-    "dialog": {
-      "title": "支持本專案",
-      "description": "讓 QManager 繼續走下去。",
-      "body": "你好，我是 Rus。QManager 是我利用業餘時間免費維護的專案。如果它對你有幫助，一點小小的支持意義重大，也讓我能繼續做下去。",
-      "thanks": "謝謝你，你真好。💙"
-    },
-    "links": {
-      "group_label": "贊助管道",
-      "opens_new_tab": "在新分頁中開啟"
-    },
-    "band": {
-      "title": "支持本專案",
-      "body": "QManager 是一個業餘維護、完全免費的專案。如果它對你的裝置有幫助，一點小小的支持就能讓它繼續走下去——無論如何都不會有付費牆。"
-    }
   },
   "not_found": {
     "scene_label": "星空下劈啪作響的營火",
@@ -3315,6 +3297,26 @@
       "channel": "頻道",
       "tac": "區域碼 (TAC)",
       "first_seen": "首次發現"
+    }
+  },
+  "donate": {
+    "dialog": {
+      "title": "支持本專案",
+      "description": "讓 QManager Extended 繼續走下去。",
+      "body": "本版本免費，利用業餘時間製作。如果它對你有幫助，一點加密貨幣贊助能讓它繼續走下去。"
+    },
+    "links": {
+      "group_label": "贊助地址",
+      "copy": "複製地址",
+      "copy_aria": "複製 {{name}} 地址",
+      "copied": "已複製 {{name}} 地址。",
+      "copy_failed": "複製失敗，請手動選取並複製地址。",
+      "qr_alt": "{{name}} 地址的 QR 碼",
+      "network_note": "請只使用地址旁標示的網路轉帳。透過其他網路傳送的幣會遺失。"
+    },
+    "band": {
+      "title": "支持本專案",
+      "body": "本版本免費，利用業餘時間製作。如果它對你有幫助，一點加密貨幣贊助能讓它繼續走下去。"
     }
   }
 }

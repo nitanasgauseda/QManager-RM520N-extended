@@ -23,6 +23,13 @@ const K = "aboutDevice.credits";
  */
 const CREDITED = [
   {
+    id: "original",
+    name: "DrDolomite",
+    url: "https://github.com/dr-dolomite/QManager-RM520N",
+    // Its licence is on the About band; a tag this long would squeeze the row.
+    license: null,
+  },
+  {
     id: "apn",
     name: "LineageOS",
     url: "https://github.com/LineageOS/android_vendor_apn",
@@ -47,7 +54,7 @@ export interface CreditsDialogProps {
   onOpenChange: (open: boolean) => void;
 }
 
-/** The outside services and open data QManager draws on, one link row each. */
+/** The original project, and the outside services and open data QManager draws on, one link row each. */
 export function CreditsDialog({
   open,
   onOpenChange,

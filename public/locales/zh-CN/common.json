@@ -1492,15 +1492,16 @@
       "title": "致谢",
       "description": "QManager 使用了一些外部服务和开放数据，感谢背后的每一位贡献者。",
       "roles": {
+        "original": "原版 QManager，并感谢 iamromulan、clndwhr 和 Wutang Clan",
         "apn": "运营商 APN 预设",
         "logos": "短信发送方和监控站点的品牌标志",
         "icons": "找不到标志时使用的网站图标"
       }
     },
     "qmanager": {
-      "title": "关于 QManager",
-      "note": "你好！我是 Rus。QManager 是 QuecManager 的最新一代，采用了比前代更新、更可靠的实现方式——同时依然把面向高级用户的技术设置与面向新手的简化界面结合在一起。特别感谢 iamromulan、clndwhr 和 Wutang Clan！",
-      "copyright": "© {{year}} QManager。保留所有权利。",
+      "title": "关于 QManager Extended",
+      "note": "面向 Quectel RM520N 调制解调器的 QManager 扩展版：能看清运营商真正在做什么的工具、更多隐私保护，以及对调制解调器的更多控制。它直接运行在调制解调器上。",
+      "copyright": "基于 DrDolomite 的 QManager，© 2025–{{year}}。",
       "repository": "GitHub 仓库",
       "release_notes": "发行说明",
       "support": "支持本项目",
@@ -1559,19 +1560,16 @@
   "support": {
     "page": {
       "title": "支持",
-      "description": "报告缺陷、向社区提问，或联系维护者。"
+      "description": "报告问题或向社区提问。"
     },
     "help": {
       "title": "获取帮助",
-      "description": "四条途径，按最常用的顺序排列。",
+      "description": "三条途径，按最常用的顺序排列。",
       "bug": {
         "label": "报告缺陷"
       },
       "community": {
         "label": "向社区提问"
-      },
-      "email": {
-        "label": "给维护者发邮件"
       },
       "release_notes": {
         "label": "查看发行说明",
@@ -1583,25 +1581,9 @@
       "description": "Discord 上的 Cellular Modem Talk/Development。",
       "body": "用户在这里分享配置、共同排查问题、交流蜂窝网络话题。扫码或直接打开邀请链接。",
       "open_invite": "打开邀请链接",
-      "qr_alt": "QManager Discord 服务器邀请二维码"
+      "qr_alt": "Discord 服务器邀请二维码"
     },
     "opens_new_tab": "在新标签页中打开"
-  },
-  "donate": {
-    "dialog": {
-      "title": "支持本项目",
-      "description": "让 QManager 继续走下去。",
-      "body": "你好，我是 Rus。QManager 是我利用业余时间免费维护的项目。如果它对你有帮助，一点小小的支持意义重大，也让我能继续做下去。",
-      "thanks": "谢谢你，你真好。💙"
-    },
-    "links": {
-      "group_label": "捐赠渠道",
-      "opens_new_tab": "在新标签页中打开"
-    },
-    "band": {
-      "title": "支持本项目",
-      "body": "QManager 是一个业余维护、完全免费的项目。如果它对你的设备有帮助，一点小小的支持就能让它继续走下去——无论如何都不会有付费墙。"
-    }
   },
   "not_found": {
     "scene_label": "星空下噼啪作响的篝火",
@@ -3315,6 +3297,26 @@
       "channel": "信道",
       "tac": "区域码 (TAC)",
       "first_seen": "首次发现"
+    }
+  },
+  "donate": {
+    "dialog": {
+      "title": "支持本项目",
+      "description": "让 QManager Extended 继续走下去。",
+      "body": "本版本免费，利用业余时间制作。如果它对你有帮助，一点加密货币捐赠能让它继续走下去。"
+    },
+    "links": {
+      "group_label": "捐赠地址",
+      "copy": "复制地址",
+      "copy_aria": "复制 {{name}} 地址",
+      "copied": "已复制 {{name}} 地址。",
+      "copy_failed": "复制失败，请手动选择并复制地址。",
+      "qr_alt": "{{name}} 地址的二维码",
+      "network_note": "请只使用地址旁标明的网络转账。通过其他网络发送的币会丢失。"
+    },
+    "band": {
+      "title": "支持本项目",
+      "body": "本版本免费，利用业余时间制作。如果它对你有帮助，一点加密货币捐赠能让它继续走下去。"
     }
   }
 }

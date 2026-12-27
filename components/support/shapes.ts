@@ -104,8 +104,11 @@ export const COMMUNITY = {
   IMAGE: "block size-48",
 } as const;
 
+/** The glyph inside a pill. */
+export const PILL_GLYPH = "size-4";
+
 // -----------------------------------------------------------------------------
-// The donate band and the shared links
+// The donate band and the shared wallet list
 // -----------------------------------------------------------------------------
 
 /**
@@ -124,27 +127,19 @@ export const BAND = {
   BODY: "text-on-surface-variant text-sm leading-relaxed text-pretty",
 } as const;
 
-/** The row the three donation pills sit in. Wraps rather than scrolling. */
-export const DONATE_ACTIONS = "flex flex-wrap items-center gap-2.5";
-
-/** The glyph inside a donation pill. */
-export const PILL_GLYPH = "size-4";
-
-// The one sanctioned raw-hex exception: brand identity on a payment button is
-// functional, and user-affirmed. Dark halves exist because the light fills
-// measure ~1.3:1 on a dark card — invisible.
-
-/** Wise. Dark ground takes Wise's own bright green with its dark ink. */
-export const PILL_WISE =
-  "bg-[#163300] text-white hover:bg-[#1F4A00] dark:bg-[#9FE870] dark:text-[#163300] dark:hover:bg-[#8FD75E]";
-
-/** PayPal. Dark ground takes PayPal Blue rather than the navy wordmark fill. */
-export const PILL_PAYPAL =
-  "bg-[#003087] text-white hover:bg-[#00246B] dark:bg-[#0070BA] dark:text-white dark:hover:bg-[#005B96]";
-
-/** GitHub Sponsors. One value clears both grounds, so there is no pair to make. */
-export const PILL_SPONSOR =
-  "bg-[#BF3989] text-white hover:bg-[#A32F75] dark:hover:bg-[#D14A99]";
+/** The donation addresses: one quiet block per wallet, one QR open at a time. */
+export const WALLET = {
+  LIST: "flex min-w-0 flex-col gap-2",
+  ROW: "flex min-w-0 flex-col gap-2 rounded-field bg-surface-container px-4 py-3",
+  HEAD: "flex flex-wrap items-baseline gap-x-2",
+  COIN: "text-sm font-semibold",
+  NETWORK: "text-on-surface-variant text-xs",
+  /** Shown whole and selectable: the reader must be able to check every character. */
+  ADDRESS: "font-mono text-xs break-all select-all",
+  ACTIONS: "flex flex-wrap items-center gap-2",
+  QR: "mt-1",
+  NOTE: "text-on-surface-variant text-xs leading-relaxed text-pretty",
+} as const;
 
 // -----------------------------------------------------------------------------
 // The Donate dialog
@@ -155,7 +150,7 @@ export const PILL_SPONSOR =
  * responsive max-width, and the min() keeps the mobile inset it provides.
  */
 export const DIALOG = {
-  ROOT: "flex w-full max-w-[min(34rem,calc(100%-2rem))]! flex-col gap-[1.125rem] rounded-card p-[1.625rem]",
+  ROOT: "flex w-full max-w-[min(34rem,calc(100%-2rem))]! max-h-[calc(100dvh-2rem)] overflow-y-auto flex-col gap-[1.125rem] rounded-card p-[1.625rem]",
   /**
    * DialogHeader ships a column and centred text, so both are restated; the right
    * padding reserves the primitive's absolutely-placed close button.

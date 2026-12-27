@@ -2,7 +2,7 @@
 
 import type * as React from "react";
 import Image from "next/image";
-import { BugIcon, ExternalLinkIcon, FileTextIcon, HeartIcon, MailIcon } from "lucide-react";
+import { BugIcon, ExternalLinkIcon, FileTextIcon, HeartIcon } from "lucide-react";
 import { motion } from "motion/react";
 import { useTranslation } from "react-i18next";
 
@@ -51,7 +51,6 @@ const LINKS = {
   DISCORD: "https://discord.iamromulan.dev/",
   /** The server's own name — a proper noun, so it is never translated. */
   DISCORD_NAME: "Cellular Modem Talk/Development",
-  EMAIL: "russel.yasol@gmail.com",
 } as const;
 
 /** lucide carries no brand marks, so Discord stays local inline SVG. */
@@ -76,8 +75,6 @@ interface ActionRowProps {
   dest: string;
   /** True when the destination is an address the machine emits verbatim. */
   mono?: boolean;
-  /** A mailto: opens a client rather than a tab, so it carries no glyph. */
-  external?: boolean;
   newTabLabel: string;
 }
 
@@ -88,16 +85,14 @@ function ActionRow({
   label,
   dest,
   mono = false,
-  external = true,
   newTabLabel,
 }: ActionRowProps): React.JSX.Element {
   return (
     <motion.a
       variants={staggerRowItem}
       href={href}
-      {...(external
-        ? { target: "_blank", rel: "noopener noreferrer" }
-        : undefined)}
+      target="_blank"
+      rel="noopener noreferrer"
       className={cn(ACTION_ROW.ROOT, FOCUS_RING)}
     >
       <span className={ACTION_ROW.DISC} aria-hidden="true">
@@ -112,12 +107,8 @@ function ActionRow({
           {dest}
         </span>
       </span>
-      {external ? (
-        <>
-          <ExternalLinkIcon className={ACTION_ROW.EXT} aria-hidden="true" />
-          <span className="sr-only">{newTabLabel}</span>
-        </>
-      ) : null}
+      <ExternalLinkIcon className={ACTION_ROW.EXT} aria-hidden="true" />
+      <span className="sr-only">{newTabLabel}</span>
     </motion.a>
   );
 }
@@ -170,15 +161,6 @@ export function SupportComponent(): React.JSX.Element {
                   icon={<DiscordIcon className={ACTION_ROW.GLYPH} />}
                   label={t(`${K}.help.community.label`)}
                   dest={LINKS.DISCORD_NAME}
-                  newTabLabel={newTab}
-                />
-                <ActionRow
-                  href={`mailto:${LINKS.EMAIL}`}
-                  icon={<MailIcon className={ACTION_ROW.GLYPH} />}
-                  label={t(`${K}.help.email.label`)}
-                  dest={LINKS.EMAIL}
-                  mono
-                  external={false}
                   newTabLabel={newTab}
                 />
                 <ActionRow
