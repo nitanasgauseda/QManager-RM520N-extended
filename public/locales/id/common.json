@@ -1492,15 +1492,16 @@
       "title": "Kredit",
       "description": "QManager memakai beberapa layanan eksternal dan data terbuka. Terima kasih kepada semua pihak di baliknya.",
       "roles": {
+        "original": "QManager asli, dengan terima kasih kepada iamromulan, clndwhr, dan Wutang Clan",
         "apn": "Preset APN operator",
         "logos": "Logo merek untuk pengirim SMS dan situs yang dipantau",
         "icons": "Ikon situs saat logo tidak ditemukan"
       }
     },
     "qmanager": {
-      "title": "Tentang QManager",
-      "note": "Halo! Rus di sini. QManager adalah iterasi terbaru dari QuecManager, dibangun dengan pendekatan yang lebih baru dan lebih andal dibandingkan pendahulunya — sambil tetap menggabungkan pengaturan teknis untuk pengguna tingkat lanjut dengan antarmuka sederhana bagi yang baru memulai. Terima kasih khusus kepada iamromulan, clndwhr, dan Wutang Clan!",
-      "copyright": "© {{year}} QManager. Seluruh hak cipta dilindungi.",
+      "title": "Tentang QManager Extended",
+      "note": "Edisi QManager yang diperluas untuk modem Quectel RM520N, dengan alat yang menunjukkan apa yang sebenarnya dilakukan operator Anda, privasi lebih baik, dan kendali lebih besar atas modem. Berjalan di modem itu sendiri.",
+      "copyright": "Berdasarkan QManager oleh DrDolomite, © 2025–{{year}}.",
       "repository": "Repositori GitHub",
       "release_notes": "Catatan rilis",
       "support": "Dukung proyek ini",
@@ -1559,49 +1560,20 @@
   "support": {
     "page": {
       "title": "Dukungan",
-      "description": "Laporkan bug, tanya komunitas, atau hubungi pengelola."
+      "description": "Laporkan masalah atau lihat yang baru."
     },
     "help": {
       "title": "Dapatkan bantuan",
-      "description": "Empat jalur, sesuai urutan yang paling sering dibutuhkan.",
+      "description": "Masalah pada edisi ini dilaporkan di halaman GitHub-nya sendiri.",
       "bug": {
         "label": "Laporkan bug"
-      },
-      "community": {
-        "label": "Tanya komunitas"
-      },
-      "email": {
-        "label": "Email pengelola"
       },
       "release_notes": {
         "label": "Baca catatan rilis",
         "dest": "Terbaru: {{version}}"
       }
     },
-    "community": {
-      "title": "Komunitas",
-      "description": "Cellular Modem Talk/Development di Discord.",
-      "body": "Pengguna berbagi konfigurasi, memecahkan masalah bersama, dan membahas jaringan seluler. Pindai atau buka undangannya.",
-      "open_invite": "Buka undangan",
-      "qr_alt": "Kode QR untuk undangan server Discord QManager"
-    },
     "opens_new_tab": "terbuka di tab baru"
-  },
-  "donate": {
-    "dialog": {
-      "title": "Dukung proyek ini",
-      "description": "Bantu QManager terus berjalan.",
-      "body": "Hai, saya Rus. QManager adalah proyek sampingan yang saya kelola secara gratis. Jika bermanfaat bagi Anda, dukungan kecil sangat berarti dan membuat saya terus melanjutkan.",
-      "thanks": "Terima kasih sudah luar biasa. 💙"
-    },
-    "links": {
-      "group_label": "Kanal donasi",
-      "opens_new_tab": "terbuka di tab baru"
-    },
-    "band": {
-      "title": "Dukung proyek ini",
-      "body": "QManager adalah proyek sampingan yang dikelola secara gratis. Jika bermanfaat untuk perangkat Anda, sedikit dukungan membuatnya terus berjalan — dan tidak akan ada fitur berbayar apa pun."
-    }
   },
   "not_found": {
     "scene_label": "Api unggun berderak di bawah langit berbintang",
@@ -3315,6 +3287,26 @@
       "channel": "Kanal",
       "tac": "Kode area (TAC)",
       "first_seen": "Pertama terlihat"
+    }
+  },
+  "donate": {
+    "dialog": {
+      "title": "Dukung proyek ini",
+      "description": "Bantu QManager Extended terus berjalan.",
+      "body": "Edisi ini gratis dan dibuat di waktu luang. Jika bermanfaat, sedikit donasi kripto membantunya terus berjalan."
+    },
+    "links": {
+      "group_label": "Alamat donasi",
+      "copy": "Salin alamat",
+      "copy_aria": "Salin alamat {{name}}",
+      "copied": "Alamat {{name}} disalin.",
+      "copy_failed": "Gagal menyalin. Pilih alamat dan salin secara manual.",
+      "qr_alt": "Kode QR alamat {{name}}",
+      "network_note": "Kirim hanya melalui jaringan yang tertera di samping alamat. Koin yang dikirim lewat jaringan lain akan hilang."
+    },
+    "band": {
+      "title": "Dukung proyek ini",
+      "body": "Edisi ini gratis dan dibuat di waktu luang. Jika bermanfaat, sedikit donasi kripto membantunya terus berjalan."
     }
   }
 }

@@ -51,7 +51,6 @@ export function DonateDialog({
 
         <div className={DIALOG.BODY}>
           <p className={DIALOG.PARAGRAPH}>{t(`${K}.dialog.body`)}</p>
-          <p className={DIALOG.PARAGRAPH}>{t(`${K}.dialog.thanks`)}</p>
         </div>
 
         <DonateLinks />

@@ -20,18 +20,8 @@ export const PAGE_HEAD = {
 } as const;
 
 // -----------------------------------------------------------------------------
-// The peer card row
+// The card
 // -----------------------------------------------------------------------------
-
-/**
- * The Symmetric-Pair lock: the motion cell and the card inside it both take the
- * row height, and each card nominates one region to absorb the slack.
- */
-export const CARD_GRID =
-  "grid grid-cols-1 items-stretch gap-5 *:h-full *:*:data-[slot=card]:h-full @3xl/main:grid-cols-2";
-
-/** One grid cell. Each card cascades on its own step, so it needs a wrapper. */
-export const CARD_CELL = "flex min-w-0 flex-col";
 
 /**
  * A peer card, not the anchor. The important marker is load-bearing: tailwind-merge
@@ -42,9 +32,6 @@ export const CARD_SHELL =
 
 /** Card padding: 28px, matching every sibling surface. */
 export const CARD_PAD = "px-7";
-
-/** The content box that fills a height-locked cell. */
-export const CARD_BODY = "flex min-h-0 flex-1 flex-col";
 
 /**
  * CardTitle takes its size from the call site; unsized it inherits 16px and
@@ -66,8 +53,8 @@ export const FOCUS_RING =
 // Get help — the action rows
 // -----------------------------------------------------------------------------
 
-/** The list of action rows. It is the left card's slack absorber. */
-export const ACTION_LIST = "flex min-h-0 flex-1 flex-col gap-2";
+/** The list of action rows: side by side once the card is wide enough for two. */
+export const ACTION_LIST = "grid grid-cols-1 gap-2 @2xl/card:grid-cols-2";
 
 /**
  * One 64px action row — a floor, not a pin, so a longer translation cannot clip.
@@ -88,24 +75,11 @@ export const ACTION_ROW = {
   EXT: "text-on-surface-variant size-4 shrink-0",
 } as const;
 
-// -----------------------------------------------------------------------------
-// Community
-// -----------------------------------------------------------------------------
-
-export const COMMUNITY = {
-  /** The right card's slack absorber, centring the QR in whatever height it gets. */
-  BODY: "flex min-h-0 flex-1 flex-col items-center justify-center gap-4",
-  COPY: "text-on-surface-variant max-w-[38ch] text-center text-sm leading-relaxed text-pretty",
-  /**
-   * Functional white, not a theme miss: the QR's black modules need a true-white
-   * quiet zone in both themes, or the code is unscannable in dark mode.
-   */
-  PLATE: "w-max rounded-tile bg-white p-3",
-  IMAGE: "block size-48",
-} as const;
+/** The glyph inside a pill. */
+export const PILL_GLYPH = "size-4";
 
 // -----------------------------------------------------------------------------
-// The donate band and the shared links
+// The donate band and the shared wallet list
 // -----------------------------------------------------------------------------
 
 /**
@@ -124,27 +98,24 @@ export const BAND = {
   BODY: "text-on-surface-variant text-sm leading-relaxed text-pretty",
 } as const;
 
-/** The row the three donation pills sit in. Wraps rather than scrolling. */
-export const DONATE_ACTIONS = "flex flex-wrap items-center gap-2.5";
-
-/** The glyph inside a donation pill. */
-export const PILL_GLYPH = "size-4";
-
-// The one sanctioned raw-hex exception: brand identity on a payment button is
-// functional, and user-affirmed. Dark halves exist because the light fills
-// measure ~1.3:1 on a dark card — invisible.
-
-/** Wise. Dark ground takes Wise's own bright green with its dark ink. */
-export const PILL_WISE =
-  "bg-[#163300] text-white hover:bg-[#1F4A00] dark:bg-[#9FE870] dark:text-[#163300] dark:hover:bg-[#8FD75E]";
-
-/** PayPal. Dark ground takes PayPal Blue rather than the navy wordmark fill. */
-export const PILL_PAYPAL =
-  "bg-[#003087] text-white hover:bg-[#00246B] dark:bg-[#0070BA] dark:text-white dark:hover:bg-[#005B96]";
-
-/** GitHub Sponsors. One value clears both grounds, so there is no pair to make. */
-export const PILL_SPONSOR =
-  "bg-[#BF3989] text-white hover:bg-[#A32F75] dark:hover:bg-[#D14A99]";
+/** The donation addresses: one quiet block per wallet, one QR open at a time. */
+export const WALLET = {
+  LIST: "flex min-w-0 flex-col gap-2",
+  ROW: "flex min-w-0 flex-col gap-2 rounded-field bg-surface-container px-4 py-3",
+  HEAD: "flex flex-wrap items-baseline gap-x-2",
+  COIN: "text-sm font-semibold",
+  NETWORK: "text-on-surface-variant text-xs",
+  /** Shown whole and selectable: the reader must be able to check every character. */
+  ADDRESS: "font-mono text-xs break-all select-all",
+  ACTIONS: "flex flex-wrap items-center gap-2",
+  /**
+   * Functional white, not a theme miss: the QR's black modules need a true-white
+   * quiet zone in both themes, or the code is unscannable in dark mode.
+   */
+  QR_PLATE: "mt-1 w-max rounded-tile bg-white p-3",
+  QR_IMAGE: "block size-48",
+  NOTE: "text-on-surface-variant text-xs leading-relaxed text-pretty",
+} as const;
 
 // -----------------------------------------------------------------------------
 // The Donate dialog
@@ -155,7 +126,7 @@ export const PILL_SPONSOR =
  * responsive max-width, and the min() keeps the mobile inset it provides.
  */
 export const DIALOG = {
-  ROOT: "flex w-full max-w-[min(34rem,calc(100%-2rem))]! flex-col gap-[1.125rem] rounded-card p-[1.625rem]",
+  ROOT: "flex w-full max-w-[min(34rem,calc(100%-2rem))]! max-h-[calc(100dvh-2rem)] overflow-y-auto flex-col gap-[1.125rem] rounded-card p-[1.625rem]",
   /**
    * DialogHeader ships a column and centred text, so both are restated; the right
    * padding reserves the primitive's absolutely-placed close button.

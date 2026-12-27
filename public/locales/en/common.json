@@ -1492,15 +1492,16 @@
       "title": "Credits",
       "description": "QManager leans on a few outside services and open data. Thank you to everyone behind them.",
       "roles": {
+        "original": "The original QManager, with thanks to iamromulan, clndwhr and Wutang Clan",
         "apn": "Carrier APN presets",
         "logos": "Brand logos for SMS senders and monitored sites",
         "icons": "Website icons when no logo is found"
       }
     },
     "qmanager": {
-      "title": "About QManager",
-      "note": "Hey there! Rus here. QManager is the latest iteration of QuecManager, built with a newer and more reliable approach compared to its predecessor — while still combining technical settings for advanced users with a simplified UI for those just getting started. Special thanks to iamromulan, clndwhr, and Wutang Clan!",
-      "copyright": "© {{year}} QManager. All rights reserved.",
+      "title": "About QManager Extended",
+      "note": "An extended edition of QManager for Quectel RM520N modems, with tools that show what your operator really does, more privacy and more control over the modem. It runs on the modem itself.",
+      "copyright": "Based on QManager by DrDolomite, © 2025–{{year}}.",
       "repository": "GitHub repository",
       "release_notes": "Release notes",
       "support": "Support the project",
@@ -1559,49 +1560,20 @@
   "support": {
     "page": {
       "title": "Support",
-      "description": "Report a bug, ask the community, or reach the maintainer."
+      "description": "Report a problem or see what's new."
     },
     "help": {
       "title": "Get help",
-      "description": "Four routes, in the order most people need them.",
+      "description": "Problems with this edition go to its own GitHub page.",
       "bug": {
         "label": "Report a bug"
-      },
-      "community": {
-        "label": "Ask the community"
-      },
-      "email": {
-        "label": "Email the maintainer"
       },
       "release_notes": {
         "label": "Read the release notes",
         "dest": "Latest: {{version}}"
       }
     },
-    "community": {
-      "title": "Community",
-      "description": "Cellular Modem Talk/Development on Discord.",
-      "body": "Users share configurations, troubleshoot together, and talk cellular networking. Scan or open the invite.",
-      "open_invite": "Open the invite",
-      "qr_alt": "QR code for the QManager Discord server invite"
-    },
     "opens_new_tab": "opens in a new tab"
-  },
-  "donate": {
-    "dialog": {
-      "title": "Support the project",
-      "description": "Keep QManager going.",
-      "body": "Hi, I’m Rus. QManager is a side project I maintain for free. If you’ve found it useful, a small tip means a lot and keeps me going.",
-      "thanks": "Thanks for being awesome. 💙"
-    },
-    "links": {
-      "group_label": "Donation channels",
-      "opens_new_tab": "opens in a new tab"
-    },
-    "band": {
-      "title": "Support the project",
-      "body": "QManager is a side project, maintained for free. If it has been useful on your setup, a tip keeps it going — and there is no paywall coming either way."
-    }
   },
   "not_found": {
     "scene_label": "A campfire crackling under a starry night sky",
@@ -3315,6 +3287,26 @@
       "channel": "Channel",
       "tac": "Area code (TAC)",
       "first_seen": "First seen"
+    }
+  },
+  "donate": {
+    "dialog": {
+      "title": "Support the project",
+      "description": "Keep QManager Extended going.",
+      "body": "This edition is free and made in spare time. If it has been useful, a small crypto tip helps keep it going."
+    },
+    "links": {
+      "group_label": "Donation addresses",
+      "copy": "Copy address",
+      "copy_aria": "Copy the {{name}} address",
+      "copied": "{{name}} address copied.",
+      "copy_failed": "Couldn't copy. Select the address and copy it by hand.",
+      "qr_alt": "QR code of the {{name}} address",
+      "network_note": "Send only over the network shown beside the address. Coins sent over another network are lost."
+    },
+    "band": {
+      "title": "Support the project",
+      "body": "This edition is free and made in spare time. If it has been useful, a small crypto tip helps keep it going."
     }
   }
 }

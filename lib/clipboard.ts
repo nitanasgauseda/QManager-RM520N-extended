@@ -32,11 +32,18 @@ export async function copyText(text: string): Promise<boolean> {
     textarea.style.position = "fixed";
     textarea.style.opacity = "0";
     textarea.style.pointerEvents = "none";
-    document.body.appendChild(textarea);
-    textarea.focus();
+    // A modal dialog pulls focus back from anything outside it, which would leave
+    // nothing selected to copy, so the textarea joins the dialog that asked.
+    const previous = document.activeElement as HTMLElement | null;
+    const host =
+      previous?.closest("[role='dialog'], [role='alertdialog']") ??
+      document.body;
+    host.appendChild(textarea);
+    textarea.focus({ preventScroll: true });
     textarea.select();
     const ok = document.execCommand("copy");
-    document.body.removeChild(textarea);
+    textarea.remove();
+    previous?.focus?.({ preventScroll: true });
     return ok;
   } catch {
     return false;

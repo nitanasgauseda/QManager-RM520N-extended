@@ -1492,15 +1492,16 @@
       "title": "Crédits",
       "description": "QManager s'appuie sur quelques services externes et données ouvertes. Merci à toutes les personnes qui les font vivre.",
       "roles": {
+        "original": "Le QManager original, avec des remerciements à iamromulan, clndwhr et Wutang Clan",
         "apn": "Préréglages APN des opérateurs",
         "logos": "Logos de marque pour les expéditeurs de SMS et les sites surveillés",
         "icons": "Icônes de sites web lorsqu'aucun logo n'est trouvé"
       }
     },
     "qmanager": {
-      "title": "À propos de QManager",
-      "note": "Bonjour ! Ici Rus. QManager est la dernière itération de QuecManager, conçue avec une approche plus récente et plus fiable que son prédécesseur — tout en combinant des réglages techniques pour les utilisateurs avancés et une interface simplifiée pour les débutants. Un merci tout particulier à iamromulan, clndwhr et Wutang Clan !",
-      "copyright": "© {{year}} QManager. Tous droits réservés.",
+      "title": "À propos de QManager Extended",
+      "note": "Édition étendue de QManager pour les modems Quectel RM520N, avec des outils qui montrent ce que fait vraiment votre opérateur, plus de confidentialité et plus de contrôle sur le modem. Elle fonctionne sur le modem lui-même.",
+      "copyright": "Basé sur QManager de DrDolomite, © 2025–{{year}}.",
       "repository": "Dépôt GitHub",
       "release_notes": "Notes de version",
       "support": "Soutenir le projet",
@@ -1559,49 +1560,20 @@
   "support": {
     "page": {
       "title": "Assistance",
-      "description": "Signalez un bug, interrogez la communauté ou contactez le mainteneur."
+      "description": "Signalez un problème ou consultez les nouveautés."
     },
     "help": {
       "title": "Obtenir de l'aide",
-      "description": "Quatre voies, dans l'ordre où la plupart des gens en ont besoin.",
+      "description": "Les problèmes de cette édition se signalent sur sa propre page GitHub.",
       "bug": {
         "label": "Signaler un bug"
-      },
-      "community": {
-        "label": "Demander à la communauté"
-      },
-      "email": {
-        "label": "Écrire au mainteneur"
       },
       "release_notes": {
         "label": "Lire les notes de version",
         "dest": "Dernière : {{version}}"
       }
     },
-    "community": {
-      "title": "Communauté",
-      "description": "Cellular Modem Talk/Development sur Discord.",
-      "body": "Les utilisateurs partagent leurs configurations, dépannent ensemble et parlent de réseaux cellulaires. Scannez ou ouvrez l'invitation.",
-      "open_invite": "Ouvrir l'invitation",
-      "qr_alt": "QR code de l'invitation au serveur Discord de QManager"
-    },
     "opens_new_tab": "s'ouvre dans un nouvel onglet"
-  },
-  "donate": {
-    "dialog": {
-      "title": "Soutenir le projet",
-      "description": "Aidez QManager à continuer.",
-      "body": "Bonjour, je suis Rus. QManager est un projet personnel que je maintiens gratuitement. Si vous l'avez trouvé utile, un petit pourboire compte beaucoup et me motive à continuer.",
-      "thanks": "Merci d'être génial. 💙"
-    },
-    "links": {
-      "group_label": "Canaux de don",
-      "opens_new_tab": "s'ouvre dans un nouvel onglet"
-    },
-    "band": {
-      "title": "Soutenir le projet",
-      "body": "QManager est un projet personnel, maintenu gratuitement. S'il vous a été utile, un pourboire le fait vivre — et aucun accès payant n'est prévu, quoi qu'il arrive."
-    }
   },
   "not_found": {
     "scene_label": "Un feu de camp qui crépite sous un ciel étoilé",
@@ -3315,6 +3287,26 @@
       "channel": "Canal",
       "tac": "Code de zone (TAC)",
       "first_seen": "Vue pour la première fois"
+    }
+  },
+  "donate": {
+    "dialog": {
+      "title": "Soutenir le projet",
+      "description": "Aidez QManager Extended à continuer.",
+      "body": "Cette édition est gratuite et développée sur du temps libre. Si elle vous a été utile, un petit don en crypto l'aide à continuer."
+    },
+    "links": {
+      "group_label": "Adresses de don",
+      "copy": "Copier l'adresse",
+      "copy_aria": "Copier l'adresse {{name}}",
+      "copied": "Adresse {{name}} copiée.",
+      "copy_failed": "Copie impossible. Sélectionnez l'adresse et copiez-la à la main.",
+      "qr_alt": "QR code de l'adresse {{name}}",
+      "network_note": "Envoyez uniquement sur le réseau indiqué à côté de l'adresse. Les fonds envoyés sur un autre réseau sont perdus."
+    },
+    "band": {
+      "title": "Soutenir le projet",
+      "body": "Cette édition est gratuite et développée sur du temps libre. Si elle vous a été utile, un petit don en crypto l'aide à continuer."
     }
   }
 }

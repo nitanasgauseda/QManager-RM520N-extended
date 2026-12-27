@@ -92,6 +92,7 @@ Every function, improvement and fix of this edition on top of the original QMana
 
 ## 🐛 Fixes
 
+- **Copy buttons in pop-up windows** work over plain HTTP; they reported success and copied nothing.
 - **Check on CellMapper** no longer carries your home position when the tower's place is unknown.
 - **Roaming:** Tower Map, Cell Guard and the operator's view of your location use the network that serves you, not the SIM's own.
 - **Operator Report** lists its changes and restarts; on the modem that list was always empty.

@@ -150,7 +150,7 @@ This file is the **router**. One row per reference doc, and each row lists only 
 
 | Doc | Triggers | Scope |
 | --- | --- | --- |
-| [about-support.md](about-support.md) | `/about-device`, `/support`, `hooks/use-about-device.ts`, `components/about-device/**`, `components/support/**`, `device/about.sh` and its `/tmp/qmanager_public_ip` cache, `donate-links.tsx`, `PILL_WISE` / `PILL_PAYPAL` / `PILL_SPONSOR` | RM520N |
+| [about-support.md](about-support.md) | `/about-device`, `/support`, `hooks/use-about-device.ts`, `components/about-device/**`, `components/support/**`, `device/about.sh` and its `/tmp/qmanager_public_ip` cache, `donate-links.tsx` (donation wallets), `public/donate/` | RM520N |
 | [change-workflow.md](change-workflow.md) | Any code change: validation layers and gates, close-out checks (tiers and review come from the runbooks the root `AGENTS.md` names; what raises a task to large is under "Risky here" in this edition's `AGENTS.md`) | Both |
 | [i18n.md](i18n.md) | Any user-visible string — `public/locales/**`, `lib/i18n/`, `bun run i18n:check`, `bun run lang`, a namespace, a language pack, any of the picker surfaces | RM520N |
 | [onboarding.md](onboarding.md) | The `/setup` route, `components/onboarding/**`, `postStep` / `stepFailureMessage`, `setupPassword()`, `setup_required` from `auth/check.sh`, `ssh_synced`, the `onboarding` namespace | RM520N |

@@ -1,5 +1,11 @@
 # About Device, Support & Donate
 
+> **Changed in eu.18.** The pages speak for this edition. `aboutDevice.qmanager.note` describes it, one line credits
+> DrDolomite (the licence asks for the copyright notice), and the Credits dialog links the original project and the
+> people it thanked. "Email the maintainer" is gone, because it sent this edition's problems to the original author, and so
+> are the Discord row, card and QR, which led to the original project's server.
+> Donations go to this edition's maintainer: see **Donation wallets**.
+
 The design-language adoption pass for `/about-device`, `/support` and the Donate dialog,
 landed 2026-09-07. Three surfaces that had never migrated: no `shapes.ts`, no page cascade,
 hairline table rows, retired inks, and **zero** translated strings between them.
@@ -10,39 +16,29 @@ Two families, two shape modules, one shared donate component:
 | --- | --- |
 | `components/about-device/shapes.ts` | All geometry and tone for `/about-device` |
 | `components/about-device/derive.ts` | `aboutView()`, the internet-tone derivation, the row builders |
-| `components/support/shapes.ts` | All geometry and tone for `/support` **and** the dialog, incl. the brand pills |
-| `components/support/donate-links.tsx` | The three channels, rendered by the band **and** the dialog |
+| `components/support/shapes.ts` | All geometry and tone for `/support` **and** the dialog, incl. `WALLET` |
+| `components/support/donate-links.tsx` | The wallet list, rendered by the band **and** the dialog |
 
 Geometry is restated per family. Neither imports from `components/cellular/**`.
 
 ---
 
-## The brand-colour exception
+## Donation wallets
 
-`PILL_WISE` / `PILL_PAYPAL` / `PILL_SPONSOR` in `components/support/shapes.ts` are the only
-sanctioned raw hex in either family. On a payment button, brand recognition is functional and
-outranks the token-purity rule — **user decision, 2026-09-07**, taken against a proposal to
-replace them with system tonal pills.
+`WALLETS` in `donate-links.tsx` holds three addresses: BTC, ETH / USDT on Ethereum (ERC-20), and USDT on Tron (TRC-20).
+They are the owner's, taken from the README of his TriumphDiag repository on 2026-12-27. The Wise, PayPal and GitHub
+Sponsors buttons, and their brand-colour pills, collected for the original author and were removed on the owner's request.
 
-**Each is a light/dark pair, and the dark half is not optional.** The shipped fills were
-invisible on a dark card. Measured against `--card`, where SC 1.4.11 asks 3:1 for a component
-boundary and 4.5:1 for the label:
+⚠️ **A payment cannot be undone, so change an address and its QR together.** `public/donate/<id>.svg` encodes the plain
+address and nothing else. To change one:
 
-| Channel | Light fill / ink | Dark fill / ink |
-| --- | --- | --- |
-| Wise | `#163300` + white — 13.93 / 13.93 | `#163300` measured **1.30:1**. Ships `#9FE870` + `#163300` — 12.32 / 9.45 |
-| PayPal | `#003087` + white — 11.85 / 11.85 | `#003087` measured **1.53:1**. Ships `#0070BA` + white — 3.48 / 5.22 |
-| GitHub Sponsors | `#BF3989` + white — 5.05 / 5.05 | `#BF3989` + white — 3.60 / 5.05 (one value both grounds) |
+1. Check the address's own checksum (bech32 for `bc1…`, EIP-55 capitals for `0x…`, base58check for `T…`).
+2. Make the QR: `python3 -c "import segno; segno.make('<address>', error='m', micro=False).save('public/donate/<id>.svg', border=2, light='#fff', omitsize=True)"`.
+3. Open `/support`, show the QR and read it with a scanner. It must equal the text above it.
 
-Both replacements are the brands' own dark-ground colours, so nothing about the identity is
-invented. The pair shape is what `destructive` already does — its dark fill is deliberately a
-*light* one. **Verified in the rendered DOM in both themes**, not from the class strings.
-
-⚠️ Only review upholds this. A future token sweep that treats the hex as drift and "fixes" it
-to a role colour discards a user decision; one that keeps the light half and drops the dark
-half reintroduces a 1.30:1 button.
-
-**No Ko-fi.** `KofiIcon` was 25 lines of dead SVG and is deleted, not parked. Three channels.
+The address is shown whole, never truncated, so a donor can compare every character. Copying goes through `copyText`,
+which puts its textarea inside the open dialog: a modal pulls focus back from anything outside it, and over plain HTTP
+the copy would then take nothing.
 
 ---
 
@@ -117,11 +113,8 @@ not.
 nobody reads them as the `local-network/ethernet` composition.
 
 **Several strings are constants, not keys**, because they are proper nouns or addresses:
-`LINKS.DISCORD_NAME` ("Cellular Modem Talk/Development"), `LICENSE` ("MIT + Commons Clause"),
-the repo URLs, and the three channel names in `donate-links.tsx` — "Wise", "PayPal",
-"GitHub Sponsors". The Discord name was briefly a key, and `i18n:check` correctly flagged it as
-identical in all five locales; the allowlist was the wrong fix, since suppressing "Cellular",
-"Modem" and "Development" globally is what that file's own readme forbids.
+`LICENSE` ("MIT + Commons Clause"),
+the repo URLs, and the coin and network names in `donate-links.tsx`.
 
 **The repo slug is this fork's, `nitanasgauseda/QManager-RM520N-extended`**, matching `system/update.sh`'s
 `GITHUB_REPO`. The approved mock carried `dr-dolomite/QManager`, which 404s.
