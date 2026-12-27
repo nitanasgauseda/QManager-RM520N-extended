@@ -8,7 +8,7 @@
 
 | Item | Value |
 |------|-------|
-| Forwarder | `dnsguard/` (Go, standard library only) → `/usrdata/qmanager/bin/qmanager_dnsguard`, built by `build-dnsguard.sh` |
+| Forwarder | `helpers/dnsguard/` (Go, standard library only) → `/usrdata/qmanager/bin/qmanager_dnsguard`, a link to `qmanager_helpers`, built by `build-helpers.sh` (see [go-helpers.md](go-helpers.md)) |
 | Unit | `qmanager-dnsguard.service` (gated, `MemoryLimit=48M`, `Restart=always`) |
 | Listen | `127.0.0.1:5335` and `<LAN IPv4 of bridge0>:5335`, UDP + TCP, bound per address (status `listening`); chain `QMANAGER_DNS` in `filter` drops `-i rmnet+` to 5335 |
 | Redirect | `nat` chain `QMANAGER_DNS` (`-p udp/tcp --dport 53 -j DNAT --to-destination <LAN IPv4 of bridge0>:5335`), hooked `PREROUTING -i bridge0` at position 1. IPv4 only; added only once `listening` holds the LAN address |

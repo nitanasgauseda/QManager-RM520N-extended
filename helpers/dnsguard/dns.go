@@ -1,4 +1,4 @@
-package main
+package dnsguard
 
 import (
 	"encoding/binary"

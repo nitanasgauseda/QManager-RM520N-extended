@@ -12,10 +12,10 @@ crate (each MIT License or Apache License, Version 2.0, at your option); all
 are redistributed in binary form under those terms.
 
 --------------------------------------------------------------------------------
-qmanager_dnsguard (built from dnsguard/)
+qmanager_helpers (built from helpers/)
 --------------------------------------------------------------------------------
 Embeds the Mozilla CA certificate bundle as packaged by certifi
-<https://github.com/certifi/python-certifi> (dnsguard/cacert.pem), licensed under
+<https://github.com/certifi/python-certifi> (helpers/dnsguard/cacert.pem), licensed under
 the Mozilla Public License 2.0 <https://www.mozilla.org/MPL/2.0/>.
 
 --------------------------------------------------------------------------------

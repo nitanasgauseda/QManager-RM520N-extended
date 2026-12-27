@@ -951,32 +951,53 @@ install_bundled_binaries() {
     # Ad blocking was removed from DNS Privacy; its downloaded lists are dead weight on /usrdata.
     rm -rf /usrdata/qmanager/dnsguard 2>/dev/null
 
-    # --- qmanager_dnsguard (DNS Privacy forwarder) ----------------------------
-    # Lives on /usrdata, not the rootfs: root-owned 0755 like tpws, since a root unit execs it.
-    if [ -f "$SRC_DEPS/qmanager_dnsguard" ]; then
-        install -d -o root -g root -m 0755 /usrdata/qmanager/bin
-        if [ -x /usrdata/qmanager/bin/qmanager_dnsguard ] && cmp -s "$SRC_DEPS/qmanager_dnsguard" /usrdata/qmanager/bin/qmanager_dnsguard; then
-            info "qmanager_dnsguard already current"
-        else
-            install_file "$SRC_DEPS/qmanager_dnsguard" /usrdata/qmanager/bin/qmanager_dnsguard 755 \
-                && info "qmanager_dnsguard installed to /usrdata/qmanager/bin" \
-                || warn "Failed to install qmanager_dnsguard"
-            # A running forwarder keeps the old binary until restarted.
-            if systemctl is-active qmanager-dnsguard >/dev/null 2>&1; then
-                systemctl restart qmanager-dnsguard 2>/dev/null || true
-            fi
-        fi
+    install_go_helpers || true
+}
+
+# qmanager_helpers: the DNS Privacy forwarder, the eSIM bridge and the carrier NAT program in one file, each started
+# through a link of its own name; and qmanager_lpac (lpac v2.3.0, AGPL, see dependencies/NOTICE). They live on /usrdata,
+# not the rootfs, root-owned 0755 like tpws, since root units exec them.
+#
+# Up to v0.1.20-eu.16 the three were files of their own. Each is replaced by its link only after the new file has run
+# here once, so a copy that failed (full flash, damaged file) leaves the old programs as they were. An older version
+# installed over this one puts its own files in place of the links.
+install_go_helpers() {
+    local d=/usrdata/qmanager/bin new=/usrdata/qmanager/bin/.qmanager_helpers.new name swapped=0
+    install -d -o root -g root -m 0755 "$d" || { warn "Could not create $d"; return 0; }
+    rm -f "$new" "$d"/.*.link
+
+    if [ -f "$SRC_DEPS/qmanager_lpac" ] && ! cmp -s "$SRC_DEPS/qmanager_lpac" "$d/qmanager_lpac" 2>/dev/null; then
+        install_file "$SRC_DEPS/qmanager_lpac" "$d/qmanager_lpac" 755 \
+            && info "qmanager_lpac installed to $d" \
+            || warn "Failed to install qmanager_lpac"
     fi
-    # --- eSIM: qmanager_esim (bridge) + qmanager_lpac (lpac v2.3.0, AGPL, see dependencies/NOTICE)
-    # and qmanager_cgnat_bin (carrier NAT test and port keeper).
-    for _eb in qmanager_esim qmanager_lpac qmanager_cgnat_bin; do
-        [ -f "$SRC_DEPS/$_eb" ] || continue
-        install -d -o root -g root -m 0755 /usrdata/qmanager/bin
-        cmp -s "$SRC_DEPS/$_eb" "/usrdata/qmanager/bin/$_eb" 2>/dev/null && continue
-        install_file "$SRC_DEPS/$_eb" "/usrdata/qmanager/bin/$_eb" 755 \
-            && info "$_eb installed to /usrdata/qmanager/bin" \
-            || warn "Failed to install $_eb"
+
+    [ -f "$SRC_DEPS/qmanager_helpers" ] || return 0
+    if cmp -s "$SRC_DEPS/qmanager_helpers" "$d/qmanager_helpers" 2>/dev/null && [ -x "$d/qmanager_helpers" ]; then
+        info "qmanager_helpers already current"
+    elif cp "$SRC_DEPS/qmanager_helpers" "$new" && chmod 755 "$new" \
+        && [ "$("$new" check 2>/dev/null)" = "ok" ] && mv -f "$new" "$d/qmanager_helpers"; then
+        info "qmanager_helpers installed to $d"
+        swapped=1
+    else
+        rm -f "$new"
+        warn "Failed to install qmanager_helpers (DNS Privacy, eSIM and the carrier NAT test keep their earlier version, if any)"
+        return 0
+    fi
+    for name in qmanager_dnsguard qmanager_esim qmanager_cgnat_bin; do
+        [ "$(readlink "$d/$name" 2>/dev/null)" = "qmanager_helpers" ] && continue
+        if ln -s qmanager_helpers "$d/.$name.link" && mv -f "$d/.$name.link" "$d/$name"; then
+            swapped=1
+        else
+            rm -f "$d/.$name.link"
+            warn "Could not link $d/$name"
+        fi
     done
+    # A running forwarder keeps the old file, and its space on flash, until restarted.
+    if [ "$swapped" = "1" ] && systemctl is-active qmanager-dnsguard >/dev/null 2>&1; then
+        systemctl restart qmanager-dnsguard 2>/dev/null || true
+    fi
+    return 0
 }
 
 

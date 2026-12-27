@@ -1,0 +1,45 @@
+# Tests and builds qmanager_helpers with the Go version of the release, and packs the archive without publishing it.
+name: Go helpers
+
+on:
+  push:
+    branches:
+      - eu-edition
+    paths:
+      - helpers/**
+      - build.sh
+      - build-helpers.sh
+      - scripts/install_rm520n.sh
+      - .github/workflows/helpers.yml
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  helpers:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-go@v5
+        with:
+          go-version: "1.22"
+          cache: false
+      - run: sudo apt-get update -qq && sudo apt-get install -y -qq qemu-user-static busybox
+      - name: Package (placeholder web UI)
+        run: |
+          mkdir -p out && echo test > out/index.html
+          bash build.sh
+      - run: cd helpers && go vet ./... && go test ./...
+      - name: The packed program runs on ARM under each name
+        run: |
+          mkdir ../p && tar xzf qmanager-build/qmanager.tar.gz -C ../p && cd ../p/qmanager_install/dependencies
+          ls -l
+          test ! -e qmanager_esim && test ! -e qmanager_dnsguard && test ! -e qmanager_cgnat_bin
+          file qmanager_helpers | grep -q 'ARM, EABI5.*statically linked'
+          test "$(qemu-arm-static ./qmanager_helpers check)" = ok
+          for n in esim dnsguard cgnat_bin; do ln -s qmanager_helpers qmanager_$n; done
+          qemu-arm-static ./qmanager_esim | grep -q invalid_action
+          qemu-arm-static ./qmanager_cgnat_bin 2>&1 | grep -q 'usage: test|hold'
+          qemu-arm-static ./qmanager_dnsguard -help 2>&1 | grep -q reload-flag
+      - run: bash tests/regression.sh

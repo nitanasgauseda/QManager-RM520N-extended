@@ -7,7 +7,7 @@
 | Card | `/system-settings/remote-access`, `cgnat-card.tsx`, hook `use-cgnat.ts` |
 | CGI | `network/cgnat.sh` — GET state; POST `test`, `stop_test`, `save` |
 | Root helper | `/usr/bin/qmanager_cgnat` — `test`, `stop-test`, `apply`, `stop`, `halt` (update: stops but stays enabled); internal `rules`, `rules-off`, `rules-check` |
-| Program | `/usrdata/qmanager/bin/qmanager_cgnat_bin` (Go, `cgnat/`, built by `build-cgnat.sh`) — `test`, `hold` |
+| Program | `/usrdata/qmanager/bin/qmanager_cgnat_bin` (Go, `helpers/cgnat/`, a link to `qmanager_helpers`, see [go-helpers.md](go-helpers.md)) — `test`, `hold` |
 | Poller | `cgnat_tick` in `usr/lib/qmanager/cgnat.sh`: starts the keeper after a boot or crash, reports a new address |
 | Config | `/etc/qmanager/cgnat.json` `{enabled, proto, port, target_ip, target_port}`; flag `/etc/qmanager/cgnat_on`; last address `/etc/qmanager/cgnat_last`. Not in backups |
 | Runtime | `/run/qmanager_cgnat/` (root): `test.pid`, `hold.pid`, `mode`, `port`; `state/` (www-data): `test.json`, `hold.json`. Lock `/run/qmanager_cgnat.lock` |

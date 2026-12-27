@@ -1,7 +1,7 @@
 // qmanager_dnsguard — local DNS forwarder for QManager's DNS Privacy page.
 // LAN DNS (port 53 on bridge0) is redirected here by an iptables nat rule and sent to an
 // encrypted resolver (DNS over TLS) or the carrier's DNS. See docs/reference/dns-privacy.md.
-package main
+package dnsguard
 
 import (
 	"context"
@@ -409,7 +409,8 @@ func takeFlag(path string) bool {
 	return true
 }
 
-func main() {
+// Main runs the program; helpers/main.go calls it for its name.
+func Main() {
 	cfgPath := flag.String("config", "/etc/qmanager/dnsguard.json", "settings file")
 	listen := flag.String("listen", "127.0.0.1:5335,lan:5335", "addresses to listen on; lan:PORT is the private IPv4 of -lan-if")
 	localDNS := flag.String("local-dns", "auto", "dnsmasq for LAN host names: host:port, auto (private IPv4 of -lan-if) or off")

@@ -5,7 +5,7 @@
 //
 // Started as root by /usr/bin/qmanager_cgnat; -uid/-gid drop the rights before any network use.
 // See docs/reference/cgnat.md.
-package main
+package cgnat
 
 import (
 	"context"
@@ -51,7 +51,8 @@ func fail(msg string) {
 	os.Exit(2)
 }
 
-func main() {
+// Main runs the program; helpers/main.go calls it for its name.
+func Main() {
 	if len(os.Args) < 2 {
 		fail("usage: test|hold")
 	}

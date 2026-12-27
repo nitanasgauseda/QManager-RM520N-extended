@@ -1,6 +1,6 @@
 // qmanager_esim — runs lpac (stdio drivers) for QManager: APDUs go to the SIM through qcmd
 // (AT+CCHO/CGLA, AT+CSIM fallback), HTTPS to the SM-DP+ is done here. See docs/reference/esim.md.
-package main
+package esim
 
 import (
 	"bufio"
@@ -89,7 +89,8 @@ func validName(s string) bool {
 	return true
 }
 
-func main() {
+// Main runs the program; helpers/main.go calls it for its name.
+func Main() {
 	flag.StringVar(&statusOut, "status", "", "write progress and the result to this file")
 	flag.Parse()
 	args := flag.Args()

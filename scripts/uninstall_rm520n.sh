@@ -248,7 +248,8 @@ if grep -qxF "# QMANAGER-DNSGUARD-BEGIN v1" /etc/data/dnsmasq.conf 2>/dev/null; 
         && chown radio:radio /etc/data/dnsmasq.conf 2>/dev/null
 fi
 info "DNS Privacy removed (LAN DNS goes to dnsmasq again)"
-rm -f /usrdata/qmanager/bin/qmanager_dnsguard /usrdata/qmanager/bin/qmanager_esim /usrdata/qmanager/bin/qmanager_lpac
+rm -f /usrdata/qmanager/bin/qmanager_dnsguard /usrdata/qmanager/bin/qmanager_esim /usrdata/qmanager/bin/qmanager_lpac \
+    /usrdata/qmanager/bin/qmanager_helpers /usrdata/qmanager/bin/.qmanager_*
 rm -f /tmp/qmanager_esim_*.json /tmp/qmanager_esim_channels
 rm -rf /usrdata/qmanager/dnsguard
 # Remote access: acme.sh home, certificate job unit and runtime files (certs/ goes with the web server below).

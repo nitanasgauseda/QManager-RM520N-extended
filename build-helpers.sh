@@ -1,17 +1,18 @@
 #!/bin/sh
-# Cross-compile qmanager_dnsguard (DNS Privacy forwarder) for the modem (ARMv7l, Linux). Standard library only.
+# Cross-compile qmanager_helpers (DNS Privacy forwarder, eSIM bridge, carrier NAT program in one file) for the modem
+# (ARMv7l, Linux). Standard library only.
 set -eu
 
-OUT="qmanager-build/bin/qmanager_dnsguard"
+OUT="qmanager-build/bin/qmanager_helpers"
 mkdir -p qmanager-build/bin
 GO_EXE="${GO_EXE:-go}"
 
-# The forwarder embeds its trust roots (dnsguard/main.go: //go:embed cacert.pem); the modem has no
+# The DNS forwarder embeds its trust roots (helpers/dnsguard/main.go: //go:embed cacert.pem); the modem has no
 # CA bundle of its own. The file is gitignored (*.pem), so every build fetches a current copy:
 #   DNSGUARD_CA_BUNDLE=<file>  use this bundle as is;
 #   otherwise Mozilla's bundle from curl.se, checked against its published sha256;
 #   otherwise Python certifi's copy of it; never the build host's system bundle.
-CA_OUT="dnsguard/cacert.pem"
+CA_OUT="helpers/dnsguard/cacert.pem"
 CA_URL="https://curl.se/ca/cacert.pem"
 ca_ok() { [ -s "$1" ] && [ "$(grep -c 'BEGIN CERTIFICATE' "$1" 2>/dev/null)" -ge 50 ]; }
 ca_fetch() {
@@ -46,8 +47,8 @@ else
 fi
 ca_ok "$CA_OUT" || { echo "ERROR: no CA bundle for $CA_OUT; set DNSGUARD_CA_BUNDLE" >&2; exit 1; }
 
-echo "Building qmanager_dnsguard for linux/arm7 (go: $GO_EXE)..."
-cd dnsguard
+echo "Building qmanager_helpers for linux/arm7 (go: $GO_EXE)..."
+cd helpers
 env GOOS=linux GOARCH=arm GOARM=7 CGO_ENABLED=0 "$GO_EXE" build \
     -trimpath -buildvcs=false \
     -ldflags="-s -w -buildid=" \

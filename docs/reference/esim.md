@@ -6,7 +6,7 @@
 |------|-------|
 | Page | `/cellular/settings/esim` — `components/cellular/settings/esim/esim.tsx`, `hooks/use-esim.ts` |
 | CGI | `cellular/esim.sh` — GET `[?refresh=1]` → `{available, state, job}`; POST `refresh`, `enable`, `disable`, `delete`, `nickname {name}`, `download {code, confirm}`, `notify` |
-| Bridge | `/usrdata/qmanager/bin/qmanager_esim` (Go, `esim/`) — runs lpac with `LPAC_APDU=stdio LPAC_HTTP=stdio` |
+| Bridge | `/usrdata/qmanager/bin/qmanager_esim` (Go, `helpers/esim/`, a link to `qmanager_helpers`, see [go-helpers.md](go-helpers.md)) — runs lpac with `LPAC_APDU=stdio LPAC_HTTP=stdio` |
 | lpac | `/usrdata/qmanager/bin/qmanager_lpac` — lpac v2.3.0, static ARMv7 musl, `dependencies/lpac-stdio.patch` (AGPL, see `dependencies/NOTICE`) |
 | State | `/tmp/qmanager_esim_state.json` (EID, free memory, profiles), `/tmp/qmanager_esim_job.json` (download), `/tmp/qmanager_esim.lock`, `/tmp/qmanager_esim_channels` |
 

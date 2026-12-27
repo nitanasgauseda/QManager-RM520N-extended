@@ -310,5 +310,60 @@ J
     is "a wrong file"                 "$(g junk)" "[0,0,0,0]"
 fi
 
+# --- Go programs in one file (installer) ---------------------------------------------------
+H="$T/hb"; mkdir -p "$H/deps"
+ifn() { sed -n "/^$1() {/,/^}/p" "$2" | sed "s|/usrdata/qmanager/bin|$H/bin|g"; }
+{ echo 'set -e; info() { echo "$*" >> "$H/log"; }; warn() { echo "WARN $*" >> "$H/log"; }'
+  echo 'systemctl() { case $1 in is-active) [ -f "$H/active" ];; restart) echo restart >> "$H/log";; esac; }'
+  ifn install_file scripts/install_rm520n.sh; ifn install_go_helpers scripts/install_rm520n.sh; } > "$T/hb.sh"
+hb() { : > "$H/log"; H="$H" SRC_DEPS="$H/deps" bash -c "$1 . '$T/hb.sh'; install_go_helpers || true; echo end"; }
+prog() { printf '#!/bin/sh\n# %s\n[ "$1" = check ] && { echo %s; exit; }\necho "${0##*/} %s $*"\n' "$1" "$2" "$1" > "$H/deps/qmanager_helpers"; }
+run3() { for n in dnsguard esim cgnat_bin; do "$H/bin/qmanager_$n" x; done; }
+kinds() { find "$H/bin" -mindepth 1 -printf '%f %y\n' | sort | tr '\n' ' '; }
+olds() { rm -rf "${H:?}/bin"; mkdir "$H/bin"; for n in dnsguard esim cgnat_bin lpac; do printf '#!/bin/sh\necho old %s\n' $n > "$H/bin/qmanager_$n"; chmod 755 "$H/bin/qmanager_$n"; done; }
+linked="qmanager_cgnat_bin l qmanager_dnsguard l qmanager_esim l qmanager_helpers f qmanager_lpac f "
+three() { printf 'qmanager_dnsguard %s x\nqmanager_esim %s x\nqmanager_cgnat_bin %s x' "$1" "$1" "$1"; }
+prog v1 ok; printf 'lpac2\n' > "$H/deps/qmanager_lpac"
+is "helpers: first install"       "$(hb; kinds; run3)" "end
+$linked$(three v1)"
+olds; touch "$H/active"
+is "helpers: update from eu.16"   "$(hb; kinds; run3; cat "$H/bin/qmanager_lpac"; grep -c restart "$H/log")" "end
+$linked$(three v1)
+lpac2
+1"
+before=$(find "$H/bin" -printf '%f %i %T@\n' | sort)
+is "helpers: again writes nothing" "$(hb; grep -c restart "$H/log"; [ "$(find "$H/bin" -printf '%f %i %T@\n' | sort)" = "$before" ] && echo same)" "end
+0
+same"
+prog v2 ok
+is "helpers: next version"        "$(hb; kinds; run3; grep -c restart "$H/log")" "end
+$linked$(three v2)
+1"
+prog v3 broken
+is "helpers: a copy that fails is not used" "$(hb; kinds; run3; grep -c WARN "$H/log")" "end
+$linked$(three v2)
+1"
+olds
+is "helpers: and old programs stay" "$(hb; "$H/bin/qmanager_esim"; kinds)" "end
+old esim
+qmanager_cgnat_bin f qmanager_dnsguard f qmanager_esim f qmanager_lpac f "
+prog v4 ok; head -c 300000 /dev/zero | tr '\0' '#' >> "$H/deps/qmanager_helpers"
+is "helpers: full flash"          "$(hb 'trap "" XFSZ; ulimit -f 100;' 2>/dev/null; "$H/bin/qmanager_esim"; kinds)" "end
+old esim
+qmanager_cgnat_bin f qmanager_dnsguard f qmanager_esim f qmanager_lpac f "
+prog v5 ok; hb > /dev/null
+printf '#!/bin/sh\necho eu16 $*\n' > "$H/esim16"
+is "helpers: older version over it" "$(bash -c ". '$T/hb.sh'; install_file '$H/esim16' '$H/bin/qmanager_esim' 755"; "$H/bin/qmanager_esim" x; "$H/bin/qmanager_dnsguard" x)" "eu16 x
+qmanager_dnsguard v5 x"
+is "helpers: and back again"      "$(hb; kinds; run3)" "end
+$linked$(three v5)"
+ln -s nowhere "$H/bin/.qmanager_esim.link"; echo half > "$H/bin/.qmanager_helpers.new"
+is "helpers: power cut leftovers" "$(hb; kinds)" "end
+$linked"
+echo half > "$H/bin/.qmanager_helpers.new"
+sed -n '/^rm -f .*qmanager_dnsguard.*\\$/,/qmanager_\*$/p; /qmanager_cgnat_bin$/p' scripts/uninstall_rm520n.sh | sed "s|/usrdata/qmanager/bin|$H/bin|g; s|/run/|$H/run/|g; s|/etc/|$H/etc/|g" > "$T/hbun.sh"
+is "helpers: uninstall leaves nothing" "$(sh "$T/hbun.sh"; kinds)" ""
+rm -f "$H/active"
+
 printf '%d passed, %d failed\n' "$pass" "$fail"
 [ "$fail" -eq 0 ]
