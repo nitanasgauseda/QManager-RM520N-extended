@@ -374,7 +374,7 @@ copy_pinned() {
 }
 
 
-# Ends with 28 when the new files will not fit. It runs before anything is stopped or replaced: install_frontend empties
+# Ends with 77 when the new files will not fit; nothing is asked of a volume that gets no bigger files. It runs before anything is stopped or replaced: install_frontend empties
 # the web root before it copies, so a flash that fills up there leaves the modem without its pages.
 # /usrdata takes the web UI, CGI and helper programs, the root filesystem one bundled binary beside the old one at a
 # time. UBIFS compresses, and what is weighed here takes about half its size there; 3/5 is counted. Free space that
@@ -389,7 +389,7 @@ check_flash_space() {
         [ "$free" -lt "$2" ] || return 0
         short=$((($2 - free + 1023) / 1024))
         error "Not enough free flash on $1: $short MB short. Nothing was changed."
-        exit 28
+        exit 77
     }
     if [ "$DO_FRONTEND" = "1" ]; then
         new=$(_tree_kb "$SRC_FRONTEND")
@@ -404,7 +404,7 @@ check_flash_space() {
     if [ -f "$f" ] && ! cmp -s "$f" /usrdata/qmanager/bin/qmanager_helpers 2>/dev/null; then
         new=$((new + $(_tree_kb "$f")))
     fi
-    _need_kb /usrdata $((new * 3 / 5 + 2048))
+    [ "$new" -eq 0 ] || _need_kb /usrdata $((new * 3 / 5 + 512))
 
     for f in qmanager_atd qmanager_discord; do
         [ -f "$SRC_DEPS/$f" ] || continue
@@ -412,7 +412,7 @@ check_flash_space() {
         size=$(_tree_kb "$SRC_DEPS/$f")
         [ "$size" -gt "$big" ] && big=$size
     done
-    _need_kb / $((big + 1024))
+    [ "$big" -eq 0 ] || _need_kb / $((big + 512))
     return 0
 }
 

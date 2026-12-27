@@ -551,6 +551,21 @@ mv_sites_build() {
                  | reduce .[] as $s ([]; if any(.[]; .host == $s.host) then . else . + [$s] end))}'
 }
 
+# mv_sites_service <true|false>: the daemon runs only while the monitor is on. A failure is logged, not returned: the
+# setting is saved, a running daemon reads it on its next round, and a stopped one starts at the next boot.
+mv_sites_service() {
+    if [ "$1" = "true" ]; then
+        svc_is_running qmanager_sites && return 0
+        # Turning it on and off a few times must not run into the unit's start limit.
+        svc_reset_failed qmanager_sites
+        svc_start qmanager_sites || qlog_warn "sites: could not start the daemon"
+    elif [ "$1" = "false" ]; then
+        rm -f "$MV_SITES_TMP/qmanager_sites_live" "$MV_SITES_TMP/qmanager_sites_now" 2>/dev/null
+        svc_stop qmanager_sites || qlog_warn "sites: could not stop the daemon"
+    fi
+    return 0
+}
+
 # mv_sites_write <config-json> <enabled>: atomic write, then nudge the daemon (sweep when enabled, drop the
 # live lease when disabled). rc 1 on failure.
 mv_sites_write() {
@@ -560,19 +575,8 @@ mv_sites_write() {
         return 1
     }
     if printf '%s\n' "$new" > "$tmp" && chmod 0644 "$tmp" && mv -f "$tmp" "$MV_SITES_CONF"; then
-        # The daemon runs only while the monitor is on. A failure here is logged, not returned: the setting is
-        # saved, a running daemon reads it on its next round, and a stopped one starts at the next boot.
-        if [ "$enabled" = "true" ]; then
-            : > "$MV_SITES_TMP/qmanager_sites_now" 2>/dev/null
-            if ! svc_is_running qmanager_sites; then
-                # Turning it on and off a few times must not run into the unit's start limit.
-                svc_reset_failed qmanager_sites
-                svc_start qmanager_sites || qlog_warn "sites: could not start the daemon"
-            fi
-        elif [ "$enabled" = "false" ]; then
-            rm -f "$MV_SITES_TMP/qmanager_sites_live" "$MV_SITES_TMP/qmanager_sites_now" 2>/dev/null
-            svc_stop qmanager_sites || qlog_warn "sites: could not stop the daemon"
-        fi
+        [ "$enabled" = "true" ] && : > "$MV_SITES_TMP/qmanager_sites_now" 2>/dev/null
+        mv_sites_service "$enabled"
         return 0
     fi
     rm -f "$tmp"

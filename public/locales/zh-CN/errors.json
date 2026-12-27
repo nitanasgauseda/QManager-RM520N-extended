@@ -275,6 +275,7 @@
   "ota_extract_failed": "无法解压下载的文件。",
   "ota_no_memory": "内存不足，无法更新：还差 {{mb}} MB。请重启调制解调器后重试。未做任何更改。",
   "ota_no_flash": "闪存空间不足，无法更新：还差 {{mb}} MB。请先释放空间，例如移除语言包或 Tailscale。未做任何更改。",
+  "ota_no_rootfs": "调制解调器系统分区空间不足：还差 {{mb}} MB。未做任何更改。",
   "ota_install_failed": "安装程序报告了错误。",
   "ota_rollback_failed": "恢复上一版本失败。",
   "ota_no_staged": "未找到已下载的更新。请重新下载。",

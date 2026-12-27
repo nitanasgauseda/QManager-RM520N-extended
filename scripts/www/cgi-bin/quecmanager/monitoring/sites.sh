@@ -112,7 +112,7 @@ def nul: if . == "null" then null else tonumber end;
       label: ($cl // (if $e.kind == "gateway" then "Gateway" else $e.host end)),
       kind: $e.kind,
       latest: (if $e.absent then null
-               elif $live != null and $e.kind == "site" and ($lv | any(.host == $e.host))
+               elif $live != null and $e.kind == "site" and ($lv | any(.host == $e.host and .at >= ($e.ts // 0)))
                then ($lv | map(select(.host == $e.host)) | .[0]
                      | {ts: .at, ms, ok, wan: "cellular"})
                else {ts: $e.ts, ms: $e.ms, ok: $e.ok, wan: "cellular"} end),
@@ -233,6 +233,8 @@ handle_check_now() {
         return
     fi
     if : > "$NOW_FLAG" 2>/dev/null; then
+        # Without the daemon nobody would take the flag and the page would wait for good.
+        mv_sites_service true
         cgi_success
     else
         cgi_error "flag_failed" "Could not request a check"

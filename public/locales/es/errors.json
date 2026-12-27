@@ -275,6 +275,7 @@
   "ota_extract_failed": "No se pudo descomprimir el archivo descargado.",
   "ota_no_memory": "No hay memoria suficiente para la actualización: faltan {{mb}} MB. Reinicia el módem e inténtalo de nuevo. No se cambió nada.",
   "ota_no_flash": "No hay espacio suficiente para la actualización: faltan {{mb}} MB. Libera espacio antes, por ejemplo quitando idiomas o Tailscale. No se cambió nada.",
+  "ota_no_rootfs": "No hay espacio suficiente en la partición de sistema del módem: faltan {{mb}} MB. No se cambió nada.",
   "ota_install_failed": "El instalador informó de un error.",
   "ota_rollback_failed": "Falló la restauración de la versión anterior.",
   "ota_no_staged": "No se encontró ninguna actualización descargada. Descárgala de nuevo.",

@@ -404,7 +404,9 @@ rm -rf "${ST:?}/t"; mkdir "$ST/t"; n=$(date +%s)
 jq -nc --argjson n "$n" '{checked_at: ($n - 200), results: (["a.com", "b.com", "c.com"] | map({host: ., kind: "site", ts: ($n - 200), ms: 9, ok: true}))}' > "$ST/t/qmanager_sites.json"
 jq -nc --argjson n "$n" '{at: $n, results: [{host: "a.com", ms: 1, at: $n, ok: true}, {host: "b.com", ms: null, at: ($n - 10), ok: false}, {host: "c.com", ms: 3, at: ($n - 60), ok: true}]}' > "$ST/t/qmanager_sites_live.json"
 is "sites: each result has its own time" "$(env REQUEST_METHOD=GET QUERY_STRING=range=now QM_SITES_TMP_DIR="$ST/t" QM_SITES_DATA_DIR="$ST/t" busybox ash "$ST/cgi.sh" | jq -c --argjson n "$n" '[.sites[].latest | [($n - .ts), .ms, .ok]]')" '[[0,1,true],[10,null,false],[200,9,true]]'
-fn monitoring_validate.sh mv_sites_write > "$ST/w.sh"
+jq -c --argjson n "$n" '.results[1].ts = $n - 3' "$ST/t/qmanager_sites.json" > "$ST/x" && cp "$ST/x" "$ST/t/qmanager_sites.json"
+is "sites: a newer sweep beats an old live miss" "$(env REQUEST_METHOD=GET QUERY_STRING=range=now QM_SITES_TMP_DIR="$ST/t" QM_SITES_DATA_DIR="$ST/t" busybox ash "$ST/cgi.sh" | jq -c '.sites[1].latest | [.ms, .ok]')" '[9,true]'
+{ fn monitoring_validate.sh mv_sites_service; fn monitoring_validate.sh mv_sites_write; } > "$ST/w.sh"
 sw() { bash -c "qlog_warn() { echo \"warn \$*\"; }; qlog_error() { :; }; MV_SITES_CONF='$ST/t/conf'; MV_SITES_TMP='$ST/t'
 svc_is_running() { [ '$2' = up ]; }; svc_reset_failed() { echo reset; }; svc_start() { echo start; }; svc_stop() { echo stop; $3 true; }
 . '$ST/w.sh'; mv_sites_write '{\"enabled\":$1}' $1; echo rc \$?"; cat "$ST/t/conf"; ls "$ST/t" | grep -c sites_now; }
@@ -415,12 +417,12 @@ is "sites: saved even if stop fails" "$(sw false up '!' | tr '\n' ' ')" 'stop wa
 
 # --- Update: room is checked before anything changes ----------------------------------------
 UP="$T/up"; mkdir -p "$UP/stage" "$UP/src/qmanager_install"
-{ for f in write_status die room_for no_room check_download_room unpack_update install_failed; do sed -n "/^$f() {/,/^}/p" scripts/usr/bin/qmanager_update; done; } > "$UP/u.sh"
+{ for f in write_status get_current_version die room_for no_room check_download_room unpack_update save_previous_version install_failed; do sed -n "/^$f() {/,/^}/p" scripts/usr/bin/qmanager_update; done; } > "$UP/u.sh"
 head -c 9000000 /dev/zero > "$UP/src/qmanager_install/f"; tar czf "$UP/p.tgz" -C "$UP/src" qmanager_install
 upd() {  # <MemAvailable KB> <SwapFree KB> <free on /tmp KB> <command>
     rm -rf "$UP/stage/qmanager_install"; printf 'MemTotal: 180000 kB\nMemAvailable: %s kB\nSwapFree: %s kB\n' "$1" "$2" > "$UP/mem"
     busybox ash -c "log() { echo \"\$1\" >> '$UP/log'; }; cleanup() { :; }; df() { echo Filesystem; echo \"tmpfs 91000 0 $3 0% /tmp\"; }
-ROOM_MARGIN_KB=4096; QM_MEMINFO='$UP/mem'; STAGE_DIR='$UP/stage'; STAGED_TARBALL='$UP/staged.tgz'; LOG_FILE='$UP/log'; STATUS_FILE='$UP/st'; VERSION=v1
+ROOM_MARGIN_KB=4096; QM_MEMINFO='$UP/mem'; STAGE_DIR='$UP/stage'; STAGED_TARBALL='$UP/staged.tgz'; STAGED_VERSION='$UP/sv'; STAGED_SHA='$UP/ss'; UPDATES_DIR='$UP/upd'; VERSION_FILE='$UP/VERSION'; LOG_FILE='$UP/log'; STATUS_FILE='$UP/st'; VERSION=v1
 . '$UP/u.sh'; $4; echo went on"; [ -f "$UP/stage/qmanager_install/f" ] && echo unpacked; }
 err() { jq -c '[.error, .short_mb]' "$UP/st"; }
 cp "$UP/p.tgz" "$UP/a.tgz"
@@ -428,18 +430,26 @@ is "update: it fits"               "$(upd 27000 0 80000 "unpack_update '$UP/a.tg
 unpacked"
 is "update: memory short"          "$(upd 9000 0 80000 "unpack_update '$UP/a.tgz'"; err; ls "$UP/a.tgz" 2>/dev/null)" '["ota_no_memory","4"]'
 cp "$UP/p.tgz" "$UP/staged.tgz"
-is "update: a staged file stays"   "$(upd 9000 0 80000 "unpack_update '$UP/staged.tgz'"; err; [ -f "$UP/staged.tgz" ] && echo there)" '["ota_no_memory","4"]
-there'
+is "update: a staged file goes too" "$(upd 9000 0 80000 "unpack_update '$UP/staged.tgz'"; err; ls "$UP/staged.tgz" 2>/dev/null)" '["ota_no_memory","4"]'
 cp "$UP/p.tgz" "$UP/a.tgz"
-is "update: half the swap counts"  "$(upd 9000 10000 80000 "unpack_update '$UP/a.tgz'")" "went on
+is "update: two thirds of swap count"  "$(upd 9000 6000 80000 "unpack_update '$UP/a.tgz'")" "went on
 unpacked"
+cp "$UP/p.tgz" "$UP/staged.tgz"
 is "update: /tmp full"             "$(upd 90000 0 5000 "unpack_update '$UP/staged.tgz'"; err)" '["ota_no_memory","8"]'
+cp "$UP/p.tgz" "$UP/staged.tgz"
 is "update: unreadable figures"    "$(upd '' '' x "unpack_update '$UP/staged.tgz'")" "went on
 unpacked"
 is "update: size before download"  "$(upd 9000 0 80000 "curl() { printf 'HTTP/2 302\r\ncontent-length: 0\r\n\r\nHTTP/2 200\r\nContent-Length: 13561204\r\n'; }; check_download_room u"; err)" '["ota_no_memory","9"]'
 is "update: size not told"         "$(upd 9000 0 80000 "curl() { return 22; }; check_download_room u")" "went on"
 echo '  x  Not enough free flash on /usrdata: 7 MB short. Nothing was changed.' > "$UP/log"
-is "update: installer says full"   "$(upd 1 1 1 "install_failed 28 m c"; err)" '["ota_no_flash","7"]'
+echo v16 > "$UP/VERSION"; mkdir -p "$UP/upd"; echo v15 > "$UP/upd/previous_version"
+is "update: version to go back to"  "$(upd 1 1 1 "save_previous_version"; cat "$UP/upd/previous_version")" "went on
+v16"
+echo v15 > "$UP/upd/previous_version"
+is "update: installer says full"   "$(upd 1 1 1 "save_previous_version; install_failed 77 m c"; err; cat "$UP/upd/previous_version")" '["ota_no_flash","7"]
+v15'
+rm "$UP/upd/previous_version"; echo '  x  Not enough free flash on /: 2 MB short. Nothing was changed.' > "$UP/log"
+is "update: system partition full" "$(upd 1 1 1 "save_previous_version; install_failed 77 m c"; err; ls "$UP/upd")" '["ota_no_rootfs","2"]'
 is "update: installer failed"      "$(upd 1 1 1 "install_failed 1 m c"; err)" '["c",null]'
 
 FL="$T/fl"; mkdir -p "$FL/out" "$FL/scripts/www/cgi-bin" "$FL/deps" "$FL/www/cgi-bin" "$FL/www/locales-packs/x" "$FL/bin"
@@ -449,15 +459,19 @@ sed -n '/^check_flash_space() {/,/^}/p' scripts/install_rm520n.sh > "$FL/c.sh"
 flash() { bash -c "set -e; error() { echo \"\$1\"; }; df() { echo F; case \$2 in /) echo \"ubi0 1 1 $2 1% /\";; *) echo \"/dev/very/long/name\"; echo \"  126000 1 $1 1% /usrdata\";; esac; }
 DO_FRONTEND=1; DO_BACKEND=1; SRC_FRONTEND='$FL/out'; SRC_SCRIPTS='$FL/scripts'; WWW_ROOT='$FL/www'; SRC_DEPS='$FL/deps'; BIN_DIR='$FL/bin'
 . '$FL/c.sh'; check_flash_space; echo fits"; echo "rc $?"; }
-is "installer: flash enough"       "$(flash 5700 2100)" "fits
+is "installer: flash enough"       "$(flash 4200 1600)" "fits
 rc 0"
-is "installer: flash short"        "$(flash 4600 2100)" "Not enough free flash on /usrdata: 2 MB short. Nothing was changed.
-rc 28"
-is "installer: root filesystem"    "$(flash 90000 900)" "Not enough free flash on /: 2 MB short. Nothing was changed.
-rc 28"
+is "installer: flash short"        "$(flash 3000 1600)" "Not enough free flash on /usrdata: 2 MB short. Nothing was changed.
+rc 77"
+is "installer: root filesystem"    "$(flash 90000 900)" "Not enough free flash on /: 1 MB short. Nothing was changed.
+rc 77"
 cp "$FL/deps/qmanager_discord" "$FL/bin/"
-is "installer: nothing new there"  "$(flash 90000 1100)" "fits
+is "installer: nothing new there"  "$(flash 90000 10)" "fits
 rc 0"
+cp "$FL/deps/qmanager_helpers" "$FL/h"; rm "$FL/deps/qmanager_helpers"; mv "$FL/www/a" "$FL/a"; cp "$FL/out/a" "$FL/www/a"
+is "installer: pages of the same size" "$(flash 10 10)" "fits
+rc 0"
+mv "$FL/h" "$FL/deps/qmanager_helpers"; mv "$FL/a" "$FL/www/a"
 is "installer: figures unreadable" "$(flash x y)" "fits
 rc 0"
 is "installer: checked before any change" "$(sed -n '/^preflight() {/,/^}/p' scripts/install_rm520n.sh | grep -oE '^    (check_flash_space|mark_version_pending)$' | tr -d ' ' | tr '\n' ' ')" "check_flash_space mark_version_pending "

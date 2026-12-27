@@ -621,13 +621,13 @@ A package is held packed and unpacked in `/tmp`, a RAM disk, at the same time: a
 |---|---|---|---|
 | before the download, if the server tells the size | `check_download_room` in `qmanager_update` | size + 4 MB | `ota_no_memory` |
 | after the checksum, before unpacking | `unpack_update` | unpacked size + 4 MB | `ota_no_memory` |
-| first thing in the installer, every install path | `check_flash_space` in `install_rm520n.sh` | growth of web UI, CGI and helper programs × 3/5 + 2 MB on `/usrdata`; the largest changed binary + 1 MB on `/` | exit 28, `ota_no_flash` |
+| first thing in the installer, every install path | `check_flash_space` in `install_rm520n.sh` | growth of web UI, CGI and helper programs × 3/5 + 0.5 MB on `/usrdata`; the largest changed binary + 0.5 MB on `/`; nothing where nothing grows | exit 77, `ota_no_flash` or `ota_no_rootfs` |
 
-- **Memory** is the smaller of `df` for the stage directory and `MemAvailable` plus half of `SwapFree` (zram swap sits in RAM).
-- **Nothing has been changed** when any of the three stops the update; the services that ran keep running. `short_mb` in `/tmp/qmanager_update.json` carries the missing megabytes for the text.
+- **Memory** is the smaller of `df` for the stage directory and `MemAvailable` plus two thirds of `SwapFree` (zram swap sits in RAM).
+- **Nothing has been changed** when any of the three stops the update; the services that ran keep running, and `previous_version`, the version a rollback goes back to, stays as it was. `short_mb` in `/tmp/qmanager_update.json` carries the missing megabytes for the text.
 - **The flash check comes before the web root is emptied.** `install_frontend` deletes the old pages and then copies the new ones, so a full flash there would leave the modem without its pages.
 - **A figure that cannot be read never stops an update.** The limits are set to refuse only what would very likely fail; they were tested with made-up figures, not on a full modem.
-- A staged download stays in place for another try; other downloads are deleted at once, since they take up the memory that is short.
+- The download is deleted at once, a staged one too: it takes up the memory that is short.
 - The checks in `qmanager_update` belong to the version that is installed, so they first guard the update after eu.17. The installer's check comes with the new package and already works for the update to eu.17, where an older worker shows its general installer error.
 
 ## Related

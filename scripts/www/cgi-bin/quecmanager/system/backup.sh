@@ -287,6 +287,10 @@ sync_unit qmanager_discord      discord_bot.json     '.enabled == true'
 sync_unit qmanager_telegram_bot telegram_alerts.json '.enabled == true and .commands == true'
 sync_unit qmanager_sms_forward  sms_forwarding.json  '.enabled == true'
 sync_unit qmanager_dnsguard     dnsguard.json        '.encrypt.enabled == true' /usrdata/qmanager/bin/qmanager_dnsguard
+# Sites ends its daemon while it is off. No file means the defaults: on.
+case " $names " in *" sites.json "*)
+    ( . /usr/lib/qmanager/monitoring_validate.sh && mv_sites_service "$(jq -r 'if .enabled == false then "false" else "true" end' "$CONF_DIR/sites.json" 2>/dev/null || echo true)" ) >/dev/null 2>&1 ;;
+esac
 sync_unit qmanager_watchcat     qmanager.conf        '.watchcat.enabled | . == 1 or . == true or . == "1"'
 
 arm() {  # <label> <helper> <args...>

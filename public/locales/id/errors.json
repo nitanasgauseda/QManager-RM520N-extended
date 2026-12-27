@@ -275,6 +275,7 @@
   "ota_extract_failed": "File yang diunduh tidak dapat diekstrak.",
   "ota_no_memory": "Memori tidak cukup untuk pembaruan: kurang {{mb}} MB. Mulai ulang modem lalu coba lagi. Tidak ada yang diubah.",
   "ota_no_flash": "Ruang penyimpanan tidak cukup untuk pembaruan: kurang {{mb}} MB. Kosongkan ruang dulu, misalnya dengan menghapus bahasa atau Tailscale. Tidak ada yang diubah.",
+  "ota_no_rootfs": "Ruang di partisi sistem modem tidak cukup: kurang {{mb}} MB. Tidak ada yang diubah.",
   "ota_install_failed": "Penginstal melaporkan kesalahan.",
   "ota_rollback_failed": "Gagal memulihkan versi sebelumnya.",
   "ota_no_staged": "Tidak ada pembaruan yang diunduh. Unduh lagi.",

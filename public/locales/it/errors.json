@@ -275,6 +275,7 @@
   "ota_extract_failed": "Impossibile estrarre il file scaricato.",
   "ota_no_memory": "Memoria insufficiente per l'aggiornamento: mancano {{mb}} MB. Riavvia il modem e riprova. Non è stato modificato nulla.",
   "ota_no_flash": "Spazio insufficiente per l'aggiornamento: mancano {{mb}} MB. Libera prima spazio, ad esempio rimuovendo lingue o Tailscale. Non è stato modificato nulla.",
+  "ota_no_rootfs": "Spazio insufficiente nella partizione di sistema del modem: mancano {{mb}} MB. Non è stato modificato nulla.",
   "ota_install_failed": "Il programma di installazione ha segnalato un errore.",
   "ota_rollback_failed": "Ripristino della versione precedente non riuscito.",
   "ota_no_staged": "Nessun aggiornamento scaricato trovato. Scaricalo di nuovo.",
