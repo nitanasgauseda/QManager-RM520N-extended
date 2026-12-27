@@ -1560,28 +1560,18 @@
   "support": {
     "page": {
       "title": "支持",
-      "description": "报告问题或向社区提问。"
+      "description": "报告问题或查看新内容。"
     },
     "help": {
       "title": "获取帮助",
-      "description": "三条途径，按最常用的顺序排列。",
+      "description": "本版本的问题请在其 GitHub 页面上报告。",
       "bug": {
         "label": "报告缺陷"
-      },
-      "community": {
-        "label": "向社区提问"
       },
       "release_notes": {
         "label": "查看发行说明",
         "dest": "最新：{{version}}"
       }
-    },
-    "community": {
-      "title": "社区",
-      "description": "Discord 上的 Cellular Modem Talk/Development。",
-      "body": "用户在这里分享配置、共同排查问题、交流蜂窝网络话题。扫码或直接打开邀请链接。",
-      "open_invite": "打开邀请链接",
-      "qr_alt": "Discord 服务器邀请二维码"
     },
     "opens_new_tab": "在新标签页中打开"
   },

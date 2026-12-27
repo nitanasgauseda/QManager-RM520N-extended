@@ -10,7 +10,7 @@ import { Button } from "@/components/ui/button";
 import { copyText } from "@/lib/clipboard";
 import { cn } from "@/lib/utils";
 
-import { COMMUNITY, PILL_GLYPH, WALLET } from "./shapes";
+import { PILL_GLYPH, WALLET } from "./shapes";
 
 const K = "donate.links";
 
@@ -108,14 +108,14 @@ export function DonateLinks({
               <div
                 ref={revealOnMount}
                 id={qrId}
-                className={cn(COMMUNITY.PLATE, WALLET.QR)}
+                className={WALLET.QR_PLATE}
               >
                 <Image
                   src={`/donate/${w.id}.svg`}
                   alt={t(`${K}.qr_alt`, { name })}
                   width={192}
                   height={192}
-                  className={COMMUNITY.IMAGE}
+                  className={WALLET.QR_IMAGE}
                 />
               </div>
             ) : null}

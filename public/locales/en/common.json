@@ -1560,28 +1560,18 @@
   "support": {
     "page": {
       "title": "Support",
-      "description": "Report a problem or ask the community."
+      "description": "Report a problem or see what's new."
     },
     "help": {
       "title": "Get help",
-      "description": "Three ways, in the order most people need them.",
+      "description": "Problems with this edition go to its own GitHub page.",
       "bug": {
         "label": "Report a bug"
-      },
-      "community": {
-        "label": "Ask the community"
       },
       "release_notes": {
         "label": "Read the release notes",
         "dest": "Latest: {{version}}"
       }
-    },
-    "community": {
-      "title": "Community",
-      "description": "Cellular Modem Talk/Development on Discord.",
-      "body": "Users share configurations, troubleshoot together, and talk cellular networking. Scan or open the invite.",
-      "open_invite": "Open the invite",
-      "qr_alt": "QR code for the Discord server invite"
     },
     "opens_new_tab": "opens in a new tab"
   },

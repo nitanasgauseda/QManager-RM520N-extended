@@ -2,7 +2,8 @@
 
 > **Changed in eu.18.** The pages speak for this edition. `aboutDevice.qmanager.note` describes it, one line credits
 > DrDolomite (the licence asks for the copyright notice), and the Credits dialog links the original project and the
-> people it thanked. "Email the maintainer" is gone, because it sent this edition's problems to the original author.
+> people it thanked. "Email the maintainer" is gone, because it sent this edition's problems to the original author, and so
+> are the Discord row, card and QR, which led to the original project's server.
 > Donations go to this edition's maintainer: see **Donation wallets**.
 
 The design-language adoption pass for `/about-device`, `/support` and the Donate dialog,
@@ -112,10 +113,8 @@ not.
 nobody reads them as the `local-network/ethernet` composition.
 
 **Several strings are constants, not keys**, because they are proper nouns or addresses:
-`LINKS.DISCORD_NAME` ("Cellular Modem Talk/Development"), `LICENSE` ("MIT + Commons Clause"),
-the repo URLs, and the coin and network names in `donate-links.tsx`. The Discord name was briefly a key, and `i18n:check` correctly flagged it as
-identical in all five locales; the allowlist was the wrong fix, since suppressing "Cellular",
-"Modem" and "Development" globally is what that file's own readme forbids.
+`LICENSE` ("MIT + Commons Clause"),
+the repo URLs, and the coin and network names in `donate-links.tsx`.
 
 **The repo slug is this fork's, `nitanasgauseda/QManager-RM520N-extended`**, matching `system/update.sh`'s
 `GITHUB_REPO`. The approved mock carried `dr-dolomite/QManager`, which 404s.

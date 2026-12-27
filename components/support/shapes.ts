@@ -20,18 +20,8 @@ export const PAGE_HEAD = {
 } as const;
 
 // -----------------------------------------------------------------------------
-// The peer card row
+// The card
 // -----------------------------------------------------------------------------
-
-/**
- * The Symmetric-Pair lock: the motion cell and the card inside it both take the
- * row height, and each card nominates one region to absorb the slack.
- */
-export const CARD_GRID =
-  "grid grid-cols-1 items-stretch gap-5 *:h-full *:*:data-[slot=card]:h-full @3xl/main:grid-cols-2";
-
-/** One grid cell. Each card cascades on its own step, so it needs a wrapper. */
-export const CARD_CELL = "flex min-w-0 flex-col";
 
 /**
  * A peer card, not the anchor. The important marker is load-bearing: tailwind-merge
@@ -42,9 +32,6 @@ export const CARD_SHELL =
 
 /** Card padding: 28px, matching every sibling surface. */
 export const CARD_PAD = "px-7";
-
-/** The content box that fills a height-locked cell. */
-export const CARD_BODY = "flex min-h-0 flex-1 flex-col";
 
 /**
  * CardTitle takes its size from the call site; unsized it inherits 16px and
@@ -66,8 +53,8 @@ export const FOCUS_RING =
 // Get help — the action rows
 // -----------------------------------------------------------------------------
 
-/** The list of action rows. It is the left card's slack absorber. */
-export const ACTION_LIST = "flex min-h-0 flex-1 flex-col gap-2";
+/** The list of action rows: side by side once the card is wide enough for two. */
+export const ACTION_LIST = "grid grid-cols-1 gap-2 @2xl/card:grid-cols-2";
 
 /**
  * One 64px action row — a floor, not a pin, so a longer translation cannot clip.
@@ -86,22 +73,6 @@ export const ACTION_ROW = {
   /** The destination sub-line when it is an address the machine emits verbatim. */
   DEST_MONO: "text-on-surface-variant truncate font-mono text-xs",
   EXT: "text-on-surface-variant size-4 shrink-0",
-} as const;
-
-// -----------------------------------------------------------------------------
-// Community
-// -----------------------------------------------------------------------------
-
-export const COMMUNITY = {
-  /** The right card's slack absorber, centring the QR in whatever height it gets. */
-  BODY: "flex min-h-0 flex-1 flex-col items-center justify-center gap-4",
-  COPY: "text-on-surface-variant max-w-[38ch] text-center text-sm leading-relaxed text-pretty",
-  /**
-   * Functional white, not a theme miss: the QR's black modules need a true-white
-   * quiet zone in both themes, or the code is unscannable in dark mode.
-   */
-  PLATE: "w-max rounded-tile bg-white p-3",
-  IMAGE: "block size-48",
 } as const;
 
 /** The glyph inside a pill. */
@@ -137,7 +108,12 @@ export const WALLET = {
   /** Shown whole and selectable: the reader must be able to check every character. */
   ADDRESS: "font-mono text-xs break-all select-all",
   ACTIONS: "flex flex-wrap items-center gap-2",
-  QR: "mt-1",
+  /**
+   * Functional white, not a theme miss: the QR's black modules need a true-white
+   * quiet zone in both themes, or the code is unscannable in dark mode.
+   */
+  QR_PLATE: "mt-1 w-max rounded-tile bg-white p-3",
+  QR_IMAGE: "block size-48",
   NOTE: "text-on-surface-variant text-xs leading-relaxed text-pretty",
 } as const;
 

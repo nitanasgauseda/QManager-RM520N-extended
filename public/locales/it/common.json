@@ -1560,28 +1560,18 @@
   "support": {
     "page": {
       "title": "Supporto",
-      "description": "Segnala un problema o chiedi alla community."
+      "description": "Segnala un problema o scopri le novità."
     },
     "help": {
       "title": "Ottieni aiuto",
-      "description": "Tre percorsi, nell’ordine in cui servono più spesso.",
+      "description": "I problemi di questa edizione vanno segnalati sulla sua pagina GitHub.",
       "bug": {
         "label": "Segnala un bug"
-      },
-      "community": {
-        "label": "Chiedi alla community"
       },
       "release_notes": {
         "label": "Leggi le note di rilascio",
         "dest": "Ultima: {{version}}"
       }
-    },
-    "community": {
-      "title": "Community",
-      "description": "Cellular Modem Talk/Development su Discord.",
-      "body": "Gli utenti condividono configurazioni, risolvono problemi insieme e parlano di reti cellulari. Scansiona o apri l’invito.",
-      "open_invite": "Apri l’invito",
-      "qr_alt": "Codice QR per l’invito al server Discord"
     },
     "opens_new_tab": "si apre in una nuova scheda"
   },
