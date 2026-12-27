@@ -357,13 +357,13 @@ is "helpers: older version over it" "$(bash -c ". '$T/hb.sh'; install_file '$H/e
 qmanager_dnsguard v5 x"
 is "helpers: and back again"      "$(hb; kinds; run3)" "end
 $linked$(three v5)"
-ln -s nowhere "$H/bin/.qmanager_esim.link"; echo half > "$H/bin/.qmanager_helpers.new"
+ln -s nowhere "$H/bin/.qmanager_esim.link"; echo half > "$H/bin/qmanager_lpac.qm_install.77"; echo half > "$H/bin/.qmanager_helpers.new"
 is "helpers: power cut leftovers" "$(hb; kinds)" "end
 $linked"
 echo half > "$H/bin/.qmanager_helpers.new"
 sed -n '/^rm -f .*qmanager_dnsguard.*\\$/,/qmanager_\*$/p; /qmanager_cgnat_bin$/p' scripts/uninstall_rm520n.sh | sed "s|/usrdata/qmanager/bin|$H/bin|g; s|/run/|$H/run/|g; s|/etc/|$H/etc/|g" > "$T/hbun.sh"
 is "helpers: uninstall leaves nothing" "$(sh "$T/hbun.sh"; kinds)" ""
 rm -f "$H/active"
-
+is "installer: a cut copy is removed" "$(mkdir -p "$H/f"; head -c 300000 /dev/zero > "$H/big"; bash -c "trap '' XFSZ; ulimit -f 100; . '$T/hb.sh'; install_file '$H/big' '$H/f/x' 755 || echo failed" 2>/dev/null; ls "$H/f")" failed
 printf '%d passed, %d failed\n' "$pass" "$fail"
 [ "$fail" -eq 0 ]

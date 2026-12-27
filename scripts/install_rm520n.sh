@@ -237,7 +237,8 @@ install_file() {
     local src="$1" dst="$2" mode="$3"
     local tmp="${dst}.qm_install.$$"
 
-    cp "$src" "$tmp" || return 1
+    # A copy cut short by a full flash must not stay behind and keep it full.
+    cp "$src" "$tmp" || { rm -f "$tmp"; return 1; }
 
     if ! head -c 4 "$tmp" 2>/dev/null | grep -q $'\x7fELF'; then
         tr -d '\r' < "$tmp" > "${tmp}.cr" && mv "${tmp}.cr" "$tmp" \
@@ -959,12 +960,13 @@ install_bundled_binaries() {
 # not the rootfs, root-owned 0755 like tpws, since root units exec them.
 #
 # Up to v0.1.20-eu.16 the three were files of their own. Each is replaced by its link only after the new file has run
-# here once, so a copy that failed (full flash, damaged file) leaves the old programs as they were. An older version
+# here once, so a copy that failed (full flash, damaged file) leaves the old programs as they were. sync comes first: on
+# UBIFS a rename can outlive a power cut that the file's data does not, and all three programs hang on this one file. An older version
 # installed over this one puts its own files in place of the links.
 install_go_helpers() {
     local d=/usrdata/qmanager/bin new=/usrdata/qmanager/bin/.qmanager_helpers.new name swapped=0
     install -d -o root -g root -m 0755 "$d" || { warn "Could not create $d"; return 0; }
-    rm -f "$new" "$d"/.*.link
+    rm -f "$new" "$d"/.*.link "$d"/*.qm_install.*
 
     if [ -f "$SRC_DEPS/qmanager_lpac" ] && ! cmp -s "$SRC_DEPS/qmanager_lpac" "$d/qmanager_lpac" 2>/dev/null; then
         install_file "$SRC_DEPS/qmanager_lpac" "$d/qmanager_lpac" 755 \
@@ -975,8 +977,8 @@ install_go_helpers() {
     [ -f "$SRC_DEPS/qmanager_helpers" ] || return 0
     if cmp -s "$SRC_DEPS/qmanager_helpers" "$d/qmanager_helpers" 2>/dev/null && [ -x "$d/qmanager_helpers" ]; then
         info "qmanager_helpers already current"
-    elif cp "$SRC_DEPS/qmanager_helpers" "$new" && chmod 755 "$new" \
-        && [ "$("$new" check 2>/dev/null)" = "ok" ] && mv -f "$new" "$d/qmanager_helpers"; then
+    elif cp "$SRC_DEPS/qmanager_helpers" "$new" && chmod 755 "$new" && sync \
+        && cmp -s "$SRC_DEPS/qmanager_helpers" "$new" && [ "$("$new" check 2>/dev/null)" = "ok" ] && mv -f "$new" "$d/qmanager_helpers"; then
         info "qmanager_helpers installed to $d"
         swapped=1
     else
@@ -993,6 +995,7 @@ install_go_helpers() {
             warn "Could not link $d/$name"
         fi
     done
+    [ "$swapped" = "1" ] && sync
     # A running forwarder keeps the old file, and its space on flash, until restarted.
     if [ "$swapped" = "1" ] && systemctl is-active qmanager-dnsguard >/dev/null 2>&1; then
         systemctl restart qmanager-dnsguard 2>/dev/null || true

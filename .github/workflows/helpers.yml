@@ -10,6 +10,8 @@ on:
       - build.sh
       - build-helpers.sh
       - scripts/install_rm520n.sh
+      - scripts/uninstall_rm520n.sh
+      - tests/regression.sh
       - .github/workflows/helpers.yml
   workflow_dispatch:
 
@@ -42,4 +44,8 @@ jobs:
           qemu-arm ./qmanager_esim | grep -q invalid_action
           qemu-arm ./qmanager_cgnat_bin 2>&1 | grep -q 'usage: test|hold'
           qemu-arm ./qmanager_dnsguard -help 2>&1 | grep -q reload-flag
-      - run: bash tests/regression.sh
+      - uses: oven-sh/setup-bun@v2
+        with:
+          bun-version: "1.4.4"
+      - name: Regression tests (as root, like the installer)
+        run: sudo env PATH="$PATH" bash tests/regression.sh
