@@ -118,6 +118,10 @@ parse_serving_cell() {
     nr_cell_id="" ; nr_enodeb_id="" ; nr_sector_id="" ; nr_tac=""
     # The network that serves, as strings: "01" and "001" are two networks. Not the SIM's when roaming.
     serving_mcc="" ; serving_mnc=""
+    # The connection state as the modem wrote it, before determine_service_status turns it into a verdict.
+    radio_state=""
+    lte_cqi="" ; lte_tx_dbm="" ; lte_ul_mhz="" ; lte_dl_mhz="" ; nr_dl_mhz=""
+    nr_gnb_source=""
 
     # ONE awk pass emits ONE pipe-delimited record; the walk below is pure bash.
     #
@@ -248,8 +252,23 @@ parse_serving_cell() {
         # MCC and MNC, both or none.
         function plmn(c, n) {
             c = stripcr(c); n = stripcr(n)
-            if (c ~ /^[2-7][0-9][0-9]$/ && n ~ /^[0-9][0-9][0-9]?$/) { pcc = c; pnc = n }
+            if (c ~ /^(001|[2-79][0-9][0-9])$/ && n ~ /^[0-9][0-9][0-9]?$/) { pcc = c; pnc = n }
         }
+
+        # LTE channel width code (0-5) and the NR one of AT+QENG, in MHz.
+        function lte_mhz(v) {
+            v = stripcr(v)
+            return (v == "0") ? "1.4" : (v == "1") ? "3" : (v == "2") ? "5" : (v == "3") ? "10" : (v == "4") ? "15" : (v == "5") ? "20" : ""
+        }
+        function nr_mhz(v,   a) {
+            v = stripcr(v)
+            if (v !~ /^[0-9][0-9]?$/ || v + 0 > 14) return ""
+            split("5 10 15 20 25 30 40 50 60 70 80 90 100 200 400", a, " ")
+            return a[v + 1]
+        }
+        # CQI 0-15. Transmit power comes in tenths of a dBm in this reply only; -, -32768 and the like are unknown, not 0.
+        function cqi(v) { v = stripcr(v); return (v ~ /^[0-9][0-9]?$/ && v + 0 <= 15) ? v + 0 : "" }
+        function txp(v) { v = stripcr(v); return (v ~ /^-?[0-9]+$/ && v + 0 >= -600 && v + 0 <= 400) ? sprintf("%.1f", v / 10) : "" }
 
         function emit(   r) {
             r = warn "|" svc "|" ntype "|" ltest "|" nrst "|"
@@ -260,6 +279,7 @@ parse_serving_cell() {
             r = r nrsrp "|" nrsrq "|" nsinr "|" nscs "|"
             r = r ncid "|" nenb "|" nsec "|" ntac "|"
             r = r pcc "|" pnc "|"
+            r = r rst "|" lcqi "|" ltx "|" lulm "|" ldlm "|" ndlm "|"
             print r "END"
         }
 
@@ -276,6 +296,7 @@ parse_serving_cell() {
             nrsrp = ""; nrsrq = ""; nsinr = ""; nscs = ""
             ncid = ""; nenb = ""; nsec = ""; ntac = ""
             pcc = ""; pnc = ""
+            rst = ""; lcqi = ""; ltx = ""; lulm = ""; ldlm = ""; ndlm = ""
 
             if (NLINES == 0) {
                 warn = 1
@@ -293,6 +314,9 @@ parse_serving_cell() {
             else if (index(sc, "\"LIMSRV\"") > 0)       svc = "limited"
             else if (index(sc, "\"CONNECT\"") > 0)      svc = "connected"
             else if (index(sc, "\"SEARCH\"") > 0)       svc = "searching"
+            # Another word in its place stays unknown.
+            n = split(sc, CSV, ","); s = (n >= 2) ? stripcr(CSV[2]) : ""; gsub(/["\r ]/, "", s)
+            if (s == "NOCONN" || s == "CONNECT" || s == "LIMSRV" || s == "SEARCH") rst = s
 
             hn = 0; hs = 0; hl = 0
             for (i = 1; i <= NLINES; i++) {
@@ -328,6 +352,7 @@ parse_serving_cell() {
                     lrsrq = f(13)
                     lrssi = f(14)
                     lsinr = lte_sinr_db(f(15))
+                    lulm = lte_mhz(f(9)); ldlm = lte_mhz(f(10)); lcqi = cqi(f(16)); ltx = txp(f(17))
                 }
                 nline = ""
                 for (i = 1; i <= NLINES; i++) {
@@ -346,6 +371,7 @@ parse_serving_cell() {
                     narfcn = f(8)
                     nband = "N" f(9)
                     nscs = scs(f(11))
+                    ndlm = nr_mhz(f(10))
                 }
             } else if (hs > 0) {
                 # ===== SA MODE =====
@@ -356,8 +382,11 @@ parse_serving_cell() {
                 nrst = "connected"
                 setcsv(mkcsv(sc, 0))
                 plmn(f(5), f(6))
+                # The base station part of a 5G cell number has 22 to 32 of its 36 bits, as the operator likes: only
+                # the modem can name it (poll_gnb_id in the poller), so both parts stay empty here.
                 cellparts(stripcr(f(7)), 1)
-                ncid = CD; nenb = CE; nsec = CS
+                ncid = CD
+                ndlm = nr_mhz(f(12))
                 npci = f(8)
                 ntac = hex2dec(stripcr(f(9)))
                 narfcn = f(10)
@@ -392,6 +421,7 @@ parse_serving_cell() {
                 lrsrq = f(15)
                 lrssi = f(16)
                 lsinr = lte_sinr_db(f(17))
+                lulm = lte_mhz(f(11)); ldlm = lte_mhz(f(12)); lcqi = cqi(f(18)); ltx = txp(f(19))
             } else {
                 ltest = "unknown"
                 nrst = "unknown"
@@ -446,7 +476,39 @@ parse_serving_cell() {
     nr_sector_id="${_rest%%|*}"  ; _rest="${_rest#*|}"
     nr_tac="${_rest%%|*}"        ; _rest="${_rest#*|}"
     serving_mcc="${_rest%%|*}"   ; _rest="${_rest#*|}"
-    serving_mnc="${_rest%%|*}"
+    serving_mnc="${_rest%%|*}"   ; _rest="${_rest#*|}"
+    radio_state="${_rest%%|*}"   ; _rest="${_rest#*|}"
+    lte_cqi="${_rest%%|*}"       ; _rest="${_rest#*|}"
+    lte_tx_dbm="${_rest%%|*}"    ; _rest="${_rest#*|}"
+    lte_ul_mhz="${_rest%%|*}"    ; _rest="${_rest#*|}"
+    lte_dl_mhz="${_rest%%|*}"    ; _rest="${_rest#*|}"
+    nr_dl_mhz="${_rest%%|*}"
+}
+
+# parse_gnb_id <reply> — the base station number the modem itself names for the serving SA cell:
+#   +QNWCFG: "nr5g_cell_id",<NCGI>,<NCI>,<gNodeB_ID>      (hexadecimal, AT manual 5.23.2)
+# Taken only when the reply is about nr_cell_id, the cell AT+QENG just named, and the number is its leading part.
+parse_gnb_id() {
+    local row
+    row=$(printf '%s\n' "$1" | awk -v nci="$nr_cell_id" '
+        function hexval(s,   u, i, p, n) {
+            u = toupper(s); n = 0
+            if (u !~ /^[0-9A-F]+$/ || length(u) > 9) return -1
+            for (i = 1; i <= length(u); i++) { p = index("0123456789ABCDEF", substr(u, i, 1)); n = n * 16 + p - 1 }
+            return n
+        }
+        index($0, "+QNWCFG:") == 1 && index($0, "\"nr5g_cell_id\"") {
+            gsub(/["\r ]/, ""); n = split($0, f, ",")
+            if (n != 4 || nci == "") exit
+            c = hexval(f[3]); g = hexval(f[4])
+            if (c != nci + 0 || g <= 0) exit
+            # 4 to 14 bits are left for the cell.
+            d = 16
+            for (b = 4; b <= 14; b++) { if (int(c / d) == g) { printf "%.0f %.0f", g, c - g * d; exit } d *= 2 }
+            exit
+        }')
+    [ -n "$row" ] || return 1
+    nr_enodeb_id="${row%% *}"; nr_sector_id="${row#* }"; nr_gnb_source="modem"
 }
 
 # -----------------------------------------------------------------------------

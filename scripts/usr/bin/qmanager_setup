@@ -131,19 +131,19 @@ touch /tmp/qmanager.log \
       /tmp/qmanager_events.json /tmp/qmanager_tower_write_inflight \
       /tmp/qmanager_dpi_install.json /tmp/qmanager_dpi_install.pid \
       /tmp/qmanager_dpi_verify.json /tmp/qmanager_dpi_verify.pid \
-      /tmp/qmanager_sms_log.json /tmp/qmanager_discord_log.json
+      /tmp/qmanager_sms_log.json /tmp/qmanager_discord_log.json /tmp/qmanager_radio_touch
 chown root:root /tmp/qmanager.log \
       /tmp/qmanager_profile_apply.pid /tmp/qmanager_profile_state.json \
       /tmp/qmanager_events.json /tmp/qmanager_tower_write_inflight \
       /tmp/qmanager_dpi_install.json /tmp/qmanager_dpi_install.pid \
       /tmp/qmanager_dpi_verify.json /tmp/qmanager_dpi_verify.pid \
-      /tmp/qmanager_sms_log.json /tmp/qmanager_discord_log.json
+      /tmp/qmanager_sms_log.json /tmp/qmanager_discord_log.json /tmp/qmanager_radio_touch
 chmod 666 /tmp/qmanager.log \
       /tmp/qmanager_profile_apply.pid /tmp/qmanager_profile_state.json \
       /tmp/qmanager_events.json /tmp/qmanager_tower_write_inflight \
       /tmp/qmanager_dpi_install.json /tmp/qmanager_dpi_install.pid \
       /tmp/qmanager_dpi_verify.json /tmp/qmanager_dpi_verify.pid \
-      /tmp/qmanager_sms_log.json /tmp/qmanager_discord_log.json
+      /tmp/qmanager_sms_log.json /tmp/qmanager_discord_log.json /tmp/qmanager_radio_touch
 
 # Discord DM spool: root daemon drains it, root (poller) and www-data (CGI test) both enqueue.
 if [ -L /tmp/qmanager_discord_spool ] || { [ -e /tmp/qmanager_discord_spool ] && [ ! -d /tmp/qmanager_discord_spool ]; }; then

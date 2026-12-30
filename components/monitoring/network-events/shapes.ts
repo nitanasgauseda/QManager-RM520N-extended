@@ -145,6 +145,11 @@ const ROW_GRID =
 export const ROW = {
   HEIGHT: ROW_HEIGHT,
   ROOT: `${ROW_GRID} ${ROW_HEIGHT} rounded-tile py-2`,
+  /** A lasting change is rare and always said in full, so its row may grow: on a phone little room is left for it. */
+  ROOT_GROW: "h-auto min-h-[3.25rem]",
+  MESSAGE_ALL: "overflow-visible whitespace-normal break-words",
+  META_GROW: "h-auto min-h-4",
+  META_CHIP_GROW: "h-auto min-h-4 shrink py-0.5 whitespace-normal",
   /** The settle from weighted to quiet. It must read as a row going quiet. */
   TRANSITION: "transition-colors duration-(--duration-standard) ease-standard",
   DISC: "grid size-8 flex-none place-items-center rounded-pill",
@@ -184,6 +189,15 @@ export const ROW = {
   MEMBER_MESSAGE: "text-on-surface truncate text-[0.8125rem] leading-[1.35]",
   MEMBER_WHEN:
     "text-on-surface-variant truncate text-xs leading-none tabular-nums",
+} as const;
+
+/** What an opened lasting change shows under its row: label beside value, then the notes. */
+export const CHANGE = {
+  ROOT: "flex flex-col gap-2 rounded-tile px-3 pt-2 pb-3 text-[0.8125rem] leading-snug @[30rem]/card:pr-4 @[30rem]/card:pl-[8.75rem]",
+  LIST: "grid grid-cols-[minmax(0,2fr)_minmax(0,3fr)] gap-x-4 gap-y-1.5 @[40rem]/card:grid-cols-[12rem_minmax(0,1fr)]",
+  LABEL: "text-on-surface-variant break-words",
+  VALUE: "font-medium tabular-nums break-words",
+  NOTE: "text-on-surface-variant max-w-prose text-pretty",
 } as const;
 
 /** Ink for the absolute time on a row that has no chromatic container. */

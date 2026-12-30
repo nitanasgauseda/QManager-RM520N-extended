@@ -279,12 +279,15 @@ export function AimConsole({
   spa,
   snapshotTs,
   updatedAt,
+  pathloss,
 }: {
   spa: SignalPerAntenna;
   /** The modem's own timestamp for this snapshot, in seconds. */
   snapshotTs: number | null;
   /** Already-formatted clock time of the snapshot, or null. */
   updatedAt: string | null;
+  /** 5G path loss in dB, where the modem reports it. */
+  pathloss: number | null;
 }) {
   const { t } = useTranslation("cellular");
   const {
@@ -487,6 +490,16 @@ export function AimConsole({
             thresholds={SINR_THRESHOLDS}
             index={1}
           />
+          {/* Beside the score, not in it: no bar, no weight, no quality colour. */}
+          {pathloss !== null ? (
+            <div className={CONSOLE.LEG_ROW}>
+              <span className="flex min-w-0 flex-1 flex-col">
+                <span className={CONSOLE.LEG_KEY}>{t("antenna_alignment.aim.pathloss")}</span>
+                <span className="text-xs text-on-surface-variant">{t("antenna_alignment.aim.pathloss_hint")}</span>
+              </span>
+              <span className={CONSOLE.LEG_VALUE}>{pathloss} dB</span>
+            </div>
+          ) : null}
         </div>
 
         {/* Which chain the whole card is about. It WRAPS — this line truncated

@@ -18,7 +18,7 @@ import { SegmentedField, SEGMENTED } from "@/components/ui/segmented-field";
 import { Skeleton } from "@/components/ui/skeleton";
 import { useLinkLocation } from "@/hooks/use-link-check";
 import { useModemStatus } from "@/hooks/use-modem-status";
-import { useTowerMap, type CellEstimate } from "@/hooks/use-tower-map";
+import { type TowerMutationResult, useTowerMap, type CellEstimate } from "@/hooks/use-tower-map";
 import { useTowerMasts } from "@/hooks/use-tower-masts";
 import {
   bearingDeg,
@@ -29,6 +29,9 @@ import {
   LTE_TA_STEP_M,
   magneticBearing,
   parseTowerKey,
+  isGnbNumber,
+  oldGnb,
+  savedKeys,
   savedPosition,
   taAgreement,
   TOWER_ID_MAX,
@@ -45,7 +48,10 @@ import Link from "next/link";
 import { cn } from "@/lib/utils";
 import { calculateLteDistance, calculateNrDistance } from "@/types/modem-status";
 
+import type { RadioCell } from "@/types/radio-events";
+
 import type { BaseLayer, MapDot, MapMode, MapTower } from "./map-view";
+import { placeEdges, toArrows, TransitionsPanel, useEdgeText, useTransitions } from "./transitions";
 
 const MapView = dynamic(() => import("./map-view"), {
   ssr: false,
@@ -169,19 +175,21 @@ export default function TowerMapComponent() {
   const [layer, setLayer] = useState<BaseLayer>("map");
   const [allOperators, setAllOperators] = useState(false);
 
-  // Serving cell identity: the NR gNB in SA, the LTE eNB otherwise (NSA anchors on LTE).
+  // Serving tower: in SA the 5G cell itself, the LTE eNB otherwise (NSA anchors on LTE).
   const isSA = data?.network?.type === "5G-SA";
-  const radio: "L" | "N" = isSA && data?.nr?.enodeb_id ? "N" : "L";
-  const servingId = radio === "N" ? (data?.nr?.enodeb_id ?? null) : (data?.lte?.enodeb_id ?? null);
+  const radio: "L" | "N" = isSA && data?.nr?.cell_id ? "N" : "L";
+  const servingId = radio === "N" ? (data?.nr?.cell_id ?? null) : (data?.lte?.enodeb_id ?? null);
   const taKm = radio === "N" ? calculateNrDistance(data?.nr?.ta ?? null) : calculateLteDistance(data?.lte?.ta ?? null);
   const taM = taKm !== null ? taKm * 1000 : null;
   const key = mcc !== null && mnc !== null && servingId !== null ? towerKey(mcc, mnc, radio, servingId) : null;
 
   const home = tm.state?.home ?? null;
-  const override =
+  const overrideKeys =
     mcc !== null && mnc !== null && servingId !== null
-      ? savedPosition(tm.state?.overrides, mcc, mnc, radio, servingId)
-      : undefined;
+      ? savedKeys(tm.state?.overrides, mcc, mnc, radio, servingId)
+      : [];
+  const overrideKey: string | null = overrideKeys[0] ?? null;
+  const override = overrideKey ? tm.state?.overrides[overrideKey] : undefined;
   const row = useMemo(
     () => tm.index?.towers.find((r) => r.r === radio && r.m === mnc && r.e === servingId) ?? null,
     [tm.index, radio, mnc, servingId],
@@ -221,7 +229,10 @@ export default function TowerMapComponent() {
   const dist = home && towerAt ? distanceM(home, towerAt) : null;
   const bearing = home && towerAt ? bearingDeg(home, towerAt) : null;
   const agreement = dist !== null && taM !== null ? taAgreement(dist, taM) : null;
-  const idLabel = radio === "N" ? "gNB" : "eNB";
+  // A 5G cell keeps its own number. Lists of the user's and older versions name a gNB, which is much shorter.
+  const kindOf = (r: "L" | "N", id: number) =>
+    r === "L" ? "eNB" : isGnbNumber(id) ? "gNB" : t("radio_info.rows.nr_cell");
+  const idLabel = kindOf(radio, servingId ?? 0);
   const mastName = (m: Mast) => m.op ?? t(`${K}.masts.kind.${m.maybe ? "maybe" : m.kind === "roof" || m.kind === "building" ? "roof" : "mast"}`);
 
   const towerLabel = (id: number, at: LatLon, prefix: string = idLabel) => {
@@ -241,7 +252,10 @@ export default function TowerMapComponent() {
 
   const indexMap = useMemo(() => {
     const m = new Map<string, { lat: number; lon: number }>();
-    for (const r of tm.index?.towers ?? []) m.set(`${r.r}|${r.m}|${r.e}`, { lat: r.la, lon: r.lo });
+    for (const r of tm.index?.towers ?? []) {
+      m.set(`${r.r}|${r.m}|${r.e}`, { lat: r.la, lon: r.lo });
+      if (r.r === "N") m.set(`old|${r.m}|${oldGnb(r.e)}`, { lat: r.la, lon: r.lo });
+    }
     return m;
   }, [tm.index]);
 
@@ -249,7 +263,7 @@ export default function TowerMapComponent() {
   const others: MapDot[] = useMemo(() => {
     if (!tm.index || mnc === null || mcc === null) return [];
     const dot = (r: "L" | "N", m: number, e: number, at: LatLon): MapDot => {
-      const id = r === "N" ? "gNB" : "eNB";
+      const id = kindOf(r, e);
       return {
         key: `${r}-${m}-${e}`,
         at,
@@ -262,7 +276,9 @@ export default function TowerMapComponent() {
       const p = parseTowerKey(k);
       if (!p || p.mcc !== mcc || (!allOperators && p.mnc !== mnc)) continue;
       const isKnown = (r: "L" | "N") =>
-        indexMap.has(`${r}|${p.mnc}|${p.id}`) || (p.mnc === mnc && r === radio && p.id === servingId);
+        indexMap.has(`${r}|${p.mnc}|${p.id}`) ||
+        (r === "N" && indexMap.has(`old|${p.mnc}|${p.id}`)) ||
+        (p.mnc === mnc && r === radio && (p.id === servingId || k === overrideKey));
       if (p.r ? isKnown(p.r) : isKnown("L") || isKnown("N")) continue;
       own.push(dot(p.r ?? (p.id > TOWER_ID_MAX.L ? "N" : "L"), p.mnc, p.id, at));
     }
@@ -271,7 +287,7 @@ export default function TowerMapComponent() {
       .map((r) => dot(r.r, r.m, r.e, savedPosition(tm.state?.overrides, mcc, r.m, r.r, r.e) ?? { lat: r.la, lon: r.lo }));
     return own.length ? known.concat(own) : known;
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [tm.index, indexMap, tm.state?.overrides, mnc, mcc, radio, servingId, allOperators, home?.lat, home?.lon]);
+  }, [tm.index, indexMap, tm.state?.overrides, mnc, mcc, radio, servingId, overrideKey, allOperators, home?.lat, home?.lon, i18n.language]);
 
   const mastDots: MapDot[] = useMemo(
     () =>
@@ -327,12 +343,47 @@ export default function TowerMapComponent() {
         .map((g) => ({
           key: `scan-${g.key}`,
           at: g.at!,
-          label: `${g.provider} · ${towerLabel(g.id, g.at!, g.r === "N" ? "gNB" : "eNB")} · ${g.rsrp} dBm`,
+          label: `${g.provider} · ${towerLabel(g.id, g.at!, kindOf(g.r, g.id))} · ${g.rsrp} dBm`,
         })),
     // eslint-disable-next-line react-hooks/exhaustive-deps
     [scanned, home?.lat, home?.lon],
   );
   const aim = scanned.find((g) => g.key === aimKey && g.at)?.at ?? null;
+
+  // --- Cell transitions: observed cell changes, off until asked for ------------
+  const [transitions, setTransitions] = useState<{ start: string | null } | null>(null);
+  const tr = useTransitions(transitions !== null, transitions?.start ?? null);
+  const netKey = net ? `${net.mcc}-${net.mnc}` : null;
+  const servingCellKey = () => {
+    const id = isSA ? data?.nr?.cell_id : data?.lte?.cell_id;
+    return netKey && id ? `${netKey}-${isSA ? "n" : ""}${id}` : null;
+  };
+  const transitionCells = tr.seen?.cells;
+  const edgePlaces = useMemo(() => {
+    const at = (c: RadioCell): LatLon | null => {
+      // A standalone 5G cell stands under its whole number.
+      const r = c.enb === null ? "N" : "L";
+      const id = c.enb ?? Number(c.cell);
+      const m = Number(c.mnc);
+      // The database and the saved keys write 01 and 001 alike. The spelling in use now owns that number; with neither in use, nobody does.
+      const inUse = net && net.mcc === c.mcc && Number(net.mnc) === m;
+      if (inUse ? net.mnc !== c.mnc : transitionCells?.some((o) => o.cell.mcc === c.mcc && o.cell.mnc !== c.mnc && Number(o.cell.mnc) === m)) return null;
+      // The serving tower stands where the map draws it.
+      if (key === towerKey(Number(c.mcc), m, r, id)) return towerAt;
+      return (
+        savedPosition(tm.state?.overrides, Number(c.mcc), m, r, id) ??
+        (Number(c.mcc) === mcc ? (indexMap.get(`${r}|${m}|${id}`) ?? null) : null)
+      );
+    };
+    return placeEdges(tr.rows, at);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [tr.rows, transitionCells, tm.state?.overrides, indexMap, net, mcc, key, towerAt?.lat, towerAt?.lon]);
+  const { summary: edgeSummary } = useEdgeText(netKey);
+  const arrows = useMemo(
+    () => (transitions ? toArrows(tr, edgePlaces, edgeSummary) : []),
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+    [transitions, tr.rows, edgePlaces, netKey, i18n.language],
+  );
 
   // --- Handlers (each finished mutation toasts once) ---------------------------
   const onMapClick = async (p: LatLon) => {
@@ -411,7 +462,13 @@ export default function TowerMapComponent() {
   };
   const resetTower = async () => {
     if (!key) return;
-    const r = await tm.clearOverride(key);
+    // An older position may stand behind the newest one: all of them go, or the page would still show a correction.
+    let r: TowerMutationResult = { ok: true, code: null, error: null };
+    for (const k of overrideKeys) {
+      // A key without its radio is cleared as this radio's; the backend keeps the other one's half.
+      r = await tm.clearOverride(/-[LN]-/.test(k) ? k : k.replace(/-(\d+)$/, `-${radio}-$1`));
+      if (!r.ok) break;
+    }
     if (r.ok) toast.success(t(`${K}.toast.tower_reset`));
     else toast.error(t(`${K}.toast.save_failed`));
   };
@@ -606,6 +663,10 @@ export default function TowerMapComponent() {
               aim={aim}
               estimate={mapEstimate}
               taRadiusM={taM}
+              arrows={arrows}
+              arrowsOf={transitions ? tr.sig : ""}
+              selectedArrow={transitions ? tr.selected : null}
+              onArrow={tr.setSelected}
               mode={mode}
               canDrag={moving?.key === key}
               layer={layer}
@@ -680,6 +741,19 @@ export default function TowerMapComponent() {
                 {t(`${K}.masts.toggle`)}
               </Button>
             ) : null}
+            <Button
+              type="button"
+              size="action"
+              variant={transitions ? "default" : "tonal-neutral"}
+              aria-pressed={transitions !== null}
+              onClick={() => {
+                tr.setSelected(null);
+                setTransitions(transitions ? null : { start: servingCellKey() });
+              }}
+            >
+              <MaterialSymbol name="swap_horiz" size={18} />
+              {t(`${K}.transitions.toggle`)}
+            </Button>
             {modeHint ? <p className="text-on-surface-variant text-sm text-pretty">{modeHint}</p> : null}
           </div>
           {mode === "move_tower" && moving ? (
@@ -768,6 +842,7 @@ export default function TowerMapComponent() {
               </ol>
             </div>
           ) : null}
+          {transitions ? <TransitionsPanel tr={tr} places={edgePlaces} net={netKey} /> : null}
           {!db ? (
             tm.isUpdating ? (
               <p role="status" className="text-on-surface-variant flex items-center gap-2 text-sm">
@@ -1052,7 +1127,7 @@ export default function TowerMapComponent() {
                     <span className="flex flex-wrap items-center gap-1.5 text-sm font-semibold">
                       <span className="truncate">{g.provider}</span>
                       <span className="text-[0.8125rem] font-medium tabular-nums opacity-80">
-                        {g.r === "N" ? "gNB" : "eNB"} {g.id}
+                        {kindOf(g.r, g.id)} {g.id}
                       </span>
                     </span>
                     <span className="flex flex-wrap items-center gap-1.5">

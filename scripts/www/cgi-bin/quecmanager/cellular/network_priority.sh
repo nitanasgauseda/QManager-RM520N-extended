@@ -89,6 +89,7 @@ if [ "$REQUEST_METHOD" = "POST" ]; then
     # validated as uppercase/digits/colons) can legitimately contain the two
     # characters "OK" itself, which would false-positive a `*OK*` glob. Same
     # convention as strip_at_response's `/^OK$/d`.
+    qm_radio_touch settings
     result=$(qcmd "AT+QNWPREFCFG=\"rat_acq_order\",$ORDER" 2>/dev/null)
     rc=$?
     order_ok="false"

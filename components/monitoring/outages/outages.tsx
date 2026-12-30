@@ -1,8 +1,8 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
-import { AlertCircleIcon, CheckIcon, RefreshCwIcon, WifiOffIcon } from "lucide-react";
+import { AlertCircleIcon, CheckIcon, InfoIcon, RefreshCwIcon, WifiOffIcon } from "lucide-react";
 
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
@@ -10,12 +10,17 @@ import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/com
 import { SegmentedField, SEGMENTED } from "@/components/ui/segmented-field";
 import { Skeleton } from "@/components/ui/skeleton";
 import { useOutages, type OutageRange, type OutageStats } from "@/hooks/use-outages";
+import { useRadioEvents } from "@/hooks/use-radio-events";
 import { cn } from "@/lib/utils";
+import type { RadioCamp, RadioRecovery } from "@/types/radio-events";
 
 const K = "outages";
 const CARD = "@container/card gap-5 rounded-card border-0 bg-surface py-6 shadow-sm";
 const PAD = "px-7";
 const ROW = "flex items-center justify-between gap-4 rounded-pill bg-surface-container px-4 py-[0.6875rem]";
+const ROW_DETAIL = "flex flex-col gap-1.5 rounded-field bg-surface-container px-4 py-[0.6875rem]";
+/** A row a link can point at: the ring shows which one it was. */
+const ROW_LINKED = "outline-none focus:ring-2 focus:ring-inset focus:ring-ring";
 const ROW_LABEL = "shrink-0 text-[0.8125rem] font-semibold leading-5 text-on-surface-variant";
 const ROW_VALUE = "min-w-0 truncate text-right text-[0.8125rem] font-semibold leading-5 tabular-nums";
 
@@ -138,7 +143,39 @@ function CellsCard({ d }: { d: OutageStats }) {
   );
 }
 
-function RecentCard({ d }: { d: OutageStats }) {
+/** "B3 + n78": the main band, then the 5G band beside it. */
+function campName(c: RadioCamp | null): string | null {
+  const main = c?.cell?.band ?? null;
+  const beside = c?.mode === "5G-NSA" && c.nr_band !== main ? c.nr_band : null;
+  const names = [main, beside].filter((b): b is string => !!b).map((b) => b.replace(/^N/, "n"));
+  return main ? names.join(" + ") : null;
+}
+
+/** The band before the outage, the one it ended on, and who acted on the radio meanwhile. */
+function BandDetail({ r }: { r: RadioRecovery }) {
+  const { t } = useTranslation("common");
+  const B = `${K}.bands`;
+  const before = campName(r.before);
+  const after = campName(r.after);
+  // An outage nobody saw start has no band on either side, so its reason says it all.
+  const start = before ? t(`${B}.before`, { band: before }) : r.reason === "not_seen" ? "" : t(`${B}.before_unknown`);
+  const end = after ? t(`${B}.back_on`, { band: after }) : t(`${B}.reason.${r.reason === "ok" ? "no_data" : r.reason}`);
+  return (
+    <div className="text-on-surface-variant flex flex-col gap-1 text-[0.8125rem] leading-5 text-pretty tabular-nums">
+      <p>{[start, end].filter(Boolean).join(" ")}</p>
+      {r.acted !== "none" && r.acted !== "unknown" ? (
+        <p className="flex items-start gap-1.5">
+          <InfoIcon className="mt-0.5 size-4 shrink-0" aria-hidden />
+          <span>
+            {t(`${B}.acted.${r.acted}`)} {t(`${B}.not_counted`)}
+          </span>
+        </p>
+      ) : null}
+    </div>
+  );
+}
+
+function RecentCard({ d, details, notes }: { d: OutageStats; details: Map<number, RadioRecovery>; notes: string[] }) {
   const { t, i18n } = useTranslation("common");
   const fmt = (e: number) => new Date(e * 1000).toLocaleString(i18n.language, { dateStyle: "short", timeStyle: "short" });
   return (
@@ -146,21 +183,40 @@ function RecentCard({ d }: { d: OutageStats }) {
       <CardHeader className={PAD}>
         <CardTitle className="text-lg leading-tight">{t(`${K}.recent.title`)}</CardTitle>
         <CardDescription className="text-on-surface-variant text-sm">{t(`${K}.recent.description`)}</CardDescription>
+        {notes.map((n) => (
+          <p key={n} className="text-on-surface-variant text-[0.8125rem] text-pretty">
+            {n}
+          </p>
+        ))}
       </CardHeader>
       <CardContent className={cn(PAD, "flex max-h-[32rem] flex-col gap-[0.3125rem] overflow-y-auto")}>
         {d.recent.length === 0 ? (
           <p className="text-on-surface-variant text-sm">{t(`${K}.none`)}</p>
         ) : (
-          d.recent.map((o) => (
-            <div key={`${o.start}-${o.end}`} className={ROW}>
-              <span className="text-[0.8125rem] font-semibold tabular-nums">{fmt(o.start)}</span>
-              <span className="text-on-surface-variant min-w-0 truncate text-right text-[0.8125rem] font-semibold tabular-nums">
-                {fmtDur(o.end - o.start, t)}
-                {o.enb !== "-" ? ` · eNB ${o.enb}` : ""}
-                {o.cause && CAUSES.includes(o.cause) ? ` · ${t(`${K}.cause.${o.cause}`)}` : ""}
-              </span>
-            </div>
-          ))
+          d.recent.map((o) => {
+            const detail = details.get(o.start);
+            const line = (
+              <>
+                <span className="text-[0.8125rem] font-semibold tabular-nums">{fmt(o.start)}</span>
+                <span className="text-on-surface-variant min-w-0 truncate text-right text-[0.8125rem] font-semibold tabular-nums">
+                  {fmtDur(o.end - o.start, t)}
+                  {o.enb !== "-" ? ` · eNB ${o.enb}` : ""}
+                  {o.cause && CAUSES.includes(o.cause) ? ` · ${t(`${K}.cause.${o.cause}`)}` : ""}
+                </span>
+              </>
+            );
+            const row = { id: `outage-${o.start}`, tabIndex: -1 };
+            return detail ? (
+              <div key={`${o.start}-${o.end}`} {...row} className={cn(ROW_LINKED, ROW_DETAIL)}>
+                <div className="flex items-center justify-between gap-4">{line}</div>
+                <BandDetail r={detail} />
+              </div>
+            ) : (
+              <div key={`${o.start}-${o.end}`} {...row} className={cn(ROW_LINKED, ROW)}>
+                {line}
+              </div>
+            );
+          })
         )}
       </CardContent>
     </Card>
@@ -170,7 +226,34 @@ function RecentCard({ d }: { d: OutageStats }) {
 export default function OutagesComponent() {
   const { t } = useTranslation("common");
   const [range, setRange] = useState<OutageRange>(30);
-  const { data, error, refresh } = useOutages(range);
+  const { data, error, refresh: refreshOutages } = useOutages(range);
+  // Band details exist for 30 days at most.
+  const bands = useRadioEvents("recoveries", { range: range === 7 ? "7d" : "30d", limit: 100 });
+  const { data: bandData, refresh: refreshBands } = bands;
+  const details = useMemo(() => new Map((bandData?.rows ?? []).map((r) => [r.start, r])), [bandData]);
+  const refresh = () => {
+    refreshBands();
+    return refreshOutages();
+  };
+
+  // The band is noted up to a minute after an outage ends, so a fresh one is asked for again with the next poll.
+  const newest = data?.recent[0];
+  const awaited = !!data && !!bandData?.enabled && !!newest && data.now - newest.end < 300 && !details.has(newest.start);
+  const now = data?.now;
+  useEffect(() => {
+    if (awaited && !document.hidden) refreshBands();
+  }, [awaited, now, refreshBands]);
+
+  // A link from Band Locking names one outage. The rows come later than the page, so the browser cannot scroll to it.
+  const jumped = useRef(false);
+  useEffect(() => {
+    if (!data || jumped.current || bands.isLoading) return;
+    jumped.current = true;
+    const id = window.location.hash.slice(1);
+    const row = id.startsWith("outage-") ? document.getElementById(id) : null;
+    row?.scrollIntoView({ block: "center" });
+    row?.focus({ preventScroll: true });
+  }, [data, bands.isLoading]);
 
   const header = (
     <div className="flex flex-col gap-5 @3xl/main:flex-row @3xl/main:items-end">
@@ -229,6 +312,12 @@ export default function OutagesComponent() {
     );
   }
 
+  const notes = [
+    bandData?.enabled === false ? t(`${K}.bands.off`) : "",
+    bandData && range === 90 ? t(`${K}.bands.max_30`) : "",
+    bands.error ? t(`${K}.bands.failed`) : "",
+  ].filter(Boolean);
+
   return (
     <div className="@container/main flex flex-col gap-5 p-2">
       {header}
@@ -239,7 +328,7 @@ export default function OutagesComponent() {
         </div>
         <div className="flex flex-col gap-5">
           <HoursCard d={data} />
-          <RecentCard d={data} />
+          <RecentCard d={data} details={details} notes={notes} />
         </div>
       </div>
     </div>

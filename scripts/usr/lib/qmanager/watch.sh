@@ -324,10 +324,14 @@ _wt_check_outage() {
     if [ "$conn_internet_available" = "false" ]; then
         printf '%s %s %s %s\n' "$now" "${lte_enodeb_id:--}" "${network_type:--}" "$(_wt_outage_cause)" | qm_replace "$WT_OPEN"
         qm_replace "$WT_OPEN_KEEP" < "$WT_OPEN" 2>/dev/null
+        command -v radio_events_outage_start >/dev/null 2>&1 && radio_events_outage_start "$now"
     elif [ -s "$WT_OPEN" ]; then
         read -r st enb net cause < "$WT_OPEN"
         case "$st" in ''|*[!0-9]*) ;; *)
-            [ "$now" -gt "$st" ] && qm_append_line "$WT_OUTAGES" "$st $now ${enb:--} ${net:--} ${cause:--}"
+            if [ "$now" -gt "$st" ]; then
+                qm_append_line "$WT_OUTAGES" "$st $now ${enb:--} ${net:--} ${cause:--}"
+                command -v radio_events_outage_end >/dev/null 2>&1 && radio_events_outage_end "$st" "$now"
+            fi
             if [ ! -L "$WT_OUTAGES" ] && [ "$(wc -l < "$WT_OUTAGES" 2>/dev/null)" -gt $((WT_OUTAGE_MAX + 200)) ]; then
                 tail -n "$WT_OUTAGE_MAX" "$WT_OUTAGES" | qm_replace "$WT_OUTAGES"
             fi

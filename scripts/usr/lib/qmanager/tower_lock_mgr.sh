@@ -224,6 +224,7 @@ tower_lock_lte() {
     done
     qlog_info "LTE tower lock: $cmd"
     local result
+    qm_radio_touch settings
     result=$(qcmd "$cmd" 2>/dev/null)
     local rc=$?
     printf '%s' "$result"
@@ -234,6 +235,7 @@ tower_lock_lte() {
 tower_unlock_lte() {
     qlog_info "Clearing LTE tower lock"
     local result
+    qm_radio_touch settings
     result=$(qcmd 'AT+QNWLOCK="common/4g",0' 2>/dev/null)
     local rc=$?
     printf '%s' "$result"
@@ -305,6 +307,7 @@ tower_lock_nr() {
     local cmd="AT+QNWLOCK=\"common/5g\",$pci,$arfcn,$scs,$band"
     qlog_info "NR-SA tower lock: $cmd"
     local result
+    qm_radio_touch settings
     result=$(qcmd "$cmd" 2>/dev/null)
     local rc=$?
     printf '%s' "$result"
@@ -315,6 +318,7 @@ tower_lock_nr() {
 tower_unlock_nr() {
     qlog_info "Clearing NR-SA tower lock"
     local result
+    qm_radio_touch settings
     result=$(qcmd 'AT+QNWLOCK="common/5g",0' 2>/dev/null)
     local rc=$?
     printf '%s' "$result"

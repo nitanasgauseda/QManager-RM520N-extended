@@ -290,6 +290,12 @@ export function RadioCard({ snapshot }: { snapshot: LinkSnapshot }) {
               </div>
             ))
           )}
+          {snapshot.lte_cqi !== null ? (
+            <div className={RADIO.ROW}>
+              <span className={RADIO.KEY}>{t("radio_info.rows.lte_cqi")}</span>
+              <span className={RADIO.VALUE}>{t("radio_info.value.cqi", { value: snapshot.lte_cqi })}</span>
+            </div>
+          ) : null}
           <p className={RADIO.NOTE}>{t("link_check.radio.mcs_note")}</p>
         </section>
 
@@ -314,6 +320,25 @@ export function RadioCard({ snapshot }: { snapshot: LinkSnapshot }) {
             ))
           )}
           <p className={RADIO.NOTE}>{t("link_check.radio.tx_note")}</p>
+        </section>
+
+        <section className={RADIO.SECTION}>
+          <span className={KEY_LABEL}>{t("link_check.radio.pathloss_title")}</span>
+          {snapshot.pathloss_db !== null ? (
+            <div className={RADIO.ROW}>
+              <span className={RADIO.KEY}>{t("link_check.tech.nr")}</span>
+              <span className={RADIO.VALUE}>{snapshot.pathloss_db} dB</span>
+            </div>
+          ) : (
+            <p className={RADIO.NOTE}>
+              {t(
+                `link_check.radio.pathloss_${
+                  snapshot.pathloss === "unchecked" ? "unchecked" : snapshot.rat === "NSA" ? "none" : "mode"
+                }`,
+              )}
+            </p>
+          )}
+          <p className={RADIO.NOTE}>{t("link_check.radio.pathloss_note")}</p>
         </section>
       </CardContent>
     </Card>

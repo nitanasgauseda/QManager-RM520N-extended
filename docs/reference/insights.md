@@ -25,6 +25,10 @@ The poller sources `usr/lib/qmanager/insights.sh` and calls `insights_check` eve
 - The CGI buckets by 600 s / 3600 s / 14400 s and returns per-cell totals for the advisor: a cell is keyed `net|lband|pci|enb|nband`; the advisor ignores cells with under 30 minutes and suggests a lock only for a 3 dB average SINR gain over the most recent cell.
 - **BusyBox 1.31 awk:** never put a variable directly before `(` — it is parsed as a function call.
 
+## 5G NSA anchors
+
+`signal-history/anchors-card.tsx` is closed by default and asks `monitoring/radio_events.sh?view=anchors` only when opened, with the page's range. One row per LTE cell, band and EARFCN; the verdict comes only from `compareAnchors()`. The share is minutes with 5G attached under load, not data carried by 5G, and the card says so. The current cell is matched by mcc, mnc (with its zeros) and the whole cell number.
+
 ## Data plan
 
 - Usage = `du_accumulated_rx + du_accumulated_tx` minus `cycle_base`. A cycle starts at local midnight on the billing day (`date -d`); a new cycle re-bases and logs "New billing cycle started". Nothing is evaluated before the clock is set, and a start that moves by 26 h or less (a timezone change) is the same cycle; both used to reset the month's usage to 0.

@@ -424,7 +424,8 @@
       "safe_change_failed": "Cambio no deshecho",
       "band_finder": "Buscador de bandas",
       "tower_finder": "Buscador de torres",
-      "qos_change": "Prioridad en la red"
+      "qos_change": "Prioridad en la red",
+      "network_change": "Cambio duradero"
     }
   },
   "connection_quality": {

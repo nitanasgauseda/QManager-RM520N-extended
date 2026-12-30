@@ -147,6 +147,7 @@ _ir_read_all() {
 # The marker file says the data context may be down, so a killed run is repaired by `restore`.
 _ir_reconnect() {  # <level>
     printf '%s %s\n' "$1" "$_ir_cid" > "$IR_PDN" 2>/dev/null
+    qm_radio_touch radio
     if [ "$1" = 1 ]; then
         qcmd "AT+CGACT=0,$_ir_cid" >/dev/null 2>&1 || { rm -f "$IR_PDN"; return 1; }
         _ir_sleep "$IR_DROP_WAIT"

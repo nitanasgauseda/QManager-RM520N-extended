@@ -697,6 +697,36 @@
     },
     "notice": {
       "stale": "Menampilkan peristiwa terakhir yang berhasil kami baca. {{message}}"
+    },
+    "change": {
+      "details": "Rincian",
+      "network": "Jaringan",
+      "cell": "Sel",
+      "carrier": "Carrier",
+      "main": "utama",
+      "secondary": "sekunder",
+      "old": "Sebelumnya",
+      "old_usual": "Paling sering sebelumnya",
+      "new": "Baru",
+      "none": "Tidak ada",
+      "gone": "Tidak terlihat lagi",
+      "first": "Pertama terlihat",
+      "last": "Terakhir terlihat",
+      "sessions": "Sesi yang mengonfirmasi",
+      "scans": "Pemindaian yang mengonfirmasi",
+      "days": "Jumlah hari terlihat",
+      "compared": "Dibandingkan dengan",
+      "period": "{{from}} sampai {{to}}",
+      "ca_gone": "Sesi dengannya dalam 7 hari sebelum {{day}}: {{n}}. Dalam 7 hari setelahnya: tidak ada.",
+      "near": "Hanya kanal dan PCI yang diketahui, jadi ini belum tentu menara baru.",
+      "context_first": "Pertama terlihat dalam konteks ini: jaringan, mode, dan band yang diizinkan sama. Lokasi modem tidak diperiksa.",
+      "context": "Dibandingkan dalam konteks yang sama: jaringan, mode, dan band yang diizinkan sama. Lokasi modem tidak diperiksa.",
+      "cause": "Operator mungkin mengubah jaringan, tetapi pembacaan modem saja tidak membuktikannya.",
+      "failed": "Rincian tidak dapat dimuat.",
+      "missing": "Tidak ada rincian lain untuk perubahan ini.",
+      "retry": "Coba lagi",
+      "off": "Riwayat sinyal dimatikan, tidak ada yang baru dicatat.",
+      "now": "Sekarang"
     }
   },
   "alerts": {
@@ -2059,6 +2089,53 @@
       "share_tip": "Bagian sel {{pct}} %",
       "share_aria": "Diagram batang bagian rata-rata Anda dari sel untuk setiap jam",
       "share_legend": "Batang bawah: bagian rata-rata Anda dari kapasitas sel. Bagian lebih kecil berarti sel lebih sibuk."
+    },
+    "anchors": {
+      "title": "Jangkar 5G NSA",
+      "description": "Sel LTE mana yang paling sering disertai 5G saat data berjalan.",
+      "show": "Tampilkan",
+      "hide": "Sembunyikan",
+      "choose": "Band 5G",
+      "all_bands": "Semua band 5G",
+      "current": "Saat ini",
+      "limited": "Perbandingan terbatas",
+      "limited_note": "Mode jaringan tidak diketahui di sini, jadi persentasenya hanya bisa dibandingkan secara kasar. Sel ini tidak ikut dalam perbandingan di atas.",
+      "no_nr": "Tidak ada 5G dengan sel ini",
+      "no_nr_at_all": "Tidak ada 5G yang terlihat bersama sel LTE ini pada periode ini.",
+      "details": "Rincian",
+      "with_band": "Dengan {{band}}",
+      "with_any": "Dengan 5G apa pun",
+      "of_minutes": "{{part}} dari {{all}} mnt aktif",
+      "minutes": "{{n}} mnt",
+      "unknown": "Tidak diketahui",
+      "ping": "Ping P95 (perkiraan)",
+      "ping_up_to": "≤ {{ms}} ms",
+      "ping_over": "di atas {{ms}} ms",
+      "few_pings": "Ping terlalu sedikit ({{n}})",
+      "unanswered": "Ping tanpa jawaban",
+      "of_pings": "{{part}} dari {{all}}",
+      "no_pings": "Tidak ada ping",
+      "sessions": "Sesi",
+      "cell_number": "Nomor sel lengkap",
+      "last": "Terakhir terlihat",
+      "more": "{{band}} lebih sering dilaporkan dengan {{best}}: {{bestShare}} dari menit aktif, dibanding {{otherShare}} dengan {{other}}.",
+      "basis": "Dibandingkan pada beban dan waktu yang sama, selama {{n}} mnt di tiap sel.",
+      "slower": "Tetapi ping-nya lebih lambat: {{best}}, dibanding {{other}}.",
+      "lossier": "Tetapi lebih banyak ping-nya tanpa jawaban: {{best}}, dibanding {{other}}.",
+      "alike": "Sel-selnya mirip: {{band}} dilaporkan hampir sama seringnya, pada beban dan waktu yang sama, selama {{n}} mnt di tiap sel.",
+      "not_enough": "Belum cukup untuk dibandingkan. Perlu dua sel LTE, masing-masing 30 menit aktif dalam 3 sesi, pada beban dan waktu yang sama.",
+      "show_all": "Tampilkan semua ({{n}})",
+      "fewer": "Tampilkan lebih sedikit",
+      "note_share": "Persentase ini menunjukkan seberapa sering modem melaporkan 5G terhubung saat data berjalan. Ini tidak menunjukkan berapa banyak data yang lewat 5G.",
+      "note_active": "Menit aktif adalah menit dengan unduhan minimal 5 MB.",
+      "note_ping": "Ping P95: 95 % jawaban datang dalam kira-kira waktu ini.",
+      "other_settings": "{{n}} mnt aktif dengan pengaturan band lain tidak disertakan.",
+      "since": "Riwayat dimulai {{when}}.",
+      "empty": "Belum ada yang dicatat untuk periode ini. Sel muncul di sini setelah menit aktif pertamanya.",
+      "failed": "Jangkar tidak dapat dimuat.",
+      "off": "Nonaktif",
+      "off_note": "Riwayat sinyal dimatikan, tidak ada yang baru dicatat.",
+      "off_link": "Buka pengaturan"
     }
   },
   "usage": {
@@ -2943,7 +3020,7 @@
     },
     "recent": {
       "title": "Gangguan terbaru",
-      "description": "20 terbaru, yang terbaru di atas."
+      "description": "Yang terbaru, urut dari yang paling baru."
     },
     "cause": {
       "modem": "Modem tidak merespons",
@@ -2953,6 +3030,30 @@
       "weak_signal": "Sinyal lemah",
       "interference": "Interferensi",
       "data_session": "Sinyal baik, sesi data terputus"
+    },
+    "bands": {
+      "before": "Sebelumnya: {{band}}.",
+      "before_unknown": "Band sebelumnya: tidak diketahui.",
+      "back_on": "Kembali di {{band}}, stabil selama 30 s.",
+      "reason": {
+        "no_data": "Band saat internet kembali tidak sempat terbaca.",
+        "lost_again": "Internet kembali, tetapi terputus lagi dalam 30 s.",
+        "band_changed": "Internet kembali, tetapi band berubah dalam 30 s.",
+        "not_seen": "Band tidak diketahui: QManager tidak melihat awal gangguan ini."
+      },
+      "acted": {
+        "watchdog": "Watchdog bertindak pada waktu itu.",
+        "restart": "Modem dimulai ulang selama gangguan.",
+        "sim": "SIM diganti atau diatur ulang pada waktu itu.",
+        "failover": "Failover Pita Frekuensi mengubah band pada waktu itu.",
+        "settings": "Pengaturan radio atau APN diubah pada waktu itu.",
+        "radio": "Koneksi radio dimulai ulang pada waktu itu.",
+        "scan": "Pemindaian sel berjalan pada waktu itu."
+      },
+      "not_counted": "Ini tidak dihitung sebagai pulih sendiri.",
+      "max_30": "Rincian band tersimpan paling lama 30 hari.",
+      "off": "Riwayat sinyal dimatikan, jadi band tidak dicatat untuk gangguan baru.",
+      "failed": "Rincian band tidak dapat dimuat."
     }
   },
   "netDiagnostics": {
@@ -3308,5 +3409,9 @@
       "title": "Dukung proyek ini",
       "body": "Edisi ini gratis dan dibuat di waktu luang. Jika bermanfaat, sedikit donasi kripto membantunya terus berjalan."
     }
+  },
+  "radioCell": {
+    "lte": "eNB {{enb}}, sektor {{sector}}",
+    "nr": "Sel 5G {{cell}}"
   }
 }

@@ -15,6 +15,7 @@ import { MaterialSymbol } from "@/components/ui/material-symbol";
 import { useBandLocking } from "@/hooks/use-band-locking";
 import { useConnectionScenarios } from "@/hooks/use-connection-scenarios";
 import { useModemStatus } from "@/hooks/use-modem-status";
+import { useRadioEvents } from "@/hooks/use-radio-events";
 import { useSimProfiles } from "@/hooks/use-sim-profiles";
 import { nextChangeAt, resolveScheduledScenario } from "@/lib/scenario-schedule";
 import { staggerContainer, staggerItem } from "@/lib/motion";
@@ -126,6 +127,10 @@ const BandLockingComponent = () => {
     if (fromCustom) return fromCustom.name;
     return activeScenarioId;
   }, [activeScenarioId, isScenarioControlled, customScenarios]);
+
+  // Asked once per visit and only ever informs: missing, late or switched off, the cards work without it.
+  const { data: recoveryAnswer } = useRadioEvents("recoveries", { range: "30d", limit: 100 });
+  const recoveries = recoveryAnswer?.enabled ? recoveryAnswer : null;
 
   // --- Per-card write failures, from each mutator's returned result ---------
   const [writeErrors, setWriteErrors] = useState<
@@ -319,6 +324,7 @@ const BandLockingComponent = () => {
                 error={writeErrors[category] ?? null}
                 isGated={isGated}
                 gatedBy={isProfileControlled ? "profile" : "scenario"}
+                recoveries={recoveries}
               />
             </motion.div>
           ))}

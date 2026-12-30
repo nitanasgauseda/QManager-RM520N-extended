@@ -50,6 +50,16 @@ export interface LinkShare {
   share_pct: number;
 }
 
+/** Streams of one carrier, as nr5g_mimo_info / lte_mimo_info list them. */
+export interface LinkCarrierLayers extends LinkLayers {
+  tech: LinkTech;
+  pci: number;
+  channel: number;
+}
+
+/** "unchecked": this firmware's reply format was never seen, so the modem is not asked. "not_now": asked, or not on NSA. */
+export type PathlossState = "ok" | "not_now" | "unchecked";
+
 /** Modulation-and-coding index per direction; null when not reported. */
 export interface LinkMcs {
   nr_dl: number | null;
@@ -86,6 +96,12 @@ export interface LinkSnapshot {
   mcs: LinkMcs;
   beams: LinkBeam[];
   tx_dbm: LinkTxPower;
+  carrier_layers: LinkCarrierLayers[];
+  /** Channel quality of the serving LTE cell, 0-15. */
+  lte_cqi: number | null;
+  /** Loss between the 5G tower and the antenna. */
+  pathloss_db: number | null;
+  pathloss: PathlossState;
 }
 
 interface LinkResponse extends Partial<LinkSnapshot> {
@@ -182,6 +198,10 @@ export function useLinkCheck({ loadActive }: { loadActive: boolean }) {
         mcs: json.mcs ?? EMPTY_MCS,
         beams: json.beams ?? [],
         tx_dbm: json.tx_dbm ?? EMPTY_TX,
+        carrier_layers: json.carrier_layers ?? [],
+        lte_cqi: json.lte_cqi ?? null,
+        pathloss_db: json.pathloss_db ?? null,
+        pathloss: json.pathloss ?? "unchecked",
       };
       setSnapshot(snap);
       setError(null);
@@ -264,6 +284,46 @@ export function useLinkCheck({ loadActive }: { loadActive: boolean }) {
     beamChanges,
     resetBeamChanges,
   };
+}
+
+const PATHLOSS_POLL_MS = 3000;
+
+/** The 5G path loss alone, for Antenna Alignment: asked while the page is on screen, and not again where it is not checked. */
+export function usePathloss(active: boolean): number | null {
+  const [db, setDb] = useState<number | null>(null);
+  useEffect(() => {
+    if (!active) return;
+    let stopped = false;
+    let timer: ReturnType<typeof setTimeout> | null = null;
+    let busy = false;
+    const tick = async () => {
+      if (stopped || busy || document.hidden) return;
+      busy = true;
+      let again = true;
+      try {
+        const res = await authFetch(`${CGI}?only=pathloss`);
+        const json = (await res.json()) as Partial<LinkSnapshot>;
+        if (!stopped) setDb(json.pathloss_db ?? null);
+        again = json.pathloss === "ok" || json.pathloss === "not_now";
+      } catch {
+        if (!stopped) setDb(null);
+      }
+      busy = false;
+      if (again && !stopped && !document.hidden) timer = setTimeout(tick, PATHLOSS_POLL_MS);
+    };
+    const onVisibility = () => {
+      if (timer) clearTimeout(timer);
+      if (!document.hidden) void tick();
+    };
+    void tick();
+    document.addEventListener("visibilitychange", onVisibility);
+    return () => {
+      stopped = true;
+      if (timer) clearTimeout(timer);
+      document.removeEventListener("visibilitychange", onVisibility);
+    };
+  }, [active]);
+  return active ? db : null;
 }
 
 /** One `full=1` read on mount, for the operator-location card on the Tower Map. */

@@ -41,6 +41,56 @@ export interface RecordingSnapshot {
   lte_sinr: (number | null)[];
   nr_rsrp: (number | null)[];
   nr_sinr: (number | null)[];
+  /** What was read beside the score; absent on positions recorded before eu.19. The score never uses it. */
+  extra?: PositionExtra;
+}
+
+/** Median figures of one recording. Radio numbers only: no cell number and no place is kept. */
+export interface PositionExtra {
+  /** 5G path loss, dB */
+  pathloss: number | null;
+  /** LTE transmit power, dBm */
+  tx: number | null;
+  /** PCI and channel of the 4G and 5G cell; null when they changed during the recording. */
+  cell: string | null;
+}
+
+/** One reading of the same, taken with a sample. */
+export type ExtraReading = PositionExtra;
+
+export function median(values: (number | null)[]): number | null {
+  const v = values.filter((x): x is number => x !== null).sort((a, b) => a - b);
+  if (v.length === 0) return null;
+  const m = v.length >> 1;
+  return v.length % 2 ? v[m] : Math.round(((v[m - 1] + v[m]) / 2) * 10) / 10;
+}
+
+export function summariseExtra(readings: ExtraReading[]): PositionExtra {
+  const cells = new Set(readings.map((r) => r.cell));
+  return {
+    pathloss: median(readings.map((r) => r.pathloss)),
+    tx: median(readings.map((r) => r.tx)),
+    cell: cells.size === 1 ? (readings[0]?.cell ?? null) : null,
+  };
+}
+
+/** How much more transmit power a better position may need before it is worth a word. */
+export const TX_WORSE_DB = 3;
+
+export interface ExtraVerdict {
+  /** The positions were not all recorded on the same cell and channel, or it changed while recording. */
+  mixedCells: boolean;
+  /** The best position receives better, yet the modem sent with this many dB more than at the next best one. */
+  txRise: number | null;
+}
+
+export function compareExtras(slots: (RecordingSnapshot | null)[], best: BestSlot | null): ExtraVerdict {
+  const taken = slots.filter((s): s is RecordingSnapshot => !!s?.extra);
+  const mixedCells = taken.length >= 2 && new Set(taken.map((s) => s.extra!.cell ?? `?${s.ts}`)).size > 1;
+  const top = best ? slots[best.index]?.extra : undefined;
+  const others = taken.filter((s) => s !== (best ? slots[best.index] : null) && s.extra!.tx !== null);
+  const rise = top?.tx != null && others.length ? top.tx - Math.min(...others.map((s) => s.extra!.tx!)) : 0;
+  return { mixedCells, txRise: !mixedCells && rise >= TX_WORSE_DB ? Math.round(rise * 10) / 10 : null };
 }
 
 // ---------------------------------------------------------------------------

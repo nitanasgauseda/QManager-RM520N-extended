@@ -697,6 +697,36 @@
     },
     "notice": {
       "stale": "Affichage des derniers événements lus. {{message}}"
+    },
+    "change": {
+      "details": "Détails",
+      "network": "Réseau",
+      "cell": "Cellule",
+      "carrier": "Porteuse",
+      "main": "principale",
+      "secondary": "secondaire",
+      "old": "Avant",
+      "old_usual": "Le plus courant avant",
+      "new": "Nouveau",
+      "none": "Aucun",
+      "gone": "N'apparaît plus",
+      "first": "Première apparition",
+      "last": "Dernière apparition",
+      "sessions": "Sessions qui le confirment",
+      "scans": "Balayages qui le confirment",
+      "days": "Jours où il a été vu",
+      "compared": "Comparé à",
+      "period": "{{from}} au {{to}}",
+      "ca_gone": "Sessions avec elle dans les 7 jours avant le {{day}} : {{n}}. Dans les 7 jours suivants : aucune.",
+      "near": "Seuls le canal et le PCI sont connus : ce n'est peut-être pas une nouvelle tour.",
+      "context_first": "Première apparition dans ce contexte : même réseau, même mode et mêmes bandes autorisées. L'emplacement du modem n'est pas vérifié.",
+      "context": "Comparaison dans le même contexte : même réseau, même mode et mêmes bandes autorisées. L'emplacement du modem n'est pas vérifié.",
+      "cause": "L'opérateur a peut-être modifié le réseau, mais les relevés du modem seuls ne le prouvent pas.",
+      "failed": "Impossible de charger les détails.",
+      "missing": "Pas d'autres détails pour ce changement.",
+      "retry": "Réessayer",
+      "off": "L'historique du signal est désactivé, rien de nouveau n'est noté.",
+      "now": "Maintenant"
     }
   },
   "alerts": {
@@ -2059,6 +2089,53 @@
       "share_tip": "Part de la cellule {{pct}} %",
       "share_aria": "Diagramme en barres de votre part moyenne de la cellule pour chaque heure de la journée",
       "share_legend": "Barres basses : votre part moyenne de la capacité de la cellule. Une part plus faible signifie une cellule plus chargée."
+    },
+    "anchors": {
+      "title": "Ancres 5G NSA",
+      "description": "Avec quelle cellule LTE la 5G apparaît le plus souvent pendant le transfert de données.",
+      "show": "Afficher",
+      "hide": "Masquer",
+      "choose": "Bande 5G",
+      "all_bands": "Toutes les bandes 5G",
+      "current": "Actuelle",
+      "limited": "Comparaison limitée",
+      "limited_note": "Le mode réseau n'était pas connu ici : la part n'est comparable qu'approximativement. Cette cellule n'entre pas dans la comparaison ci-dessus.",
+      "no_nr": "Pas de 5G vue avec cette cellule",
+      "no_nr_at_all": "Aucune 5G n'a été vue avec ces cellules LTE sur cette période.",
+      "details": "Détails",
+      "with_band": "Avec {{band}}",
+      "with_any": "Avec n'importe quelle 5G",
+      "of_minutes": "{{part}} sur {{all}} min actives",
+      "minutes": "{{n}} min",
+      "unknown": "Inconnu",
+      "ping": "Ping P95 (approximatif)",
+      "ping_up_to": "≤ {{ms}} ms",
+      "ping_over": "plus de {{ms}} ms",
+      "few_pings": "Trop peu de pings ({{n}})",
+      "unanswered": "Pings sans réponse",
+      "of_pings": "{{part}} sur {{all}}",
+      "no_pings": "Aucun ping",
+      "sessions": "Sessions",
+      "cell_number": "Numéro complet de la cellule",
+      "last": "Vue pour la dernière fois",
+      "more": "{{band}} a été signalée plus souvent avec {{best}} : {{bestShare}} des minutes actives, contre {{otherShare}} avec {{other}}.",
+      "basis": "Comparaison à charge et heure de la journée égales, sur {{n}} min par cellule.",
+      "slower": "Mais ses pings étaient plus lents : {{best}}, contre {{other}}.",
+      "lossier": "Mais davantage de pings sont restés sans réponse : {{best}}, contre {{other}}.",
+      "alike": "Les cellules se valent : {{band}} a été signalée à peu près aussi souvent, à charge et heure de la journée égales, sur {{n}} min par cellule.",
+      "not_enough": "Pas encore assez pour comparer. Il faut deux cellules LTE, chacune avec 30 minutes actives en 3 sessions, à charge et heure de la journée égales.",
+      "show_all": "Tout afficher ({{n}})",
+      "fewer": "Afficher moins",
+      "note_share": "La part indique combien de fois le modem a signalé la 5G rattachée pendant le transfert de données. Elle ne dit pas quelle quantité de données est passée par la 5G.",
+      "note_active": "Les minutes actives sont celles avec au moins 5 Mo de téléchargement.",
+      "note_ping": "Ping P95 : 95 % des réponses sont arrivées dans ce délai environ.",
+      "other_settings": "{{n}} min actives avec d'autres réglages de bandes ne sont pas comptées.",
+      "since": "L'historique commence le {{when}}.",
+      "empty": "Rien n'a encore été noté sur cette période. Une cellule apparaît ici après sa première minute active.",
+      "failed": "Impossible de charger les ancres.",
+      "off": "Désactivé",
+      "off_note": "L'historique du signal est désactivé, rien de nouveau n'est noté.",
+      "off_link": "Ouvrir les réglages"
     }
   },
   "usage": {
@@ -2943,7 +3020,7 @@
     },
     "recent": {
       "title": "Dernières pannes",
-      "description": "Les 20 plus récentes, de la plus récente à la plus ancienne."
+      "description": "Les plus récentes, de la plus récente à la plus ancienne."
     },
     "cause": {
       "modem": "Modem ne répond pas",
@@ -2953,6 +3030,30 @@
       "weak_signal": "Signal faible",
       "interference": "Interférences",
       "data_session": "Signal correct, session de données perdue"
+    },
+    "bands": {
+      "before": "Avant : {{band}}.",
+      "before_unknown": "Bande avant : inconnue.",
+      "back_on": "Retour sur {{band}}, stable pendant 30 s.",
+      "reason": {
+        "no_data": "La bande de retour n'a pas pu être lue à temps.",
+        "lost_again": "Internet est revenu, puis a de nouveau coupé en moins de 30 s.",
+        "band_changed": "Internet est revenu, mais la bande a changé en moins de 30 s.",
+        "not_seen": "Bandes inconnues : QManager n'a pas vu le début de cette panne."
+      },
+      "acted": {
+        "watchdog": "Le Watchdog est intervenu à ce moment-là.",
+        "restart": "Le modem a redémarré pendant la panne.",
+        "sim": "La SIM a été changée ou réinitialisée à ce moment-là.",
+        "failover": "Le basculement de bandes a changé les bandes à ce moment-là.",
+        "settings": "Des réglages radio ou APN ont été modifiés à ce moment-là.",
+        "radio": "La connexion radio a été relancée à ce moment-là.",
+        "scan": "Une recherche de cellules était en cours à ce moment-là."
+      },
+      "not_counted": "Cela ne compte pas comme un retour spontané.",
+      "max_30": "Les détails des bandes remontent à 30 jours au maximum.",
+      "off": "L'historique du signal est désactivé : les bandes des nouvelles pannes ne sont pas notées.",
+      "failed": "Les détails des bandes n'ont pas pu être chargés."
     }
   },
   "netDiagnostics": {
@@ -3308,5 +3409,9 @@
       "title": "Soutenir le projet",
       "body": "Cette édition est gratuite et développée sur du temps libre. Si elle vous a été utile, un petit don en crypto l'aide à continuer."
     }
+  },
+  "radioCell": {
+    "lte": "eNB {{enb}}, secteur {{sector}}",
+    "nr": "Cellule 5G {{cell}}"
   }
 }

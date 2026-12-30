@@ -424,7 +424,8 @@
       "safe_change_failed": "Perubahan Gagal Dibatalkan",
       "band_finder": "Pencari band",
       "tower_finder": "Pencari menara",
-      "qos_change": "Prioritas Jaringan"
+      "qos_change": "Prioritas Jaringan",
+      "network_change": "Perubahan Menetap"
     }
   },
   "connection_quality": {

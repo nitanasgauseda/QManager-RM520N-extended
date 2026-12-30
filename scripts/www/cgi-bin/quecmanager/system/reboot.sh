@@ -25,6 +25,7 @@ action=$(printf '%s' "$POST_DATA" | jq -r '.action // "reboot"' 2>/dev/null)
 case "$action" in
     reconnect)
         qlog_info "Network reconnect requested (AT+COPS=2 then AT+COPS=0)"
+        qm_radio_touch radio
         qcmd 'AT+COPS=2' >/dev/null 2>&1
         sleep 2
         qcmd 'AT+COPS=0' >/dev/null 2>&1

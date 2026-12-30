@@ -11,11 +11,31 @@ Page `/cellular/link-check`: what limits download speed now, and how many MIMO s
 | Polling | every 2 s, only while the page is visible; nothing runs in the background |
 | Load | the existing speed test (`at_cmd/speedtest_start.sh` / `speedtest_status.sh`) |
 
-- **Never `nr5g_mimo_layers` outside SA**: the poller notes it crashes in LTE/NSA. `nr5g_mimo_info` answers in NSA (`…,<pci>,<arfcn>,<dl layers>,<ul layers>`); SA gets no layer read here.
+- **Never `nr5g_mimo_layers` outside SA**: the poller notes it crashes in LTE/NSA. `nr5g_mimo_info` answers in NSA (`…,<pci>,<arfcn>,<dl layers>,<ul layers>`); SA gets no layer read here. A line with fewer fields or values outside 0–8 is an unknown format and gives `null`, not 0. `carrier_layers` lists every carrier by channel.
 - **Layers are only meaningful under load**: an idle link reports 2. The page keeps a separate tally for samples taken during the speed test's download phase.
 - QCAINFO bandwidth: LTE is in resource blocks (100 = 20 MHz), NR is an index (12 = 100 MHz). An NR carrier SINR above 100 is reported ×100 and is divided.
 - `QRSRP`/`QSINR` port values of -140 or below and -32768 mean "not measured". In NSA the LTE anchor uses two ports (the other two serve n78); that is normal.
 - `lte_ambr` is the operator's per-subscription cap in kbit/s; `nr5g_ambr` answers empty in NSA.
+
+- **5G path loss** (`pathloss_db`, `pathloss`): `nr5g_pathloss` is a report the modem keeps off. It is asked only on firmware whose reply was seen (`pathloss_known`) and while 5G is up; `?only=pathloss` serves Antenna Alignment from the poller's status, without a radio read. `/tmp/qmanager_pathloss` (`<uptime> <dB or ->`) lets pages opened together share one answer for 2 s and tells the poller when to switch the report off again (`pathloss_off_tick`, 60 s after the last question, but only while 5G is up). `pathloss` is `ok`, `not_now` or `unchecked`. A new firmware goes into `pathloss_known` only with its real reply in the table below.
+
+### Newer readings by firmware
+
+"Unchecked" is not "unsupported": the reply was never seen, so the modem is not asked.
+
+| Reading | RM520N-EU `RM520NEUDAR03A11M4G_A0.300`, NSA | Other firmware, SA, LTE only | Shown |
+|---|---|---|---|
+| CQI, transmit power, channel widths (`QENG="servingcell"`) | works: CQI 13, power in tenths of a dBm (`-40` = -4.0) | same reply, read by position; anything odd is "not reported" | Cellular Information |
+| Network's own name (`nitz_ons`) | works: `"Telia LT","Telia LT"` | asked three times per network, then left | Cellular Information |
+| `nr5g_pathloss` | works: `1,106` with RSRP -85 | unchecked, not asked | Link Check, Antenna Alignment |
+| `nr5g_ulbw` | answers `1,0,0` in every reading: no value | unchecked | no |
+| `freq_info` | answers `1,LTE,0,0` in every reading: no value | unchecked | no |
+| `rrc_state` | `0,"LTE",4` at all times; the meaning of `4` is not documented | unchecked | no |
+| `nr5g_cell_id` | SA only | asked once per cell in SA; used only when it adds up with the cell number | Cellular Information |
+| CSI / RI / PMI, TDD pattern | not asked: no reply seen | unchecked | no |
+
+- `lte_cqi` comes from the poller's status, at most 70 s old; the page makes no radio read for it.
+- **`NOCONN` is not "idle" on NSA**: this modem answers it while transmit power and CQI keep changing. No page shows that word, and nothing is hidden because of it.
 
 ## Radio detail (EU, v0.1.19-eu.8)
 

@@ -269,6 +269,20 @@ qlog_state_change() {
     fi
 }
 
+# --- Utility: "the radio is about to be touched" ------------------------------
+# qm_radio_touch <watchdog|sim|failover|settings|radio|scan>, called before a script restarts the radio or changes
+# what it may use. The poller's radio_events.sh reads it, so an outage or a cell change QManager caused is not taken
+# for one of the network's. Written in place: root and www-data share the file (seeded in qmanager_setup). No fork,
+# and never a failure for the caller.
+QM_RADIO_TOUCH="${QM_RADIO_TOUCH:-/tmp/qmanager_radio_touch}"
+qm_radio_touch() {
+    local _up=""
+    [ -L "$QM_RADIO_TOUCH" ] && return 0
+    { read -r _up _ < /proc/uptime; } 2>/dev/null
+    [ -n "$_up" ] && { printf '%s %s\n' "${_up%%.*}" "$1" > "$QM_RADIO_TOUCH"; } 2>/dev/null
+    return 0
+}
+
 # --- Utility: Long-running AT flag trust check -------------------------------
 # Only the root broker raises the flag. Trust it only if root-owned, a regular
 # file and nlink 1 (stat without -L is lstat, so a symlink fails). $1 = path.

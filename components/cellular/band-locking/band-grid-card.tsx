@@ -1,6 +1,6 @@
 "use client";
 
-import { useMemo, useState } from "react";
+import { useMemo, useRef, useState } from "react";
 import { motion, type Variants } from "motion/react";
 import { useTranslation } from "react-i18next";
 import { toast } from "sonner";
@@ -25,17 +25,21 @@ import { RevealButton } from "@/components/ui/reveal-button";
 import { SaveButton, useSaveFlash } from "@/components/ui/save-button";
 import { Skeleton } from "@/components/ui/skeleton";
 import { DUR, EASE_STANDARD, rowCascadeDelay } from "@/lib/motion";
+import { bandRecovery, type BandRecovery } from "@/lib/radio-events";
 import {
   formatBandName,
   type BandActionResult,
   type BandCategory,
 } from "@/types/band-locking";
+import type { RadioRecoveries } from "@/types/radio-events";
 
+import { BandRecoveryNotes, BandRemovalDialog } from "./band-recovery";
 import {
   BADGE_GLYPH_SIZE,
   BAND_CARD,
   BAND_CHIP,
   BAND_LEGEND,
+  BAND_RECOVERY,
   CARD_PAD,
   CATEGORY_BADGE,
   SKELETON_SHAPE,
@@ -81,7 +85,16 @@ export interface BandGridCardProps {
   isGated?: boolean;
   /** Which one owns it; picks the badge label. */
   gatedBy?: "profile" | "scenario";
+  /** Outage history, or null while it is loading, failed or switched off. */
+  recoveries?: RadioRecoveries | null;
 }
+
+/** Recoveries are credited to the main LTE band or to standalone 5G, so the NSA card has none. */
+const RECOVERY_MODE: Record<BandCategory, "lte" | "sa" | null> = {
+  lte: "lte",
+  nsa_nr5g: null,
+  sa_nr5g: "sa",
+};
 
 /** Chip entrance: per-chip delay capped by `rowCascadeDelay`, because a band
  *  list runs past twenty and an unbounded stagger reads as still loading. */
@@ -114,6 +127,7 @@ export function BandGridCard({
   error,
   isGated = false,
   gatedBy = "scenario",
+  recoveries = null,
 }: BandGridCardProps) {
   const { t } = useTranslation("cellular");
   const { saved, markSaved } = useSaveFlash();
@@ -171,8 +185,43 @@ export function BandGridCard({
     });
   };
 
-  const handleApply = async () => {
+  const recoveryMode = RECOVERY_MODE[bandCategory];
+  const recoveryByBand = useMemo(() => {
+    const found = new Map<number, BandRecovery>();
+    if (!recoveryMode) return found;
+    for (const band of supportedBands) {
+      const recovery = bandRecovery(recoveries, recoveryMode, band);
+      if (recovery) found.set(band, recovery);
+    }
+    return found;
+  }, [recoveries, recoveryMode, supportedBands]);
+
+  // The selection as it was when Apply was pressed. `lockedKey` drops the question if the modem's bands change under it.
+  const [question, setQuestion] = useState<{
+    open: boolean;
+    bands: number[];
+    removed: BandRecovery[];
+    lockedKey: string;
+  } | null>(null);
+  const applyRef = useRef<HTMLButtonElement>(null);
+
+  const requestApply = () => {
     const bands = [...checkedBands].sort((a, b) => a - b);
+    const removed = currentLockedBands
+      .filter((band) => !checkedBands.has(band))
+      .map((band) => recoveryByBand.get(band))
+      .filter((r): r is BandRecovery => r?.warn === true);
+    if (removed.length > 0) {
+      setQuestion({ open: true, bands, removed, lockedKey });
+      return;
+    }
+    void applyBands(bands);
+  };
+
+  const closeQuestion = () =>
+    setQuestion((prev) => (prev ? { ...prev, open: false } : prev));
+
+  const applyBands = async (bands: number[]) => {
     const result = await onLock(bands);
     if (result.ok) {
       markSaved();
@@ -281,6 +330,7 @@ export function BandGridCard({
         const selected = checkedBands.has(band);
         const live = liveBands.has(band);
         const label = formatBandName(bandCategory, band);
+        const chipLabel = t(bandChipA11yKey(selected, live), { band: label });
         return (
           <motion.button
             key={band}
@@ -288,12 +338,21 @@ export function BandGridCard({
             custom={index}
             variants={chipVariants}
             aria-pressed={selected}
-            aria-label={t(bandChipA11yKey(selected, live), { band: label })}
+            aria-label={
+              recoveryByBand.has(band)
+                ? t(`${K}.recovery.chip_aria`, { chip: chipLabel })
+                : chipLabel
+            }
             disabled={isFrozen}
             onClick={() => toggleBand(band)}
             className={bandChipClass(selected, live)}
           >
             {label}
+            {recoveryByBand.has(band) ? (
+              <span className={BAND_RECOVERY.MARK}>
+                <MaterialSymbol name="history" size={12} />
+              </span>
+            ) : null}
           </motion.button>
         );
       })}
@@ -351,6 +410,14 @@ export function BandGridCard({
             </span>
           </div>
         ) : null}
+
+        {recoveries && recoveryMode && recoveryByBand.size > 0 ? (
+          <BandRecoveryNotes
+            data={recoveries}
+            mode={recoveryMode}
+            recoveries={[...recoveryByBand.values()]}
+          />
+        ) : null}
       </CardContent>
 
       <div className="sr-only" aria-live="polite" aria-atomic="true">
@@ -392,7 +459,8 @@ export function BandGridCard({
               {t(`${K}.card_buttons.unlock_all`)}
             </Button>
             <SaveButton
-              onClick={handleApply}
+              ref={applyRef}
+              onClick={requestApply}
               isSaving={isLocking}
               saved={saved}
               label={t(`${K}.card_buttons.lock_selected`)}
@@ -402,6 +470,22 @@ export function BandGridCard({
           </>
         }
       />
+
+      {recoveries && question ? (
+        <BandRemovalDialog
+          open={question.open && !isFrozen && question.lockedKey === lockedKey}
+          data={recoveries}
+          removed={question.removed}
+          onBack={closeQuestion}
+          onApply={() => {
+            // The buttons stay clickable while the dialog fades out: a double click must not send twice.
+            if (!question.open) return;
+            closeQuestion();
+            void applyBands(question.bands);
+          }}
+          onClosed={() => applyRef.current?.focus()}
+        />
+      ) : null}
     </Card>
   );
 }

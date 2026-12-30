@@ -130,7 +130,7 @@ valid_key() {
     case "$1" in *[!0-9LN-]*) return 1 ;; esac
     printf '%s\n' "$1" | awk -F- '
         function num(v, n) { return v ~ /^[0-9]+$/ && length(v) <= n && (v == "0" || substr(v, 1, 1) != "0") }
-        { id = $NF; exit !((NF == 3 || (NF == 4 && ($3 == "L" || $3 == "N"))) && $1 ~ /^[2-7][0-9][0-9]$/ && num($2, 3) && num(id, 10) && id != "0") }'
+        { id = $NF; exit !((NF == 3 || (NF == 4 && ($3 == "L" || $3 == "N"))) && $1 ~ /^[2-7][0-9][0-9]$/ && num($2, 3) && num(id, (NF == 4 && $3 == "N") ? 11 : 10) && id != "0") }'
 }
 
 # build_index <mcc> <csv.gz> <out.json> <generated> <source> — one row per (mnc, eNB/gNB):
@@ -139,7 +139,9 @@ build_index() {
     gzip -dc "$2" 2>/dev/null | awk -F, -v mcc="$1" -v gen="$4" -v src="${5:-mirror}" -v built="$(date +%s)" '
         $2 != mcc { next }
         $1 == "LTE" { r = "L"; id = int($5 / 256) }
-        $1 == "NR"  { r = "N"; id = int($5 / 16384) }
+        # A 5G row is one cell: how many of its 36 bits name the station (22 to 32) differs between networks, and the
+        # average of a wrong group is a place where nothing stands. BusyBox prints %d as 32 bits, hence %.0f below.
+        $1 == "NR"  { r = "N"; id = sprintf("%.0f", $5) }
         $1 != "LTE" && $1 != "NR" { next }
         {
             # BusyBox 1.31 awk reads "NAME (" as a function call, so no variable is followed by "(".
@@ -152,7 +154,7 @@ build_index() {
             if ($9 + 0 > rg[k]) rg[k] = $9 + 0
         }
         END {
-            printf "{\"mcc\":%d,\"generated\":\"%s\",\"source\":\"%s\",\"built\":%d,\"towers\":[", mcc, gen, src, built
+            printf "{\"v\":2,\"mcc\":%d,\"generated\":\"%s\",\"source\":\"%s\",\"built\":%d,\"towers\":[", mcc, gen, src, built
             first = 1
             for (k in n) {
                 split(k, p, SUBSEP)
@@ -160,7 +162,7 @@ build_index() {
                 if (first) sep = ""
                 la = sla[k] / sw[k]
                 lo = slo[k] / sw[k]
-                printf "%s{\"r\":\"%s\",\"m\":%d,\"e\":%d,\"la\":%.5f,\"lo\":%.5f,\"c\":%d,\"s\":%d,\"u\":%d,\"g\":%d}", sep, p[1], p[2], p[3], la, lo, n[k], s[k], u[k], rg[k]
+                printf "%s{\"r\":\"%s\",\"m\":%d,\"e\":%.0f,\"la\":%.5f,\"lo\":%.5f,\"c\":%d,\"s\":%d,\"u\":%d,\"g\":%d}", sep, p[1], p[2], p[3], la, lo, n[k], s[k], u[k], rg[k]
                 first = 0
             }
             printf "]}\n"
@@ -186,7 +188,7 @@ if [ "$REQUEST_METHOD" = "GET" ]; then
     dbs="[]"
     for f in "$DB_DIR"/[0-9][0-9][0-9].json; do
         [ -s "$f" ] || continue
-        _row=$(jq -c '{mcc, generated, source: (.source // "mirror"), built, towers: (.towers | length)}' "$f" 2>/dev/null) || continue
+        _row=$(jq -c '{v: (.v // 1), mcc, generated, source: (.source // "mirror"), built, towers: (.towers | length)}' "$f" 2>/dev/null) || continue
         dbs=$(printf '%s' "$dbs" | jq -c --argjson r "$_row" '. + [$r]')
     done
     # The last Cell Scanner sweep lives in /tmp; keep a copy so the map still shows it after a reboot.
@@ -277,7 +279,8 @@ case "$ACTION" in
         if [ "$src" = opencellid ] && [ -s "$DB_DIR/$mcc.json" ]; then
             if jq -c --slurpfile o "$DB_DIR/$mcc.json" '
                 (reduce .towers[] as $t ({}; .["\($t.r)|\($t.m)|\($t.e)"] = 1)) as $have
-                | .towers += [$o[0].towers[] | select($have["\(.r)|\(.m)|\(.e)"] == null)]' \
+                # 5G rows of the first index version are not single cells: they cannot be split again, so they go.
+                | .towers += [$o[0].towers[] | select((.r == "L" or ($o[0].v // 1) >= 2) and $have["\(.r)|\(.m)|\(.e)"] == null)]' \
                 "$work/index.json" > "$work/merged.json" 2>/dev/null && [ -s "$work/merged.json" ]; then
                 mv "$work/merged.json" "$work/index.json"
                 count=$(jq -r '.towers | length' "$work/index.json" 2>/dev/null)
@@ -391,7 +394,7 @@ case "$ACTION" in
         printf '%s' "$POST_DATA" | jq -c '
             def num($n): length > 0 and length <= $n and (explode | all(. >= 48 and . <= 57)) and (. == "0" or .[0:1] != "0");
             def key_ok: split("-") | length == 4 and (.[0] | num(3) and . >= "200" and . < "800") and (.[1] | num(3))
-                and (.[2] == "L" or .[2] == "N") and (.[3] | num(10) and . != "0");
+                and (.[2] == "L" or .[2] == "N") and ((if .[2] == "N" then 11 else 10 end) as $w | .[3] | num($w) and . != "0");
             .towers | if type == "object" and length > 0 and all(to_entries[];
                 (.key | key_ok)
                 and (.value | type == "object" and (.lat | type) == "number" and (.lon | type) == "number"
@@ -399,8 +402,11 @@ case "$ACTION" in
             then map_values({lat, lon, src: "import"}) else error("bad") end' > "$list" 2>/dev/null \
             || { cgi_error "invalid_import" "The list of towers could not be read"; exit 0; }
         # A tower the user placed stays; an earlier import of the same tower is replaced.
-        fresh='def fresh($old): with_entries(select((.key | split("-") | "\(.[0])-\(.[1])-\(.[3])") as $o
-            | $old[$o] == null and (($old[.key] // {src: "import"}).src == "import")));'
+        # A 5G cell may also stand under the station number versions before v0.1.20-eu.19 guessed.
+        fresh='def fresh($old): with_entries(select((.key | split("-")) as $p | "\($p[0])-\($p[1])-" as $n
+            | (if $p[2] == "N" and ($p[3] | tonumber) > 4194303 then ($p[3] | tonumber / 16384 | floor) else null end) as $g
+            | $old["\($n)\($p[3])"] == null and (($old[.key] // {src: "import"}).src == "import")
+            and ($g == null or ($old["\($n)\($g)"] == null and (($old["\($n)N-\($g)"] // {src: "import"}).src == "import")))));'
         res=$(conf_json | jq -c --slurpfile l "$list" "$fresh"' (.overrides // {}) as $old | ($l[0] | fresh($old)) as $f
             | {success: true, added: ($f | length), kept: (($l[0] | length) - ($f | length)), total: ($old + $f | length)}' 2>/dev/null)
         [ -n "$res" ] || { cgi_error "write_failed" "Could not save"; exit 0; }

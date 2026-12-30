@@ -207,6 +207,12 @@ export function CarriersCard({ snapshot }: { snapshot: LinkSnapshot }) {
   const total = carriers.reduce((sum, c) => sum + (c.bw_mhz ?? 0), 0);
   const dash = "—";
   const fmt = (v: number | null, unit: string) => (v === null ? dash : `${v} ${unit}`);
+  // By technology and PCI. Two channels of one tower can share a PCI: then the streams of neither are shown.
+  const streams = (c: (typeof carriers)[number]) => {
+    const same = snapshot.carrier_layers.filter((l) => l.tech === c.tech && l.pci === c.pci);
+    const twins = carriers.filter((o) => o.tech === c.tech && o.pci === c.pci);
+    return same.length === 1 && twins.length === 1 ? same[0] : null;
+  };
   return (
     <Card className={CARD_SHELL}>
       <CardHead section="carriers" />
@@ -222,7 +228,14 @@ export function CarriersCard({ snapshot }: { snapshot: LinkSnapshot }) {
                   <span className={CARRIER.ROLE}>
                     {t(c.role === "PCC" ? "link_check.carriers.primary" : "link_check.carriers.secondary")}
                   </span>
-                  <span className={CARRIER.WIDTH}>{fmt(c.bw_mhz, "MHz")}</span>
+                  <span className={CARRIER.WIDTH}>
+                    {streams(c) ? (
+                      <span className="mr-2 font-medium text-on-surface-variant">
+                        {t("link_check.carriers.streams", { count: streams(c)!.dl })}
+                      </span>
+                    ) : null}
+                    {fmt(c.bw_mhz, "MHz")}
+                  </span>
                 </div>
                 <div className={CARRIER.FIGURES}>
                   <Figure label={t("link_check.metric.pci")} value={c.pci === null ? dash : String(c.pci)} />

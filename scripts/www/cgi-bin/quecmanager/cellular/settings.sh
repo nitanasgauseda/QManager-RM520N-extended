@@ -279,6 +279,7 @@ if [ "$REQUEST_METHOD" = "POST" ]; then
     # it checks the actual exit status. No `local` in BusyBox ash, so the
     # working vars are `_aw_`-prefixed to avoid clobbering caller scope.
     at_write() {
+        case "$1" in *QUIMSLOT*) qm_radio_touch sim ;; *CFUN*) qm_radio_touch radio ;; *) qm_radio_touch settings ;; esac
         _aw_out=$(qcmd "$1" 2>/dev/null)
         _aw_rc=$?
         return $_aw_rc

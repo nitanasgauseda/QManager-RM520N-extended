@@ -69,7 +69,7 @@ case "$open_since" in ''|*[!0-9]*) open_since="" ;; esac
         }
         printf "],\"recent\":["
         first = 1
-        for (i = k; i >= 1 && i > k - 20; i--) {
+        for (i = k; i >= 1 && i > k - 100; i--) {
             printf "%s{\"start\":%d,\"end\":%d,\"enb\":%s,\"net\":%s,\"cause\":%s}", (first ? "" : ","), rs[i], re[i], jstr(ren[i]), jstr(rn[i]), jstr(rc[i])
             first = 0
         }

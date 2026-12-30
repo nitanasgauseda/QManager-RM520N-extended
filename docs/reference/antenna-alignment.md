@@ -38,6 +38,10 @@ This doc records the invariants that are cheap to break and expensive to notice.
 
 They share one read boundary — see below — and both render `ANTENNA_PORTS`. Read [antenna-statistics.md](antenna-statistics.md) before changing anything in `utils.ts` or in `types/modem-status.ts`, because a change there lands on both pages.
 
+### 5G path loss is beside the score, never in it
+
+Live Aim shows a third row, **5G path loss**, on 5G NSA and only where the modem reports it (`usePathloss` in `hooks/use-link-check.ts`, `link_check.sh?only=pathloss`, every 3 s while the page is visible). It has no bar, weight or quality colour: the score and the recorded positions stay comparable with older ones. On firmware where the reply was never checked the page asks once and then stops. A recording also keeps the median path loss and LTE transmit power and the PCI and channel it ran on (`RecordingSnapshot.extra`, optional, so storage stays at v1); `compareExtras` says when the cells differ and when the best position needed 3 dB or more extra transmit power. See [link-check.md](link-check.md).
+
 ## Card order is the order the questions arrive in
 
 1. **Live Aim** — *is it better than it was a second ago?* (the sweep)

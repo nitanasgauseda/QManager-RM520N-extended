@@ -162,6 +162,13 @@ echo "$before" > "$T/tw.json"
 list='{"action":"import_overrides","towers":{"246-1-L-500":{"lat":1,"lon":1},"246-1-L-900":{"lat":54,"lon":25},"246-1-N-901":{"lat":54,"lon":26}}}'
 is "import keeps your own towers" "$(tw "$list"; jq -c '[.home.lat, (.overrides | length), .overrides["246-1-500"].lat, .overrides["246-1-L-900"].src]' "$T/tw.json")" '{"success":true,"added":2,"kept":1,"total":4}
 [54.1,4,55,"import"]'
+imp() { echo "{\"overrides\":{\"$1\":{\"lat\":1,\"lon\":1$2}}}" > "$T/tw.json"; tw '{"action":"import_overrides","towers":{"246-1-N-72057594":{"lat":2,"lon":2},"246-1-N-72057595":{"lat":2,"lon":2},"246-1-N-99":{"lat":2,"lon":2}}}' | jq -c '[.added, .kept]'; }
+cp "$T/tw.json" "$T/tw.keep"
+is "import: a 5G tower placed under its old number stays" "$(imp 246-1-N-4398; imp 246-1-4398; imp 246-1-N-4398 ',"src":"import"'; imp 246-1-L-4398)" "[1,2]
+[1,2]
+[3,0]
+[3,0]"
+cp "$T/tw.keep" "$T/tw.json"
 touch -d '2020-01-01' "$T/tw.json"; tw "$list" > /dev/null
 is "the same import writes nothing" "$(date -r "$T/tw.json" +%Y)" 2020
 is "imported towers removed"      "$(tw '{"action":"clear_import"}'; jq -c . "$T/tw.json")" "ok
@@ -191,7 +198,7 @@ is "no write is lost"             "$(jq -c '[(.overrides | length), .home.lon]' 
 net() { bash -c ". '$T/plmn.sh'; parse_serving_cell \"\$(printf '%b' \"\$1\")\"; echo \"\$network_type \$serving_mcc-\$serving_mnc \$lte_enodeb_id\$nr_enodeb_id \$lte_tac\$nr_tac\"" _ "$1"; }
 is "network: LTE"       "$(net '+QENG: "servingcell","NOCONN","LTE","FDD",246,01,2C12D01,82,300,1,5,5,64,-90,-11,-60,12,10,-,-\r')" "LTE 246-01 180525 100"
 is "network: 5G NSA"    "$(net '+QENG: "servingcell","NOCONN"\r\n+QENG: "LTE","FDD",234,001,303907,82,300,1,5,5,64,-90,-11,-60,12,10,-,-\r\n+QENG: "NR5G-NSA",234,001,301,-88,17,-11,634080,78,12,1\r')" "5G-NSA 234-001 12345 100"
-is "network: 5G SA"     "$(net '+QENG: "servingcell","CONNECT","NR5G-SA","TDD",310,260,FFFFFFFFF,5,64,634080,78,12,-90,-11,20,1,-\r')" "5G-SA 310-260 4194303 100"
+is "network: 5G SA"     "$(net '+QENG: "servingcell","CONNECT","NR5G-SA","TDD",310,260,FFFFFFFFF,5,64,634080,78,12,-90,-11,20,1,-\r')" "5G-SA 310-260  100"
 is "network: no service" "$(net '+QENG: "servingcell","SEARCH","LTE"\r')" "LTE -  "
 
 # --- Mast packages (OpenStreetMap) ---------------------------------------------------------
@@ -259,7 +266,7 @@ if command -v bun >/dev/null 2>&1; then
 import { cellMapperUrl, countryCentre } from "$PWD/lib/tower-geo";
 import { parseCoordinates as c, parseTowerFile as f } from "$PWD/lib/tower-import";
 import { mastCandidates as cand, matchMast as match, pickRegion } from "$PWD/lib/tower-osm";
-import { savedPosition, settleOldKey } from "$PWD/lib/tower-geo";
+import { parseTowerKey, savedKeys, savedPosition, settleOldKey, towerIdFromCell } from "$PWD/lib/tower-geo";
 import { readFileSync } from "node:fs";
 const out = (n: string, v: unknown) => console.log(n + "=" + JSON.stringify(v));
 const idx = { mcc: 246, generated: "", built: 0, towers: [54, 55, 56].map((la, i) => ({ r: "L", m: 1, e: i, la, lo: 24, c: 1, s: 1, u: 0, g: 0 })) } as never;
@@ -283,6 +290,7 @@ out("mast_ringfar", m(pk, net, E, null, { lat: 51, lon: 10 }, 1000)?.[2]);
 out("mast_ring", [cand(none, null, { lat: 50.0036, lon: 10.014 }, 1000, "").map((c) => [c.mast.osm, c.fitsTa]), cand(none, null, null, null, ""), cand([], est, null, null, "")]);
 out("part", ["a", "b"].map((_, i) => pickRegion([{ region: "x-a", bbox: [0, 0, 5, 5] }, { region: "x-b", bbox: [5, 0, 9, 5] }] as never, { lat: 1, lon: i ? 7 : 1 })?.region));
 const oldk = { "246-1-600": { lat: 1, lon: 1 } }; out("settle", [settleOldKey(oldk, "246-1-N-600"), settleOldKey(oldk, "246-1-L-600"), savedPosition(oldk, 246, 1, "N", 600)]);
+const oldg = { "246-1-N-4398": { lat: 2, lon: 2 } }; out("nci", [towerIdFromCell("N", 72057594), towerIdFromCell("L", 128001), savedKeys(oldg, 246, 1, "N", 72057594), savedKeys({ ...oldg, "246-1-4398": { lat: 4, lon: 4 }, "246-1-N-72057594": { lat: 3, lon: 3 } }, 246, 1, "N", 72057594), savedKeys(oldg, 246, 1, "N", 4398), savedKeys(oldg, 246, 1, "L", 72057594), parseTowerKey("246-1-N-68719476735")?.id]);
 out("junk", [f("hello"), f("{bad"), f("[1,2]"), f("")].map((r) => Object.keys(r.towers).length));
 J
     os GET '' region=lithuania | jq -c '.sites |= .[0:2]' > "$T/pack.json"
@@ -294,6 +302,7 @@ J
     is "pasted coordinates"           "$(g coords)" "[$(printf '"54.69,25.28",%.0s' 1 2 3 4 5 6 | sed 's/,$//')]"
     is "no coordinates in there"      "$(g nocoords)" "[null,null,null,null,null,null,null]"
     is "own list, 4G and 5G apart"    "$(g csv)" '{"towers":{"246-1-L-500":{"lat":54.5,"lon":25.5},"246-1-N-500":{"lat":55,"lon":24}},"skipped":2}'
+    is "5G: the whole cell number"    "$(g nci)" '[72057594,500,["246-1-N-4398"],["246-1-N-72057594","246-1-N-4398","246-1-4398"],["246-1-N-4398"],[],68719476735]'
     is "sectors of one tower"         "$(g ocid)" '{"towers":{"246-1-L-500":{"lat":54.5,"lon":25.5}},"skipped":0}'
     is "JSON list"                    "$(g json)" '{"towers":{"246-1-N-7":{"lat":54,"lon":25}},"skipped":0}'
     is "mast: by number, not nearest" "$(g mast)" '["n102",400,null]'
@@ -475,6 +484,224 @@ mv "$FL/h" "$FL/deps/qmanager_helpers"; mv "$FL/a" "$FL/www/a"
 is "installer: figures unreadable" "$(flash x y)" "fits
 rc 0"
 is "installer: checked before any change" "$(sed -n '/^preflight() {/,/^}/p' scripts/install_rm520n.sh | grep -oE '^    (check_flash_space|mark_version_pending)$' | tr -d ' ' | tr '\n' ' ')" "check_flash_space mark_version_pending "
+
+# --- Radio history: cell changes, 5G anchors, lasting changes, recoveries --------------------
+# Made-up time, no modem: the module gets the poller's variables, one cycle every 3 s.
+re() { D=$(mktemp -d "$T/re.XXXX") PATH="$T/bb:$PATH" bash -c ". tests/radio_sim.sh; $1" 2>&1; }
+mkdir "$T/bb"; for b in awk df head wc tail grep mktemp sed tr cat cut sort uniq; do ln -s "$(command -v busybox)" "$T/bb/$b"; done
+trs='all T | cut -d, -f3,5,7'
+is "radio: 2 of 10, not of 12"     "$(re 'lte 101 B3; go 120; for i in 1 2 3 4 5 6 7 8 9 10 11 12; do lte 202 B7 3100; if [ $i -le 2 ]; then go 7 3 x; elif [ $i -ge 11 ]; then go 6; fi; go 130; lte 101 B3; go 130; [ $i -ge 10 ] && [ $i -le 11 ] && { PNEXT=$((UP + 90)); go 60; }; done; go 100; radio_events_flush; all T | cut -d, -f3- | awk -F, "{ k = \$1 \" \" \$3; n[k] += \$5; e[k] += \$6; s[k] += \$7; x[k] += \$8 } END { for (k in n) print k, n[k], e[k], s[k], x[k] }" | sort')" "246-01-101 246-01-202 12 10 0 2
+246-01-202 246-01-101 12 12 0 0"
+is "radio: back within 70 s"       "$(re "lte 11 B3; go 60; lte 22 B7; go 69; lte 11 B3; go 200; $trs; all Q | cut -d, -f3-; radio_events_flush; all T | cut -d, -f3,5,7,8,11 | sort")" "246-01-11,246-01-22,1
+246-01-22,246-01-11,1
+246-01-11,246-01-22
+246-01-11,246-01-22,1,1,1
+246-01-22,246-01-11,1,1,0"
+is "radio: touching windows not rated" "$(re "lte 11 B3; go 60; lte 22 B7; go 15 3 x; lte 11 B3; go 200; $trs")" "246-01-11,246-01-22,0
+246-01-22,246-01-11,0"
+is "radio: seen once is no change" "$(re "lte 11 B3; go 60; lte 22 B7; go 3; lte 11 B3; go 100; $trs")" ""
+is "radio: a reading a minute"     "$(re "lte 11 B3; go 60; AT=60; lte 22 B7; go 300; $trs")" ""
+is "radio: a reading every 15 s"   "$(re "AT=15; lte 11 B3; go 60; lte 22 B7; go 200; $trs")" "246-01-11,246-01-22,1"
+is "radio: MNC 01 is not 001"      "$(re "lte 11 B3; go 130; serving_mnc=001; go 200; $trs; all U | cut -d, -f3 | sort -u")" "246-001
+246-01"
+is "radio: same PCI, two cells, slow" "$(re "lte_pci=5; lte 11 B3; go 60; lte 12 B3; go 9 3 400; go 200; $trs")" "246-01-11,246-01-12,2"
+is "radio: lost before the change" "$(re "lte 11 B3; go 60; go 12 3 x; lte 12 B3; go 200; $trs")" "246-01-11,246-01-12,0"
+is "radio: a dead link rates too"  "$(re "lte 11 B3; go 60; lte 12 B3; PNEXT=\$((UP+10)); go 15 3 x; PNEXT=\$((UP+10)); go 230 3 x; $trs")" "246-01-11,246-01-12,3"
+is "radio: a setting starts over"  "$(re "lte 11 B3; go 60; echo \"\$UP settings\" > \$RE_TOUCH; lte 12 B3; go 200; $trs")" ""
+is "radio: rated before a later drop" "$(re "lte 11 B3; go 60; lte 12 B3; go 45; lte_state=searching; go 9; $trs")" "246-01-11,246-01-12,1"
+is "radio: one ping counts once"   "$(re 'lte 1 B3; go 6; n=$_re_m_att; CQ_MONO=$UP; for i in 1 2 3; do _re_ping; done; echo $((_re_m_att - n))')" 1
+is "radio: off keeps quiet"        "$(re '_in_hist_enabled=false; lte 11 B3; go 300 3 40 200000; ls $D')" ""
+is "radio: n78 in 48 of 50"        "$(re 'nsa 11 B3; go 63; go 2880 3 40 200000; lte 11 B3; go 120 3 40 200000; go 4200; MODE=LTE; echo "$UP settings" > $RE_TOUCH; go 60; go 600 3 40 200000; radio_events_flush; all A | awk -F, "{ m += \$9; s += \$10 } END { print m, s }"; all N | awk -F, "{ m += \$9 } END { print m / 100 }"')" "50 1
+48"
+is "radio: SA is no anchor"        "$(re 'sa 99 N78 640000; go 363 3 40 200000; all A; all N; all U | cut -d, -f4,5 | sort -u')" "sa,N78"
+cc='c() { printf "%s{\"type\":\"%s\",\"technology\":\"%s\",\"band\":\"%s\",\"earfcn\":%s,\"bandwidth_mhz\":%s,\"pci\":1,\"rsrp\":-9}" "$1" $2 $3 $4 $5 $6; }; '
+is "radio: CA order, partial read" "$(re "$cc"'nsa 11 B3; CA="[$(c "" PCC LTE B3 1300 20)$(c , SCC LTE B20 6300 10)$(c , SCC LTE B7 3100 20)$(c , SCC NR N78 640000 100)]"; go 63; go 300 3 40 200000; CA="[$(c "" PCC LTE B3 1300 20)$(c , SCC NR N78 640000 100)$(c , SCC LTE B7 3100 20)$(c , SCC LTE B20 6300 10)]"; go 300 3 40 200000; CA="[$(c "" SCC LTE B7 3100 20)]"; go 60 3 40 200000; CA=""; go 300 3 40 200000; all F | grep -E ",(ca|act)," | cut -d, -f4- | cut -d, -f1-4')" "act,246-01-11,-,1
+ca,246-01-11,B3+B7+B20+N78,1"
+
+# An outage: <lines while down and after>. conn is what watch.sh tells the module.
+rec='out() { ST=$EP; radio_events_outage_start $ST; }; fin() { radio_events_outage_end $ST $EP; }; nsa 11 B3; go 120; go 20 3 x; '
+ro() { re "$rec$1; all O | cut -d, -f5,7,9-"; }
+is "radio: lost on B3, back on B20" "$(ro 'out; lte_state=searching; go 60 3 x; lte 77 B20 6300; go 12; fin; go 60')" "B3,N78,B20,LTE,,ok,none"
+is "radio: with no browser open"   "$(ro 'out; AT=60; go 60 3 x; lte 77 B20 6300; go 12; fin; go 60')" "B3,N78,B20,LTE,,ok,none"
+is "radio: the watchdog did it"    "$(ro 'out; echo "$UP watchdog" > $RE_TOUCH; go 60 3 x; lte 77 B20 6300; go 12; fin; go 60')" "B3,N78,B20,LTE,,ok,watchdog"
+is "radio: B3 + n78, then SA n78"  "$(ro 'out; go 60 3 x; go 12; fin; go 300; go 20 3 x; out; go 60 3 x; sa 99 N78 640000; go 12; fin; go 60')" "B3,N78,B3,5G-NSA,N78,ok,none
+B3,N78,N78,5G-SA,,ok,none"
+is "radio: the band did not hold"  "$(ro 'out; go 60 3 x; lte 77 B20 6300; go 15; fin; lte 78 B7; go 60')" "B3,N78,,,,band_changed,none"
+is "radio: gone again"             "$(ro 'out; go 60 3 x; lte 77 B20 6300; go 15; fin; go 20 3 x; out; go 60 3 x; go 12; fin; go 60')" "B3,N78,,,,lost_again,none
+B20,,B20,LTE,,ok,none"
+is "radio: poller restart in it"   "$(ro 'out; go 10 3 x; ( _RADIO_EVENTS_LOADED=""; . tests/radio_sim.sh; lte 77 B20 6300; go 30 3 x; go 12; fin; go 60; all O | cut -d, -f5,7,9- ); true' | head -1)" "B3,N78,B20,LTE,,ok,none"
+is "radio: modem restart in it"    "$(re 'ST=$((EP - 9000)); lte 77 B20; go 60; radio_events_outage_end $ST $EP; all O | cut -d, -f4-')" ",,,,,,,,not_seen,restart"
+
+ch() { re "NOW=1798700000; mkdir -p \$RE_DIR; $1; detect"; }
+is "radio: a first start is quiet" "$(ch 'for i in 3 2 1; do fact $i cell 246-01 246-01-11/B3 2; fact $i nr 246-01-11 N78/640000 2; done')" ""
+old='for i in 12 11 10 9 8 7 6 5 4 3 2 1; do fact $i nr 246-01-11 N1/430000; done; '
+is "radio: a channel seen once"    "$(ch "${old}fact 2 nr 246-01-11 N78/640000")" ""
+is "radio: a new channel, once"    "$(ch "${old}fact 2 nr 246-01-11 N78/640000; fact 1 nr 246-01-11 N78/640000 3; detect; fact 1 nr 246-01-11 N78/640000 1" | cut -d' ' -f1-9)" "network_change 5G N78 channel 640000 first seen with LTE"
+is "radio: other settings, new start" "$(ch 'for i in 12 11 10 9 8 7 6 5 4 3; do fact $i cell 246-01 246-01-11/B3; done; for i in 2 1; do fact $i cell 246-01 246-01-22/B7 2 K; done')" ""
+is "radio: width for good, not back and forth" "$(ch 'w=246-01-11/SCC/N78/640000; v=246-01-11/PCC/B3/1300; for i in 12 11 10 9 8 7; do fact $i bw $w 100; fact $i bw $v 20; done; for i in 3 2 1; do fact $i bw $w 80; fact $i bw $v 15; done; fact 1 bw $v 20' | cut -d' ' -f1-14)" "network_change A carrier of cell 11 changed its width from 100 to 80 MHz"
+is "radio: a combination gone"     "$(ch 'for i in 13 12 11 10 9 8; do fact $i ca 246-01-11 B3+B7+N78; fact $i act 246-01-11 -; fact $i ca 246-01-12 B1+B7; done; for i in 6 5 4 3 2; do fact $i act 246-01-11 -; done; for i in 6 5; do fact $i act 246-01-12 -; done' | cut -d' ' -f1-4)" "network_change Carrier combination B3+B7+N78"
+is "radio: a neighbour in two scans" "$(ch 'for i in 9 7 5 3; do fact $i scan 246-01 -; fact $i near 246-01 B3/1300/5; done; fact 5 near 246-01 B7/3100/77; fact 3 near 246-01 B7/3100/77; fact 3 near 246-01 B20/6300/9' | cut -d' ' -f1-15)" "network_change A cell scan keeps finding a new neighbour: B7, channel and PCI 3100/77 info"
+
+is "radio: stored once"            "$(re 'lte 11 B3; go 300; cp $RE_BUF $D/k; radio_events_flush; a=$(all U); cp $D/k $RE_BUF; radio_events_flush; [ "$a" = "$(all U)" ] && echo same; wc -c < $RE_BUF')" "same
+0"
+is "radio: broken lines"           "$(re 'mkdir -p $RE_DIR; printf "H,1,old\nU,499638,246-01,lte,B3,9,9\nU,4996\nx\n" > $RE_DIR/r$((EP / 86400)).csv; lte 11 B3; go 130; radio_events_flush; all "[^HF]"')" "U,499638,246-01,lte,B3,11,11"
+is "radio: a full disk loses nothing" "$(re 'lte 11 B3; go 200; radio_events_flush; a=$(cat $RE_DIR/r*.csv); go 200; ( ulimit -f 0; trap "" XFSZ; radio_events_flush ) 2>/dev/null; [ "$a" = "$(cat $RE_DIR/r*.csv)" ] && echo kept; radio_events_flush; all U; ls -A $RE_DIR | wc -l' 2>/dev/null)" "kept
+U,499638,246-01,lte,B3,6,6
+1"
+is "radio: no room, nothing written" "$(re 'mkdir -p $RE_DIR; for i in 1 2 3; do echo H,1,x > $RE_DIR/r$((20815 + i)).csv; done; RE_MIN_FREE_KB=99999999999; lte 11 B3; go 130; radio_events_flush; radio_events_flush; ls $RE_DIR; [ -s $RE_BUF ] && echo waits' | grep -v WARN)" "r20816.csv
+r20817.csv
+r20818.csv
+waits"
+is "radio: little room keeps the old days" "$(re 'mkdir -p $RE_DIR; for i in 1 2 3; do { echo H,1,x; yes U,1,2,3,4,5,6 | head -c 4000; } > $RE_DIR/r$((20815 + i)).csv; done; f=$(df -k $RE_DIR | awk "END { print \$(NF - 2) }"); lte 11 B3; go 130; RE_MIN_FREE_KB=$((f + 900000)); radio_events_flush; ls $RE_DIR | wc -l' | grep -v WARN)" 3
+is "radio: a short write replaces nothing" "$(re 'mkdir -p $RE_DIR; lte 11 B3; go 130; radio_events_flush; { cat $RE_DIR/r*.csv; for i in $(seq 1 100); do echo "U,$((499638 + i % 3)),246-01,lte,B$i,1,1"; done; } > $RE_DIR/x; for f in $RE_DIR/r*.csv; do mv $RE_DIR/x $f; done; a=$(wc -l < $f); lte 12 B7; go 130; ( ulimit -f 1; trap "" XFSZ; radio_events_flush ) 2>/dev/null; b=$(wc -l < $f); radio_events_flush; [ $a = $b ] && [ "$(wc -l < $f)" -gt $a ] && echo kept; { echo V,1; for i in $(seq 1 100); do echo "$i,1,cell,x,y,,z,1,1,1,1,1"; done; } > $RE_DIR/changes.csv; ( ulimit -f 1; trap "" XFSZ; cat $RE_DIR/changes.csv | _re_keep $RE_DIR/changes.csv ) 2>/dev/null; wc -l < $RE_DIR/changes.csv; ls -A $RE_DIR | wc -l' 2>/dev/null)" "kept
+101
+2"
+is "radio: never past its size"    "$(re 'mkdir -p $RE_DIR; for i in 1 2 3; do { echo H,1,x; yes U,1,2,3,4,5,6 | head -c 400000; } > $RE_DIR/r$((20815 + i)).csv; done; lte 11 B3; go 130; radio_events_flush; ls $RE_DIR')" "r20817.csv
+r20818.csv"
+
+# The endpoint, in the modem's shell.
+sed "s|/usr/lib/qmanager/cgi_base.sh|$T/cgi2.sh|; s|now=\$(date +%s)|now=\$NOW_T|" scripts/www/cgi-bin/quecmanager/monitoring/radio_events.sh > "$T/radio.sh"
+rq='q() { env RE_DIR=$RE_DIR RE_BUF=$RE_BUF RE_STATE=$RE_STATE RE_LIB=$RE_LIB RE_STATUS=$D/st QM_INSIGHTS_CONFIG=$D/ins NOW_T=$((EP + 5)) TZ=UTC REQUEST_METHOD=GET QUERY_STRING="$1" busybox ash '"$T/radio.sh"' | jq -c "$2"; }; echo "{\"network\":{\"mcc\":\"246\",\"mnc\":\"01\"}}" > $D/st; '
+is "radio: nothing noted yet"      "$(re "$rq"'for v in transitions anchors changes recoveries; do q view=$v "[.since, .total, .rows]"; done')" "$(for i in 1 2 3 4; do echo '[null,0,[]]'; done)"
+is "radio: refused questions"      "$(re "$rq"'for v in view=x "view=changes&range=9d" "view=transitions&cell=a;b" "view=anchors&limit=999" "view=changes&id=1%27" "view=changes&offset=-1"; do env REQUEST_METHOD=GET QUERY_STRING="$v" busybox ash '"$T/radio.sh"'; done' | grep -o 'invalid_[a-z]*' | tr '\n' ' ')" 'invalid_view invalid_range invalid_cell invalid_limit invalid_id invalid_offset '
+is "radio: RAM and flash say the same" "$(re "$rq"'lte 1000001 B3; go 63; for i in 1 2; do lte 2000002 B7; go 100; lte 1000001 B3; go 70; done; go 100; a=$(q view=transitions .rows); radio_events_flush; [ "$a" = "$(q view=transitions .rows)" ] && echo same; q "view=transitions&limit=1&offset=1" "[.total, (.rows | length), .rows[0].rated, .rows[0].from.enb]"')" 'same
+[2,1,2,3906]'
+is "radio: anchor numbers"         "$(re "$rq"'nsa 1000001 B3; go 63; go 900 3 40 200000; lte 1000001 B3; go 120 3 90 200000; q "view=anchors&range=24h" ".rows[0] | [.minutes, (.nr[0].minutes | floor), .p95, .pings, .lost, .cell.band]"')" '[17,15,{"ms":100,"over":false},170,0,"B3"]'
+is "radio: recovery summary"       "$(re "$rq$rec"'out; go 60 3 x; lte 77 B20 6300; go 12; fin; go 100; go 20 3 x; out; echo "$UP settings" > $RE_TOUCH; go 60 3 x; go 12; fin; go 60; q "view=recoveries&range=30d" "[.summary.closed, .summary.rated_lte, .summary.unknown, .summary.acted, .summary.bands[0].band, .rows[1].before.band, .rows[1].after.cell.key]"')" '[2,1,0,1,"B20",null,"246-01-77"]'
+
+if command -v bun >/dev/null 2>&1; then
+    cat > "$T/rules.ts" <<B
+import { edgeTone, compareAnchors, bandRecovery } from "$PWD/lib/radio-events.ts";
+const e = (rated: number, lost: number, slow = 0) => edgeTone({ rated, lost, slow });
+console.log("tone=" + [e(9, 9), e(10, 2), e(10, 1), e(10, 0, 2), e(10, 0, 1), e(10, 0)].join(" "));
+const c = (id: string) => ({ key: "246-01-" + id, mcc: "246", mnc: "01", rat: "lte", cell: id, enb: 1, band: "B3" });
+const a = (id: string, n: number, over: object = {}, load = 1) => ({ cell: c(id), earfcn: 1, nsa_known: true, minutes: 50, sessions: 3, pings: 100, lost: 0, last: 1,
+  nr: [{ band: "N78", arfcn: 1, minutes: n }], strata: [{ load, part: 1, minutes: 50, nr: { N78: n } }], p95: { ms: 50, over: false }, p95_count: 99, ...over });
+const v = (r: any[], b: string | null = "N78") => { const x: any = compareAnchors(r as any, b); return x.kind + (x.best ? ":" + x.best.cell.cell + ":" + Math.round(x.bestShare) + ":" + Math.round(x.otherShare) + (x.slower ? ":slower" : "") + (x.lossier ? ":lossier" : "") : ""); };
+console.log("anchor=" + [v([a("1", 48), a("2", 32)]), v([a("1", 32), a("2", 48, { p95: { ms: 100, over: false }, lost: 9 })]), v([a("1", 48), a("2", 47)]), v([a("1", 48), a("2", 32, { sessions: 2 })]), v([a("1", 48), a("2", 32, {}, 3)]), v([a("1", 48)]), v([a("1", 48), a("2", 32)], "N1")].join(" "));
+const d = (o: object, bands = [{ mode: "lte", band: "B20", recoveries: 9, minutes: 18 }, { mode: "sa", band: "N78", recoveries: 1, minutes: 0 }]) => ({ summary: { closed: 16, rated: 13, rated_lte: 12, rated_sa: 1, unknown: 2, acted: 1, other_network: 0, minutes: 1000, bands, ...o } }) as any;
+const b = (x: any, m: "lte" | "sa", n: number) => { const r = bandRecovery(x, m, n); return r ? r.recoveries + "/" + r.rated + "@" + r.timeShare!.toFixed(1) + (r.warn ? "!" : "") : "-"; };
+console.log("band=" + [b(d({}), "lte", 20), b(d({}), "sa", 78), b(d({}), "lte", 78), b(d({}), "sa", 20), b(d({ unknown: 9 }), "lte", 20), b(d({ rated_lte: 4 }, [{ mode: "lte", band: "B20", recoveries: 4, minutes: 1 }]), "lte", 20), b(null, "lte", 20)].join(" "));
+B
+    rules=$(bun run "$T/rules.ts" 2>&1); r_() { printf '%s\n' "$rules" | sed -n "s/^$1=//p"; }
+    is "radio rules: colours"      "$(r_ tone)" "few lost slow slow clear clear"
+    is "radio rules: anchors"      "$(r_ anchor)" "more:1:96:64 more:2:96:64:slower:lossier alike not_enough not_enough not_enough alike"
+    is "radio rules: band warning" "$(r_ band)" "9/12@1.8! 1/1@0.0 - - 9/12@1.8 4/4@0.1 -"
+fi
+
+# --- Networks: two or three digits, and the one that serves ----------------------------------
+sn() { busybox ash -c "$(fn cell_guard.sh _cg_sim_net); _cg_sim_net $1"; }
+is "SIM network, 2 and 3 digits"   "$(for i in 246010123456789 310410123456789 302720123456789 405861234567890 001010123456789; do echo "$(sn $i)"; done)" "246 1
+310 410
+302 720
+
+001 1"
+rat() { busybox ash -c "CG_KNOWN=$T/rk CG_SINCE=$T/rs; append_event() { echo \"event \$1\"; }; . '$L/cell_guard.sh'; _cg_finding() { echo \"\$1\"; }; $1"; }
+is "2G/3G: no country is assumed"  "$(rm -f "$T/rk"; echo 1000 > "$T/rs"; rat 'cg_legacy_rat="3G (WCDMA)" cg_legacy_net=310-410; _cg_check_rat; _cg_check_rat')" "The modem dropped to 3G (WCDMA) on network 310-410. 2G and 3G protect less than 4G and 5G, and this network was not seen using them here"
+is "2G/3G: learned as usual"       "$(date +%s > "$T/rs"; rat 'cg_legacy_rat="2G (GSM)" cg_legacy_net=310-410; _cg_check_rat; echo 1000 > $CG_SINCE; cg_legacy_rat=; _cg_check_rat; cg_legacy_rat="2G (GSM)"; _cg_check_rat')" "event network_mode"
+is "events: a reference only when given" "$(bash -c "EVENTS_FILE=$T/evr MAX_EVENTS=9; qlog_info() { :; }; qlog_warn() { :; }; $(fn events.sh _events_ensure_file; fn events.sh append_event); append_event a m info; append_event b m info 42"; jq -c 'del(.timestamp)' "$T/evr")" '{"type":"a","message":"m","severity":"info"}
+{"type":"b","message":"m","severity":"info","ref":"42"}'
+
+# --- One radio reading: all of it, and only once ----------------------------------------------
+qeng() { bash -c "qlog_warn() { :; }; . '$L/parse_at.sh'; parse_serving_cell \"\$1\"; $2" _ "$1"; }
+QL='+QENG: "servingcell","CONNECT","LTE","FDD",001,02,46B0A15,12,1650,3,5,5,DE10,-92,-12,-68,11'
+QN='+QENG: "servingcell","CONNECT"
++QENG: "LTE","FDD",001,02,46B0A15,12,1650,3,5,4,DE10,-92,-12,-68,11'
+QR='+QENG: "NR5G-NSA",001,02,34,-91,16,-12,635000,78,12,1'
+qs='echo "$network_type $radio_state cqi=$lte_cqi tx=$lte_tx_dbm $lte_ul_mhz/$lte_dl_mhz/$nr_dl_mhz $lte_rsrp $serving_mcc-$serving_mnc"'
+is "QENG: LTE, CQI 5 and 12 dBm"   "$(qeng "$QL,5,120,-" "$qs")" "LTE CONNECT cqi=5 tx=12.0 20/20/ -92 001-02"
+is "QENG: LTE, CQI 12 and 21.9"    "$(qeng "$QL,12,219,-" "$qs")" "LTE CONNECT cqi=12 tx=21.9 20/20/ -92 001-02"
+is "QENG: NSA, both lines"         "$(qeng "$QN,5,120,-
+$QR" "$qs"; qeng "$QN,12,219,-
+$QR" "$qs")" "5G-NSA CONNECT cqi=5 tx=12.0 20/15/100 -92 001-02
+5G-NSA CONNECT cqi=12 tx=21.9 20/15/100 -92 001-02"
+is "QENG: no value is not zero"    "$(for v in "-,-" "0,-32768" "16,0" "7,-105" "x,9999"; do qeng "${QL/CONNECT/NOCONN},$v,-" 'echo "$radio_state $lte_cqi/$lte_tx_dbm"'; done | tr '\n' ' ')" "NOCONN / NOCONN 0/ NOCONN /0.0 NOCONN 7/-10.5 NOCONN / "
+is "QENG: an unknown word stays unknown" "$(qeng "${QL/CONNECT/PAUSED},5,1,-" 'echo "[$radio_state]"')" "[]"
+QS='+QENG: "servingcell","NOCONN","NR5G-SA","TDD",246,01,170C23000,12,1,640000,78,12,-90,-10,20,1'
+gnb() { qeng "$QS" "echo \"[\$nr_enodeb_id]\"; parse_gnb_id '+QNWCFG: \"nr5g_cell_id\",$1' && echo \"\$nr_cell_id \$nr_enodeb_id \$nr_sector_id\" || echo refused"; }
+is "5G SA: the station the modem names" "$(gnb 64F000170C23000,170C23000,170C23)" "[]
+6186741760 1510435 0"
+is "5G SA: nothing guessed or mixed" "$(gnb 64F000170C22000,170C22000,170C22; gnb 64F000170C23000,170C23000; gnb 64F000170C23000,170C23000,170C24)" "[]
+refused
+[]
+refused
+[]
+refused"
+sed -n '/^build_index() {/,/^}/p' scripts/www/cgi-bin/quecmanager/cellular/tower_map.sh > "$T/bi.sh"
+printf 'NR,246,1,1,%s,,24,55,1,9,1,1,5\nNR,246,1,1,%s,,25,56,1,9,1,1,5\nLTE,246,1,1,256,,24,55,1,9,1,1,5\nLTE,246,1,1,257,,24,55,1,9,1,1,5\n' $((0x170C22000)) $((0x170C23000)) | gzip > "$T/bi.gz"
+is "5G cells of a tower file stay apart" "$(PATH="$T/bb:$PATH" busybox ash -c ". '$T/bi.sh'; build_index 246 '$T/bi.gz' '$T/bi.json' g m"; jq -c '[.v, ([.towers[] | "\(.r)\(.e)"] | sort)]' "$T/bi.json")" '[2,["L1","N6186737664","N6186741760"]]'
+
+# Cell Guard: one reading counts once, whatever the cadence of the check.
+jam() { # <seconds between readings> <bad readings> [gap before the last ones]
+    bash -c "CG_CONFIG=/x; CG_UPTIME=$T/upt; append_event() { :; }; . '$L/cell_guard.sh'; _cg_finding() { echo \"found after \$k readings\"; }
+lte_cell_id=1 lte_enodeb_id=1 lte_rsrp=-90 lte_rssi=-60 up=1000 _QENG_SEQ=0
+step() { _QENG_SEQ=\$((_QENG_SEQ + 1)); t=0; while [ \$t -lt $1 ]; do up=\$((up + 3)); t=\$((t + 3)); echo \"\$up.5 1\" > $T/upt; _cg_check_jam; done; }
+lte_sinr=20; for i in \$(seq 40); do step; done; lte_sinr=-5; for k in \$(seq $2); do [ \"\$k\" = '${3:-0}' ] && up=\$((up + 400)); step; done"; }
+is "jamming: 3 poor readings a minute apart" "$(jam 60 3)" ""
+is "jamming: 6 readings over 5 minutes" "$(jam 60 7)" "found after 6 readings"
+is "jamming: often read, 3 minutes"  "$(jam 12 17)" "found after 16 readings"
+is "jamming: a silence starts over"  "$(jam 60 8 5)" ""
+ta() { bash -c "CG_CONFIG=/x; CG_UPTIME=$T/upt; . '$L/cell_guard.sh'; _cg_finding() { echo found; }; lte_cell_id=1 lte_enodeb_id=1 _LTE_TA_SEQ=1 lte_ta=5 up=2000
+c() { up=\$((up + 30)); echo \"\$up.5 1\" > $T/upt; _cg_check_ta; }; c; lte_ta=60; $1"; }
+is "timing advance: one reading, looked at often" "$(ta '_LTE_TA_SEQ=2; for i in 1 2 3 4 5 6; do c; done')" ""
+is "timing advance: three readings" "$(ta 'for i in 2 3 4; do _LTE_TA_SEQ=$i; c; done')" found
+kn() { busybox ash -c "CG_KNOWN='$T/kn/k' CG_SINCE='$T/kn/s' CG_CONFIG=/x CG_TOWER_DIR=/x CG_TOWER_CONF=/x CG_STATUS='$T/kn/st'; append_event() { echo \"\$1\"; }; . '$L/cell_guard.sh'; _cg_finding() { echo \"finding: \$1\"; }; network_type=LTE lte_cell_id=500 lte_enodeb_id=1 lte_tac=$2 lte_pci=$3 lte_earfcn=300 lte_bandwidth=5 lte_ta= serving_mcc=246 serving_mnc=$1; _cg_check_cell"; }
+mkdir "$T/kn"; echo 1700000000 > "$T/kn/s"; echo 'L|500|7|9|300|1700000001|5' > "$T/kn/k"
+is "known cells: an old line is not proof" "$(kn 01 8 9; cat "$T/kn/k")" "L|500|8|9|300|1700000001|5|246-01"
+is "known cells: another network, same number" "$(kn 001 3 4; cut -d'|' -f1-5,8 "$T/kn/k")" "new_cell
+L|500|8|9|300|246-01
+L|500|3|4|300|246-001"
+is "known cells: a change on one network" "$(kn 01 6 9 | cut -c1-40; cut -d'|' -f3,8 "$T/kn/k" | sort)" "finding: eNB 1 now reports TAC 6 (it was
+3|246-001
+6|246-01"
+
+lc() { printf '%s\n' "$1" > "$T/lc.in"; sed -n "/^printf '%s.n%s.n%s.n' \"\$raw\"/,/^}'/p" scripts/www/cgi-bin/quecmanager/cellular/link_check.sh > "$T/lc.sh"; busybox ash -c "raw=\$(cat '$T/lc.in'); full=false; pl=; pls=unchecked; cqi=; . '$T/lc.sh'" | jq -c '[.layers.nr, .carrier_layers]'; }
+M='+QNWCFG: "nr5g_mimo_info",'
+cat > "$T/plq" <<'Q'
+#!/bin/sh
+echo "$*" >> "$PLQ"; case "$*" in *',1') echo OK;; *) printf 'AT+QNWCFG="nr5g_pathloss"\r\n+QNWCFG: "nr5g_pathloss",%s\r\n\r\nOK\r\n' "$PLV";; esac
+Q
+chmod +x "$T/plq"; mkdir "$T/plb"; mv "$T/plq" "$T/plb/qcmd"
+sed "s|/usr/lib/qmanager/cgi_base.sh|$T/cgi2.sh|" scripts/www/cgi-bin/quecmanager/cellular/link_check.sh > "$T/plc.sh"
+pls() { # <firmware> <type> <reply>
+    : > "$T/plog"; u=$(cut -d. -f1 /proc/uptime); jq -nc --arg f "$1" --arg t "$2" --argjson u "$u" '{device: {firmware: $f, uptime_seconds: $u}, network: {type: $t, radio_read_uptime: ($u - 3)}, nr: {state: "connected"}}' > "$T/plst"
+    env PATH="$T/plb:$PATH" PLQ="$T/plog" PLV="$3" QM_STATUS_FILE="$T/plst" QM_PATHLOSS_FILE="$T/plf" REQUEST_METHOD=GET QUERY_STRING=only=pathloss busybox ash "$T/plc.sh" | jq -c '[.pathloss_db, .pathloss]'; }
+is "path loss: as the modem answers" "$(rm -f "$T/plf"; pls RM520NEUDAR03A11M4G 5G-NSA 1,106; pls RM520NEUDAR03A11M4G 5G-NSA 1,99; wc -l < "$T/plog")" '[106,"ok"]
+[106,"ok"]
+0'
+is "path loss: off, odd, no 5G, unknown firmware" "$(for a in "RM520NEUDAR03A11M4G 5G-NSA 0" "RM520NEUDAR03A11M4G 5G-NSA 1,0" "RM520NEUDAR03A11M4G LTE 1,99" "RM520NGLAAR03A03M4G 5G-NSA 1,99"; do rm -f "$T/plf"; pls $a; done; cat "$T/plog")" '[null,"not_now"]
+[null,"not_now"]
+[null,"not_now"]
+[null,"unchecked"]'
+cat > "$T/ant.ts" <<J
+import { compareExtras, findBestSlot, median, summariseExtra } from "$PWD/components/cellular/antenna-alignment/utils";
+const s = (rsrp: number, tx: number | null, cell: string | null, ts: number) => ({ label: "", ts, lte_rsrp: [rsrp], lte_sinr: [10], nr_rsrp: [null], nr_sinr: [null], extra: { pathloss: 100, tx, cell } }) as never;
+const v = (l: never[]) => compareExtras(l, findBestSlot(l));
+console.log(JSON.stringify([median([3, null, 1, 2]), median([]), median([1, 2]), summariseExtra([{ pathloss: 106, tx: -4, cell: "a" }, { pathloss: null, tx: 10, cell: "b" }]),
+  v([s(-80, 10, "a", 1), s(-100, 2, "a", 2), null as never]), v([s(-80, 10, "a", 1), s(-100, 2, "b", 2)]), v([s(-80, 3, "a", 1), s(-100, 2, "a", 2)]), v([s(-80, 3, null, 1), s(-100, 2, null, 2)]), v([])]));
+J
+command -v bun >/dev/null 2>&1 && is "antenna positions: beside the score" "$(bun run "$T/ant.ts" 2>&1)" '[2,null,1.5,{"pathloss":106,"tx":3,"cell":null},{"mixedCells":false,"txRise":8},{"mixedCells":true,"txRise":null},{"mixedCells":false,"txRise":null},{"mixedCells":true,"txRise":null},{"mixedCells":false,"txRise":null}]'
+sb() { printf '%s\n' "$1" > "$T/rl"; WD_RADIO_LAST="$T/rl" bash -c ". '$L/wd_ssr.sh'; _wd_ssr_before 1000"; echo "."; }
+is "modem restart: last reading before it" "$(sb '900 5G-NSA B1 + N78, RSRP -86 dBm, SINR 17 dB'; sb '600 LTE B3, RSRP -90 dBm'; sb '900 $(id)'; sb 'x y')" "; last reading before it: 5G-NSA B1 + N78, RSRP -86 dBm, SINR 17 dB.
+.
+.
+."
+plo() { # <age> <type> <nr state>
+    printf '%s 106\n' "$((1000 - $1))" > "$T/plf"; : > "$T/plog"
+    bash -c "$(sed -n '/^pathloss_off_tick()/,/^}/p' scripts/usr/bin/qmanager_poller); PATHLOSS_FILE='$T/plf'; _MONO_TOP=1000; network_type=$2; nr_state=$3; _QENG_OK=1; qcmd() { echo \"\$*\"; }; pathloss_off_tick >> '$T/plog'; pathloss_off_tick"
+    [ -f "$T/plf" ] && echo "still on" || echo off; }
+is "path loss: off a minute after the last question" "$(plo 30 5G-NSA connected; plo 61 5G-NSA connected; plo 61 LTE inactive; plo -50 5G-NSA connected)" "still on
+off
+still on
+off"
+is "MIMO: a full line"             "$(lc "${M}1,635040,2,1")" '[{"dl":2,"ul":1},[{"tech":"NR","pci":1,"channel":635040,"dl":2,"ul":1}]]'
+is "MIMO: a three-digit PCI"       "$(lc "${M}805,640000,4,1" | jq -c '.[0]')" '{"dl":4,"ul":1}'
+is "MIMO: a short or odd line"     "$(lc "${M}635040,2,1"; lc "${M}1,635040,2,x"; lc "${M}1,635040,99,1"; lc "${M}0,0,0,0")" '[null,[]]
+[null,[]]
+[null,[]]
+[null,[]]'
+is "MIMO: two carriers"            "$(lc "${M}1,635040,4,1
+${M}2,431070,2,0" | jq -c '.[1] | map([.channel, .dl, .ul])')" '[[635040,4,1],[431070,2,0]]'
 
 printf '%d passed, %d failed\n' "$pass" "$fail"
 [ "$fail" -eq 0 ]

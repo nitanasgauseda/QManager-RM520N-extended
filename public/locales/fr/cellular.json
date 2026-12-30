@@ -22,7 +22,9 @@
       "delta_down": "en baisse depuis la dernière mesure",
       "partial": "{{leg}} uniquement",
       "not_reported": "Non signalé",
-      "primary_chain": "Main / PRX est la chaîne sur laquelle le score est calculé"
+      "primary_chain": "Main / PRX est la chaîne sur laquelle le score est calculé",
+      "pathloss": "Affaiblissement 5G",
+      "pathloss_hint": "moins, c'est mieux"
     },
     "quality": {
       "excellent": "Excellent",
@@ -102,6 +104,12 @@
         "title": "Aucune mesure d'antenne",
         "description": "Le modem a répondu, mais aucune chaîne de réception n'a remonté de mesure. Il recherche peut-être un réseau, ou une antenne est déconnectée — les mesures reviennent d'elles-mêmes dès qu'une chaîne en remonte."
       }
+    },
+    "extra": {
+      "title": "En dehors du score",
+      "note": "Valeur médiane de {{samples}} mesures ; le score n'en tient pas compte.",
+      "mixed_cells": "La cellule ou le canal n'était pas le même à chaque position : comparez avec prudence.",
+      "tx_rise": "À {{label}}, la réception est meilleure, mais le modem a émis avec {{db}} dB de plus qu'à une autre position. Refaites la mesure sous une charge semblable avant de décider."
     }
   },
   "antenna_statistics": {
@@ -325,6 +333,23 @@
       "rail_unknown": "Non signalé",
       "rail_unavailable": "Inconnu",
       "rail_aria": "{{category}} : {{ratio}} ({{status}})"
+    },
+    "recovery": {
+      "title": "Bandes sur lesquelles Internet est revenu (30 derniers jours)",
+      "chip_aria": "{{chip}}, Internet est revenu dessus",
+      "share": "{{band}} a été utilisée {{share}} % du temps observé.",
+      "share_low": "{{band}} a été utilisée moins de {{share}} % du temps observé.",
+      "share_unknown": "La durée d'utilisation de {{band}} n'est pas connue.",
+      "recovered": "Internet y est revenu de lui-même dans {{n}} pannes évaluées sur {{total}}.",
+      "unknown": "Pour {{n}} autres pannes, la bande n'est pas connue.",
+      "acted": "Non comptées : {{n}}, car QManager ou vous êtes intervenus sur la radio à ce moment-là.",
+      "link": "Voir les pannes",
+      "dialog": {
+        "title": "Avant de désactiver {{bands}}",
+        "advice": "Internet peut aussi revenir sur une autre bande. Envisagez de ne pas désactiver {{bands}}.",
+        "back": "Retour à la sélection",
+        "apply": "Appliquer quand même"
+      }
     }
   },
   "cell_scanner": {
@@ -1960,7 +1985,8 @@
     "groups": {
       "connection": "Connexion",
       "cell_identity": "Identité de la cellule",
-      "addressing": "Adressage"
+      "addressing": "Adressage",
+      "radio": "Liaison radio"
     },
     "rows": {
       "operator": "Opérateur",
@@ -1978,7 +2004,13 @@
       "secondary_dns": "DNS secondaire",
       "link_uptime": "Durée de la liaison",
       "traffic_family": "Trafic acheminé en",
-      "distance": "Distance au site"
+      "distance": "Distance au site",
+      "network_name": "Nom envoyé par le réseau",
+      "lte_width": "Largeur du canal LTE",
+      "lte_cqi": "Qualité du canal LTE",
+      "lte_tx": "Puissance d'émission LTE",
+      "nr_width": "Largeur du canal 5G",
+      "nr_cell": "Cellule 5G"
     },
     "actions": {
       "edit_apn": "Modifier"
@@ -1999,7 +2031,10 @@
       "family_ipv6": "IPv6",
       "family_none": "Aucune réponse",
       "estimated": "Estimée",
-      "distance_hint": "Calculée à partir de la valeur d'avance de synchronisation du réseau, que la radio signale par paliers grossiers. Lisez-la comme une portée approximative vers la cellule de service, et non comme une distance mesurée."
+      "distance_hint": "Calculée à partir de la valeur d'avance de synchronisation du réseau, que la radio signale par paliers grossiers. Lisez-la comme une portée approximative vers la cellule de service, et non comme une distance mesurée.",
+      "cqi": "{{value}} sur 15",
+      "cqi_hint": "La propreté du canal vue par le modem (CQI). Elle fixe la quantité de données que l'antenne place dans chaque transmission.",
+      "tx_hint": "L'effort du modem pour sa dernière transmission. Vers 23 dBm il est à pleine puissance. Au repos, ce chiffre dit peu de choses."
     },
     "copy": {
       "aria": "Copier {{label}} dans le presse-papiers",
@@ -2999,6 +3034,56 @@
         "roof": "Antennes sur un bâtiment",
         "maybe": "Tour de communication"
       }
+    },
+    "transitions": {
+      "toggle": "Changements de cellule",
+      "title": "Changements de cellule observés",
+      "description": "Combien de fois le modem est passé d'une cellule à une autre, et comment les pings ont répondu juste avant et après. La cause n'est pas indiquée.",
+      "range_label": "Période",
+      "cell_label": "Cellule",
+      "cell_lte": "eNB {{enb}}, secteur {{sector}}",
+      "cell_nr": "Cellule 5G {{cell}}",
+      "of": "{{n}} sur {{rated}}",
+      "failed": "Impossible de charger les changements de cellule.",
+      "loading": "Chargement des changements de cellule",
+      "empty": "Aucun changement de cellule noté pour cette période. Cela ne veut pas dire qu'il n'y a eu aucun problème.",
+      "legend": "Couleurs des flèches",
+      "show_all": "Tout afficher ({{n}})",
+      "disabled": "L'historique du signal est désactivé, donc rien de nouveau n'est noté.",
+      "coverage": "Les changements étaient visibles pendant {{seen}} sur {{total}} ({{share}}).",
+      "since": "Les notes commencent le {{time}}.",
+      "coverage_note": "Si aucune page QManager n'est ouverte pendant 5 minutes, le modem est lu une fois par minute et les changements rapides ne sont pas vus.",
+      "skipped": "{{n}} entrées n'ont pas tenu et manquent ici.",
+      "quick_legend": "Retour rapide : revenu en moins de 90 secondes",
+      "quick_mark": "Retour rapide",
+      "same": "Dans une même tour",
+      "no_place": "Position de la tour inconnue",
+      "sum_count": "Changements : {{n}}. Évalués : {{rated}}, non évalués : {{unrated}}.",
+      "sum_pings": "Sur les {{rated}} évalués, {{lost}} ont eu un ping sans réponse et {{slow}} un ping lent.",
+      "sum_unknown": "Aucun n'a pu être évalué, on ne sait donc pas comment la connexion s'est comportée.",
+      "sum_quick": "Revenu en moins de 90 secondes : {{n}} fois.",
+      "few_note": "Moins de 10 changements évalués, c'est trop peu pour juger cette direction.",
+      "cell_numbers": "Numéros de cellule : de {{from}} à {{to}}.",
+      "range": {
+        "24h": "24 h",
+        "7d": "7 jours",
+        "30d": "30 jours"
+      },
+      "tone": {
+        "lost": "Souvent sans réponse",
+        "slow": "Quelques pertes ou lenteurs",
+        "clear": "Aucun problème vu",
+        "few": "Trop peu pour juger"
+      },
+      "col": {
+        "count": "Changements",
+        "rated": "Évalués",
+        "unrated": "Non évalués",
+        "lost": "Sans réponse",
+        "slow": "Lents",
+        "quick": "Retours rapides",
+        "last": "Dernière fois"
+      }
     }
   },
   "esim": {
@@ -3145,7 +3230,8 @@
       "primary": "Principale",
       "secondary": "Secondaire",
       "total": "Bande passante totale",
-      "empty": "Aucune porteuse communiquée."
+      "empty": "Aucune porteuse communiquée.",
+      "streams": "Flux : {{count}}"
     },
     "findings": {
       "title": "Ce qui limite le débit",
@@ -3247,7 +3333,12 @@
       "tx_title": "Puissance d'émission",
       "full_power": "Pleine puissance",
       "tx_note": "Plus c'est bas, plus la liaison est facile. Près de 23 dBm, le modem est à pleine puissance et le débit montant en souffre.",
-      "not_reported": "Non communiqué."
+      "not_reported": "Non communiqué.",
+      "pathloss_title": "Affaiblissement 5G",
+      "pathloss_note": "Le signal perdu entre l'antenne-relais 5G et votre antenne. Moins, c'est mieux : une bonne orientation le fait baisser.",
+      "pathloss_unchecked": "Non vérifié sur ce firmware, le modem n'est donc pas interrogé.",
+      "pathloss_mode": "Nécessite la 5G NSA.",
+      "pathloss_none": "Aucune mesure pour l'instant."
     },
     "qos": {
       "title": "Priorité sur le réseau",

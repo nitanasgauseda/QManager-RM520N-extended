@@ -48,6 +48,12 @@ case "$COMMAND" in
 esac
 
 # --- Execute via qcmd ---------------------------------------------------------
+# A write typed by hand that moves the radio: the history must not take its effect for the network's.
+case "$(printf '%s' "$COMMAND" | tr 'a-z' 'A-Z')" in
+    *+QUIMSLOT=[0-9]*) qm_radio_touch sim ;;
+    *+CFUN=[0-9]*|*+COPS=[0-9]*|*+CGATT=[0-9]*|*+CGACT=[0-9]*) qm_radio_touch radio ;;
+    *+QNWPREFCFG=*,*|*+QNWLOCK=*,*) qm_radio_touch settings ;;
+esac
 RESULT=$(qcmd -j "$COMMAND")
 
 echo "$RESULT"

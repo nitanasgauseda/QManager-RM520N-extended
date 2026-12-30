@@ -53,11 +53,12 @@ import {
   POSITION_LETTERS,
   SAMPLES_PER_RECORDING,
   SLOT_COUNT,
+  compareExtras,
   findBestSlot,
   normalizeValue,
   scoreSnapshot,
 } from "./utils";
-import type { AntennaType, RecordingSnapshot } from "./utils";
+import type { AntennaType, ExtraReading, RecordingSnapshot } from "./utils";
 
 // =============================================================================
 // Positions — the 3-slot comparison recorder
@@ -429,11 +430,14 @@ export function PositionsCard({
   spa,
   snapshotTs,
   feedStalled,
+  reading,
 }: {
   spa: SignalPerAntenna;
   snapshotTs: number | null;
   /** True when the snapshot feed has stopped advancing (error or stale). */
   feedStalled: boolean;
+  /** What is recorded beside the score. */
+  reading: ExtraReading;
 }) {
   const { t } = useTranslation("cellular");
   const {
@@ -443,7 +447,7 @@ export function PositionsCard({
     clearSlot,
     setAntennaType,
     resetAll,
-  } = usePositionRecorder(spa, snapshotTs);
+  } = usePositionRecorder(spa, snapshotTs, reading);
 
   const { slots, activeSlot, antennaType, samplesCollected } = state;
 
@@ -473,6 +477,10 @@ export function PositionsCard({
   const filledCount = slots.filter(Boolean).length;
   const best = filledCount >= 2 ? findBestSlot(slots) : null;
   const remaining = SLOT_COUNT - filledCount;
+  const beside = compareExtras(slots, best);
+  const extras = slots.flatMap((s, index) =>
+    s?.extra && (s.extra.pathloss !== null || s.extra.tx !== null) ? [{ index, ...s.extra }] : [],
+  );
   const nextEmpty = slots.findIndex((snapshot) => !snapshot);
   const isRecording = activeSlot !== null;
 
@@ -638,6 +646,38 @@ export function PositionsCard({
               )}
             </span>
           </p>
+        )}
+
+        {extras.length > 0 && (
+          <div className="flex flex-col gap-1.5 text-xs leading-relaxed text-on-surface-variant">
+            <span className="font-semibold text-on-surface">{t("antenna_alignment.extra.title")}</span>
+            <dl className="grid grid-cols-[auto_1fr] gap-x-4 gap-y-1">
+              {extras.map((x) => (
+                <React.Fragment key={x.index}>
+                  <dt className="font-semibold text-on-surface">{labelFor(x.index)}</dt>
+                  <dd className="flex min-w-0 flex-wrap gap-x-4 tabular-nums">
+                    {x.pathloss !== null && (
+                      <span>
+                        {t("antenna_alignment.aim.pathloss")} {x.pathloss}{"\u00a0"}dB
+                      </span>
+                    )}
+                    {x.tx !== null && (
+                      <span>
+                        {t("radio_info.rows.lte_tx")} {x.tx}{"\u00a0"}dBm
+                      </span>
+                    )}
+                  </dd>
+                </React.Fragment>
+              ))}
+            </dl>
+            <p className="text-pretty">
+              {t("antenna_alignment.extra.note", { samples: SAMPLES_PER_RECORDING })}
+              {beside.mixedCells && <> {t("antenna_alignment.extra.mixed_cells")}</>}
+              {best && beside.txRise !== null && (
+                <> {t("antenna_alignment.extra.tx_rise", { label: labelFor(best.index), db: beside.txRise })}</>
+              )}
+            </p>
+          </div>
         )}
 
         {/* THE card's one primary button, at the bottom as its closing call to

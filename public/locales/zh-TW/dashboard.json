@@ -424,7 +424,8 @@
       "safe_change_failed": "變更未能復原",
       "band_finder": "頻段優選",
       "tower_finder": "基地台搜尋",
-      "qos_change": "網路優先順序"
+      "qos_change": "網路優先順序",
+      "network_change": "持久變化"
     }
   },
   "connection_quality": {

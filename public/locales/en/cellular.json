@@ -22,7 +22,9 @@
       "delta_down": "dropped since the last reading",
       "partial": "{{leg}} only",
       "not_reported": "Not reported",
-      "primary_chain": "Main / PRX is the chain the score is built from"
+      "primary_chain": "Main / PRX is the chain the score is built from",
+      "pathloss": "5G path loss",
+      "pathloss_hint": "lower is better"
     },
     "quality": {
       "excellent": "Excellent",
@@ -102,6 +104,12 @@
         "title": "No antenna readings",
         "description": "The modem answered, but no receive chain reported a measurement. It may be searching for a network, or an antenna may be disconnected — readings return on their own once a chain reports."
       }
+    },
+    "extra": {
+      "title": "Beside the score",
+      "note": "Middle value of {{samples}} readings; the score does not use it.",
+      "mixed_cells": "The cell or channel was not the same at every position, so compare with care.",
+      "tx_rise": "At {{label}} reception is better, but the modem sent with {{db}} dB more power than at another position. Record again under a similar load before you decide."
     }
   },
   "antenna_statistics": {
@@ -325,6 +333,23 @@
       "rail_unknown": "Not reported",
       "rail_unavailable": "Unknown",
       "rail_aria": "{{category}}: {{ratio}} ({{status}})"
+    },
+    "recovery": {
+      "title": "Bands the internet came back on (last 30 days)",
+      "chip_aria": "{{chip}}, the internet came back on it",
+      "share": "{{band}} was in use {{share}} % of the observed time.",
+      "share_low": "{{band}} was in use less than {{share}} % of the observed time.",
+      "share_unknown": "How long {{band}} was in use is not known.",
+      "recovered": "The internet came back on it by itself in {{n}} of {{total}} rated outages.",
+      "unknown": "For {{n}} more outages the band is not known.",
+      "acted": "Not counted: {{n}}, because QManager or you acted on the radio around that time.",
+      "link": "See outages",
+      "dialog": {
+        "title": "Before you switch off {{bands}}",
+        "advice": "The internet may also come back on another band. Consider leaving {{bands}} on.",
+        "back": "Back to selection",
+        "apply": "Apply anyway"
+      }
     }
   },
   "cell_scanner": {
@@ -1960,7 +1985,8 @@
     "groups": {
       "connection": "Connection",
       "cell_identity": "Cell identity",
-      "addressing": "Addressing"
+      "addressing": "Addressing",
+      "radio": "Radio link"
     },
     "rows": {
       "operator": "Operator",
@@ -1978,7 +2004,13 @@
       "secondary_dns": "Secondary DNS",
       "link_uptime": "Link uptime",
       "traffic_family": "Carrying traffic on",
-      "distance": "Distance to site"
+      "distance": "Distance to site",
+      "network_name": "Name sent by the network",
+      "lte_width": "LTE channel width",
+      "lte_cqi": "LTE channel quality",
+      "lte_tx": "LTE transmit power",
+      "nr_width": "5G channel width",
+      "nr_cell": "5G cell"
     },
     "actions": {
       "edit_apn": "Edit"
@@ -1999,7 +2031,10 @@
       "family_ipv6": "IPv6",
       "family_none": "Nothing answering",
       "estimated": "Estimated",
-      "distance_hint": "Calculated from the network's timing-advance value, which the radio reports in coarse steps. Read it as a rough range to the serving cell, not a measured distance."
+      "distance_hint": "Calculated from the network's timing-advance value, which the radio reports in coarse steps. Read it as a rough range to the serving cell, not a measured distance.",
+      "cqi": "{{value}} of 15",
+      "cqi_hint": "How clean the modem finds the channel (CQI). It decides how much data the tower packs into each transmission.",
+      "tx_hint": "How hard the modem had to work for its latest transmission. Near 23 dBm it is at full power. At rest the number says little."
     },
     "copy": {
       "aria": "Copy {{label}} to clipboard",
@@ -2999,6 +3034,56 @@
         "roof": "Antennas on a building",
         "maybe": "Communication tower"
       }
+    },
+    "transitions": {
+      "toggle": "Cell transitions",
+      "title": "Observed cell changes",
+      "description": "How often the modem moved from one cell to another, and how pings did right before and after. It does not tell why.",
+      "range_label": "Period",
+      "cell_label": "Cell",
+      "cell_lte": "eNB {{enb}}, sector {{sector}}",
+      "cell_nr": "5G cell {{cell}}",
+      "of": "{{n}} of {{rated}}",
+      "failed": "Cell changes could not be loaded.",
+      "loading": "Loading cell changes",
+      "empty": "No cell changes noted for this period yet. That does not mean there were no problems.",
+      "legend": "Arrow colours",
+      "show_all": "Show all ({{n}})",
+      "disabled": "Signal History is switched off, so nothing new is noted.",
+      "coverage": "Changes could be seen for {{seen}} of {{total}} ({{share}}).",
+      "since": "Notes begin {{time}}.",
+      "coverage_note": "With no QManager page open for 5 minutes the modem is read once a minute, so quick changes are not seen.",
+      "skipped": "{{n}} entries did not fit and are missing here.",
+      "quick_legend": "Quick return: back within 90 seconds",
+      "quick_mark": "Quick return",
+      "same": "Inside one tower",
+      "no_place": "Tower position not known",
+      "sum_count": "Changes: {{n}}. Rated: {{rated}}, not rated: {{unrated}}.",
+      "sum_pings": "Of the {{rated}} rated, {{lost}} had a ping with no answer and {{slow}} had a slow one.",
+      "sum_unknown": "None could be rated, so it is not known how the connection did.",
+      "sum_quick": "Back within 90 seconds: {{n}} times.",
+      "few_note": "Under 10 rated changes are too few to judge this direction.",
+      "cell_numbers": "Cell numbers: from {{from}} to {{to}}.",
+      "range": {
+        "24h": "24 h",
+        "7d": "7 days",
+        "30d": "30 days"
+      },
+      "tone": {
+        "lost": "Often no answer",
+        "slow": "Some lost or slow",
+        "clear": "No trouble seen",
+        "few": "Too few to judge"
+      },
+      "col": {
+        "count": "Changes",
+        "rated": "Rated",
+        "unrated": "Not rated",
+        "lost": "No answer",
+        "slow": "Slow",
+        "quick": "Quick returns",
+        "last": "Last time"
+      }
     }
   },
   "esim": {
@@ -3145,7 +3230,8 @@
       "primary": "Primary",
       "secondary": "Secondary",
       "total": "Total bandwidth",
-      "empty": "No carriers reported."
+      "empty": "No carriers reported.",
+      "streams": "Streams: {{count}}"
     },
     "findings": {
       "title": "What limits speed",
@@ -3247,7 +3333,12 @@
       "tx_title": "Transmit power",
       "full_power": "Full power",
       "tx_note": "Lower is an easier link. Near 23 dBm the modem is at full power and upload suffers.",
-      "not_reported": "Not reported."
+      "not_reported": "Not reported.",
+      "pathloss_title": "5G path loss",
+      "pathloss_note": "How much signal is lost between the 5G tower and your antenna. Lower is better: aiming well brings it down.",
+      "pathloss_unchecked": "Not checked on this firmware, so the modem is not asked.",
+      "pathloss_mode": "Needs 5G NSA.",
+      "pathloss_none": "No reading right now."
     },
     "qos": {
       "title": "Network priority",

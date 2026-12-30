@@ -10,9 +10,11 @@ import {
   SAMPLES_PER_RECORDING,
   SIGNAL_KEYS,
   normalizeValue,
+  summariseExtra,
 } from "./utils";
 import type {
   AntennaType,
+  ExtraReading,
   RecordingSnapshot,
   SignalKey,
 } from "./utils";
@@ -72,7 +74,9 @@ function readPersisted(): RecorderState {
  */
 export function usePositionRecorder(
   spa: SignalPerAntenna | null,
-  snapshotTs: number | null
+  snapshotTs: number | null,
+  /** Path loss, transmit power and cell at this moment: kept beside the score. */
+  reading: ExtraReading
 ) {
   const [state, setState] = useState<RecorderState>(readPersisted);
 
@@ -82,6 +86,12 @@ export function usePositionRecorder(
     nr_rsrp: [],
     nr_sinr: [],
   });
+
+  const extraRef = useRef<ExtraReading[]>([]);
+  const readingRef = useRef(reading);
+  useEffect(() => {
+    readingRef.current = reading;
+  }, [reading]);
 
   const labelRef = useRef("");
   const labelIsDefaultRef = useRef(false);
@@ -123,6 +133,8 @@ export function usePositionRecorder(
       );
     }
 
+    extraRef.current.push(readingRef.current);
+
     const count = acc.lte_rsrp.length;
 
     if (count < SAMPLES_PER_RECORDING) {
@@ -149,6 +161,7 @@ export function usePositionRecorder(
       isDefaultLabel: labelIsDefaultRef.current,
       ts: Date.now(),
       ...averaged,
+      extra: summariseExtra(extraRef.current),
     };
 
     setState((s) => {
@@ -159,6 +172,7 @@ export function usePositionRecorder(
     });
 
     for (const key of SIGNAL_KEYS) acc[key] = [];
+    extraRef.current = [];
   }, [spa, snapshotTs, state.activeSlot]);
 
   useEffect(() => {
@@ -176,6 +190,7 @@ export function usePositionRecorder(
   const startRecording = useCallback(
     (slotIndex: number, label: string, isDefaultLabel: boolean) => {
       for (const key of SIGNAL_KEYS) accRef.current[key] = [];
+      extraRef.current = [];
       labelRef.current = label;
       labelIsDefaultRef.current = isDefaultLabel;
       // Clear the gate so the reading currently on screen counts as sample 1.

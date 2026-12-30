@@ -8,6 +8,45 @@ cgi_headers
 cgi_handle_options
 [ "$REQUEST_METHOD" = "GET" ] || cgi_method_not_allowed
 
+# 5G path loss, a report the modem keeps off by default (0). Only for firmware whose reply was seen: RM520N-EU
+# RM520NEUDAR03A11M4G on NSA answers +QNWCFG: "nr5g_pathloss",1,106. Asked only while 5G is up, as nr5g_* reads outside
+# it have crashed this modem. PL_FILE holds "<uptime> <dB or ->": one answer serves every page open within 2 s, and the
+# poller (pathloss_off_tick) switches the report off again a minute after the last question.
+PL_FILE="${QM_PATHLOSS_FILE:-/tmp/qmanager_pathloss}"
+STATUS="${QM_STATUS_FILE:-/tmp/qmanager_status.json}"
+pathloss() {
+    pl=""
+    read -r _up _ < /proc/uptime; _up=${_up%%.*}
+    [ -L "$PL_FILE" ] && return 0
+    _at=""; _old=""; [ -s "$PL_FILE" ] && read -r _at _old < "$PL_FILE"
+    case "$_at" in ''|*[!0-9]*) _at=-100 ;; esac
+    if [ $((_up - _at)) -ge 0 ] && [ $((_up - _at)) -lt 2 ]; then pl="${_old#-}"; return 0; fi
+    # Off after a minute without questions, or never on: switch it on; the first number comes with the next question.
+    if [ $((_up - _at)) -gt 45 ] || [ $((_up - _at)) -lt 0 ]; then
+        printf '%s -\n' "$_up" > "$PL_FILE" 2>/dev/null || return 0
+        qcmd 'AT+QNWCFG="nr5g_pathloss",1' >/dev/null 2>&1
+    fi
+    pl=$(qcmd 'AT+QNWCFG="nr5g_pathloss"' 2>/dev/null | tr -d '\r' | awk -F, 'index($0, "+QNWCFG: \"nr5g_pathloss\",1,") == 1 && NF == 3 && $3 ~ /^[0-9]+$/ && $3 >= 40 && $3 <= 200 { print $3 + 0; exit }')
+    printf '%s %s\n' "$_up" "${pl:--}" > "$PL_FILE" 2>/dev/null
+}
+# The firmware and, for the answer without a radio read of its own, a serving-cell reading of the last 20 s that says NSA.
+pathloss_known() {
+    jq -e '(.device.firmware // "" | startswith("RM520NEUDAR03"))' "$STATUS" >/dev/null 2>&1
+}
+pathloss_ready() {
+    jq -e '.network.type == "5G-NSA" and .nr.state == "connected" and .system_state != "scan_in_progress"
+        and (.network.radio_read_uptime | type) == "number" and (.device.uptime_seconds - .network.radio_read_uptime) < 20' "$STATUS" >/dev/null 2>&1
+}
+
+# GET ?only=pathloss: Antenna Alignment asks this every few seconds while it is open.
+case "${QUERY_STRING:-}" in *only=pathloss*)
+    if ! pathloss_known; then printf '{"success":true,"pathloss_db":null,"pathloss":"unchecked"}\n'; exit 0; fi
+    if ! pathloss_ready; then printf '{"success":true,"pathloss_db":null,"pathloss":"not_now"}\n'; exit 0; fi
+    pathloss
+    printf '{"success":true,"pathloss_db":%s,"pathloss":"%s"}\n' "${pl:-null}" "$([ -n "$pl" ] && echo ok || echo not_now)"
+    exit 0 ;;
+esac
+
 full=false
 case "${QUERY_STRING:-}" in *full=1*) full=true ;; esac
 
@@ -39,13 +78,23 @@ detail=""
 { [ "$has_lte" = true ] || [ "$has_nr" = true ]; } && detail=$(qcmd "AT$q" 2>/dev/null | tr -d '\r')
 mimo="$mimo
 $detail"
+# Channel quality of the serving LTE cell, from the poller's own reading of the last 70 s: no radio read for it here.
+cqi=$(jq -r 'select((.network.radio_read_uptime | type) == "number" and (.device.uptime_seconds - .network.radio_read_uptime) < 70)
+    | .lte.cqi // empty' "$STATUS" 2>/dev/null)
+case "$cqi" in [0-9]|1[0-5]) ;; *) cqi="" ;; esac
+pl=""; pls=unchecked
+if pathloss_known; then
+    pls=not_now
+    printf '%s\n' "$raw" | grep -q '"SCC",[0-9]*,[0-9]*,"NR5G' && pathloss
+    [ -n "$pl" ] && pls=ok
+fi
 
 settings=""
 [ "$full" = true ] && [ "$has_lte" = true ] && settings=$(qcmd 'AT+QNWCFG="lte_time_advance";+QENG="neighbourcell"' 2>/dev/null | tr -d '\r')
 [ "$full" = true ] && settings="$settings
 $(qcmd 'AT+QNWCFG="lte_ambr";+QNWCFG="disable_lte_ca";+QNWCFG="disable_nr_ca";+QNWCFG="nr5g_4mimo_enable";+QNWCFG="nr5g_ul_256qam"' 2>/dev/null | tr -d '\r')"
 
-printf '%s\n%s\n%s\n' "$raw" "$mimo" "$settings" | awk -v full="$full" -v now="$(date +%s)" '
+printf '%s\n%s\n%s\n' "$raw" "$mimo" "$settings" | awk -v full="$full" -v pl="$pl" -v pls="$pls" -v cqi="$cqi" -v now="$(date +%s)" '
 function num(v) { return v ~ /^-?[0-9]+(\.[0-9]+)?$/ }
 function q(s) { gsub(/"/, "", s); return s }
 function ltebw(rb) { return rb == 6 ? 1.4 : rb == 15 ? 3 : rb == 25 ? 5 : rb == 50 ? 10 : rb == 75 ? 15 : rb == 100 ? 20 : "null" }
@@ -70,8 +119,12 @@ function nrbw(i) { split("5 10 15 20 25 30 40 50 60 70 80 90 100 200 400", bwt, 
     next
 }
 /^\+QNWCFG: "(nr5g|lte)_mimo_info"/ {
-    t = ($0 ~ /nr5g/) ? "nr" : "lte"; sub(/^\+QNWCFG: "[a-z0-9_]*",/, ""); split($0, f, ",")
-    if (!(t in lay) && num(f[3]) && f[3] + 0 > 0) lay[t] = sprintf("{\"dl\":%d,\"ul\":%d}", f[3], f[4])
+    # <PCI>,<channel>,<DL layers>,<UL layers>[,...]: a shorter line or odd values are an unknown format, not "0 layers".
+    t = ($0 ~ /nr5g/) ? "nr" : "lte"; sub(/^\+QNWCFG: "[a-z0-9_]*",/, ""); n = split($0, f, ",")
+    if (n < 4 || f[1] !~ /^[0-9][0-9]?[0-9]?[0-9]?$/ || f[2] !~ /^[0-9]+$/ || f[3] !~ /^[0-8]$/ || f[4] !~ /^[0-8]$/ || f[3] + 0 == 0) next
+    if (!(t in lay)) lay[t] = sprintf("{\"dl\":%d,\"ul\":%d}", f[3], f[4])
+    k = t "/" f[2]
+    if (!(k in lch)) { lch[k] = 1; sep = nlc++ ? "," : ""; item = sprintf("{\"tech\":\"%s\",\"pci\":%d,\"channel\":%s,\"dl\":%d,\"ul\":%d}", (t == "nr") ? "NR" : "LTE", f[1], f[2], f[3], f[4]); lcs = lcs sep item }
     next
 }
 /^\+QNWCFG: "rb_ratio"/ {
@@ -111,7 +164,10 @@ END {
         ("lte_rsrp" in ant) ? ant["lte_rsrp"] : "null", ("lte_sinr" in ant) ? ant["lte_sinr"] : "null",
         ("nr_rsrp" in ant) ? ant["nr_rsrp"] : "null", ("nr_sinr" in ant) ? ant["nr_sinr"] : "null"
     printf ",\"layers\":{\"lte\":%s,\"nr\":%s}", ("lte" in lay) ? lay["lte"] : "null", ("nr" in lay) ? lay["nr"] : "null"
+    printf ",\"carrier_layers\":[%s]", lcs
     printf ",\"share\":[%s]", sh
+    printf ",\"lte_cqi\":%s", (cqi == "" ? "null" : cqi)
+    printf ",\"pathloss_db\":%s,\"pathloss\":\"%s\"", (pl == "" ? "null" : pl), pls
     printf ",\"mcs\":{\"nr_dl\":%s,\"nr_ul\":%s,\"lte_ul\":%s}", ("nr_dl" in mc) ? mc["nr_dl"] : "null", ("nr_ul" in mc) ? mc["nr_ul"] : "null", ("lte_ul" in mc) ? mc["lte_ul"] : "null"
     printf ",\"beams\":[%s]", bm
     printf ",\"tx_dbm\":{\"lte\":%s,\"nr\":%s}", ("lte" in tx) ? tx["lte"] : "null", ("nr" in tx) ? tx["nr"] : "null"

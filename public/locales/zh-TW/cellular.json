@@ -22,7 +22,9 @@
       "delta_down": "較上次讀數下降",
       "partial": "僅 {{leg}}",
       "not_reported": "未回報",
-      "primary_chain": "Main / PRX 是評分所依據的鏈路"
+      "primary_chain": "Main / PRX 是評分所依據的鏈路",
+      "pathloss": "5G 路徑損耗",
+      "pathloss_hint": "越低越好"
     },
     "quality": {
       "excellent": "極佳",
@@ -102,6 +104,12 @@
         "title": "無天線讀數",
         "description": "數據機有回應，但沒有任何接收鏈路回報量測值。可能正在搜尋網路，也可能有天線未連接 — 一旦有鏈路開始回報，讀數就會自動恢復。"
       }
+    },
+    "extra": {
+      "title": "評分之外",
+      "note": "{{samples}} 次讀數的中間值，不計入評分。",
+      "mixed_cells": "各位置的細胞或頻道不完全相同，請謹慎比較。",
+      "tx_rise": "在 {{label}} 接收較好，但數據機的發射功率比另一位置高 {{db}} dB。決定前請在相近負載下重新記錄。"
     }
   },
   "antenna_statistics": {
@@ -325,6 +333,23 @@
       "rail_unknown": "未回報",
       "rail_unavailable": "未知",
       "rail_aria": "{{category}}：{{ratio}}（{{status}}）"
+    },
+    "recovery": {
+      "title": "網路恢復時所在的頻段（最近 30 天）",
+      "chip_aria": "{{chip}}，網路曾在此頻段恢復",
+      "share": "{{band}} 的使用時間占觀測時間的 {{share}} %。",
+      "share_low": "{{band}} 的使用時間不到觀測時間的 {{share}} %。",
+      "share_unknown": "{{band}} 的使用時長未知。",
+      "recovered": "在 {{total}} 次已評估的斷線中，有 {{n}} 次網路在此頻段自行恢復。",
+      "unknown": "另有 {{n}} 次斷線的恢復頻段未知。",
+      "acted": "有 {{n}} 次未計入，因為當時 QManager 或您對無線電進行了操作。",
+      "link": "查看斷線紀錄",
+      "dialog": {
+        "title": "關閉 {{bands}} 之前",
+        "advice": "網路也可能在其他頻段恢復。建議考慮保留 {{bands}}。",
+        "back": "返回選擇",
+        "apply": "仍要套用"
+      }
     }
   },
   "cell_scanner": {
@@ -1960,7 +1985,8 @@
     "groups": {
       "connection": "連線",
       "cell_identity": "小區識別",
-      "addressing": "位址配置"
+      "addressing": "位址配置",
+      "radio": "無線鏈路"
     },
     "rows": {
       "operator": "電信業者",
@@ -1978,7 +2004,13 @@
       "secondary_dns": "次要 DNS",
       "link_uptime": "連線持續時間",
       "traffic_family": "目前承載流量",
-      "distance": "到基地台的距離"
+      "distance": "到基地台的距離",
+      "network_name": "網路傳送的名稱",
+      "lte_width": "LTE 頻道寬度",
+      "lte_cqi": "LTE 頻道品質",
+      "lte_tx": "LTE 發射功率",
+      "nr_width": "5G 頻道寬度",
+      "nr_cell": "5G 細胞"
     },
     "actions": {
       "edit_apn": "編輯"
@@ -1999,7 +2031,10 @@
       "family_ipv6": "IPv6",
       "family_none": "無回應",
       "estimated": "估算",
-      "distance_hint": "根據網路的時間提前量（TA）推算，該值由射頻以較粗的步長回報。請將其視為到服務細胞的大致範圍，而非實測距離。"
+      "distance_hint": "根據網路的時間提前量（TA）推算，該值由射頻以較粗的步長回報。請將其視為到服務細胞的大致範圍，而非實測距離。",
+      "cqi": "{{value}} / 15",
+      "cqi_hint": "數據機測得的頻道乾淨程度（CQI），決定基地台每次傳輸裝入多少資料。",
+      "tx_hint": "數據機最近一次傳送所用的功率。接近 23 dBm 即為全功率。閒置時該數值參考意義不大。"
     },
     "copy": {
       "aria": "將{{label}}複製到剪貼簿",
@@ -2999,6 +3034,56 @@
         "roof": "建築物上的天線",
         "maybe": "通訊塔"
       }
+    },
+    "transitions": {
+      "toggle": "細胞轉換紀錄",
+      "title": "觀察到的細胞變化",
+      "description": "數據機從一個細胞換到另一個細胞的次數，以及變化前後 ping 的情況。不說明原因。",
+      "range_label": "時間範圍",
+      "cell_label": "細胞",
+      "cell_lte": "eNB {{enb}}，扇區 {{sector}}",
+      "cell_nr": "5G 細胞 {{cell}}",
+      "of": "{{n}} / {{rated}}",
+      "failed": "無法載入細胞變化。",
+      "loading": "正在載入細胞變化",
+      "empty": "此時間範圍尚未記錄細胞變化。這不代表沒有發生過問題。",
+      "legend": "箭頭顏色",
+      "show_all": "顯示全部（{{n}}）",
+      "disabled": "訊號歷史已關閉，因此不會記錄新內容。",
+      "coverage": "在 {{total}} 中有 {{seen}} 能觀察到變化（{{share}}）。",
+      "since": "紀錄始於 {{time}}。",
+      "coverage_note": "如果 5 分鐘內沒有開啟任何 QManager 頁面，數據機每分鐘只讀取一次，快速的變化就看不到。",
+      "skipped": "有 {{n}} 筆紀錄放不下，此處缺少。",
+      "quick_legend": "快速返回：90 秒內回到原細胞",
+      "quick_mark": "快速返回",
+      "same": "同一基地台內",
+      "no_place": "基地台位置未知",
+      "sum_count": "變化：{{n}} 次。已評估：{{rated}}，未評估：{{unrated}}。",
+      "sum_pings": "在已評估的 {{rated}} 次中，{{lost}} 次有 ping 無回應，{{slow}} 次 ping 較慢。",
+      "sum_unknown": "沒有一次能評估，因此不清楚當時連線情況如何。",
+      "sum_quick": "90 秒內返回：{{n}} 次。",
+      "few_note": "已評估的變化不足 10 次，不足以判斷這個方向。",
+      "cell_numbers": "細胞號碼：從 {{from}} 到 {{to}}。",
+      "range": {
+        "24h": "24 小時",
+        "7d": "7 天",
+        "30d": "30 天"
+      },
+      "tone": {
+        "lost": "經常無回應",
+        "slow": "有遺失或變慢",
+        "clear": "未見問題",
+        "few": "次數太少，無法判斷"
+      },
+      "col": {
+        "count": "變化",
+        "rated": "已評估",
+        "unrated": "未評估",
+        "lost": "無回應",
+        "slow": "較慢",
+        "quick": "快速返回",
+        "last": "最近一次"
+      }
     }
   },
   "esim": {
@@ -3145,7 +3230,8 @@
       "primary": "主載波",
       "secondary": "輔載波",
       "total": "總頻寬",
-      "empty": "未回報任何載波。"
+      "empty": "未回報任何載波。",
+      "streams": "{{count}} 個串流"
     },
     "findings": {
       "title": "限制速度的因素",
@@ -3247,7 +3333,12 @@
       "tx_title": "發射功率",
       "full_power": "滿功率",
       "tx_note": "越低表示連線越輕鬆。接近 23 dBm 時數據機已滿功率發射，上傳會受影響。",
-      "not_reported": "未回報。"
+      "not_reported": "未回報。",
+      "pathloss_title": "5G 路徑損耗",
+      "pathloss_note": "5G 基地台到天線之間損失的訊號。越低越好：天線對準後數值會下降。",
+      "pathloss_unchecked": "此韌體尚未驗證，因此不查詢數據機。",
+      "pathloss_mode": "需要 5G NSA。",
+      "pathloss_none": "目前沒有讀數。"
     },
     "qos": {
       "title": "網路優先順序",

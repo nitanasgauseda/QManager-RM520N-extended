@@ -5,6 +5,7 @@ import { motion } from "motion/react";
 import { useTranslation } from "react-i18next";
 
 import { Banner } from "@/components/ui/banner";
+import { usePathloss } from "@/hooks/use-link-check";
 import { STATUS_POLL_FAST_MS, useModemStatus } from "@/hooks/use-modem-status";
 import { useConnectionStatus } from "@/lib/reboot/connection";
 import { staggerContainer, staggerItem } from "@/lib/motion";
@@ -87,6 +88,14 @@ export default function AntennaAlignmentComponent() {
   const noReadings = !!spa && countReportingPorts(spa) === 0;
 
   const showsConsole = !isLoading && !unreachable && !noReadings && !!spa && !!mode;
+
+  // Only NSA: other modes never answered it on a modem we saw.
+  const pathloss = usePathloss(showsConsole && data?.network?.type === "5G-NSA");
+  const reading = {
+    pathloss,
+    tx: data?.lte?.tx_power_dbm ?? null,
+    cell: `${data?.lte?.pci}/${data?.lte?.earfcn}+${data?.nr?.pci}/${data?.nr?.arfcn}`,
+  };
 
   /**
    * Whether the full console has scrolled out from under the pinned bar.
@@ -184,6 +193,7 @@ export default function AntennaAlignmentComponent() {
                 spa={spa}
                 snapshotTs={data?.timestamp ?? null}
                 updatedAt={updatedAt}
+                pathloss={pathloss}
               />
             </div>
             {/* The tripwire for the pinned bar. Sits immediately below the
@@ -199,6 +209,7 @@ export default function AntennaAlignmentComponent() {
               spa={spa}
               snapshotTs={data?.timestamp ?? null}
               feedStalled={feedStalled}
+              reading={reading}
             />
           </motion.div>
         </div>

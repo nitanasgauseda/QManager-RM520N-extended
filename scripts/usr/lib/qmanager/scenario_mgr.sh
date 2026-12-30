@@ -146,6 +146,7 @@ _scenario_send_at() {
     local label="$2"
 
     local result
+    qm_radio_touch settings
     result=$(qcmd "$cmd" 2>/dev/null)
     local rc=$?
 

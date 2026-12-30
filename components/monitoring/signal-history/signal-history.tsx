@@ -34,6 +34,7 @@ import {
 } from "@/hooks/use-insights";
 import { cn } from "@/lib/utils";
 
+import { AnchorsCard } from "./anchors-card";
 import { WeatherCard } from "./weather-card";
 import { PRECIP_AXIS_FLOOR_MM, PRECIP_FILL, PRECIP_OPACITY } from "./weather-shapes";
 
@@ -774,6 +775,8 @@ export default function SignalHistoryComponent() {
       {!empty && !(h.error && !data) ? <SpeedByHourCard data={data} locale={i18n.language} /> : null}
 
       {!empty && !(h.error && !data) ? <AdvisorCard data={data} locale={i18n.language} /> : null}
+
+      <AnchorsCard range={range} className={CARD} pad={PAD} />
 
       {data ? (
         <p className="text-on-surface-variant flex items-center gap-1.5 px-1 text-xs">

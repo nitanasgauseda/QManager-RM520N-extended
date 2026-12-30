@@ -34,13 +34,14 @@ case "$imsi" in
         ;;
 esac
 
-# Roaming: the serving network counts, not the SIM's.
+# The serving network counts, not the SIM's: abroad, and beside another network of the same country.
 smcc=$(jq -r '.network.mcc // "" | tostring' "$ST" 2>/dev/null)
 case "$smcc" in
-    [2-7][0-9][0-9]) if [ "$smcc" != "$mcc" ]; then
-        mcc="$smcc"; mode=two; mnc2=$(jq -r '.network.mnc // "" | tostring' "$ST" 2>/dev/null | sed 's/^0*//')
-        case "$mnc2" in ''|*[!0-9]*) mnc2=0 ;; esac
-    fi ;;
+    [2-7][0-9][0-9])
+        smnc=$(jq -r '.network.mnc // "" | tostring' "$ST" 2>/dev/null)
+        case "$smnc" in [0-9]|[0-9][0-9]|[0-9][0-9][0-9])
+            mcc="$smcc"; mode=two; mnc2=$(printf '%s' "$smnc" | sed 's/^0*//'); [ -n "$mnc2" ] || mnc2=0 ;;
+        esac ;;
 esac
 
 radio=$(jq -r 'if .network.type == "5G-SA" and (.nr.cell_id | type) == "number" then "N" else "L" end' "$ST" 2>/dev/null)
@@ -100,17 +101,21 @@ def r6: . * 1000000 | round / 1000000;
    else [($mnc2 | tonumber)] end) as $sim
 | (if $s.network.mcc == $mcc and ($s.network.mnc | type) == "string" then [($s.network.mnc | tonumber)] else $sim end) as $mncs
 | (($conf[0] // {}).overrides // {}) as $ov
-| (reduce (($idx[0] // {}).towers // [])[] as $t ({};
+# 5G rows of the first index version are sums over a guessed station number: not used.
+| (($idx[0] // {}).v // 1) as $iv
+| (reduce (($idx[0] // {}).towers // [] | .[] | select(.r != "N" or $iv >= 2)) as $t ({};
       .["\($t.r)|\($t.m)|\($t.e)"] = {lat: $t.la, lon: $t.lo, g: ($t.g // 0)})) as $tix
-# A tower position: the user correction first, then the database.
+# A tower position: the user correction first, then the database. A 5G cell is looked up by its whole number; a correction
+# saved before v0.1.20-eu.19 under the guessed station number still counts for its cells.
 | def tower($r; $enb):
-    ([$mncs[] as $m | ($ov["\($mccn)-\($m)-\($r)-\($enb)"] // $ov["\($mccn)-\($m)-\($enb)"]) as $o
+    ([$mncs[] as $m | ($ov["\($mccn)-\($m)-\($r)-\($enb)"] // $ov["\($mccn)-\($m)-\($enb)"]
+          // (if $r == "N" then $ov["\($mccn)-\($m)-N-\($enb / 16384 | floor)"] // $ov["\($mccn)-\($m)-\($enb / 16384 | floor)"] else null end)) as $o
         | select($o != null and ($o.lat | type) == "number" and ($o.lon | type) == "number")
         | {lat: $o.lat, lon: $o.lon, g: 0, source: "correction"}] | .[0]) as $c
     | if $c != null then $c
       else ([$mncs[] as $m | $tix["\($r)|\($m)|\($enb)"] | select(. != null) | . + {source: "database"}] | .[0]) end;
 (if ($s.network.type == "5G-SA") and (($s.nr.cell_id | type) == "number")
- then {r: "N", cell: $s.nr.cell_id, enb: $s.nr.enodeb_id, pci: $s.nr.pci, ch: $s.nr.arfcn}
+ then {r: "N", cell: $s.nr.cell_id, enb: $s.nr.cell_id, pci: $s.nr.pci, ch: $s.nr.arfcn}
  elif ($s.lte.cell_id | type) == "number"
  then {r: "L", cell: $s.lte.cell_id, enb: $s.lte.enodeb_id, pci: $s.lte.pci, ch: $s.lte.earfcn}
  else null end) as $sv

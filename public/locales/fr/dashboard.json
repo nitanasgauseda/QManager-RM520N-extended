@@ -424,7 +424,8 @@
       "safe_change_failed": "Changement non annulé",
       "band_finder": "Recherche de bandes",
       "tower_finder": "Recherche d'antenne",
-      "qos_change": "Priorité sur le réseau"
+      "qos_change": "Priorité sur le réseau",
+      "network_change": "Changement durable"
     }
   },
   "connection_quality": {

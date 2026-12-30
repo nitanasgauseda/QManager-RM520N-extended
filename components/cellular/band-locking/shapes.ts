@@ -142,6 +142,15 @@ export function bandChipA11yKey(selected: boolean, live: boolean): string {
   return selected ? `${base}.band_selected` : `${base}.band_unselected`;
 }
 
+/** Outage history: a corner mark laid over the chip (no layout box, so no chip changes size) and the lines it points to. */
+export const BAND_RECOVERY = {
+  MARK: "absolute -top-1 -right-1 grid size-4 place-items-center rounded-pill bg-on-surface text-surface",
+  ROOT: "flex flex-col gap-1.5 text-[0.8125rem] leading-relaxed text-pretty text-on-surface-variant tabular-nums",
+  TITLE: "flex items-center gap-1.5 font-semibold text-on-surface",
+  LIST: "flex flex-col gap-1.5",
+  LINK: "rounded-inline font-medium text-primary underline underline-offset-4 focus-visible:ring-[3px] focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background focus-visible:outline-none",
+} as const;
+
 export const BAND_LEGEND = {
   ROOT: "flex flex-wrap items-center gap-x-4 gap-y-1.5 text-xs text-on-surface-variant",
   ITEM: "inline-flex items-center gap-1.5",

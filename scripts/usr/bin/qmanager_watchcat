@@ -508,6 +508,7 @@ execute_tier1() {
     # The PID lets profile_apply judge the flag's owner. touch is the fallback when a
     # www-data copy exists: fs.protected_regular refuses root's O_CREAT write to it.
     printf '%s\n' "$$" > "$RECOVERY_FLAG" 2>/dev/null || touch "$RECOVERY_FLAG"
+    qm_radio_touch watchdog
     _wd_radio_undo="cops"
     qcmd 'AT+COPS=2' 2>/dev/null
     sleep 2
@@ -555,6 +556,7 @@ execute_tier2() {
     fi
 
     local result
+    qm_radio_touch watchdog
     _wd_radio_undo="cfun"
     result=$(qcmd 'AT+CFUN=0' 2>/dev/null)
     if [ $? -ne 0 ]; then
@@ -617,6 +619,7 @@ execute_tier3() {
 
     # Golden Rule SIM swap sequence: CFUN=0 → 2s → QUIMSLOT → 2s → CFUN=1
     local result
+    qm_radio_touch watchdog
     _wd_radio_undo="cfun"
     result=$(qcmd 'AT+CFUN=0' 2>/dev/null)
     if [ $? -ne 0 ]; then
@@ -695,6 +698,7 @@ sim_failover_fallback() {
     append_event "sim_failover" "Backup SIM failed, reverting to slot $original_sim_slot" "warning"
 
     # Golden Rule sequence back to original
+    qm_radio_touch watchdog
     _wd_radio_undo="cfun"
     qcmd 'AT+CFUN=0' >/dev/null 2>&1
     sleep 2

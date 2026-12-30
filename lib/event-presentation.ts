@@ -242,6 +242,7 @@ const FAMILY_GLYPHS: Partial<Record<NetworkEventType, EventGlyph>> = {
   scc_pci_change: "handoff",
   band_change: "radio",
   ca_change: "radio",
+  network_change: "radio",
   nr_anchor: "radio",
   network_mode: "radio",
   sim_failover: "sim",

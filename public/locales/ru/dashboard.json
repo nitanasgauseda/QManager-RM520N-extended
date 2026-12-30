@@ -424,7 +424,8 @@
       "safe_change_failed": "Изменение не отменено",
       "band_finder": "Подбор диапазонов",
       "tower_finder": "Поиск вышки",
-      "qos_change": "Приоритет в сети"
+      "qos_change": "Приоритет в сети",
+      "network_change": "Стойкое изменение"
     }
   },
   "connection_quality": {

@@ -316,13 +316,14 @@ It is a **plain conditional render**, deliberately not a height animation. See t
 
 `CellularInformationCard` holds everything that changes on attach or handover and nothing that changes per poll. Rows are filled pill rows on `surface-container` — hairline `Separator` rows stay reserved for genuine data tables — grouped under three eyebrows.
 
-The three groups sit in a **container grid** (`GROUP_GRID`, exported): one column, two at `@2xl/cellinfo`, three at `@4xl/cellinfo`. Container queries against the card's own `@container/cellinfo`, not the viewport — this card is full-width now, so its width *is* the page's width and a viewport breakpoint would be measuring the wrong box.
+The first three groups sit in a **container grid** (`GROUP_GRID`, exported): one column, two at `@2xl/cellinfo`, three at `@4xl/cellinfo`. Container queries against the card's own `@container/cellinfo`, not the viewport — this card is full-width now, so its width *is* the page's width and a viewport breakpoint would be measuring the wrong box.
 
 | Group | Rows |
 | ----- | ---- |
 | Connection | Operator, APN (+ link to APN Management), **Link uptime**, **Carrying traffic on** |
 | Cell identity | Cell ID, eNodeB/gNodeB + Sector (a half-width split pair), TAC (+ hex chip), **Distance to site** |
 | Addressing | WAN IPv4, WAN IPv6, Primary DNS, Secondary DNS |
+| Radio link (full width below, same columns, `RADIO_ROWS`) | Name sent by the network, LTE channel width, LTE channel quality (CQI), LTE transmit power, 5G channel width. Hidden when the backend does not send `network.radio_state` |
 
 `GROUP_SHAPES` records each group's literal row sequence (`["row","split","row","row"]` for identity) so the skeleton renders the card's **true** shape rather than an approximation — the split pair lands at the same index in both.
 

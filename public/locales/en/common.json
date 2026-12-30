@@ -697,6 +697,36 @@
     },
     "notice": {
       "stale": "Showing the last events we managed to read. {{message}}"
+    },
+    "change": {
+      "details": "Details",
+      "network": "Network",
+      "cell": "Cell",
+      "carrier": "Carrier",
+      "main": "main",
+      "secondary": "secondary",
+      "old": "Before",
+      "old_usual": "Most common before",
+      "new": "New",
+      "none": "None",
+      "gone": "No longer seen",
+      "first": "First seen",
+      "last": "Last seen",
+      "sessions": "Sessions that confirm it",
+      "scans": "Scans that confirm it",
+      "days": "Days it was seen on",
+      "compared": "Compared with",
+      "period": "{{from}} to {{to}}",
+      "ca_gone": "Sessions with it in the 7 days before {{day}}: {{n}}. In the 7 days after that: none.",
+      "near": "Only the channel and PCI are known, so this may not be a new tower.",
+      "context_first": "First seen in this context: the same network, mode and allowed bands. The modem's location is not checked.",
+      "context": "Compared in the same context: the same network, mode and allowed bands. The modem's location is not checked.",
+      "cause": "The operator may have changed the network, but the modem's readings alone do not prove it.",
+      "failed": "The details could not be loaded.",
+      "missing": "There are no more details for this change.",
+      "retry": "Retry",
+      "off": "Signal history is switched off, nothing new is noted.",
+      "now": "Now"
     }
   },
   "alerts": {
@@ -2059,6 +2089,53 @@
       "share_tip": "Cell share {{pct}} %",
       "share_aria": "Bar chart of your average share of the cell for each hour of the day",
       "share_legend": "Lower bars: your average share of the cell's capacity. A lower share means a busier cell."
+    },
+    "anchors": {
+      "title": "5G NSA anchors",
+      "description": "Which LTE cell shows 5G most often while data is moving.",
+      "show": "Show",
+      "hide": "Hide",
+      "choose": "5G band",
+      "all_bands": "All 5G bands",
+      "current": "Current",
+      "limited": "Limited comparison",
+      "limited_note": "The network mode was not known here, so the share is only roughly comparable. This cell is left out of the comparison above.",
+      "no_nr": "No 5G seen with this cell",
+      "no_nr_at_all": "No 5G was seen beside these LTE cells in this period.",
+      "details": "Details",
+      "with_band": "With {{band}}",
+      "with_any": "With any 5G",
+      "of_minutes": "{{part}} of {{all}} active min",
+      "minutes": "{{n}} min",
+      "unknown": "Unknown",
+      "ping": "Ping P95 (approximate)",
+      "ping_up_to": "≤ {{ms}} ms",
+      "ping_over": "over {{ms}} ms",
+      "few_pings": "Too few pings ({{n}})",
+      "unanswered": "Unanswered pings",
+      "of_pings": "{{part}} of {{all}}",
+      "no_pings": "No pings",
+      "sessions": "Sessions",
+      "cell_number": "Full cell number",
+      "last": "Last seen",
+      "more": "{{band}} was reported more often with {{best}}: {{bestShare}} of active minutes, against {{otherShare}} with {{other}}.",
+      "basis": "Compared under the same load and time of day, over {{n}} min on each cell.",
+      "slower": "But its pings were slower: {{best}}, against {{other}}.",
+      "lossier": "But more of its pings went unanswered: {{best}}, against {{other}}.",
+      "alike": "The cells are alike: {{band}} was reported about equally often, under the same load and time of day, over {{n}} min on each cell.",
+      "not_enough": "Not enough to compare yet. It takes two LTE cells, each with 30 active minutes in 3 sessions, under the same load and time of day.",
+      "show_all": "Show all {{n}}",
+      "fewer": "Show fewer",
+      "note_share": "The share is how often the modem reported 5G attached while data was moving. It does not say how much of the data went over 5G.",
+      "note_active": "Active minutes are minutes with at least 5 MB of download.",
+      "note_ping": "Ping P95: 95 % of the answers came within about this time.",
+      "other_settings": "{{n}} active min under other band settings are left out.",
+      "since": "History starts {{when}}.",
+      "empty": "Nothing was noted yet for this period. A cell appears here after its first active minute.",
+      "failed": "The anchors could not be loaded.",
+      "off": "Off",
+      "off_note": "Signal history is switched off, nothing new is noted.",
+      "off_link": "Open settings"
     }
   },
   "usage": {
@@ -2943,7 +3020,7 @@
     },
     "recent": {
       "title": "Latest outages",
-      "description": "The 20 most recent, newest first."
+      "description": "The most recent, newest first."
     },
     "cause": {
       "modem": "Modem not answering",
@@ -2953,6 +3030,30 @@
       "weak_signal": "Weak signal",
       "interference": "Interference",
       "data_session": "Signal fine, data session lost"
+    },
+    "bands": {
+      "before": "Before: {{band}}.",
+      "before_unknown": "Band before: not known.",
+      "back_on": "Back on {{band}}, stable for 30 s.",
+      "reason": {
+        "no_data": "The band it came back on could not be read in time.",
+        "lost_again": "It came back, but the internet went again within 30 s.",
+        "band_changed": "It came back, but the band changed within 30 s.",
+        "not_seen": "Bands not known: QManager did not see this outage start."
+      },
+      "acted": {
+        "watchdog": "The Watchdog stepped in around this time.",
+        "restart": "The modem restarted during it.",
+        "sim": "The SIM was switched or reset around this time.",
+        "failover": "Band Failover changed the bands around this time.",
+        "settings": "Radio or APN settings were changed around this time.",
+        "radio": "The radio connection was restarted around this time.",
+        "scan": "A cell scan ran around this time."
+      },
+      "not_counted": "It does not count as coming back by itself.",
+      "max_30": "Band details go back 30 days at most.",
+      "off": "Signal history is off, so bands are not noted for new outages.",
+      "failed": "Band details could not be loaded."
     }
   },
   "netDiagnostics": {
@@ -3308,5 +3409,9 @@
       "title": "Support the project",
       "body": "This edition is free and made in spare time. If it has been useful, a small crypto tip helps keep it going."
     }
+  },
+  "radioCell": {
+    "lte": "eNB {{enb}}, sector {{sector}}",
+    "nr": "5G cell {{cell}}"
   }
 }

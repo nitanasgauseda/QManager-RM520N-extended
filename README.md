@@ -33,10 +33,10 @@ QManager is a web interface that runs on the modem itself. This edition keeps ev
 
 ### Find a better signal
 
-- **Tower Map**: the towers of your operator, the one you are connected to, and the direction to aim an antenna
+- **Tower Map**: the towers of your operator, the one you are connected to, the direction to aim an antenna, and how the connection does when the modem moves between cells
 - **Band finder and tower finder**: speed-test the combinations on a schedule and report or apply the fastest
-- **Signal History**: signal, speed, latency and temperature for up to 30 days, with the best cells ranked
-- **Outages**: how often the internet dropped, when, and why
+- **Signal History**: signal, speed, latency and temperature for up to 30 days, the best cells ranked, and which 4G cell brings 5G
+- **Outages**: how often the internet dropped, when, why, and on which band it came back
 
 ### Security and privacy
 

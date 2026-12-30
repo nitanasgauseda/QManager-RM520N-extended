@@ -53,6 +53,7 @@ qlog_info "Cell scanner started (PID: $$)"
 # Mode 3 = LTE + NR5G, ext 1 = show all extension parameters
 # The broker raises /run/qmanager_at/long_running around QSCAN once it holds the
 # lock; raising it earlier would fail a short command already running (transport.rs).
+qm_radio_touch scan
 raw_output=$(qcmd 'AT+QSCAN=3,1')
 scan_rc=$?
 

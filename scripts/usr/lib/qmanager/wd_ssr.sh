@@ -70,6 +70,17 @@ wd_ssr_recent() {
     [ $((_now - last_ssr_detected)) -ge 0 ] && [ $((_now - last_ssr_detected)) -le "$_win" ]
 }
 
+# What the radio had before this restart, as the poller noted it when it saw the crash counter move: at most 5 min old.
+_wd_ssr_before() {
+    local f="${WD_RADIO_LAST:-/tmp/qmanager_radio_last}" at="" was=""
+    [ -s "$f" ] && [ ! -L "$f" ] || return 0
+    read -r at was < "$f"
+    case "$at" in ''|*[!0-9]*) return 0 ;; esac
+    case "$was" in ''|*[!A-Za-z0-9\ ,+.-]*) return 0 ;; esac
+    [ $(($1 - at)) -ge 0 ] && [ $(($1 - at)) -le 300 ] && printf '; last reading before it: %s' "$was"
+    return 0
+}
+
 # rc 0 = hold the ladder this pass; rc 1 = run it (no SSR, or the grace ran out).
 wd_ssr_hold_gate() {
     local _now
@@ -87,7 +98,7 @@ wd_ssr_hold_gate() {
         ssr_hold="true"
         ssr_hold_started="$_now"
         qlog_warn "Baseband restart in progress, holding recovery up to ${CFG_SSR_GRACE}s"
-        append_event "watchcat_recovery" "Modem restarting itself, holding recovery" "info"
+        append_event "watchcat_recovery" "Modem restarting itself, holding recovery$(_wd_ssr_before "$_now")" "info"
         return 0
     fi
     return 1

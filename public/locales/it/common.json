@@ -697,6 +697,36 @@
     },
     "notice": {
       "stale": "Mostriamo gli ultimi eventi che siamo riusciti a leggere. {{message}}"
+    },
+    "change": {
+      "details": "Dettagli",
+      "network": "Rete",
+      "cell": "Cella",
+      "carrier": "Portante",
+      "main": "principale",
+      "secondary": "secondaria",
+      "old": "Prima",
+      "old_usual": "Più frequente prima",
+      "new": "Nuovo",
+      "none": "Nessuno",
+      "gone": "Non più vista",
+      "first": "Visto la prima volta",
+      "last": "Visto l'ultima volta",
+      "sessions": "Sessioni che lo confermano",
+      "scans": "Scansioni che lo confermano",
+      "days": "Giorni in cui è stato visto",
+      "compared": "Confrontato con",
+      "period": "dal {{from}} al {{to}}",
+      "ca_gone": "Sessioni con essa nei 7 giorni prima del {{day}}: {{n}}. Nei 7 giorni successivi: nessuna.",
+      "near": "Si conoscono solo canale e PCI, quindi potrebbe non essere una nuova torre.",
+      "context_first": "Visto per la prima volta in questo contesto: stessa rete, modalità e bande consentite. La posizione del modem non viene controllata.",
+      "context": "Confronto nello stesso contesto: stessa rete, modalità e bande consentite. La posizione del modem non viene controllata.",
+      "cause": "L'operatore potrebbe aver modificato la rete, ma le sole letture del modem non lo provano.",
+      "failed": "Impossibile caricare i dettagli.",
+      "missing": "Non ci sono altri dettagli per questa modifica.",
+      "retry": "Riprova",
+      "off": "La cronologia del segnale è disattivata, non viene annotato nulla di nuovo.",
+      "now": "Ora"
     }
   },
   "alerts": {
@@ -2059,6 +2089,53 @@
       "share_tip": "Quota della cella {{pct}} %",
       "share_aria": "Grafico a barre della tua quota media della cella per ogni ora del giorno",
       "share_legend": "Barre in basso: la tua quota media della capacità della cella. Una quota più bassa indica una cella più affollata."
+    },
+    "anchors": {
+      "title": "Ancore 5G NSA",
+      "description": "Con quale cella LTE il 5G compare più spesso mentre passano dati.",
+      "show": "Mostra",
+      "hide": "Nascondi",
+      "choose": "Banda 5G",
+      "all_bands": "Tutte le bande 5G",
+      "current": "Attuale",
+      "limited": "Confronto limitato",
+      "limited_note": "Qui la modalità di rete non era nota, quindi la quota è confrontabile solo in modo approssimativo. Questa cella è esclusa dal confronto qui sopra.",
+      "no_nr": "Nessun 5G visto con questa cella",
+      "no_nr_at_all": "In questo periodo non è stato visto 5G insieme a queste celle LTE.",
+      "details": "Dettagli",
+      "with_band": "Con {{band}}",
+      "with_any": "Con qualsiasi 5G",
+      "of_minutes": "{{part}} di {{all}} min attivi",
+      "minutes": "{{n}} min",
+      "unknown": "Sconosciuto",
+      "ping": "Ping P95 (approssimativo)",
+      "ping_up_to": "≤ {{ms}} ms",
+      "ping_over": "oltre {{ms}} ms",
+      "few_pings": "Troppo pochi ping ({{n}})",
+      "unanswered": "Ping senza risposta",
+      "of_pings": "{{part}} su {{all}}",
+      "no_pings": "Nessun ping",
+      "sessions": "Sessioni",
+      "cell_number": "Numero completo della cella",
+      "last": "Vista l'ultima volta",
+      "more": "{{band}} è stata segnalata più spesso con {{best}}: {{bestShare}} dei minuti attivi, contro {{otherShare}} con {{other}}.",
+      "basis": "Confronto a parità di carico e ora del giorno, su {{n}} min per ogni cella.",
+      "slower": "Ma i suoi ping erano più lenti: {{best}}, contro {{other}}.",
+      "lossier": "Ma più ping sono rimasti senza risposta: {{best}}, contro {{other}}.",
+      "alike": "Le celle si equivalgono: {{band}} è stata segnalata quasi con la stessa frequenza, a parità di carico e ora del giorno, su {{n}} min per ogni cella.",
+      "not_enough": "Non basta ancora per un confronto. Servono due celle LTE, ognuna con 30 minuti attivi in 3 sessioni, a parità di carico e ora del giorno.",
+      "show_all": "Mostra tutte ({{n}})",
+      "fewer": "Mostra meno",
+      "note_share": "La quota indica quanto spesso il modem ha segnalato il 5G agganciato mentre passavano dati. Non dice quanti dati sono passati sul 5G.",
+      "note_active": "I minuti attivi sono quelli con almeno 5 MB di download.",
+      "note_ping": "Ping P95: il 95 % delle risposte è arrivato entro circa questo tempo.",
+      "other_settings": "{{n}} min attivi con altre impostazioni di banda sono esclusi.",
+      "since": "La cronologia inizia il {{when}}.",
+      "empty": "Per questo periodo non è stato ancora annotato nulla. Una cella compare qui dopo il suo primo minuto attivo.",
+      "failed": "Impossibile caricare le ancore.",
+      "off": "Disattivata",
+      "off_note": "La cronologia del segnale è disattivata, non viene annotato nulla di nuovo.",
+      "off_link": "Apri impostazioni"
     }
   },
   "usage": {
@@ -2943,7 +3020,7 @@
     },
     "recent": {
       "title": "Ultime interruzioni",
-      "description": "Le 20 più recenti, dalla più nuova."
+      "description": "Le più recenti, dalla più nuova."
     },
     "cause": {
       "modem": "Modem non risponde",
@@ -2953,6 +3030,30 @@
       "weak_signal": "Segnale debole",
       "interference": "Interferenze",
       "data_session": "Segnale buono, sessione dati persa"
+    },
+    "bands": {
+      "before": "Prima: {{band}}.",
+      "before_unknown": "Banda prima: non nota.",
+      "back_on": "Tornato su {{band}}, stabile per 30 s.",
+      "reason": {
+        "no_data": "Non è stato possibile leggere in tempo la banda su cui è tornato.",
+        "lost_again": "È tornato, ma Internet è caduto di nuovo entro 30 s.",
+        "band_changed": "È tornato, ma la banda è cambiata entro 30 s.",
+        "not_seen": "Bande non note: QManager non ha visto l'inizio di questa interruzione."
+      },
+      "acted": {
+        "watchdog": "Il Watchdog è intervenuto in quel momento.",
+        "restart": "Il modem si è riavviato durante l'interruzione.",
+        "sim": "La SIM è stata cambiata o reimpostata in quel momento.",
+        "failover": "Il failover della banda ha cambiato le bande in quel momento.",
+        "settings": "In quel momento sono state cambiate impostazioni radio o APN.",
+        "radio": "La connessione radio è stata riavviata in quel momento.",
+        "scan": "In quel momento era in corso una scansione delle celle."
+      },
+      "not_counted": "Non conta come ritorno spontaneo.",
+      "max_30": "I dettagli sulle bande risalgono al massimo a 30 giorni.",
+      "off": "La cronologia del segnale è disattivata, quindi le bande delle nuove interruzioni non vengono annotate.",
+      "failed": "Impossibile caricare i dettagli sulle bande."
     }
   },
   "netDiagnostics": {
@@ -3308,5 +3409,9 @@
       "title": "Sostieni il progetto",
       "body": "Questa edizione è gratuita e realizzata nel tempo libero. Se ti è stata utile, un piccolo contributo in cripto la aiuta a continuare."
     }
+  },
+  "radioCell": {
+    "lte": "eNB {{enb}}, settore {{sector}}",
+    "nr": "Cella 5G {{cell}}"
   }
 }

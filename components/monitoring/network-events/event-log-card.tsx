@@ -46,6 +46,7 @@ import {
 import { isMotionReduced } from "@/lib/motion-preference";
 import type { NetworkEvent } from "@/types/modem-status";
 
+import { ChangeDetails } from "./change-details";
 import { ConditionBlock } from "./condition-block";
 import {
   useEventsCopy,
@@ -155,7 +156,7 @@ export function EventLogCard({
   const spanText = useSpanText();
   const [filter, setFilter] = React.useState<EventFilter>("all");
   const [sortOrder, setSortOrder] = React.useState<SortOrder>("newest");
-  // Member eventKeys of opened runs, so a run stays open while it grows or loses its tail.
+  // Member eventKeys of opened runs, so a run stays open while it grows or loses its tail; also opened lasting changes.
   const [openKeys, setOpenKeys] = React.useState<ReadonlySet<string>>(
     () => new Set(),
   );
@@ -256,8 +257,7 @@ export function EventLogCard({
     [openKeys],
   );
 
-  const toggleRun = (run: EventRun) => {
-    const memberKeys = runMemberKeys(run);
+  const toggleKeys = (memberKeys: string[]) => {
     const live = new Set(events.map(eventKey));
     setOpenKeys((prev) => {
       const wasOpen = memberKeys.some((k) => prev.has(k));
@@ -309,17 +309,35 @@ export function EventLogCard({
       isFresh(event, nowSec),
       "card",
     );
+    const key = eventKey(event);
+    const open = !!event.ref && openKeys.has(key);
+    const panelId = `ne-change-${filter}-${event.ref}`;
     return (
-      <EventRow
-        event={event}
-        presentation={presentation}
-        typeLabel={typeLabel(event)}
-        severityWord={t(presentation.srSeverityKey)}
-        ongoingLabel={c("networkEvents.row.ongoing")}
-        unresolved={isUnresolved}
-        timeAgo={timeAgo(event.timestamp, nowSec)}
-        clockTime={clockTime(event.timestamp)}
-      />
+      <>
+        <EventRow
+          event={event}
+          presentation={presentation}
+          typeLabel={typeLabel(event)}
+          severityWord={t(presentation.srSeverityKey)}
+          ongoingLabel={c("networkEvents.row.ongoing")}
+          unresolved={isUnresolved}
+          timeAgo={timeAgo(event.timestamp, nowSec)}
+          clockTime={clockTime(event.timestamp)}
+          expand={
+            event.type === "network_change" && event.ref
+              ? {
+                  open,
+                  panelId,
+                  label: open
+                    ? c("networkEvents.run.hide")
+                    : c("networkEvents.change.details"),
+                  onToggle: () => toggleKeys([key]),
+                }
+              : undefined
+          }
+        />
+        {open && event.ref ? <ChangeDetails id={panelId} changeId={event.ref} /> : null}
+      </>
     );
   };
 
@@ -355,7 +373,7 @@ export function EventLogCard({
               ? c("networkEvents.run.hide")
               : c("networkEvents.run.show", { count })
           }
-          onToggle={() => toggleRun(run)}
+          onToggle={() => toggleKeys(runMemberKeys(run))}
         />
         {open ? (
           <motion.div

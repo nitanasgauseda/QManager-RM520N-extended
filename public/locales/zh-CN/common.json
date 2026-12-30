@@ -697,6 +697,36 @@
     },
     "notice": {
       "stale": "显示我们最后成功读取到的事件。{{message}}"
+    },
+    "change": {
+      "details": "详情",
+      "network": "网络",
+      "cell": "小区",
+      "carrier": "载波",
+      "main": "主载波",
+      "secondary": "辅载波",
+      "old": "之前",
+      "old_usual": "之前最常见",
+      "new": "新值",
+      "none": "无",
+      "gone": "不再出现",
+      "first": "首次出现",
+      "last": "上次出现",
+      "sessions": "确认的会话数",
+      "scans": "确认的扫描次数",
+      "days": "出现的天数",
+      "compared": "对比期间",
+      "period": "{{from}} 至 {{to}}",
+      "ca_gone": "{{day}} 之前 7 天内出现的会话数：{{n}}。之后 7 天：无。",
+      "near": "仅知道信道和 PCI，因此这不一定是新基站。",
+      "context_first": "在此条件下首次出现：相同的网络、模式和允许的频段。不检查调制解调器的位置。",
+      "context": "在相同条件下比较：相同的网络、模式和允许的频段。不检查调制解调器的位置。",
+      "cause": "运营商可能更改了网络，但仅凭调制解调器的读数无法证明。",
+      "failed": "无法加载详情。",
+      "missing": "此更改没有更多详情。",
+      "retry": "重试",
+      "off": "信号历史已关闭，不会记录新内容。",
+      "now": "现在"
     }
   },
   "alerts": {
@@ -2059,6 +2089,53 @@
       "share_tip": "小区份额 {{pct}} %",
       "share_aria": "每天各小时你在小区中平均份额的柱状图",
       "share_legend": "下方柱条：你占小区容量的平均份额。份额越低，小区越繁忙。"
+    },
+    "anchors": {
+      "title": "5G NSA 锚点",
+      "description": "传输数据时，哪个 LTE 小区最常伴随 5G。",
+      "show": "显示",
+      "hide": "隐藏",
+      "choose": "5G 频段",
+      "all_bands": "所有 5G 频段",
+      "current": "当前",
+      "limited": "可比性有限",
+      "limited_note": "此处的网络模式未知，因此该占比只能粗略比较。上方的比较不包含此小区。",
+      "no_nr": "未见此小区伴随 5G",
+      "no_nr_at_all": "此期间未见这些 LTE 小区伴随 5G。",
+      "details": "详情",
+      "with_band": "伴随 {{band}}",
+      "with_any": "伴随任意 5G",
+      "of_minutes": "{{all}} 活跃分钟中的 {{part}}",
+      "minutes": "{{n}} 分钟",
+      "unknown": "未知",
+      "ping": "Ping P95（近似值）",
+      "ping_up_to": "≤ {{ms}} ms",
+      "ping_over": "超过 {{ms}} ms",
+      "few_pings": "ping 太少（{{n}}）",
+      "unanswered": "无应答的 ping",
+      "of_pings": "{{part}} / {{all}}",
+      "no_pings": "没有 ping",
+      "sessions": "会话数",
+      "cell_number": "完整小区号",
+      "last": "上次出现",
+      "more": "{{band}} 在 {{best}} 上更常出现：占活跃分钟的 {{bestShare}}，而在 {{other}} 上为 {{otherShare}}。",
+      "basis": "在相同负载和时段下比较，每个小区 {{n}} 分钟。",
+      "slower": "但它的 ping 更慢：{{best}}，另一个为 {{other}}。",
+      "lossier": "但它无应答的 ping 更多：{{best}}，另一个为 {{other}}。",
+      "alike": "各小区相近：在相同负载和时段下，{{band}} 出现的频率大致相同，每个小区 {{n}} 分钟。",
+      "not_enough": "数据还不足以比较。需要两个 LTE 小区，各有 3 次会话共 30 活跃分钟，且负载和时段相同。",
+      "show_all": "显示全部（{{n}}）",
+      "fewer": "显示较少",
+      "note_share": "占比表示传输数据时调制解调器报告已连接 5G 的频率，并不说明有多少数据经由 5G 传输。",
+      "note_active": "活跃分钟是指下载量至少 5 MB 的分钟。",
+      "note_ping": "Ping P95：95 % 的应答大约在此时间内到达。",
+      "other_settings": "其他频段设置下的 {{n}} 活跃分钟未计入。",
+      "since": "历史记录始于 {{when}}。",
+      "empty": "此期间尚无记录。小区在首个活跃分钟后会显示在这里。",
+      "failed": "无法加载锚点。",
+      "off": "已关闭",
+      "off_note": "信号历史已关闭，不会记录新内容。",
+      "off_link": "打开设置"
     }
   },
   "usage": {
@@ -2943,7 +3020,7 @@
     },
     "recent": {
       "title": "最近断网",
-      "description": "最近 20 次，最新的在前。"
+      "description": "最近的记录，最新的在前。"
     },
     "cause": {
       "modem": "调制解调器无响应",
@@ -2953,6 +3030,30 @@
       "weak_signal": "信号弱",
       "interference": "信号干扰",
       "data_session": "信号正常，数据连接中断"
+    },
+    "bands": {
+      "before": "断网前：{{band}}。",
+      "before_unknown": "断网前的频段：未知。",
+      "back_on": "在 {{band}} 恢复，稳定 30 秒。",
+      "reason": {
+        "no_data": "未能及时读取恢复时的频段。",
+        "lost_again": "网络恢复后 30 秒内再次断开。",
+        "band_changed": "网络恢复后 30 秒内频段发生了变化。",
+        "not_seen": "频段未知：QManager 没有看到这次断网的开始。"
+      },
+      "acted": {
+        "watchdog": "当时看门狗进行了干预。",
+        "restart": "断网期间调制解调器重新启动。",
+        "sim": "当时切换或重置了 SIM 卡。",
+        "failover": "当时频段故障转移更改了频段。",
+        "settings": "当时更改了无线电或 APN 设置。",
+        "radio": "当时重新启动了无线电连接。",
+        "scan": "当时正在进行小区扫描。"
+      },
+      "not_counted": "不计为自行恢复。",
+      "max_30": "频段详情最多保留 30 天。",
+      "off": "信号历史已关闭，因此不会记录新断网的频段。",
+      "failed": "无法加载频段详情。"
     }
   },
   "netDiagnostics": {
@@ -3308,5 +3409,9 @@
       "title": "支持本项目",
       "body": "本版本免费，利用业余时间制作。如果它对你有帮助，一点加密货币捐赠能让它继续走下去。"
     }
+  },
+  "radioCell": {
+    "lte": "eNB {{enb}}，扇区 {{sector}}",
+    "nr": "5G 小区 {{cell}}"
   }
 }

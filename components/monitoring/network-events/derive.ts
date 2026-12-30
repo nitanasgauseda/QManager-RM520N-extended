@@ -60,7 +60,7 @@ function buildRun(members: IndexedEvent[]): EventRun {
   };
 }
 
-/** Collapse consecutive runs in an already filtered and sorted list. Order-agnostic. */
+/** Collapse consecutive runs in an already filtered and sorted list. Order-agnostic. A lasting change always keeps its own row. */
 export function groupRuns(rows: readonly IndexedEvent[]): LogItem[] {
   const out: LogItem[] = [];
   let i = 0;
@@ -68,6 +68,7 @@ export function groupRuns(rows: readonly IndexedEvent[]): LogItem[] {
     let j = i + 1;
     while (
       j < rows.length &&
+      rows[i].event.type !== "network_change" &&
       rows[j].event.type === rows[i].event.type &&
       Math.abs(rows[j - 1].event.timestamp - rows[j].event.timestamp) <=
         RUN_GAP_SEC

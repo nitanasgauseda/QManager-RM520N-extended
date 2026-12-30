@@ -22,7 +22,9 @@
       "delta_down": "menurun sejak bacaan terakhir",
       "partial": "Hanya {{leg}}",
       "not_reported": "Tidak dilaporkan",
-      "primary_chain": "Main / PRX adalah rantai yang menjadi dasar skor"
+      "primary_chain": "Main / PRX adalah rantai yang menjadi dasar skor",
+      "pathloss": "Rugi lintasan 5G",
+      "pathloss_hint": "makin rendah makin baik"
     },
     "quality": {
       "excellent": "Sangat Baik",
@@ -102,6 +104,12 @@
         "title": "Tidak ada bacaan antena",
         "description": "Modem menjawab, tetapi tidak ada rantai penerima yang melaporkan pengukuran. Mungkin sedang mencari jaringan, atau ada antena yang terlepas — bacaan akan kembali sendiri begitu ada rantai yang melapor."
       }
+    },
+    "extra": {
+      "title": "Di luar skor",
+      "note": "Nilai tengah dari {{samples}} pembacaan; skor tidak memakainya.",
+      "mixed_cells": "Sel atau kanal tidak sama di semua posisi, jadi bandingkan dengan hati-hati.",
+      "tx_rise": "Di {{label}} penerimaan lebih baik, tetapi modem memancar {{db}} dB lebih kuat daripada di posisi lain. Rekam lagi dengan beban serupa sebelum memutuskan."
     }
   },
   "antenna_statistics": {
@@ -325,6 +333,23 @@
       "rail_unknown": "Tidak dilaporkan",
       "rail_unavailable": "Tidak diketahui",
       "rail_aria": "{{category}}: {{ratio}} ({{status}})"
+    },
+    "recovery": {
+      "title": "Band tempat internet kembali (30 hari terakhir)",
+      "chip_aria": "{{chip}}, internet kembali di band ini",
+      "share": "{{band}} dipakai {{share}} % dari waktu yang teramati.",
+      "share_low": "{{band}} dipakai kurang dari {{share}} % dari waktu yang teramati.",
+      "share_unknown": "Lama pemakaian {{band}} tidak diketahui.",
+      "recovered": "Internet kembali sendiri di band ini pada {{n}} dari {{total}} gangguan yang dinilai.",
+      "unknown": "Untuk {{n}} gangguan lain, band tidak diketahui.",
+      "acted": "Tidak dihitung: {{n}}, karena QManager atau Anda mengubah radio pada waktu itu.",
+      "link": "Lihat gangguan",
+      "dialog": {
+        "title": "Sebelum Anda mematikan {{bands}}",
+        "advice": "Internet mungkin juga kembali di band lain. Pertimbangkan untuk membiarkan {{bands}} aktif.",
+        "back": "Kembali ke pilihan",
+        "apply": "Tetap terapkan"
+      }
     }
   },
   "cell_scanner": {
@@ -1960,7 +1985,8 @@
     "groups": {
       "connection": "Koneksi",
       "cell_identity": "Identitas sel",
-      "addressing": "Pengalamatan"
+      "addressing": "Pengalamatan",
+      "radio": "Tautan radio"
     },
     "rows": {
       "operator": "Operator",
@@ -1978,7 +2004,13 @@
       "secondary_dns": "DNS sekunder",
       "link_uptime": "Durasi koneksi",
       "traffic_family": "Lalu lintas melalui",
-      "distance": "Jarak ke menara"
+      "distance": "Jarak ke menara",
+      "network_name": "Nama yang dikirim jaringan",
+      "lte_width": "Lebar kanal LTE",
+      "lte_cqi": "Kualitas kanal LTE",
+      "lte_tx": "Daya pancar LTE",
+      "nr_width": "Lebar kanal 5G",
+      "nr_cell": "Sel 5G"
     },
     "actions": {
       "edit_apn": "Edit"
@@ -1999,7 +2031,10 @@
       "family_ipv6": "IPv6",
       "family_none": "Tidak ada yang merespons",
       "estimated": "Perkiraan",
-      "distance_hint": "Dihitung dari nilai timing advance jaringan, yang dilaporkan radio dalam langkah kasar. Baca sebagai perkiraan rentang ke sel yang melayani, bukan jarak terukur."
+      "distance_hint": "Dihitung dari nilai timing advance jaringan, yang dilaporkan radio dalam langkah kasar. Baca sebagai perkiraan rentang ke sel yang melayani, bukan jarak terukur.",
+      "cqi": "{{value}} dari 15",
+      "cqi_hint": "Seberapa bersih kanal menurut modem (CQI). Ini menentukan berapa banyak data yang dimuat menara di tiap transmisi.",
+      "tx_hint": "Seberapa keras modem bekerja pada transmisi terakhirnya. Mendekati 23 dBm berarti daya penuh. Saat diam, angka ini tidak banyak berarti."
     },
     "copy": {
       "aria": "Salin {{label}} ke papan klip",
@@ -2999,6 +3034,56 @@
         "roof": "Antena di gedung",
         "maybe": "Menara komunikasi"
       }
+    },
+    "transitions": {
+      "toggle": "Perpindahan sel",
+      "title": "Perpindahan sel yang teramati",
+      "description": "Seberapa sering modem berpindah dari satu sel ke sel lain, dan bagaimana ping tepat sebelum dan sesudahnya. Penyebabnya tidak diketahui.",
+      "range_label": "Periode",
+      "cell_label": "Sel",
+      "cell_lte": "eNB {{enb}}, sektor {{sector}}",
+      "cell_nr": "Sel 5G {{cell}}",
+      "of": "{{n}} dari {{rated}}",
+      "failed": "Perpindahan sel tidak dapat dimuat.",
+      "loading": "Memuat perpindahan sel",
+      "empty": "Belum ada perpindahan sel yang tercatat untuk periode ini. Itu tidak berarti tidak ada masalah.",
+      "legend": "Warna panah",
+      "show_all": "Tampilkan semua ({{n}})",
+      "disabled": "Riwayat Sinyal dimatikan, jadi tidak ada catatan baru.",
+      "coverage": "Perpindahan dapat terlihat selama {{seen}} dari {{total}} ({{share}}).",
+      "since": "Catatan dimulai {{time}}.",
+      "coverage_note": "Jika tidak ada halaman QManager yang terbuka selama 5 menit, modem dibaca sekali per menit sehingga perpindahan cepat tidak terlihat.",
+      "skipped": "{{n}} entri tidak muat dan tidak ada di sini.",
+      "quick_legend": "Kembali cepat: kembali dalam 90 detik",
+      "quick_mark": "Kembali cepat",
+      "same": "Di dalam satu menara",
+      "no_place": "Posisi menara tidak diketahui",
+      "sum_count": "Perpindahan: {{n}}. Dinilai: {{rated}}, tidak dinilai: {{unrated}}.",
+      "sum_pings": "Dari {{rated}} yang dinilai, {{lost}} memiliki ping tanpa jawaban dan {{slow}} memiliki ping lambat.",
+      "sum_unknown": "Tidak ada yang dapat dinilai, jadi keadaan koneksi tidak diketahui.",
+      "sum_quick": "Kembali dalam 90 detik: {{n}} kali.",
+      "few_note": "Kurang dari 10 perpindahan yang dinilai terlalu sedikit untuk menilai arah ini.",
+      "cell_numbers": "Nomor sel: dari {{from}} ke {{to}}.",
+      "range": {
+        "24h": "24 jam",
+        "7d": "7 hari",
+        "30d": "30 hari"
+      },
+      "tone": {
+        "lost": "Sering tanpa jawaban",
+        "slow": "Kadang hilang atau lambat",
+        "clear": "Tidak terlihat masalah",
+        "few": "Terlalu sedikit untuk dinilai"
+      },
+      "col": {
+        "count": "Perpindahan",
+        "rated": "Dinilai",
+        "unrated": "Tidak dinilai",
+        "lost": "Tanpa jawaban",
+        "slow": "Lambat",
+        "quick": "Kembali cepat",
+        "last": "Terakhir"
+      }
     }
   },
   "esim": {
@@ -3145,7 +3230,8 @@
       "primary": "Utama",
       "secondary": "Sekunder",
       "total": "Total bandwidth",
-      "empty": "Tidak ada carrier yang dilaporkan."
+      "empty": "Tidak ada carrier yang dilaporkan.",
+      "streams": "{{count}} aliran"
     },
     "findings": {
       "title": "Yang membatasi kecepatan",
@@ -3247,7 +3333,12 @@
       "tx_title": "Daya pancar",
       "full_power": "Daya penuh",
       "tx_note": "Lebih rendah berarti tautan lebih mudah. Mendekati 23 dBm modem bekerja pada daya penuh dan unggahan menurun.",
-      "not_reported": "Tidak dilaporkan."
+      "not_reported": "Tidak dilaporkan.",
+      "pathloss_title": "Rugi lintasan 5G",
+      "pathloss_note": "Seberapa banyak sinyal hilang antara menara 5G dan antena Anda. Makin rendah makin baik: arah yang tepat menurunkannya.",
+      "pathloss_unchecked": "Belum diperiksa pada firmware ini, jadi modem tidak ditanya.",
+      "pathloss_mode": "Perlu 5G NSA.",
+      "pathloss_none": "Tidak ada pembacaan saat ini."
     },
     "qos": {
       "title": "Prioritas jaringan",

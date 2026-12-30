@@ -49,6 +49,10 @@ Note the funnel: **300 on disk, 50 served, 20 kept, 5 drawn** on the dashboard; 
 
 > ℹ️ NOTE: the same event log feeds `/monitoring/events` via `components/monitoring/network-events.tsx`. The link transition is decided once, here in `events.sh`, and the Centralized Alerts engine follows it (`ev_link_state`). A device can still log a "connection lost" activity without dispatching any alert — any outage shorter than the alert wait. See [alerts.md](alerts.md).
 
+## Lasting changes (`network_change`)
+
+`radio_events.sh` in the poller writes these with an extra field `ref`, the change id. On `/monitoring/events` they belong to Radio, wear their own icon and the "Lasting Change" tag, and are never collapsed into a run (`groupRuns`). A row with `ref` opens; only then `change-details.tsx` asks `monitoring/radio_events.sh?view=changes&id=<ref>&range=30d`, once. The English message stays the row's text, so a failed or missing answer costs one line under it and nothing else. A row with a button may grow past 52px, because the button leaves little room for the text on a phone.
+
 ## Link and Quality Events
 
 `detect_data_connection_events` is the **only** place `internet_lost` / `internet_restored`, `high_latency` / `latency_recovered` and `high_packet_loss` / `packet_loss_recovered` are decided. The poller calls it every cycle after `read_ping_data` and `read_dns_data`, not from `detect_events`, because it needs no modem. Its rules, in short:

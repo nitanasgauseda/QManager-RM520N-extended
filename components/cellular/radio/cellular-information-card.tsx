@@ -87,11 +87,16 @@ export const GROUP_SHAPES = {
   connection: ["row", "row", "row", "row"],
   identity: ["row", "split", "row", "row"],
   addressing: ["row", "row", "row", "row"],
+  radio: ["row", "row"],
 } as const satisfies Record<string, readonly ("row" | "split")[]>;
 
 /** The three groups sit side by side. Container queries on the card's own `@container/cellinfo`, since the card is full width and a viewport breakpoint would measure the wrong box. */
 export const GROUP_GRID =
   "grid grid-cols-1 items-start gap-x-6 gap-y-5 @2xl/cellinfo:grid-cols-2 @4xl/cellinfo:grid-cols-3";
+
+/** The rows of the radio group, on the same columns as the groups above it. */
+const RADIO_ROWS =
+  "grid grid-cols-1 gap-x-6 gap-y-1 @2xl/cellinfo:grid-cols-2 @4xl/cellinfo:grid-cols-3";
 
 // -----------------------------------------------------------------------------
 // Props
@@ -336,6 +341,9 @@ function CellularInformationSkeleton({
         <SkeletonGroup shape={GROUP_SHAPES.connection} />
         <SkeletonGroup shape={GROUP_SHAPES.identity} />
         <SkeletonGroup shape={GROUP_SHAPES.addressing} />
+        <div className="col-span-full">
+          <SkeletonGroup shape={GROUP_SHAPES.radio} />
+        </div>
       </div>
     </CardShell>
   );
@@ -403,13 +411,17 @@ export function CellularInformationCard({
   const isSA = network?.type === "5G-SA";
   const cellId = isSA ? nr?.cell_id : lte?.cell_id;
   const tac = isSA ? nr?.tac : lte?.tac;
-  // Never computed here: the backend pre-splits both, and the arithmetic differs by RAT
-  // (LTE's 28-bit ECI splits /256 and %256, NR's 36-bit NCI /16384 and %16384).
+  // Never computed here: LTE splits the same everywhere (/256), a 5G cell number only as the modem says.
   const enodebId = isSA ? nr?.enodeb_id : lte?.enodeb_id;
   const sectorId = isSA ? nr?.sector_id : lte?.sector_id;
   const nodeLabel = isSA
     ? t("radio_info.rows.gnodeb")
     : t("radio_info.rows.enodeb");
+
+  // Older backends do not send these; the group then stays away.
+  const hasRadioGroup = network?.radio_state !== undefined;
+  const channelWidth = (down?: number | null, up?: number | null) =>
+    down == null ? null : up == null ? `↓\u00a0${down}\u00a0MHz` : `↓\u00a0${down} ↑\u00a0${up}\u00a0MHz`;
 
   const unknown = t("radio_info.value.unknown");
   const notAssigned = t("radio_info.value.not_assigned");
@@ -596,6 +608,52 @@ export function CellularInformationCard({
               />
             </div>
           </div>
+
+          {/* ── RADIO LINK ─────────────────────────────────────────────── */}
+          {hasRadioGroup ? (
+            <div className={cn(GROUP_STACK, "col-span-full")}>
+              <Eyebrow>{t("radio_info.groups.radio")}</Eyebrow>
+              <div className={RADIO_ROWS}>
+                <Row label={t("radio_info.rows.network_name")}>
+                  <Value value={network?.network_name} fallback={unknown} />
+                </Row>
+                {isSA ? null : (
+                  <>
+                    <Row label={t("radio_info.rows.lte_width")}>
+                      <Value
+                        value={channelWidth(lte?.dl_bandwidth_mhz, lte?.ul_bandwidth_mhz)}
+                        fallback={unknown}
+                      />
+                    </Row>
+                    <Row label={t("radio_info.rows.lte_cqi")}>
+                      <HintIcon label={t("radio_info.value.cqi_hint")}>
+                        {t("radio_info.value.cqi_hint")}
+                      </HintIcon>
+                      <Value
+                        value={lte?.cqi == null ? null : t("radio_info.value.cqi", { value: lte.cqi })}
+                        fallback={unknown}
+                      />
+                    </Row>
+                    <Row label={t("radio_info.rows.lte_tx")}>
+                      {/* Not tied to `radio_state`: an RM520N-EU on NSA says NOCONN while this keeps changing. */}
+                      <HintIcon label={t("radio_info.value.tx_hint")}>
+                        {t("radio_info.value.tx_hint")}
+                      </HintIcon>
+                      <Value
+                        value={lte?.tx_power_dbm == null ? null : `${lte.tx_power_dbm.toFixed(1)}\u00a0dBm`}
+                        fallback={unknown}
+                      />
+                    </Row>
+                  </>
+                )}
+                {nr?.dl_bandwidth_mhz != null ? (
+                  <Row label={t("radio_info.rows.nr_width")}>
+                    <Value value={channelWidth(nr.dl_bandwidth_mhz)} fallback={unknown} />
+                  </Row>
+                ) : null}
+              </div>
+            </div>
+          ) : null}
         </motion.div>
       </TickGroup>
     </CardShell>

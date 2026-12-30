@@ -122,6 +122,7 @@ case "$1" in
             '{mode: $m, cops_mode: $cops, cops_args: $cargs, cfun: $cfun, recorded_at: $t}' | _st_write "$ST_STATE" \
             || fail state_write_failed
 
+        qm_radio_touch radio
         if [ "$mode" = "deregister" ]; then
             _st_at_ok 'AT+COPS=2' || { rm -f "$ST_STATE"; fail cops_failed; }
         else
@@ -141,6 +142,7 @@ case "$1" in
         saved_args=$(jq -r '.cops_args // ""' "$ST_STATE" 2>/dev/null)
         # Full functionality back; never AT+CFUN=1,1 (that reboots). If the modem does not
         # confirm, stay in the active state so the user can retry instead of reporting success.
+        qm_radio_touch radio
         if ! _st_at_ok 'AT+CFUN=1'; then
             qlog_warn "Stealth off: AT+CFUN=1 did not confirm OK"
             fail cfun_restore_failed

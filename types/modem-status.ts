@@ -165,6 +165,15 @@ export interface NetworkStatus {
   mnc?: string | null;
   /** Overall service quality assessment */
   service_status: ServiceStatus;
+  /**
+   * What AT+QENG itself said of the connection, before `service_status` judges it. null: not read, or a word not known.
+   * Not a 5G connection state: an RM520N-EU on NSA answers NOCONN also while it transmits, so no page shows it.
+   */
+  radio_state?: "NOCONN" | "CONNECT" | "LIMSRV" | "SEARCH" | null;
+  /** Modem uptime (s) of that reading. */
+  radio_read_uptime?: number | null;
+  /** The name the serving network sends of itself (NITZ). */
+  network_name?: string | null;
   /** Whether LTE carrier aggregation is active (LTE SCC lines present in QCAINFO) */
   ca_active: boolean;
   /** Number of LTE secondary carriers (SCC count) */
@@ -266,6 +275,13 @@ export interface LteStatus {
   rssi: number | null;
   /** Timing Advance index (0–1282). Used for cell distance estimation. */
   ta: number | null;
+  /** Channel quality indicator, 0-15. */
+  cqi?: number | null;
+  /** Transmit power (dBm) of the latest transmission. At rest it says nothing about the limit. */
+  tx_power_dbm?: number | null;
+  /** Channel width of the serving cell in MHz, as AT+QENG names it. */
+  ul_bandwidth_mhz?: number | null;
+  dl_bandwidth_mhz?: number | null;
   /** Where rsrp/rsrq/rssi came from this write: QMI fills cycles without an AT read */
   source?: "at" | "qmi";
 }
@@ -281,10 +297,16 @@ export interface NrStatus {
   pci: number | null;
   /** Cell ID (36-bit NR Cell Identity) as decimal. Only populated in SA mode. */
   cell_id: number | null;
-  /** gNodeB ID — top 22 bits of Cell ID (cell_id >> 14). Only populated in SA mode. */
+  /**
+   * gNodeB ID as the modem names it (AT+QNWCFG="nr5g_cell_id"), SA only. null when it did not: it takes 22 to 32 of the
+   * 36 bits, as the operator likes, so it is never worked out from `cell_id`.
+   */
   enodeb_id: number | null;
-  /** Sector ID — bottom 14 bits of Cell ID (cell_id & 0x3FFF). Only populated in SA mode. */
+  /** The rest of Cell ID after the gNodeB ID; null with it. */
   sector_id: number | null;
+  gnb_source?: "modem" | null;
+  /** Downlink channel width in MHz, as AT+QENG names it. */
+  dl_bandwidth_mhz?: number | null;
   /** Tracking Area Code as decimal. Only populated in SA mode. */
   tac: number | null;
   /** Reference Signal Received Power (dBm) */
@@ -929,6 +951,7 @@ export type NetworkEventType =
   | "band_change"         // LTE or NR band changed
   | "pci_change"          // PCC cell handoff (PCI changed)
   | "scc_pci_change"      // SCC cell handoff (secondary carrier PCI changed)
+  | "network_change"      // Lasting network change seen over several days; `ref` names it
   | "ca_change"           // Carrier Aggregation activated/deactivated/count changed
   | "nr_anchor"           // 5G NR anchor gained or lost
   | "signal_lost"         // Modem became unreachable
@@ -992,6 +1015,8 @@ export interface NetworkEvent {
   message: string;
   /** Severity for UI indicator (info = green, warning = amber) */
   severity: EventSeverity;
+  /** network_change only: the id to ask monitoring/radio_events.sh view=changes for */
+  ref?: string;
 }
 
 // --- Formatting Utilities ----------------------------------------------------

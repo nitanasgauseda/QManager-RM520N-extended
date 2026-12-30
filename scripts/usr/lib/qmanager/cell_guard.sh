@@ -90,10 +90,14 @@ _cg_in_db() {
     local f="$CG_TOWER_DIR/$1.json" hit
     if [ -f "$CG_TOWER_CONF" ]; then
         # A position saved before v0.1.20-eu.16 has no radio in its key.
-        hit=$(jq -r --arg k "$1-$2-$3-$4" --arg o "$1-$2-$4" '(.overrides // {}) | has($k) or has($o)' "$CG_TOWER_CONF" 2>/dev/null)
+        # And a 5G one before eu.19 the station number guessed from the first 22 bits.
+        hit=$(jq -r --arg k "$1-$2-$3-$4" --arg o "$1-$2-$4" --arg g "$1-$2-$3-$(($4 / 16384))" --arg h "$1-$2-$(($4 / 16384))" \
+            '(.overrides // {}) | has($k) or has($o) or ($g | contains("-N-")) and (has($g) or has($h))' "$CG_TOWER_CONF" 2>/dev/null)
         [ "$hit" = "true" ] && return 0
     fi
     [ -s "$f" ] || return 2
+    # 5G rows of an index built before v0.1.20-eu.19 are sums of cells that may belong to several stations.
+    [ "$3" != N ] || [ "$(jq -r '.v // 1' "$f" 2>/dev/null)" -ge 2 ] 2>/dev/null || return 2
     hit=$(jq -r --arg r "$3" --argjson m "$2" --argjson e "$4" \
         'any(.towers[]; .r == $r and .m == $m and .e == $e)' "$f" 2>/dev/null)
     [ "$hit" = "true" ]
@@ -102,8 +106,8 @@ _cg_in_db() {
 # _cg_tower_pos <mcc> <mnc> <radio> <id> — "lat lon" (user correction wins), or nothing.
 _cg_tower_pos() {
     local p=""
-    [ -f "$CG_TOWER_CONF" ] && p=$(jq -r --arg k "$1-$2-$3-$4" --arg o "$1-$2-$4" \
-        '(.overrides // {}) | .[$k] // .[$o] // empty | "\(.lat) \(.lon)"' "$CG_TOWER_CONF" 2>/dev/null)
+    [ -f "$CG_TOWER_CONF" ] && p=$(jq -r --arg k "$1-$2-$3-$4" --arg o "$1-$2-$4" --arg g "$1-$2-N-$(($4 / 16384))" --arg h "$1-$2-$(($4 / 16384))" --arg r "$3" \
+        '(.overrides // {}) | .[$k] // .[$o] // (if $r == "N" then .[$g] // .[$h] else null end) // empty | "\(.lat) \(.lon)"' "$CG_TOWER_CONF" 2>/dev/null)
     if [ -z "$p" ] && [ -s "$CG_TOWER_DIR/$1.json" ]; then
         p=$(jq -r --arg r "$3" --argjson m "$2" --argjson e "$4" \
             'first(.towers[] | select(.r == $r and .m == $m and .e == $e) | "\(.la) \(.lo)") // empty' \
@@ -164,10 +168,17 @@ _cg_finding() {
     return 0
 }
 
-_cg_known_get() { grep -m1 "^$1|" "$CG_KNOWN" 2>/dev/null; }
+# Known cells: radio|cell|tac|pci|channel|first seen|width|network. The network ("246-01") tells two operators' cells with
+# one number apart. Lines written before v0.1.20-eu.19 have none: they still answer, but as unconfirmed (_cg_known_get
+# prints them without a network), and the first reading on a named network takes them over.
+_cg_known_get() {
+    [ -s "$CG_KNOWN" ] || return 0
+    awk -F'|' -v k="$1" -v n="${2:-}" '$1 "|" $2 == k { if ($8 == n) { print; f = 1; exit } if ($8 == "") old = $0 } END { if (!f && old != "") print old }' "$CG_KNOWN" 2>/dev/null
+}
 
 _cg_known_put() {
-    { grep -v "^$1|" "$CG_KNOWN" 2>/dev/null; printf '%s\n' "$2"; } | tail -n "$CG_MAX_KNOWN" | qm_replace "$CG_KNOWN"
+    { awk -F'|' -v k="$1" -v n="${3:-}" '!($1 "|" $2 == k && ($8 == n || $8 == ""))' "$CG_KNOWN" 2>/dev/null; printf '%s\n' "$2${3:+|$3}"; } \
+        | tail -n "$CG_MAX_KNOWN" | qm_replace "$CG_KNOWN"
 }
 
 # _cg_cell_changed <eNB> <cell id> <what> <old> <new> — keep a settings change of a known cell for the operator report.
@@ -177,11 +188,26 @@ _cg_cell_changed() {
     return 0
 }
 
+# _cg_sim_net <imsi> — "mcc mnc" of the SIM's own network, or nothing when the MNC length is not certain.
+# An MNC has two or three digits, fixed per country: these countries use three, 405 (India) uses both.
+_cg_sim_net() {
+    local n
+    case "$1" in ''|*[!0-9]*) return 0 ;; ??????*) ;; *) return 0 ;; esac
+    case "$1" in
+        405*) return 0 ;;
+        30[2]*|31[0-6]*|334*|338*|342*|344*|346*|348*|354*|356*|358*|360*|365*|376*|708*|722*|732*|750*) n="${1#???}"; n="${n%"${n#???}"}" ;;
+        *) n="${1#???}"; n="${n%"${n#??}"}" ;;
+    esac
+    while [ "${#n}" -gt 1 ] && [ "${n#0}" != "$n" ]; do n="${n#0}"; done
+    printf '%s %s' "${1%"${1#???}"}" "$n"
+}
+
 # _cg_check_cell — compare the serving cell against what this location has seen before.
 _cg_check_cell() {
-    local radio id cid tac pci arfcn sig key prev mcc mnc label learning=0 bw=""
+    local radio id cid tac pci arfcn sig key prev mcc mnc label learning=0 bw="" net=""
     if [ "$network_type" = "5G-SA" ] && [ -n "$nr_cell_id" ]; then
-        radio=N; cid="$nr_cell_id"; id="$nr_enodeb_id"; tac="$nr_tac"; pci="$nr_pci"; arfcn="$nr_arfcn"; label="gNB"
+        # Which part of a 5G cell number is the base station differs between networks: the whole number stands for it.
+        radio=N; cid="$nr_cell_id"; id="$nr_cell_id"; tac="$nr_tac"; pci="$nr_pci"; arfcn="$nr_arfcn"; label="5G cell"
     elif [ -n "$lte_cell_id" ]; then
         radio=L; cid="$lte_cell_id"; id="$lte_enodeb_id"; tac="$lte_tac"; pci="$lte_pci"; arfcn="$lte_earfcn"; label="eNB"
     else
@@ -191,7 +217,8 @@ _cg_check_cell() {
 
     # The LTE bandwidth index (0-5) is part of a cell's settings; SA has none here.
     [ "$radio" = L ] && case "${lte_bandwidth:-}" in [0-5]) bw="$lte_bandwidth" ;; esac
-    sig="$radio|$cid|$tac|$pci|$arfcn|$bw"
+    [ -n "${serving_mcc:-}" ] && [ -n "${serving_mnc:-}" ] && net="$serving_mcc-$serving_mnc"
+    sig="$radio|$cid|$tac|$pci|$arfcn|$bw|$net"
     [ "$sig" = "$_cg_last_sig" ] && return 0
     # Every boot starts in 1970, which _cg_learning reads as "learning": with a baseline in place the cell
     # waits for the clock (_cg_last_sig stays unset) instead of being saved as known without a word.
@@ -201,23 +228,24 @@ _cg_check_cell() {
     fi
     _cg_last_sig="$sig"
 
-    mcc=$(printf '%s' "${boot_imsi:-}" | cut -c1-3)
-    mnc=$(printf '%s' "${boot_imsi:-}" | cut -c4-5 | sed 's/^0*//')
-    # The network that serves, where the modem names it: the SIM's own is another one when roaming.
+    # The network that serves, where the modem names it. The SIM's own only stands in at home: when roaming it
+    # is another one, and a wrong network would call every tower unknown.
+    mcc=""; mnc=""
     if [ -n "${serving_mcc:-}" ] && [ -n "${serving_mnc:-}" ]; then
-        mcc="$serving_mcc"; mnc=$(printf '%s' "$serving_mnc" | sed 's/^0*//')
+        mcc="$serving_mcc"; mnc=$(printf '%s' "$serving_mnc" | sed 's/^0*//'); [ -n "$mnc" ] || mnc=0
+    elif [ "${_wt_roam_state:-}" != roaming ]; then
+        mnc=$(_cg_sim_net "${boot_imsi:-}"); mcc="${mnc%% *}"; mnc="${mnc#* }"
     fi
-    [ -n "$mnc" ] || mnc=0
     key="$radio|$cid"
     _cg_learning && learning=1
-    prev=$(_cg_known_get "$key")
+    prev=$(_cg_known_get "$key" "$net")
 
     if [ -z "$prev" ]; then
-        _cg_known_put "$key" "$key|$tac|$pci|$arfcn|$(date +%s)|$bw"
+        _cg_known_put "$key" "$key|$tac|$pci|$arfcn|$(date +%s)|$bw" "$net"
         [ "$learning" = "1" ] && return 0
-        case "$mcc" in [0-9][0-9][0-9]) ;; *) return 0 ;; esac
-        _cg_in_db "$mcc" "$mnc" "$radio" "$id"
-        case $? in
+        local in_db=2
+        case "$mcc" in [0-9][0-9][0-9]) _cg_in_db "$mcc" "$mnc" "$radio" "$id"; in_db=$? ;; esac
+        case $in_db in
             0) append_event "new_cell" "New cell $label $id (PCI $pci, TAC $tac)" "info" ;;
             1) _cg_finding "$label $id (PCI $pci, TAC $tac) was never seen here and is not in the tower database" ;;
             *) append_event "new_cell" "New cell $label $id (PCI $pci, TAC $tac)" "info" ;;
@@ -233,11 +261,16 @@ _cg_check_cell() {
     parfcn=$(printf '%s' "$prev" | cut -d'|' -f5)
     local line pbw
     pbw=$(printf '%s' "$prev" | cut -d'|' -f7)
+    if [ -n "$net" ] && [ -z "$(printf '%s' "$prev" | cut -d'|' -f8)" ]; then
+        # Learned before the network was noted: it may have been another operator's cell, so a difference proves nothing.
+        _cg_known_put "$key" "$key|${tac:-$ptac}|${pci:-$ppci}|${arfcn:-$parfcn}|$(printf '%s' "$prev" | cut -d'|' -f6)|${bw:-$pbw}" "$net"
+        return 0
+    fi
     # A reading without a value keeps the known one: a gap is not a change.
     tac="${tac:-$ptac}"; pci="${pci:-$ppci}"; arfcn="${arfcn:-$parfcn}"; bw="${bw:-$pbw}"
     line="$key|$tac|$pci|$arfcn|$(printf '%s' "$prev" | cut -d'|' -f6)|$bw"
     # Hopping between two known cells must not rewrite the file on flash each time.
-    [ "$line" = "$prev" ] || _cg_known_put "$key" "$line"
+    [ "$line${net:+|$net}" = "$prev" ] || _cg_known_put "$key" "$line" "$net"
     _cg_cell_changed "$id" "$cid" tac "$ptac" "$tac"
     _cg_cell_changed "$id" "$cid" pci "$ppci" "$pci"
     _cg_cell_changed "$id" "$cid" channel "$parfcn" "$arfcn"
@@ -267,12 +300,23 @@ _cg_check_distance() {
     fi
 }
 
-# 2G/3G is where an IMSI catcher can run without mutual authentication.
+# 2G/3G is where an IMSI catcher can run without mutual authentication. Many networks still run them, so a
+# network that used one while Cell Guard was learning is noted, not reported. cg_legacy_net is "mcc-mnc" of the
+# network that serves, or empty.
 _cg_check_rat() {
-    local rat="${cg_legacy_rat:-}"
+    local rat="${cg_legacy_rat:-}" net="${cg_legacy_net:-}" key on=""
     [ "$rat" = "$_cg_last_rat" ] && return 0
     _cg_last_rat="$rat"
-    [ -n "$rat" ] && _cg_finding "The modem dropped to $rat. Lithuanian 3G networks are shut down, so this is unusual"
+    [ -n "$rat" ] || return 0
+    [ -n "$net" ] && on=" on network $net"
+    key="R|${rat%% *}-$net"
+    if [ -n "$net" ] && [ -n "$(_cg_known_get "$key")" ]; then
+        append_event "network_mode" "The modem is on $rat$on, as before" "info"
+    elif [ -n "$net" ] && _cg_learning; then
+        _cg_known_put "$key" "$key||||$(date +%s)|"
+    else
+        _cg_finding "The modem dropped to $rat$on. 2G and 3G protect less than 4G and 5G, and this network was not seen using them here"
+    fi
     return 0
 }
 
@@ -404,7 +448,9 @@ _cg_check_sms() {
 # docs/reference/cell-guard.md.
 CG_JAM_EVERY=10
 CG_JAM_LEARN=30
-CG_JAM_STREAK=18
+CG_JAM_HOLD=180          # seconds it has to last
+CG_JAM_READINGS=6       # and different readings that show it: with no page open the modem is read once a minute
+CG_JAM_GAP=150          # a longer silence between two readings starts over
 CG_JAM_DROP=10
 CG_JAM_RSRP=4
 
@@ -416,17 +462,19 @@ _cg_int() {
 }
 
 _cg_jam_one() {
-    local r="$1" label="$2" cell="$3" q p rs n bad alarm good q10 p10 r10 dq dp msg prev
+    local r="$1" label="$2" cell="$3" up="$7" q p rs n bad alarm good q10 p10 r10 dq dp msg prev since last
     _cg_int q "$4"; _cg_int p "$5"; _cg_int rs "$6"
     eval "n=\${_cg_j${r}_n:-0} bad=\${_cg_j${r}_bad:-0} alarm=\${_cg_j${r}_alarm:-0} good=\${_cg_j${r}_good:-0}"
     eval "q10=\${_cg_j${r}_q10:-} p10=\${_cg_j${r}_p10:-} r10=\${_cg_j${r}_r10:-}"
+    eval "since=\${_cg_j${r}_since:-0} last=\${_cg_j${r}_last:-0}"
     if [ -z "$cell" ] || [ -z "$q" ] || [ -z "$p" ]; then
         return 0
     fi
+    if [ $((up - last)) -gt "$CG_JAM_GAP" ]; then bad=0; good=0; fi
     eval "prev=\${_cg_j${r}_cell:-}"
     if [ "$cell" != "$prev" ]; then
         eval "_cg_j${r}_cell=\$cell"
-        n=0; bad=0; alarm=0; good=0; q10=$((q * 10)); p10=$((p * 10)); r10=""
+        n=0; bad=0; alarm=0; good=0; since=0; q10=$((q * 10)); p10=$((p * 10)); r10=""
         [ -n "$rs" ] && r10=$((rs * 10))
     fi
     if [ "$n" -lt "$CG_JAM_LEARN" ]; then
@@ -436,10 +484,11 @@ _cg_jam_one() {
     else
         dq=$(( (q10 - q * 10) / 10 )); dp=$(( (p10 - p * 10) / 10 ))
         if [ "$dq" -ge "$CG_JAM_DROP" ] && [ "$dp" -le "$CG_JAM_RSRP" ]; then
+            [ "$bad" -gt 0 ] || since="$up"
             bad=$((bad + 1)); good=0
-            if [ "$alarm" = "0" ] && [ "$bad" -ge "$CG_JAM_STREAK" ]; then
+            if [ "$alarm" = "0" ] && [ "$bad" -ge "$CG_JAM_READINGS" ] && [ $((up - since)) -ge "$CG_JAM_HOLD" ]; then
                 alarm=1
-                msg="Possible jamming on $label cell $cell: signal quality fell from $((q10 / 10)) to $q dB SINR for $((CG_JAM_STREAK * CG_JAM_EVERY / 60)) minutes while signal strength stayed at $p dBm"
+                msg="Strong interference on $label cell $cell, possibly jamming: signal quality fell from $((q10 / 10)) to $q dB SINR for $(((up - since) / 60)) minutes ($bad readings) while signal strength stayed at $p dBm"
                 if [ -n "$rs" ] && [ -n "$r10" ] && [ $((rs - r10 / 10)) -ge 3 ]; then
                     msg="$msg and the received power rose by $((rs - r10 / 10)) dB"
                 fi
@@ -460,6 +509,7 @@ _cg_jam_one() {
             fi
         fi
     fi
+    eval "_cg_j${r}_since=\$since _cg_j${r}_last=\$up"
     eval "_cg_j${r}_n=\$n _cg_j${r}_bad=\$bad _cg_j${r}_alarm=\$alarm _cg_j${r}_good=\$good"
     eval "_cg_j${r}_q10=\$q10 _cg_j${r}_p10=\$p10 _cg_j${r}_r10=\$r10"
 }
@@ -472,12 +522,15 @@ _cg_check_jam() {
     up=${up%%.*}
     case "$up" in ''|*[!0-9]*) return 0 ;; esac
     [ "$up" -ge "$_cg_jam_next" ] || return 0
+    # One reading of the modem counts once, however often this check runs.
+    [ "${_QENG_SEQ:-$up}" != "${_cg_jam_seq:-}" ] || return 0
+    _cg_jam_seq="${_QENG_SEQ:-$up}"
     _cg_jam_next=$((up + CG_JAM_EVERY))
     case "${lte_cell_id:-}" in ''|*[!0-9]*) ;; *)
-        _cg_jam_one L LTE "${lte_enodeb_id:-?}/$lte_cell_id" "${lte_sinr:-}" "${lte_rsrp:-}" "${lte_rssi:-}" ;;
+        _cg_jam_one L LTE "${lte_enodeb_id:-?}/$lte_cell_id" "${lte_sinr:-}" "${lte_rsrp:-}" "${lte_rssi:-}" "$up" ;;
     esac
     case "${nr_pci:-}" in ''|*[!0-9]*) ;; *)
-        _cg_jam_one N 5G "PCI $nr_pci" "${nr_sinr:-}" "${nr_rsrp:-}" "" ;;
+        _cg_jam_one N 5G "PCI $nr_pci" "${nr_sinr:-}" "${nr_rsrp:-}" "" "$up" ;;
     esac
     return 0
 }
@@ -524,34 +577,41 @@ _cg_check_move() {
 # a second transmitter copying its identity. TA 0 means no reading. Info only, 0 forks.
 CG_TA_JUMP=13
 CG_TA_HOLD=60
+CG_TA_READINGS=3        # different readings that show the jump
 _cg_ta_key=""; _cg_ta_ref=""; _cg_ta_since=""; _cg_ta_said=-100000
 
 _cg_check_ta() {
     local key ta d up dir _
     case "${lte_cell_id:-}" in ''|*[!0-9]*) return 0 ;; esac
+    # Timing advance is read every 45 s to 5 min: between two readings there is nothing new to judge.
+    if [ -n "${_LTE_TA_SEQ:-}" ]; then
+        [ "$_LTE_TA_SEQ" != "${_cg_ta_seq:-}" ] || return 0
+        _cg_ta_seq="$_LTE_TA_SEQ"
+    fi
     key="${lte_enodeb_id:-?}/$lte_cell_id"
     _cg_int ta "${lte_ta:-}"
     case "$ta" in ''|-*|0) return 0 ;; esac
     if [ "$key" != "$_cg_ta_key" ] || [ -z "$_cg_ta_ref" ]; then
-        _cg_ta_key="$key"; _cg_ta_ref="$ta"; _cg_ta_since=""
+        _cg_ta_key="$key"; _cg_ta_ref="$ta"; _cg_ta_since=""; _cg_ta_n=0
         return 0
     fi
     d=$((ta - _cg_ta_ref)); d=${d#-}
     if [ "$d" -lt "$CG_TA_JUMP" ]; then
-        _cg_ta_ref="$ta"; _cg_ta_since=""
+        _cg_ta_ref="$ta"; _cg_ta_since=""; _cg_ta_n=0
         return 0
     fi
+    _cg_ta_n=$((${_cg_ta_n:-0} + 1))
     read -r up _ < "$CG_UPTIME" 2>/dev/null || up=0
     up=${up%%.*}
     case "$up" in ''|*[!0-9]*) up=0 ;; esac
     [ -n "$_cg_ta_since" ] || _cg_ta_since="$up"
-    [ $((up - _cg_ta_since)) -ge "$CG_TA_HOLD" ] || return 0
+    [ $((up - _cg_ta_since)) -ge "$CG_TA_HOLD" ] && [ "$_cg_ta_n" -ge "$CG_TA_READINGS" ] || return 0
     if [ $((up - _cg_ta_said)) -ge 1800 ]; then
         _cg_ta_said="$up"
         dir=closer; [ "$ta" -gt "$_cg_ta_ref" ] && dir=farther
         _cg_finding "Cell $key now looks about $((d * 78)) m $dir than a moment ago (timing advance $_cg_ta_ref -> $ta) without a cell change" "info"
     fi
-    _cg_ta_ref="$ta"; _cg_ta_since=""
+    _cg_ta_ref="$ta"; _cg_ta_since=""; _cg_ta_n=0
 }
 
 # SMS findings are their own event type; warnings alert through the Cell Guard routing.

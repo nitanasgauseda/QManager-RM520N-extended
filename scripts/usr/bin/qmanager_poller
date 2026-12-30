@@ -278,6 +278,8 @@ lte_sinr=""
 lte_rssi=""
 lte_cell_id=""
 lte_enodeb_id=""
+radio_state=""
+lte_cqi=""; lte_tx_dbm=""; lte_ul_mhz=""; lte_dl_mhz=""; nr_dl_mhz=""
 lte_sector_id=""
 lte_tac=""
 
@@ -286,6 +288,7 @@ nr_band=""
 nr_arfcn=""
 nr_cell_id=""
 nr_enodeb_id=""
+nr_gnb_source=""
 nr_sector_id=""
 nr_tac=""
 nr_pci=""
@@ -296,6 +299,11 @@ nr_scs=""
 
 lte_ta=""
 nr_ta=""
+# Good readings so far, one counter each: a check that needs several readings must not count one of them twice.
+_QENG_SEQ=0; _LTE_TA_SEQ=0
+_QENG_AT=0    # uptime of the last good serving-cell reading
+network_name=""; _nitz_net=""; _nitz_tries=0; _nitz_next=0
+_gnb_cell=""; _gnb_id=""; _gnb_sec=""; _gnb_tries=0; _gnb_next=0
 
 # Network state
 network_type=""
@@ -519,7 +527,7 @@ else
 fi
 
 # Fake base station heuristics (optional). Guarded with -f: a missing file must not abort the poller.
-cg_legacy_rat=""
+cg_legacy_rat=""; cg_legacy_net=""
 if [ -f /usr/lib/qmanager/cell_guard.sh ]; then
     . /usr/lib/qmanager/cell_guard.sh
 else
@@ -534,6 +542,14 @@ else
     qlog_warn "insights.sh not found, history and limits disabled"
     insights_check() { :; }
     insights_flush() { :; }
+fi
+
+# Cell changes, 5G anchors, lasting network changes and the band an outage ended on (optional).
+if [ -f /usr/lib/qmanager/radio_events.sh ]; then
+    . /usr/lib/qmanager/radio_events.sh
+else
+    radio_events_tick() { :; }
+    radio_events_flush() { :; }
 fi
 
 # SIM change, roaming, public IP, outage log, monthly report (optional).
@@ -1565,7 +1581,15 @@ poll_serving_cell() {
             *'"GSM"'*)   cg_legacy_rat="2G (GSM)" ;;
             *)           cg_legacy_rat="" ;;
         esac
-        case "$result" in *'+QENG:'*) _QENG_OK=1 ;; esac
+        # 2G/3G serving line: "servingcell",<state>,"WCDMA"|"GSM",<mcc>,<mnc>,...; parse_serving_cell skips it.
+        cg_legacy_net=""
+        if [ -n "$cg_legacy_rat" ]; then
+            cg_legacy_net="${result#*\"servingcell\",}"; cg_legacy_net="${cg_legacy_net#*,}"; cg_legacy_net="${cg_legacy_net#*,}"
+            IFS=', ' read -r _cg_a _cg_b _ <<< "$cg_legacy_net"
+            case "$_cg_a-$_cg_b" in [2-7][0-9][0-9]-[0-9][0-9]|[2-7][0-9][0-9]-[0-9][0-9][0-9]) cg_legacy_net="$_cg_a-$_cg_b" ;; *) cg_legacy_net="" ;; esac
+        fi
+        case "$result" in *'+QENG:'*) _QENG_OK=1; _QENG_SEQ=$((_QENG_SEQ + 1)); _QENG_AT="$_MONO_TOP" ;; esac
+        [ "$network_type" = "5G-SA" ] && [ "$_QENG_OK" = 1 ] && poll_gnb_id
         # Log state transitions
         qlog_state_change "network_type" "$prev_network_type" "$network_type"
         qlog_state_change "lte_state" "$prev_lte_state" "$lte_state"
@@ -1578,9 +1602,58 @@ poll_serving_cell() {
         system_state="degraded"
         lte_state="unknown"
         nr_state="unknown"
+        radio_state=""
         errors="modem_timeout"
         log_warn "Modem unreachable during serving cell poll"
     fi
+}
+
+# The base station number of a standalone 5G cell, asked once per cell right after AT+QENG named it. It cannot be worked
+# out: the split of a 5G cell number differs between networks. Three tries, a minute apart, then the cell stays without.
+poll_gnb_id() {
+    local result
+    if [ "$nr_cell_id" = "$_gnb_cell" ] && [ -n "$_gnb_id" ]; then
+        nr_enodeb_id="$_gnb_id"; nr_sector_id="$_gnb_sec"; nr_gnb_source="modem"
+        return 0
+    fi
+    [ -n "$nr_cell_id" ] || return 0
+    [ "$nr_cell_id" = "$_gnb_cell" ] || { _gnb_cell="$nr_cell_id"; _gnb_id=""; _gnb_tries=0; _gnb_next=0; }
+    [ "$_gnb_tries" -lt 3 ] && [ "$_MONO_TOP" -ge "$_gnb_next" ] || return 0
+    _gnb_tries=$((_gnb_tries + 1)); _gnb_next=$((_MONO_TOP + 60))
+    sleep "$SIP_DELAY"
+    result=$(QCMD_QUIET=1 qcmd 'AT+QNWCFG="nr5g_cell_id"' 2>/dev/null) || return 0
+    parse_gnb_id "$result" && { _gnb_id="$nr_enodeb_id"; _gnb_sec="$nr_sector_id"; }
+    return 0
+}
+
+# Link Check and Antenna Alignment switch the 5G path loss report on while they are open (cellular/link_check.sh). A minute
+# after their last question it goes back to the modem's default, off; not before 5G is up again, since nr5g_* commands
+# without it have crashed this modem. Left on for a while it costs nothing: it only answers when asked.
+PATHLOSS_FILE="/tmp/qmanager_pathloss"
+pathloss_off_tick() {
+    [ -f "$PATHLOSS_FILE" ] || return 0
+    local at="" _
+    { read -r at _ < "$PATHLOSS_FILE"; } 2>/dev/null
+    case "$at" in ''|*[!0-9]*) at=0 ;; esac
+    [ $((_MONO_TOP - at)) -ge 60 ] || [ "$at" -gt $((_MONO_TOP + 5)) ] || return 0
+    [ "$network_type" = "5G-NSA" ] && [ "$nr_state" = connected ] && [ "${_QENG_OK:-0}" = 1 ] || return 0
+    rm -f "$PATHLOSS_FILE"
+    QCMD_QUIET=1 qcmd 'AT+QNWCFG="nr5g_pathloss",0' >/dev/null 2>&1
+    return 0
+}
+
+# The name the serving network sends of itself (NITZ), asked once per network and only while attached. Networks need not
+# send one and older firmware does not know the command, so three tries a minute apart are all.
+#   +QNWCFG: "nitz_ons","<long name>","<short name>"      (seen on RM520N-EU, RM520NEUDAR03A11M4G)
+poll_network_name() {
+    local net="$serving_mcc-$serving_mnc" result
+    [ -n "$serving_mcc" ] && [ -n "$serving_mnc" ] && radio_attached || return 0
+    [ "$net" = "$_nitz_net" ] || { _nitz_net="$net"; network_name=""; _nitz_tries=0; _nitz_next=0; }
+    [ -z "$network_name" ] && [ "$_nitz_tries" -lt 3 ] && [ "$_MONO_TOP" -ge "$_nitz_next" ] || return 0
+    _nitz_tries=$((_nitz_tries + 1)); _nitz_next=$((_MONO_TOP + 60))
+    result=$(QCMD_QUIET=1 qcmd 'AT+QNWCFG="nitz_ons"' 2>/dev/null) || return 0
+    network_name=$(printf '%s\n' "$result" | awk -F'"' 'index($0, "+QNWCFG:") == 1 && $2 == "nitz_ons" { n = ($4 != "") ? $4 : $6; gsub(/[^ -~\200-\377]/, "", n); print substr(n, 1, 48); exit }')
+    return 0
 }
 
 # =============================================================================
@@ -1814,6 +1887,8 @@ poll_tier2() {
     # Groups 2 and 3 are skipped while no radio is attached (network_type is stale then).
     result=""
     radio_attached && result=$(QCMD_QUIET=1 qcmd "$nr_cmd" 2>/dev/null)
+    # A new answer without a usable value leaves none: the old one belongs to an older moment.
+    nr_ta=""
     if [ -n "$result" ]; then
         parse_time_advance "$result"
         parse_mimo "" "$result"
@@ -1830,8 +1905,10 @@ poll_tier2() {
     fi
     result=""
     radio_attached && result=$(QCMD_QUIET=1 qcmd "$lte_cmd" 2>/dev/null)
+    lte_ta=""
     if [ -n "$result" ]; then
         parse_time_advance "$result"
+        [ -n "$lte_ta" ] && _LTE_TA_SEQ=$((_LTE_TA_SEQ + 1))
         parse_mimo "$result" ""
     else
         lte_ta=""
@@ -2155,6 +2232,19 @@ crash_watcher_init() {
     fi
 }
 
+# The last good reading in words, in RAM only: "5G-NSA B1 + N78, RSRP -86 dBm, SINR 17 dB".
+RADIO_LAST_FILE="/tmp/qmanager_radio_last"
+_radio_last=""
+radio_last_note() {
+    [ "${_QENG_OK:-0}" = 1 ] || return 0
+    local b="" p="" s=""
+    if [ "$network_type" = "5G-SA" ]; then b="$nr_band"; p="$nr_rsrp"; s="$nr_sinr"
+    else b="$lte_band"; p="$lte_rsrp"; s="$lte_sinr"; [ "$network_type" = "5G-NSA" ] && [ -n "$nr_band" ] && b="$b + $nr_band"; fi
+    [ -n "$b" ] && [ -n "$p" ] || return 0
+    _radio_last="$network_type $b, RSRP $p dBm${s:+, SINR $s dB}"
+    return 0
+}
+
 crash_watcher_check() {
     # Fast-exit if disabled (sysfs absent — RM551E or unsupported hw)
     if [ "$_crash_watcher_enabled" != "true" ]; then
@@ -2237,6 +2327,8 @@ crash_watcher_check() {
         mv "${_CRASH_SIDECAR}.tmp" "$_CRASH_SIDECAR"
 
     _last_crash_count=$new_count
+    # For the watchdog's event about this restart (wd_ssr.sh).
+    [ -n "$_radio_last" ] && [ ! -L "$RADIO_LAST_FILE" ] && printf '%s %s\n' "$_MONO_TOP" "$_radio_last" > "$RADIO_LAST_FILE" 2>/dev/null
     qlog_info "crash watcher: modem crash detected (${prev_count} → ${new_count}), state=${modem_state_at_event}"
 }
 
@@ -2474,6 +2566,15 @@ write_cache() {
         --argjson lte_sinr "${lte_sinr:-null}" \
         --argjson lte_rssi "${lte_rssi:-null}" \
         --argjson lte_ta "${lte_ta:-null}" \
+        --arg radio_st "$radio_state" \
+        --arg net_name "$network_name" \
+        --argjson qeng_at "${_QENG_AT:-0}" \
+        --argjson lte_cqi "${lte_cqi:-null}" \
+        --argjson lte_tx "${lte_tx_dbm:-null}" \
+        --argjson lte_ulm "${lte_ul_mhz:-null}" \
+        --argjson lte_dlm "${lte_dl_mhz:-null}" \
+        --argjson nr_dlm "${nr_dl_mhz:-null}" \
+        --arg gnb_src "${nr_gnb_source:-}" \
         --arg nr_st "$nr_state" \
         --arg nr_b "$nr_band" \
         --argjson nr_arfcn "${nr_arfcn:-null}" \
@@ -2608,6 +2709,9 @@ write_cache() {
                 mcc: (if $smcc == "" then null else $smcc end),
                 mnc: (if $smnc == "" then null else $smnc end),
                 service_status: $service_status,
+                radio_state: (if $radio_st == "" then null else $radio_st end),
+                network_name: (if $net_name == "" then null else $net_name end),
+                radio_read_uptime: (if $qeng_at > 0 then $qeng_at else null end),
                 ca_active: $ca_active,
                 ca_count: $ca_count,
                 nr_ca_active: $nr_ca_active,
@@ -2634,6 +2738,8 @@ write_cache() {
                 sinr: $lte_sinr,
                 rssi: (if $qmi_use == 1 then $q_rssi else $lte_rssi end),
                 ta: $lte_ta,
+                cqi: $lte_cqi, tx_power_dbm: $lte_tx,
+                ul_bandwidth_mhz: $lte_ulm, dl_bandwidth_mhz: $lte_dlm,
                 source: (if $qmi_use == 1 then "qmi" else "at" end)
             },
             nr: {
@@ -2642,7 +2748,9 @@ write_cache() {
                 cell_id: $nr_cid, enodeb_id: $nr_enb,
                 sector_id: $nr_sec, tac: $nr_tac,
                 rsrp: $nr_rsrp, rsrq: $nr_rsrq,
-                sinr: $nr_sinr, scs: $nr_scs, ta: $nr_ta
+                sinr: $nr_sinr, scs: $nr_scs, ta: $nr_ta,
+                dl_bandwidth_mhz: $nr_dlm,
+                gnb_source: (if $gnb_src == "" then null else $gnb_src end)
             },
             signal_per_antenna: {
                 lte_rsrp: $slr, lte_rsrq: $slq, lte_sinr: $sls,
@@ -2836,11 +2944,14 @@ decide_tier() {
         [ $((_MONO_TOP - _AT_LAST_MONO)) -ge "$AP_DEEP_INTERVAL" ] || _at_due=0
         [ $((_MONO_TOP - _T2_LAST_MONO)) -ge "$AP_T2_DEEP" ] && _t2_due=1
     fi
+    # radio_events.sh: two early serving-cell reads per outage, to see on which band the internet came back.
+    [ "${_re_want_at:-0}" = 1 ] && _at_due=1
     return 0
 }
 
 poll_cycle() {
     _QENG_OK=0
+    _QCAINFO_OK=0
     # --- LONG_FLAG expiry guard ---
     # If a CGI sets the flag and dies before clearing it, the poller would
     # otherwise stay in scan_in_progress mode forever. Treat any flag older
@@ -2930,6 +3041,7 @@ poll_cycle() {
             ca_result=$(qcmd_exec 'AT+QCAINFO')
             if [ $? -eq 0 ] && [ -n "$ca_result" ]; then
                 parse_ca_info "$ca_result"
+                case "$ca_result" in *'"PCC"'*) _QCAINFO_OK=1 ;; esac
             else
                 t2_ca_active=false
                 t2_ca_count=0
@@ -2964,6 +3076,7 @@ poll_cycle() {
             # Before poll_tier2: its registry write must not put the new SIM's carrier on the old ICCID.
             [ "$force_tier2" = "true" ] && { _sim_id_pending=1; read_sim_identity; }
             poll_tier2
+            poll_network_name
             read_sim_state
             sleep "$SIP_DELAY"
         fi
@@ -2992,7 +3105,11 @@ poll_cycle() {
     cell_guard_check
     insights_check
     dns_privacy_watch
+    # Before watch_check, which opens and closes an outage from the same ping reading.
+    radio_last_note
+    radio_events_tick
     watch_check
+    pathloss_off_tick
     band_finder_tick
     tower_finder_tick
     homeauto_tick
@@ -3056,7 +3173,7 @@ main() {
     qlog_info "Boot data collected, entering poll loop"
 
     # Keep up to 15 minutes of buffered history across a clean stop.
-    trap 'insights_flush force; [ "$du_loaded" = "true" ] && write_data_used_state; exit 0' TERM INT
+    trap 'insights_flush force; radio_events_flush; [ "$du_loaded" = "true" ] && write_data_used_state; exit 0' TERM INT
 
     while true; do
         cycle_start=$SECONDS

@@ -59,7 +59,7 @@ export function compassPoint(bearing: number): string {
 export const LTE_TA_STEP_M = 78.125;
 
 export interface TowerRow {
-  /** "L" LTE eNB, "N" NR gNB */
+  /** "L" one LTE tower (eNB), "N" one 5G cell (`e` is its whole number, NCI) */
   r: "L" | "N";
   m: number;
   e: number;
@@ -76,6 +76,8 @@ export interface TowerRow {
 }
 
 export interface TowerIndex {
+  /** 2: a 5G row is one cell. Before that `e` was NCI/16384, a guess at the gNB, and such rows are not used. */
+  v?: number;
   mcc: number;
   generated: string;
   built: number;
@@ -93,15 +95,27 @@ export interface TowerOverride extends LatLon {
 /** Key of a saved tower position. The radio is part of it: an eNB and a gNB can carry the same number. */
 export const towerKey = (mcc: number, mnc: number, r: TowerRadio, id: number) => `${mcc}-${mnc}-${r}-${id}`;
 
-/** The saved position of a tower; one saved before v0.1.20-eu.16 has no radio in its key. */
-export function savedPosition(
+/** Versions before eu.19 numbered 5G towers by a guess: the upper 22 of the 36 bits. A cell still finds a position saved so. */
+export const oldGnb = (nci: number) => Math.floor(nci / 16384);
+/** A 5G number of that kind, or a gNB from a list of the user's: whole cell numbers are far longer. */
+export const isGnbNumber = (id: number) => id <= 4194303;
+
+/** The keys a tower's saved position can stand under, the winning one first; one saved before v0.1.20-eu.16 has no radio. */
+export function savedKeys(
   overrides: Record<string, TowerOverride> | undefined,
   mcc: number,
   mnc: number,
   r: TowerRadio,
   id: number,
-): TowerOverride | undefined {
-  return overrides?.[towerKey(mcc, mnc, r, id)] ?? overrides?.[`${mcc}-${mnc}-${id}`];
+): string[] {
+  const keys = [towerKey(mcc, mnc, r, id), `${mcc}-${mnc}-${id}`];
+  if (r === "N" && !isGnbNumber(id)) keys.push(towerKey(mcc, mnc, r, oldGnb(id)), `${mcc}-${mnc}-${oldGnb(id)}`);
+  return keys.filter((k) => overrides?.[k]);
+}
+
+export function savedPosition(...where: Parameters<typeof savedKeys>): TowerOverride | undefined {
+  const [k] = savedKeys(...where);
+  return k ? where[0]?.[k] : undefined;
 }
 
 /** The saved list once `key` has taken over the entry that served both radios, as `settle` in tower_map.sh does it. */
@@ -116,13 +130,13 @@ export function settleOldKey(overrides: Record<string, TowerOverride>, key: stri
   return rest;
 }
 
-/** Largest eNB number (20 bits); a gNB, as the index counts it, can be longer. */
+/** Largest numbers: an eNB has 20 bits, a 5G cell 36. */
 const ENB_MAX = 1048575;
-export const TOWER_ID_MAX: Record<TowerRadio, number> = { L: ENB_MAX, N: 4194303 };
+export const TOWER_ID_MAX: Record<TowerRadio, number> = { L: ENB_MAX, N: 68719476735 };
 
 /** Parts of a saved key, the radio-less form included (`r` null). */
 export function parseTowerKey(key: string): { mcc: number; mnc: number; r: TowerRadio | null; id: number } | null {
-  const m = /^(\d{3})-(\d{1,3})-(?:([LN])-)?(\d{1,10})$/.exec(key);
+  const m = /^(\d{3})-(\d{1,3})-(?:([LN])-)?(\d{1,11})$/.exec(key);
   return m ? { mcc: Number(m[1]), mnc: Number(m[2]), r: (m[3] as TowerRadio) ?? null, id: Number(m[4]) } : null;
 }
 
@@ -156,7 +170,10 @@ export function cellMapperUrl(mcc: number, mnc: number, nr: boolean, tower: LatL
   return `https://www.cellmapper.net/map?${q.toString()}`;
 }
 
-/** eNB / gNB id from a full cell identity: LTE ECI = eNB·256 + cell, NR NCI = gNB·2^14 + cell (as the index is built). */
+/**
+ * The number a cell's position is kept under. LTE: the eNB (ECI = eNB·256 + cell). 5G: the whole cell number, since how
+ * many of its bits name the station (22 to 32) is the operator's choice.
+ */
 export function towerIdFromCell(type: "L" | "N", cell: number): number {
-  return Math.floor(cell / (type === "N" ? 16384 : 256));
+  return type === "N" ? cell : Math.floor(cell / 256);
 }

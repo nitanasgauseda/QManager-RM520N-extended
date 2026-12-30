@@ -37,6 +37,7 @@ rv_mode_pref() {
 
 # radio_set_mode_pref <value>: one AT write; rc is qcmd's exit status, kept in _aw_rc.
 radio_set_mode_pref() {
+    qm_radio_touch settings
     _aw_out=$(qcmd "AT+QNWPREFCFG=\"mode_pref\",$1" 2>/dev/null)
     _aw_rc=$?
     return $_aw_rc
@@ -92,6 +93,7 @@ BANDS_FAILOVER_SCRIPT="/usr/bin/qmanager_band_failover"
 # bands_lock_write <at_param> <bands>: one band-lock AT write, rc 0 on success.
 bands_lock_write() {
     local at_cmd="AT+QNWPREFCFG=\"${1}\",${2}" result rc
+    qm_radio_touch settings
     result=$(qcmd "$at_cmd" 2>/dev/null)
     rc=$?
     if [ $rc -ne 0 ] || [ -z "$result" ]; then

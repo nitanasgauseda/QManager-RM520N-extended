@@ -4,6 +4,10 @@ Every function, improvement and fix of this edition on top of the original QMana
 
 ## ✨ New Features
 
+- **Cell transitions on Tower Map.** Arrows between the cells your modem moves between, each direction on its own, with how often the internet broke or slowed down.
+- **5G NSA anchors in Signal History.** Which 4G cell shows the 5G band you want most often while data moves.
+- **Lasting network changes in Network Events.** A new cell or 5G channel, another channel width or a carrier combination that is gone, once it has been confirmed over days.
+- **The band the internet came back on.** Outages shows it, and Band Locking tells you before you switch off a band that often brought you back.
 - **Your own towers on Tower Map.** Import a CSV or JSON list, paste coordinates or a map link, copy the tower number, and see who each position comes from.
 - **Connected tower is labelled** on Tower Map, and the map opens on it again.
 - **Tower Map shows towers right away.** It downloads the database by itself and draws every known tower of your operator, or of all operators, without needing your location first. With a free Unwired Labs key it can also look up a tower the database lacks.
@@ -82,6 +86,10 @@ Every function, improvement and fix of this edition on top of the original QMana
 
 ## 🛠️ Improvements
 
+- **Cellular Information** shows the 4G channel quality, transmit power, channel widths and the network's own name.
+- **Antenna Alignment and Link Check** show the 5G path loss on firmware where it was checked, and a recorded antenna position keeps it together with the transmit power.
+- **Link Check** shows the streams of every carrier.
+- **5G standalone:** the base station number comes from the modem and is no longer guessed; Tower Map keeps 5G cells apart.
 - **Sites uses less memory.** It checks three sites at a time instead of all at once, and its service ends while the monitor is off.
 - **Updates check for room first.** Memory and flash are checked before anything is changed, and the page says how many MB are missing.
 - **Takes less flash.** The encrypted DNS, eSIM and carrier NAT programs share one file, about 4 MB less on the modem.
@@ -92,6 +100,9 @@ Every function, improvement and fix of this edition on top of the original QMana
 
 ## 🐛 Fixes
 
+- **Cell Guard** counts each reading once, so three poor readings no longer pass for three minutes of jamming, and it keeps two networks with the same cell number apart.
+- **Cell Guard's 2G/3G warning** no longer assumes Lithuania.
+- **What your operator knows about your location** uses the serving network also beside another network of the same country.
 - **Copy buttons in pop-up windows** work over plain HTTP; they reported success and copied nothing.
 - **Check on CellMapper** no longer carries your home position when the tower's place is unknown.
 - **Roaming:** Tower Map, Cell Guard and the operator's view of your location use the network that serves you, not the SIM's own.

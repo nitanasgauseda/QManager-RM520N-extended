@@ -134,7 +134,10 @@ export function useTowerMap(mcc: number | null) {
       const res = await authFetch(`${CGI}?towers=${m}`);
       const json = await res.json();
       if (!mounted.current || wanted.current !== m) return;
-      setIndex(Array.isArray(json?.towers) ? (json as TowerIndex) : null);
+      const got = Array.isArray(json?.towers) ? (json as TowerIndex) : null;
+      // An index from before eu.19 guessed its 5G towers. They come back with the next database update.
+      if (got && (got.v ?? 1) < 2) got.towers = got.towers.filter((r) => r.r === "L");
+      setIndex(got);
     } catch {
       if (mounted.current && wanted.current === m) setIndex(null);
     }

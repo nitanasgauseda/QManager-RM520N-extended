@@ -4,7 +4,11 @@ import { useEffect, useRef } from "react";
 import type * as Leaflet from "leaflet";
 import "leaflet/dist/leaflet.css";
 
+import { isMotionReduced } from "@/lib/motion-preference";
+import type { EdgeTone } from "@/lib/radio-events";
 import type { LatLon } from "@/lib/tower-geo";
+
+import { TONES } from "./transitions";
 
 // Leaflet is imperative and touches `window` on import, so it loads inside an
 // effect and the map is rebuilt from props, never from React state.
@@ -24,6 +28,17 @@ export interface MapDot {
   key: string;
   at: LatLon;
   label: () => string;
+}
+
+/** One direction of observed cell changes. */
+export interface MapArrow {
+  key: string;
+  from: LatLon;
+  to: LatLon;
+  tone: EdgeTone;
+  /** The modem also went straight back: a violet mark. */
+  quick: boolean;
+  label: string;
 }
 
 export interface MapViewProps {
@@ -47,6 +62,12 @@ export interface MapViewProps {
   estimate: { at: LatLon; radiusM: number | null } | null;
   /** Timing-advance distance, metres: drawn as a ring around home. */
   taRadiusM: number | null;
+  /** The "Cell transitions" layer; empty while it is off. */
+  arrows: MapArrow[];
+  /** Names the set of arrows: a new one is brought into view once. */
+  arrowsOf: string;
+  selectedArrow: string | null;
+  onArrow: (key: string) => void;
   mode: MapMode;
   /** "move_tower" is about the serving tower itself, not one served before a handover. */
   canDrag: boolean;
@@ -88,6 +109,9 @@ const MAST = '<span class="block size-2.5 rotate-45 border-2 border-on-surface-v
 /** One dot per this many pixels, so a whole country stays readable and quick to draw. */
 const DOT_GRID_PX = 14;
 
+/** Half of the touch area: two opposite arrows bow this far apart, so their marks never cover each other. */
+const LANE_PX = 22;
+
 export function MapView(props: MapViewProps) {
   const el = useRef<HTMLDivElement>(null);
   const L = useRef<typeof Leaflet | null>(null);
@@ -95,6 +119,9 @@ export function MapView(props: MapViewProps) {
   const tiles = useRef<Leaflet.TileLayer | null>(null);
   const overlay = useRef<Leaflet.LayerGroup | null>(null);
   const dots = useRef<Leaflet.LayerGroup | null>(null);
+  const lanes = useRef<Leaflet.LayerGroup | null>(null);
+  const arrowPopup = useRef<Leaflet.Popup | null>(null);
+  const arrowsFitted = useRef("");
   const dotPopup = useRef(false);
   const dotsFitted = useRef(false);
   const fitted = useRef(0);
@@ -124,9 +151,13 @@ export function MapView(props: MapViewProps) {
       // Dots first: the overlay's lines and markers go on top of them.
       dots.current = lf.layerGroup().addTo(m);
       overlay.current = lf.layerGroup().addTo(m);
+      lanes.current = lf.layerGroup().addTo(m);
       map.current = m;
       m.on("moveend", drawDots);
+      // The arrows bow by pixels, so another zoom needs other curves.
+      m.on("zoomend", drawArrows);
       draw();
+      drawArrows();
       drawDots();
     });
     return () => {
@@ -155,6 +186,34 @@ export function MapView(props: MapViewProps) {
     dotPopup.current = false;
     drawDots();
   }, [props.others, props.masts, props.mode]);
+
+  useEffect(() => {
+    drawArrows();
+  }, [props.arrows, props.selectedArrow, props.mode]);
+
+  // The popup belongs to the arrow that was tapped.
+  useEffect(() => {
+    if (!props.selectedArrow) arrowPopup.current?.remove();
+  }, [props.selectedArrow]);
+
+  useEffect(() => {
+    const lf = L.current;
+    const m = map.current;
+    if (!lf || !m) return;
+    if (props.arrows.length === 0) {
+      if (!props.arrowsOf) arrowsFitted.current = "";
+      return;
+    }
+    const chosen = props.arrows.find((a) => a.key === props.selectedArrow);
+    const aimedAt = `${props.arrowsOf}|${chosen?.key ?? ""}`;
+    const fresh = !arrowsFitted.current.startsWith(`${props.arrowsOf}|`);
+    const same = arrowsFitted.current === aimedAt;
+    arrowsFitted.current = aimedAt;
+    // Never on a mere redraw: the user may have moved the map since.
+    if (same || (!fresh && !chosen)) return;
+    const box = lf.latLngBounds((chosen ? [chosen] : props.arrows).flatMap((a) => [a.from, a.to].map((p) => [p.lat, p.lon] as [number, number])));
+    if (!m.getBounds().contains(box)) m.fitBounds(box, { padding: [48, 48], maxZoom: 16, animate: !isMotionReduced() });
+  }, [props.arrows, props.arrowsOf, props.selectedArrow]);
 
   const withMasts = props.masts.length > 0;
   useEffect(() => {
@@ -224,6 +283,79 @@ export function MapView(props: MapViewProps) {
         interactive,
       }),
     );
+  }
+
+  function drawArrows() {
+    const lf = L.current;
+    const m = map.current;
+    const g = lanes.current;
+    if (!lf || !m || !g) return;
+    g.clearLayers();
+    const { arrows, selectedArrow, mode } = latest.current;
+    const used = new Map<string, number>();
+    const laid = arrows.map((a) => {
+      const p = m.latLngToLayerPoint([a.from.lat, a.from.lon]);
+      const q = m.latLngToLayerPoint([a.to.lat, a.to.lon]);
+      // Several sectors of the same two towers: one lane each. The way back bows to the other side by itself.
+      const pair = `${a.from.lat},${a.from.lon}>${a.to.lat},${a.to.lon}`;
+      const lane = used.get(pair) ?? 0;
+      used.set(pair, lane + 1);
+      const d = q.subtract(p);
+      const len = Math.max(1, Math.hypot(d.x, d.y));
+      const bow = 2 * LANE_PX * (1 + 2 * lane);
+      const c = lf.point((p.x + q.x) / 2 - (d.y / len) * bow, (p.y + q.y) / 2 + (d.x / len) * bow);
+      const at = (k: number) =>
+        lf.point((1 - k) ** 2 * p.x + 2 * k * (1 - k) * c.x + k * k * q.x, (1 - k) ** 2 * p.y + 2 * k * (1 - k) * c.y + k * k * q.y);
+      let pts = Array.from({ length: 41 }, (_, i) => at(i / 40));
+      // Keep clear of the tower marks, unless the towers are too close on screen for that.
+      const free = pts.filter((x) => x.distanceTo(p) > 15 && x.distanceTo(q) > 15);
+      if (free.length > 8) pts = free;
+      const end = pts[pts.length - 1];
+      const back = end.subtract(pts[pts.length - 4]);
+      const turn = Math.atan2(back.y, back.x);
+      const wing = (by: number) => lf.point(end.x - 13 * Math.cos(turn + by), end.y - 13 * Math.sin(turn + by));
+      return { a, line: pts, head: [wing(0.5), end, wing(-0.5)], mid: m.layerPointToLatLng(at(0.5)), deg: (Math.atan2(d.y, d.x) * 180) / Math.PI };
+    });
+    // The chosen arrow goes on top.
+    laid.sort((x, y) => Number(x.a.key === selectedArrow) - Number(y.a.key === selectedArrow));
+    for (const { a, line, head, mid, deg } of laid) {
+      const tone = TONES[a.tone];
+      const on = a.key === selectedArrow;
+      const opacity = selectedArrow && !on ? 0.4 : 1;
+      const interactive = mode === "view";
+      const pick = () => {
+        latest.current.onArrow(a.key);
+        arrowPopup.current = lf.popup({ offset: [0, -8], maxWidth: 260 }).setLatLng(mid).setContent(escapeHtml(a.label)).openOn(m);
+      };
+      const path = (pts: Leaflet.Point[], o: Leaflet.PolylineOptions) =>
+        lf.polyline(pts.map((x) => m.layerPointToLatLng(x)), { smoothFactor: 0, interactive: false, ...o }).addTo(g);
+      const weight = on ? 6 : 4;
+      // No outline on a faded arrow: it would outweigh the line itself.
+      if (opacity === 1) for (const pts of [line, head]) path(pts, { weight: weight + 4, opacity, className: "stroke-surface" });
+      path(line, { weight, opacity, dashArray: tone.dash, className: tone.stroke });
+      path(head, { weight, opacity, className: tone.stroke });
+      if (interactive) path(line, { weight: LANE_PX, opacity: 0, interactive }).on("click", pick);
+      lf.marker(mid, {
+        interactive,
+        keyboard: false,
+        opacity,
+        zIndexOffset: on ? 950 : 700,
+        icon: lf.divIcon({
+          className: "",
+          // Out of the tab order: the rows of the list do the same, without a hundred stops on the way to them.
+          html:
+            `<button type="button" tabindex="-1" aria-label="${escapeHtml(a.label)}" class="relative grid size-11 place-items-center rounded-full">` +
+            `<span class="grid place-items-center rounded-full border-2 border-surface shadow ${on ? "size-8" : "size-6"} ${tone.chip}">` +
+            `<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="4" stroke-linecap="round" stroke-linejoin="round" style="transform:rotate(${deg.toFixed(0)}deg)"><path d="M3 12h17M13 5l7 7-7 7"/></svg></span>` +
+            (a.quick ? '<span class="absolute top-0.5 right-0.5 size-4 rounded-full border-2 border-surface bg-lte"></span>' : "") +
+            "</button>",
+          iconSize: [44, 44],
+          iconAnchor: [22, 22],
+        }),
+      })
+        .on("click", pick)
+        .addTo(g);
+    }
   }
 
   function draw() {

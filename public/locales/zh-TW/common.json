@@ -697,6 +697,36 @@
     },
     "notice": {
       "stale": "顯示我們最後成功讀取到的事件。{{message}}"
+    },
+    "change": {
+      "details": "詳細資料",
+      "network": "網路",
+      "cell": "細胞",
+      "carrier": "載波",
+      "main": "主載波",
+      "secondary": "輔載波",
+      "old": "之前",
+      "old_usual": "之前最常見",
+      "new": "新值",
+      "none": "無",
+      "gone": "不再出現",
+      "first": "首次出現",
+      "last": "上次出現",
+      "sessions": "確認的工作階段數",
+      "scans": "確認的掃描次數",
+      "days": "出現的天數",
+      "compared": "比較期間",
+      "period": "{{from}} 至 {{to}}",
+      "ca_gone": "{{day}} 之前 7 天內出現的工作階段數：{{n}}。之後 7 天：無。",
+      "near": "僅知道頻道和 PCI，因此這不一定是新基地台。",
+      "context_first": "在此條件下首次出現：相同的網路、模式和允許的頻段。不檢查數據機的位置。",
+      "context": "在相同條件下比較：相同的網路、模式和允許的頻段。不檢查數據機的位置。",
+      "cause": "電信業者可能更改了網路，但僅憑數據機的讀數無法證明。",
+      "failed": "無法載入詳細資料。",
+      "missing": "此變更沒有更多詳細資料。",
+      "retry": "重試",
+      "off": "訊號歷史已關閉，不會記錄新內容。",
+      "now": "現在"
     }
   },
   "alerts": {
@@ -2059,6 +2089,53 @@
       "share_tip": "細胞份額 {{pct}} %",
       "share_aria": "每天各小時你在細胞中平均份額的長條圖",
       "share_legend": "下方長條：你佔細胞容量的平均份額。份額越低，細胞越繁忙。"
+    },
+    "anchors": {
+      "title": "5G NSA 錨點",
+      "description": "傳輸資料時，哪個 LTE 細胞最常伴隨 5G。",
+      "show": "顯示",
+      "hide": "隱藏",
+      "choose": "5G 頻段",
+      "all_bands": "所有 5G 頻段",
+      "current": "目前",
+      "limited": "可比性有限",
+      "limited_note": "此處的網路模式未知，因此該占比只能粗略比較。上方的比較不包含此細胞。",
+      "no_nr": "未見此細胞伴隨 5G",
+      "no_nr_at_all": "此期間未見這些 LTE 細胞伴隨 5G。",
+      "details": "詳細資料",
+      "with_band": "伴隨 {{band}}",
+      "with_any": "伴隨任意 5G",
+      "of_minutes": "{{all}} 活躍分鐘中的 {{part}}",
+      "minutes": "{{n}} 分鐘",
+      "unknown": "未知",
+      "ping": "Ping P95（近似值）",
+      "ping_up_to": "≤ {{ms}} ms",
+      "ping_over": "超過 {{ms}} ms",
+      "few_pings": "ping 太少（{{n}}）",
+      "unanswered": "無回應的 ping",
+      "of_pings": "{{part}} / {{all}}",
+      "no_pings": "沒有 ping",
+      "sessions": "工作階段數",
+      "cell_number": "完整細胞編號",
+      "last": "上次出現",
+      "more": "{{band}} 在 {{best}} 上更常出現：占活躍分鐘的 {{bestShare}}，而在 {{other}} 上為 {{otherShare}}。",
+      "basis": "在相同負載和時段下比較，每個細胞 {{n}} 分鐘。",
+      "slower": "但它的 ping 較慢：{{best}}，另一個為 {{other}}。",
+      "lossier": "但它無回應的 ping 較多：{{best}}，另一個為 {{other}}。",
+      "alike": "各細胞相近：在相同負載和時段下，{{band}} 出現的頻率大致相同，每個細胞 {{n}} 分鐘。",
+      "not_enough": "資料還不足以比較。需要兩個 LTE 細胞，各有 3 次工作階段共 30 活躍分鐘，且負載和時段相同。",
+      "show_all": "顯示全部（{{n}}）",
+      "fewer": "顯示較少",
+      "note_share": "占比表示傳輸資料時數據機回報已連接 5G 的頻率，並不說明有多少資料經由 5G 傳輸。",
+      "note_active": "活躍分鐘是指下載量至少 5 MB 的分鐘。",
+      "note_ping": "Ping P95：95 % 的回應大約在此時間內到達。",
+      "other_settings": "其他頻段設定下的 {{n}} 活躍分鐘未計入。",
+      "since": "歷史記錄始於 {{when}}。",
+      "empty": "此期間尚無記錄。細胞在首個活躍分鐘後會顯示在這裡。",
+      "failed": "無法載入錨點。",
+      "off": "已關閉",
+      "off_note": "訊號歷史已關閉，不會記錄新內容。",
+      "off_link": "開啟設定"
     }
   },
   "usage": {
@@ -2943,7 +3020,7 @@
     },
     "recent": {
       "title": "最近斷線",
-      "description": "最近 20 次，最新的在前。"
+      "description": "最近的記錄，最新的在前。"
     },
     "cause": {
       "modem": "數據機無回應",
@@ -2953,6 +3030,30 @@
       "weak_signal": "訊號弱",
       "interference": "訊號干擾",
       "data_session": "訊號正常，數據連線中斷"
+    },
+    "bands": {
+      "before": "斷線前：{{band}}。",
+      "before_unknown": "斷線前的頻段：未知。",
+      "back_on": "在 {{band}} 恢復，穩定 30 秒。",
+      "reason": {
+        "no_data": "未能及時讀取恢復時的頻段。",
+        "lost_again": "網路恢復後 30 秒內再次中斷。",
+        "band_changed": "網路恢復後 30 秒內頻段發生了變化。",
+        "not_seen": "頻段未知：QManager 沒有看到這次斷線的開始。"
+      },
+      "acted": {
+        "watchdog": "當時看門狗進行了干預。",
+        "restart": "斷線期間數據機重新啟動。",
+        "sim": "當時切換或重設了 SIM 卡。",
+        "failover": "當時頻段故障轉移變更了頻段。",
+        "settings": "當時變更了無線電或 APN 設定。",
+        "radio": "當時重新啟動了無線電連線。",
+        "scan": "當時正在進行小區掃描。"
+      },
+      "not_counted": "不計為自行恢復。",
+      "max_30": "頻段詳細資料最多保留 30 天。",
+      "off": "訊號歷史已關閉，因此不會記錄新斷線的頻段。",
+      "failed": "無法載入頻段詳細資料。"
     }
   },
   "netDiagnostics": {
@@ -3308,5 +3409,9 @@
       "title": "支持本專案",
       "body": "本版本免費，利用業餘時間製作。如果它對你有幫助，一點加密貨幣贊助能讓它繼續走下去。"
     }
+  },
+  "radioCell": {
+    "lte": "eNB {{enb}}，扇區 {{sector}}",
+    "nr": "5G 細胞 {{cell}}"
   }
 }

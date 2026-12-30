@@ -60,6 +60,7 @@ wd_recheck_swap() {
     # wait_for_modem can outlast the normal stale window: publish a long one first.
     write_state 600
     _wd_radio_undo="cfun"   # the watchcat's exit trap turns the radio back on if it is stopped here
+    qm_radio_touch watchdog
     qcmd 'AT+CFUN=0' >/dev/null 2>&1
     sleep 2
     qcmd "AT+QUIMSLOT=$1" >/dev/null 2>&1

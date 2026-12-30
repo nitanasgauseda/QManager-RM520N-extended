@@ -5,6 +5,7 @@ import {
   ArrowRightLeftIcon,
   CheckCircle2Icon,
   ChevronDownIcon,
+  RadioTowerIcon,
   Repeat2Icon,
   TriangleAlertIcon,
   XCircleIcon,
@@ -93,6 +94,40 @@ function RowWhen({
   );
 }
 
+/** The pill on a row's right edge that opens what is under it. */
+function ExpandButton({
+  open,
+  panelId,
+  label,
+  ariaLabel,
+  onToggle,
+}: {
+  open: boolean;
+  panelId: string;
+  label: string;
+  ariaLabel: string;
+  onToggle: () => void;
+}) {
+  return (
+    <Button
+      type="button"
+      variant="ghost"
+      size="sm"
+      aria-expanded={open}
+      aria-controls={open ? panelId : undefined}
+      aria-label={ariaLabel}
+      onClick={onToggle}
+      className={ROW.GROUP_TOGGLE}
+    >
+      <span className={ROW.GROUP_TOGGLE_LABEL}>{label}</span>
+      <ChevronDownIcon
+        aria-hidden
+        className={cn(ROW.GROUP_CHEVRON, open && ROW.GROUP_CHEVRON_OPEN)}
+      />
+    </Button>
+  );
+}
+
 export interface EventRowProps {
   event: NetworkEvent;
   presentation: EventPresentation;
@@ -105,6 +140,8 @@ export interface EventRowProps {
   unresolved: boolean;
   timeAgo: string;
   clockTime: string;
+  /** Set on a row that opens: a lasting change with details to read. */
+  expand?: { open: boolean; panelId: string; label: string; onToggle: () => void };
 }
 
 export function EventRow({
@@ -116,14 +153,27 @@ export function EventRow({
   unresolved,
   timeAgo,
   clockTime,
+  expand,
 }: EventRowProps) {
-  const Glyph = TONE_GLYPH[presentation.tone];
+  // A lasting change must not look like an ordinary switch, which wears the routine arrows.
+  const lasting = event.type === "network_change";
+  const Glyph =
+    lasting
+      ? RadioTowerIcon
+      : TONE_GLYPH[presentation.tone];
   const { text, identifiers } = splitEventMessage(event.message);
   // A chromatic container supplies the ink for every line inside it.
   const { chromatic } = presentation;
 
   return (
-    <div className={cn(ROW.ROOT, ROW.TRANSITION, presentation.containerClass)}>
+    <div
+      className={cn(
+        ROW.ROOT,
+        ROW.TRANSITION,
+        presentation.containerClass,
+        lasting && ROW.ROOT_GROW,
+      )}
+    >
       <RowWhen
         timeAgo={timeAgo}
         clockTime={clockTime}
@@ -138,10 +188,16 @@ export function EventRow({
 
       <div className={ROW.BODY}>
         <span className="sr-only">{severityWord}</span>
-        <span className={cn(ROW.MESSAGE, presentation.messageClass)}>
+        <span
+          className={cn(
+            ROW.MESSAGE,
+            presentation.messageClass,
+            lasting && ROW.MESSAGE_ALL,
+          )}
+        >
           {text}
         </span>
-        <div className={ROW.META}>
+        <div className={cn(ROW.META, lasting && ROW.META_GROW)}>
           {unresolved ? (
             <span className={ROW.META_MARKER}>
               <span aria-hidden className={ROW.META_MARKER_DOT} />
@@ -150,7 +206,11 @@ export function EventRow({
           ) : (
             <Tag
               variant="neutral"
-              className={cn(ROW.META_CHIP, chromatic && ROW.META_CHIP_ON_TONAL)}
+              className={cn(
+                ROW.META_CHIP,
+                chromatic && ROW.META_CHIP_ON_TONAL,
+                lasting && ROW.META_CHIP_GROW,
+              )}
             >
               {typeLabel}
             </Tag>
@@ -159,7 +219,17 @@ export function EventRow({
         </div>
       </div>
 
-      <span aria-hidden />
+      {expand ? (
+        <ExpandButton
+          open={expand.open}
+          panelId={expand.panelId}
+          label={expand.label}
+          ariaLabel={`${expand.label}: ${text}`}
+          onToggle={expand.onToggle}
+        />
+      ) : (
+        <span aria-hidden />
+      )}
     </div>
   );
 }
@@ -220,22 +290,13 @@ export function RunRow({
           </span>
         </div>
       </div>
-      <Button
-        type="button"
-        variant="ghost"
-        size="sm"
-        aria-expanded={open}
-        aria-controls={open ? membersId : undefined}
-        aria-label={toggleLabel}
-        onClick={onToggle}
-        className={ROW.GROUP_TOGGLE}
-      >
-        <span className={ROW.GROUP_TOGGLE_LABEL}>{toggleLabel}</span>
-        <ChevronDownIcon
-          aria-hidden
-          className={cn(ROW.GROUP_CHEVRON, open && ROW.GROUP_CHEVRON_OPEN)}
-        />
-      </Button>
+      <ExpandButton
+        open={open}
+        panelId={membersId}
+        label={toggleLabel}
+        ariaLabel={toggleLabel}
+        onToggle={onToggle}
+      />
     </div>
   );
 }

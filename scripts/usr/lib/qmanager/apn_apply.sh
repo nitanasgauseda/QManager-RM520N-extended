@@ -449,6 +449,7 @@ apn_apply_write() {
     sleep "$APN_APPLY_SLEEP_AFTER_WRITE"
 
     # --- Step 2: detach -------------------------------------------------------
+    qm_radio_touch settings
     if ! run_at "AT+COPS=2" >/dev/null; then
         _apn_apply_finish
         APN_APPLY_STATUS="failed_detach"

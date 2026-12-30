@@ -22,7 +22,9 @@
       "delta_down": "较上次读数有下降",
       "partial": "仅 {{leg}}",
       "not_reported": "未上报",
-      "primary_chain": "Main / PRX 是评分所依据的链路"
+      "primary_chain": "Main / PRX 是评分所依据的链路",
+      "pathloss": "5G 路径损耗",
+      "pathloss_hint": "越低越好"
     },
     "quality": {
       "excellent": "极佳",
@@ -102,6 +104,12 @@
         "title": "无天线读数",
         "description": "调制解调器有响应，但没有任何接收链路上报测量值。可能正在搜索网络，也可能有天线未连接 — 一旦某条链路开始上报，读数会自动恢复。"
       }
+    },
+    "extra": {
+      "title": "评分之外",
+      "note": "{{samples}} 次读数的中间值，不计入评分。",
+      "mixed_cells": "各位置的小区或信道不完全相同，请谨慎比较。",
+      "tx_rise": "在 {{label}} 接收更好，但调制解调器的发射功率比另一位置高 {{db}} dB。决定前请在相近负载下重新记录。"
     }
   },
   "antenna_statistics": {
@@ -325,6 +333,23 @@
       "rail_unknown": "未报告",
       "rail_unavailable": "未知",
       "rail_aria": "{{category}}：{{ratio}}（{{status}}）"
+    },
+    "recovery": {
+      "title": "网络恢复时所在的频段（最近 30 天）",
+      "chip_aria": "{{chip}}，网络曾在此频段恢复",
+      "share": "{{band}} 的使用时间占观测时间的 {{share}} %。",
+      "share_low": "{{band}} 的使用时间不到观测时间的 {{share}} %。",
+      "share_unknown": "{{band}} 的使用时长未知。",
+      "recovered": "在 {{total}} 次已评估的断网中，有 {{n}} 次网络在此频段自行恢复。",
+      "unknown": "另有 {{n}} 次断网的恢复频段未知。",
+      "acted": "有 {{n}} 次未计入，因为当时 QManager 或您对无线电进行了操作。",
+      "link": "查看断网记录",
+      "dialog": {
+        "title": "关闭 {{bands}} 之前",
+        "advice": "网络也可能在其他频段恢复。建议考虑保留 {{bands}}。",
+        "back": "返回选择",
+        "apply": "仍然应用"
+      }
     }
   },
   "cell_scanner": {
@@ -1960,7 +1985,8 @@
     "groups": {
       "connection": "连接",
       "cell_identity": "小区标识",
-      "addressing": "地址分配"
+      "addressing": "地址分配",
+      "radio": "无线链路"
     },
     "rows": {
       "operator": "运营商",
@@ -1978,7 +2004,13 @@
       "secondary_dns": "备用 DNS",
       "link_uptime": "连接持续时间",
       "traffic_family": "当前承载流量",
-      "distance": "到基站的距离"
+      "distance": "到基站的距离",
+      "network_name": "网络发送的名称",
+      "lte_width": "LTE 信道宽度",
+      "lte_cqi": "LTE 信道质量",
+      "lte_tx": "LTE 发射功率",
+      "nr_width": "5G 信道宽度",
+      "nr_cell": "5G 小区"
     },
     "actions": {
       "edit_apn": "编辑"
@@ -1999,7 +2031,10 @@
       "family_ipv6": "IPv6",
       "family_none": "无响应",
       "estimated": "估算",
-      "distance_hint": "根据网络的时间提前量（TA）推算，该值由射频以较粗的步长上报。请将其视为到服务小区的大致范围，而非实测距离。"
+      "distance_hint": "根据网络的时间提前量（TA）推算，该值由射频以较粗的步长上报。请将其视为到服务小区的大致范围，而非实测距离。",
+      "cqi": "{{value}} / 15",
+      "cqi_hint": "调制解调器测得的信道纯净程度（CQI），决定基站每次传输装入多少数据。",
+      "tx_hint": "调制解调器最近一次发送所用的功率。接近 23 dBm 即为满功率。空闲时该数值参考意义不大。"
     },
     "copy": {
       "aria": "将{{label}}复制到剪贴板",
@@ -2999,6 +3034,56 @@
         "roof": "建筑物上的天线",
         "maybe": "通信塔"
       }
+    },
+    "transitions": {
+      "toggle": "小区切换记录",
+      "title": "观察到的小区变化",
+      "description": "调制解调器从一个小区换到另一个小区的次数，以及变化前后 ping 的情况。不说明原因。",
+      "range_label": "时间段",
+      "cell_label": "小区",
+      "cell_lte": "eNB {{enb}}，扇区 {{sector}}",
+      "cell_nr": "5G 小区 {{cell}}",
+      "of": "{{n}} / {{rated}}",
+      "failed": "无法加载小区变化。",
+      "loading": "正在加载小区变化",
+      "empty": "此时间段尚未记录小区变化。这不代表没有出现过问题。",
+      "legend": "箭头颜色",
+      "show_all": "显示全部（{{n}}）",
+      "disabled": "信号历史已关闭，因此不会记录新内容。",
+      "coverage": "在 {{total}} 中有 {{seen}} 能观察到变化（{{share}}）。",
+      "since": "记录始于 {{time}}。",
+      "coverage_note": "如果 5 分钟内没有打开任何 QManager 页面，调制解调器每分钟只读取一次，快速的变化就看不到。",
+      "skipped": "有 {{n}} 条记录放不下，此处缺失。",
+      "quick_legend": "快速返回：90 秒内回到原小区",
+      "quick_mark": "快速返回",
+      "same": "同一基站内",
+      "no_place": "基站位置未知",
+      "sum_count": "变化：{{n}} 次。已评估：{{rated}}，未评估：{{unrated}}。",
+      "sum_pings": "在已评估的 {{rated}} 次中，{{lost}} 次有 ping 无应答，{{slow}} 次 ping 较慢。",
+      "sum_unknown": "没有一次能评估，因此不清楚当时连接情况如何。",
+      "sum_quick": "90 秒内返回：{{n}} 次。",
+      "few_note": "已评估的变化不足 10 次，不足以判断这个方向。",
+      "cell_numbers": "小区号：从 {{from}} 到 {{to}}。",
+      "range": {
+        "24h": "24 小时",
+        "7d": "7 天",
+        "30d": "30 天"
+      },
+      "tone": {
+        "lost": "经常无应答",
+        "slow": "有丢失或变慢",
+        "clear": "未见问题",
+        "few": "次数太少，无法判断"
+      },
+      "col": {
+        "count": "变化",
+        "rated": "已评估",
+        "unrated": "未评估",
+        "lost": "无应答",
+        "slow": "较慢",
+        "quick": "快速返回",
+        "last": "最近一次"
+      }
     }
   },
   "esim": {
@@ -3145,7 +3230,8 @@
       "primary": "主载波",
       "secondary": "辅载波",
       "total": "总带宽",
-      "empty": "未报告任何载波。"
+      "empty": "未报告任何载波。",
+      "streams": "{{count}} 个流"
     },
     "findings": {
       "title": "限制速度的因素",
@@ -3247,7 +3333,12 @@
       "tx_title": "发射功率",
       "full_power": "满功率",
       "tx_note": "越低说明链路越轻松。接近 23 dBm 时调制解调器已满功率发射，上传会受影响。",
-      "not_reported": "未报告。"
+      "not_reported": "未报告。",
+      "pathloss_title": "5G 路径损耗",
+      "pathloss_note": "5G 基站到天线之间损失的信号。越低越好：天线对准后数值会下降。",
+      "pathloss_unchecked": "此固件尚未验证，因此不查询调制解调器。",
+      "pathloss_mode": "需要 5G NSA。",
+      "pathloss_none": "当前没有读数。"
     },
     "qos": {
       "title": "网络优先级",

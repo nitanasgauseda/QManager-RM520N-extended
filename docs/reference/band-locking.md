@@ -294,6 +294,16 @@ categoryShortKey("nsa_nr5g")  // "band_locking.card_category_label.nsa_nr5g"
 
 The card interpolates `shortName` into `toast.locked_success` / `toast.unlocked_success` and `card_live_region`. `bun run i18n:check` cannot catch a hardcoded literal, so never rebuild copy from rendered strings.
 
+## Bands the internet came back on
+
+`band-recovery.tsx`, fed by one `useRadioEvents("recoveries", { range: "30d" })` in the coordinator; the rule is `bandRecovery()` in `lib/radio-events.ts`.
+
+- **LTE card = mode `lte`, SA card = mode `sa`, NSA card = nothing**, because a recovery under NSA is credited to the main LTE band.
+- A band with at least one recovery gets a corner mark on its chip (absolute, so no chip changes size; also in the accessible name) and one line under the grid. Unknown and acted-on outages are counts of the whole period, so they stand once below the lines.
+- **Apply asks first only when** a band live on the modem is no longer selected and `bandRecovery().warn` is true for it. The dialog sends the selection as it was when Apply was pressed, once; Back, Escape, a gate that switches on or a changed live list drop the question without a write.
+- No answer yet, a failed request or `enabled: false` means `recoveries` is null: no mark, no line, no question, and Apply sends at once. "Restore all supported" never asks.
+- The link goes to `/monitoring/outages/#outage-<start>` of the latest such outage.
+
 ## Geometry and tone (`shapes.ts`)
 
 | Constant | Purpose |
@@ -343,6 +353,7 @@ The card interpolates `shortName` into `toast.locked_success` / `toast.unlocked_
 | `error` | `string \| null` | This category's last failed write |
 | `isGated` | `boolean?` | Standing condition |
 | `gatedBy` | `"profile" \| "scenario"?` | Picks the gated badge label; defaults to `"scenario"` |
+| `recoveries` | `RadioRecoveries \| null?` | Outage history; null while loading, failed or switched off |
 
 ## Known gaps
 

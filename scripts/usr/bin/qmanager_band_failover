@@ -122,6 +122,7 @@ qlog_info "FAILOVER: Resetting to policy_band — LTE=$all_lte NSA=$all_nsa SA=$
 
 # --- Apply: reset each band type (sip-don't-gulp) ---------------------------
 fail_count=0
+qm_radio_touch failover
 
 if [ -n "$all_lte" ]; then
     lte_result=$(qcmd "AT+QNWPREFCFG=\"lte_band\",${all_lte}" 2>/dev/null)

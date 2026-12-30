@@ -67,6 +67,7 @@ export const NETWORK_EVENTS_EN = {
   "networkEvents.run.meta_other": "{{count}} events in {{span}}",
   "networkEvents.run.show": "Show {{count}}",
   "networkEvents.run.hide": "Hide",
+  "networkEvents.change.details": "Details",
 
   "networkEvents.filters.all": "All",
   "networkEvents.filters.radio": "Radio",
